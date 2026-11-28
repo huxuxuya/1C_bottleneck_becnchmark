@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(CpuFrequencyProbe VERSION 0.6.0 LANGUAGES CXX)
+project(CpuFrequencyProbe VERSION 0.7.0 LANGUAGES CXX)
 
 option(BUILD_NATIVEAPI_COMPONENT "Build the 1C Native API shared library" OFF)
 option(BUILD_BENCHMARK_CLI "Build the standalone benchmark runner" ON)
@@ -10,6 +10,8 @@ add_library(cpu_frequency_core STATIC
     src/benchmark.cpp
     src/diagnostics.cpp
     src/json.cpp
+    src/network_dns.cpp
+    src/process_info.cpp
     src/system_info.cpp)
 target_include_directories(cpu_frequency_core PUBLIC include)
 target_compile_features(cpu_frequency_core PUBLIC cxx_std_17)
@@ -29,7 +31,7 @@ else()
 endif()
 
 if(WIN32)
-    target_link_libraries(cpu_frequency_core PUBLIC advapi32)
+    target_link_libraries(cpu_frequency_core PUBLIC advapi32 ws2_32)
     target_compile_definitions(cpu_frequency_core PRIVATE _WIN32_WINNT=0x0601)
 endif()
 
@@ -86,4 +88,12 @@ if(BUILD_TESTING)
     add_executable(cpu_frequency_diagnostics_test tests/diagnostics_test.cpp)
     target_link_libraries(cpu_frequency_diagnostics_test PRIVATE cpu_frequency_core)
     add_test(NAME cpu_frequency_diagnostics COMMAND cpu_frequency_diagnostics_test)
+
+    add_executable(cpu_frequency_network_dns_test tests/network_dns_test.cpp)
+    target_link_libraries(cpu_frequency_network_dns_test PRIVATE cpu_frequency_core)
+    add_test(NAME cpu_frequency_network_dns COMMAND cpu_frequency_network_dns_test)
+
+    add_executable(cpu_frequency_process_info_json tests/process_info_json.cpp)
+    target_link_libraries(cpu_frequency_process_info_json PRIVATE cpu_frequency_core)
+    add_test(NAME cpu_frequency_process_info_json COMMAND cpu_frequency_process_info_json)
 endif()

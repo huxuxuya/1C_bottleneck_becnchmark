@@ -14,7 +14,7 @@ make export-xml
 make test-local
 ```
 
-`make export-xml` переносит проекты EDT в XML. `make test-local` пересоздаёт файловую ИБ в `build/ib-local-test`, устанавливает расширения тестов и запускает YAxUnit пакетно. По умолчанию `tools/yaxunit.json` запускает **129 тестов из 72 модулей** и пропускает восемь `Тест_CPU_*` и один тест формы: эти девять сценариев явно вызывают установку Native API-компоненты и могут показывать интерактивное подтверждение. Их можно запускать отдельно, когда требуется проверка Native API. Кнопку обработки нажимать не нужно. Отчёты появятся в `build/reports/`.
+`make export-xml` переносит проекты EDT в XML. `make test-local` пересоздаёт файловую ИБ в `build/ib-local-test`, устанавливает расширения тестов и запускает YAxUnit пакетно. Сейчас `tools/yaxunit.json` выбирает **132 теста из 73 модулей** и пропускает восемь `Тест_CPU_*` и один тест формы: эти девять сценариев явно вызывают установку Native API-компоненты и могут показывать интерактивное подтверждение. Общий helper сокращает установку компоненты в ручном интеграционном прогоне до одной попытки на клиентскую сессию. Отчёты появятся в `build/reports/`.
 
 Порог `MIN_YAXUNIT_TESTS` в `tools/scripts/build-and-test.sh` равен числу зарегистрированных тестов в безопасном пакетном профиле. При добавлении тестов обновляйте конфигурацию фильтра, порог и проверку `tools/tests/test_yaxunit_safe_filter.py` вместе.
 
@@ -404,6 +404,17 @@ rg 'CPU_NATIVE_VALUES' build/reports/platform.log
 - Python-проверки прошли `12/12`. Полный `1cv8` и тонкий `1cv8c` 8.5.1.1529 прошли по `129/129`, `0` failures, `0` errors; отчёты: `build/reports-local-run-0.0.9-r2/` и `build/reports-local-run-0.0.9-thin/`.
 - EDT экспортирован в `build/xml`; релизный `.cf` собран и применён через `ibcmd` 8.5.1.1529 в отдельной ИБ `build/ib-release-0.0.9-alpha`.
 - Основной файл: `releases/1C-Bottleneck-Benchmark-0.0.9-alpha.cf`; SHA-256: `1bf223aa8cd94ef7c3be31ab26e2e8c4ba0641b95753fc206e73ff7eae46d412`. Манифест `releases/0.0.9-alpha.json` ссылается на исходный коммит `66115532ae130d6df0d156d22ea1b988047a8a37`. Native API ZIP 0.6.0 использован без пересборки.
+
+### Релиз 0.0.10-alpha (29.11.2026)
+
+- Версия конфигурации: `0.0.10`; Native API: `0.7.0`.
+- В Native API добавлены `GetProcessInfo()`, `ResolveHost()` и гостевые CPU/память пробы; BSL добавлены тесты анализатора смены процесса 035, process-wide сигналы для памяти и улучшена метрика сериализации. Недоступные гипервизорные/административные источники отмечены вне плана.
+- Полный клиент `1cv8` и тонкий клиент `1cv8c` 8.5.1.1529 прошли безопасный YAxUnit-профиль: по `132/132`, `0 failures`, `0 errors`. Девять сценариев, способных показывать диалог установки Native API, профиль исключает; runtime Native API 0.7.0 в 1С этим прогоном не подтверждён.
+- Адресный профиль BSL-диагностик и анализатора 035: `48/48`, без ошибок. Python-проверки: `14/14`. `make native-test` и сборки Native API 0.7.0 для семи платформ выполнены ранее; CTest прошёл на macOS ARM64 и Linux x86_64/ARM64.
+- EDT экспортирован локальным CLI. Конфигурация применена через `ibcmd` 8.5.1.1529 в новой файловой ИБ `build/ib-release-0.0.10-alpha` и сохранена в `.cf`.
+- Основной файл: `releases/1C-Bottleneck-Benchmark-0.0.10-alpha.cf`; SHA-256: `cab5ac94d1817dd4555065936a2c1cee11f55419a5f0e693c26701cd8c546bc3`. Манифест: `releases/0.0.10-alpha.json`; `sourceRevision` указывает на коммит исходников до добавления release manifest.
+- Native API ZIP: `releases/CpuFrequencyProbe-0.7.0.zip`; SHA-256: `e889fd8c566fd81a9dd17b5d3df73e132b0cd509ff1e630879d9dfd985e81f87`.
+- Отчёты YAxUnit: `build/reports-local-0.0.10-final/`, `build/reports-local-0.0.10-thin/`; адресный профиль 035: `build/reports-local-targeted-035-r3/`.
 
 ## Как пополнять runbook
 

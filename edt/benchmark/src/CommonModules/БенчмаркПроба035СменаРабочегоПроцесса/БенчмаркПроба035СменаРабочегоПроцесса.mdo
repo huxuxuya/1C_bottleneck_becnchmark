@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="89aa4498-308e-4d48-9911-0d2b07ad6fd6">
+  <name>БенчмаркПроба035СменаРабочегоПроцесса</name>
+  <synonym>
+    <key>ru</key>
+    <value>Анализ снимков смены процесса, проба 035</value>
+  </synonym>
+  <comment>Сравнение идентичности рабочего процесса по переданным снимкам GetProcessInfo</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>false</clientOrdinaryApplication>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+</mdclass:CommonModule>

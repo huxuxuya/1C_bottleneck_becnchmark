@@ -19,6 +19,7 @@ class YAxUnitSafeFilterTests(unittest.TestCase):
 
         excluded = {path.name for path in TEST_MODULES.glob("Тест_CPU_*")}
         excluded.add("Тест_ФормаЗапускБенчмарка_ОткрытиеИЗапуск")
+        setup_module = TEST_MODULES / "ТестовыеУтилитыНативнойКомпоненты"
         self.assertTrue(excluded)
         self.assertTrue(selected.isdisjoint(excluded))
 
@@ -30,7 +31,17 @@ class YAxUnitSafeFilterTests(unittest.TestCase):
                 registered.add(module_file.parent.name)
             if "УстановитьВнешнююКомпоненту(" in source:
                 install_callers.add(module_file.parent.name)
-        self.assertEqual(install_callers, excluded)
+        self.assertEqual(install_callers, {setup_module.name})
+        setup_source = (setup_module / "Module.bsl").read_text(encoding="utf-8")
+        self.assertEqual(setup_source.count("УстановитьВнешнююКомпоненту("), 1)
+        self.assertIn("ПодключениеНативнойКомпонентыОбработано", setup_source)
+        for module_name in excluded:
+            source = (TEST_MODULES / module_name / "Module.bsl").read_text(encoding="utf-8")
+            self.assertIn(
+                "ТестовыеУтилитыНативнойКомпоненты.ОбеспечитьПодключениеНативнойПробы();",
+                source,
+            )
+            self.assertNotIn("УстановитьВнешнююКомпоненту(", source)
         self.assertEqual(selected, registered - excluded)
 
     def test_default_test_minimum_matches_registered_safe_tests(self) -> None:

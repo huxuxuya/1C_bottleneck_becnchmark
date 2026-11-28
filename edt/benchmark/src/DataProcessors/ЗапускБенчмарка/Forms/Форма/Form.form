@@ -1860,7 +1860,7 @@
   </formCommands>
   <formCommands>
     <name>ВыполнитьНативныеДиагностикиCPU</name>
-    <title><key>ru</key><value>CPU: нативные диагностики 002–010</value></title>
+    <title><key>ru</key><value>CPU: нативные диагностики (20)</value></title>
     <id>5</id>
     <use><common>true</common></use>
     <action xsi:type="form:FormCommandHandlerContainer">
