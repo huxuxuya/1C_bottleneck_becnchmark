@@ -392,9 +392,9 @@ rg 'CPU_NATIVE_VALUES' build/reports/platform.log
 - Исправлены проверки режима ИБ и диагностики 083; пробы 087 и 088 приведены к возможностям клиентского YAxUnit. Тест полного прогона использует уникальный номер документа, чтобы повторные запуски не конфликтовали.
 - Полный запуск на 1С 8.5.1.1529 прошёл: YAxUnit `129/129`, JUnit `54` suites, `0` failures, `0` errors. Девять тестов с интерактивной установкой Native API-компоненты исключены штатным фильтром.
 - Python-проверки фильтра прошли `2/2`; `git diff --check` завершился без ошибок.
-- EDT экспортирован в `build/xml`; релизный `.cf` собран через `ibcmd` в новой отдельной ИБ. SHA-256 и `sourceRevision` указаны в `releases/0.0.8-alpha.json`.
-- Основной файл: `releases/1C-Bottleneck-Benchmark-0.0.8-alpha.cf`; манифест: `releases/0.0.8-alpha.json`.
-- Native API ZIP 0.6.0 использован без пересборки. `sourceRevision` будет записан в манифест после коммита исходников.
+- EDT экспортирован в `build/xml`; релизный `.cf` собран и применён через `ibcmd` 8.5.1.1529 в новой ИБ `build/ib-release-0.0.8-alpha`.
+- Основной файл: `releases/1C-Bottleneck-Benchmark-0.0.8-alpha.cf`; SHA-256: `09e0cdb01debe49df5965b8903d4aa84af329ca1227911421d491fcd63f77b1f`.
+- Манифест: `releases/0.0.8-alpha.json`; `sourceRevision` указывает на коммит исходников `f4d8094896cba2202d4cb52832212cc02ffeed3b`. Native API ZIP 0.6.0 использован без пересборки.
 
 ## Как пополнять runbook
 
