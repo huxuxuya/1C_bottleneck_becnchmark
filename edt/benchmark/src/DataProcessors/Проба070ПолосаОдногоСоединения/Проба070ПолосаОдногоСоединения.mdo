@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:DataProcessor xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="041321eb-441d-4b59-baae-16c4326fd20b">
+  <producedTypes>
+    <objectType typeId="3816a125-6943-41b9-a3ac-bcc8d4e67cfe" valueTypeId="14b3e21d-d3a7-4a42-9d92-dd819c0b0819"/>
+    <managerType typeId="ab3211c4-a547-4d64-a9e2-d79f1220d024" valueTypeId="2b333f19-ce9a-491c-b585-0c5951e8ada4"/>
+  </producedTypes>
+  <name>Проба070ПолосаОдногоСоединения</name>
+  <synonym>
+    <key>ru</key>
+    <value>Проба 070. Полоса одного соединения</value>
+  </synonym>
+  <comment>Клиентская форма измеряет полный BSL-обмен в одной сессии 1С и явно отказывается от результата в файловой ИБ</comment>
+  <useStandardCommands>true</useStandardCommands>
+  <defaultForm>DataProcessor.Проба070ПолосаОдногоСоединения.Form.Форма</defaultForm>
+  <forms uuid="6686f6f0-5545-4371-99dd-8fc4cbc1a095">
+    <name>Форма</name>
+    <synonym>
+      <key>ru</key>
+      <value>Проба 070</value>
+    </synonym>
+    <usePurposes>PersonalComputer</usePurposes>
+  </forms>
+</mdclass:DataProcessor>

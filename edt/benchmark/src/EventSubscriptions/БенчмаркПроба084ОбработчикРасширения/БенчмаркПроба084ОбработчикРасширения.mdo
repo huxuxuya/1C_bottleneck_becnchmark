@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:EventSubscription xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="c01cdb8f-b63b-4136-a999-325c21a3a380">
+  <name>БенчмаркПроба084ОбработчикРасширения</name>
+  <synonym>
+    <key>ru</key>
+    <value>Бенчмарк пробы 084. Подписка обработчика</value>
+  </synonym>
+  <comment>Подписывается только на отдельный документ пробы 084</comment>
+  <source>
+    <types>DocumentObject.Проба084ОбработчикРасширения</types>
+  </source>
+  <event>BeforeWrite</event>
+  <handler>CommonModule.БенчмаркПроба084ОбработчикРасширения.ОбработатьПередЗаписью</handler>
+</mdclass:EventSubscription>

@@ -62,7 +62,9 @@ class RunStorageContractTests(unittest.TestCase):
 
     def test_bsl_proxy_diagnostics_are_context_only(self) -> None:
         source = DIAGNOSTICS_PATH.read_text(encoding="utf-8")
-        self.assertIn('Результат.Статус = "BSL-прокси", "Косвенный сигнал"', source)
+        self.assertIn('ИначеЕсли Результат.Статус = "BSL-прокси"', source)
+        self.assertIn('Или Результат.Статус = "Косвенный сигнал" Тогда', source)
+        self.assertIn('СтатусХранилища = "Косвенный сигнал";', source)
 
     def test_yaxunit_storage_contract_test_is_registered(self) -> None:
         config = ET.parse(YAXUNIT_CONFIG_PATH).getroot()

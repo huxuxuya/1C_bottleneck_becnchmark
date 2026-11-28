@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="88000000-0000-4000-8000-000000000801">
+  <name>БенчмаркПроба088ГотовностьИнтерфейса</name>
+  <synonym>
+    <key>ru</key>
+    <value>Бенчмарк Проба 088 Готовность интерфейса</value>
+  </synonym>
+  <comment>Клиентская проба длительности синхронного открытия формы; сигнал отрисовки и первого ввода недоступен</comment>
+  <clientManagedApplication>true</clientManagedApplication>
+</mdclass:CommonModule>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="25b388bd-73d8-4c1c-9dcb-06ccd4bd7fc5">
+  <name>БенчмаркПроба083ОграниченияДоступаКДанным</name>
+  <synonym>
+    <key>ru</key>
+    <value>Бенчмарк пробы 083. Ограничения доступа к данным</value>
+  </synonym>
+  <comment>Явный статус недоступности до поддержки изолированного запуска YAxUnit под ограниченной ролью</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>false</clientOrdinaryApplication>
+  <server>true</server>
+  <serverCall>true</serverCall>
+</mdclass:CommonModule>

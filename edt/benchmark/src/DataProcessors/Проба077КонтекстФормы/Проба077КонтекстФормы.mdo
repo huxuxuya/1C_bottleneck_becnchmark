@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:DataProcessor xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="77000000-0000-4000-8000-000000000701">
+  <producedTypes>
+    <objectType typeId="77000000-0000-4000-8000-000000000711" valueTypeId="77000000-0000-4000-8000-000000000712"/>
+    <managerType typeId="77000000-0000-4000-8000-000000000713" valueTypeId="77000000-0000-4000-8000-000000000714"/>
+  </producedTypes>
+  <name>Проба077КонтекстФормы</name>
+  <synonym>
+    <key>ru</key>
+    <value>Проба 077. Контекст формы</value>
+  </synonym>
+  <comment>Изолированная форма для сравнения контекстного и бесконтекстного серверных вызовов</comment>
+  <useStandardCommands>true</useStandardCommands>
+  <defaultForm>DataProcessor.Проба077КонтекстФормы.Form.Форма</defaultForm>
+  <forms uuid="77000000-0000-4000-8000-000000000720">
+    <name>Форма</name>
+    <synonym>
+      <key>ru</key>
+      <value>Проба 077</value>
+    </synonym>
+    <usePurposes>PersonalComputer</usePurposes>
+  </forms>
+</mdclass:DataProcessor>

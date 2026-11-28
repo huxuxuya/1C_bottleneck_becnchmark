@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:DataProcessor xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="88000000-0000-4000-8000-000000000701">
+  <producedTypes>
+    <objectType typeId="88000000-0000-4000-8000-000000000711" valueTypeId="88000000-0000-4000-8000-000000000712"/>
+    <managerType typeId="88000000-0000-4000-8000-000000000713" valueTypeId="88000000-0000-4000-8000-000000000714"/>
+  </producedTypes>
+  <name>Проба088ГотовностьИнтерфейса</name>
+  <synonym>
+    <key>ru</key>
+    <value>Проба 088. Готовность интерфейса</value>
+  </synonym>
+  <comment>Форма с контролируемым объёмом строк для наблюдения за временем синхронного открытия</comment>
+  <useStandardCommands>true</useStandardCommands>
+  <defaultForm>DataProcessor.Проба088ГотовностьИнтерфейса.Form.Форма</defaultForm>
+  <forms uuid="88000000-0000-4000-8000-000000000720">
+    <name>Форма</name>
+    <synonym>
+      <key>ru</key>
+      <value>Проба 088</value>
+    </synonym>
+    <usePurposes>PersonalComputer</usePurposes>
+  </forms>
+</mdclass:DataProcessor>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="9cdc99e0-d106-48ed-a3ba-c7608280d9b5">
+  <name>Тест_Проба084_СтоимостьОбработчикаРасширения</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест Проба 084. Стоимость обработчика расширения</value>
+  </synonym>
+  <comment>YAxUnit-проверка изолированного сценария пробы 084</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>false</clientOrdinaryApplication>
+  <server>true</server>
+</mdclass:CommonModule>

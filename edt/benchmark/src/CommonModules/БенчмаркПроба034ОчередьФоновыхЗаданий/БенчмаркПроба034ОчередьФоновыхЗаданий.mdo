@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="5f92e074-3e87-4974-a449-cfbf4fd8d034">
+  <name>БенчмаркПроба034ОчередьФоновыхЗаданий</name>
+  <synonym>
+    <key>ru</key>
+    <value>Очередь фоновых заданий, проба 034</value>
+  </synonym>
+  <comment>Прямые метки постановки и выполнения фоновых заданий с передачей результата через временное хранилище</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>false</clientOrdinaryApplication>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+</mdclass:CommonModule>

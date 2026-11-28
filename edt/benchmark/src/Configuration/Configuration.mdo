@@ -19,7 +19,7 @@
   <defaultRunMode>ManagedApplication</defaultRunMode>
   <usePurposes>PersonalComputer</usePurposes>
   <scriptVariant>Russian</scriptVariant>
-  <version>0.0.6</version>
+  <version>0.0.7</version>
   <defaultLanguage>Language.Русский</defaultLanguage>
   <dataLockControlMode>Managed</dataLockControlMode>
   <objectAutonumerationMode>NotAutoFree</objectAutonumerationMode>
@@ -56,7 +56,13 @@
   <catalogs>Catalog.Склады</catalogs>
   <documents>Document.ДвижениеТоваров</documents>
   <documents>Document.ПрогонИспытаний</documents>
+  <documents>Document.Проба084ОбработчикРасширения</documents>
   <dataProcessors>DataProcessor.ЗапускБенчмарка</dataProcessors>
+  <dataProcessors>DataProcessor.Проба077КонтекстФормы</dataProcessors>
+  <dataProcessors>DataProcessor.Проба088ГотовностьИнтерфейса</dataProcessors>
+  <dataProcessors>DataProcessor.Проба086РаспаковкаОтвета</dataProcessors>
+  <dataProcessors>DataProcessor.Проба070ПолосаОдногоСоединения</dataProcessors>
+  <dataProcessors>DataProcessor.Проба074ЧувствительностьРазмеруСообщения</dataProcessors>
   <informationRegisters>InformationRegister.РезультатыПрогонов</informationRegisters>
   <informationRegisters>InformationRegister.ПопыткиПроб</informationRegisters>
   <informationRegisters>InformationRegister.РядыИзмерений</informationRegisters>
@@ -82,6 +88,17 @@
   <commonModules>CommonModule.БенчмаркПроба026СкоростьBSL</commonModules>
   <commonModules>CommonModule.БенчмаркПроба027БазоваяЦенаСерверногоВызова</commonModules>
   <commonModules>CommonModule.БенчмаркПроба078СерияСерверныхВызовов</commonModules>
+  <commonModules>CommonModule.БенчмаркПроба034ОчередьФоновыхЗаданий</commonModules>
+  <commonModules>CommonModule.БенчмаркПроба062УправляемаяБлокировкаПоКлючу</commonModules>
+  <commonModules>CommonModule.БенчмаркПроба063ШиринаУправляемойБлокировки</commonModules>
+  <commonModules>CommonModule.БенчмаркПроба084СтоимостьОбработчикаРасширения</commonModules>
+  <commonModules>CommonModule.БенчмаркПроба084ОбработчикРасширения</commonModules>
+  <commonModules>CommonModule.БенчмаркПроба087ЗаполнениеМоделиФормы</commonModules>
+  <commonModules>CommonModule.БенчмаркПроба083ОграниченияДоступаКДанным</commonModules>
+  <commonModules>CommonModule.БенчмаркПроба081КонкуренцияЗаИтоги</commonModules>
+  <commonModules>CommonModule.БенчмаркПроба088ГотовностьИнтерфейса</commonModules>
+  <commonModules>CommonModule.БенчмаркПроба070ПолосаОдногоСоединения</commonModules>
   <commonModules>CommonModule.БенчмаркДиагностикиBSL</commonModules>
+  <eventSubscriptions>EventSubscription.БенчмаркПроба084ОбработчикРасширения</eventSubscriptions>
   <commonTemplates>CommonTemplate.CpuFrequencyProbe</commonTemplates>
 </mdclass:Configuration>

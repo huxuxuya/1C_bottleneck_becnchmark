@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form:Form xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:form="http://g5.1c.ru/v8/dt/form">
+  <attributes>
+    <name>МодельТаблицы</name>
+    <title><key>ru</key><value>Табличная модель пробы 077</value></title>
+    <id>1</id>
+    <valueType><types>ValueTable</types></valueType>
+    <view><common>true</common></view>
+    <edit><common>true</common></edit>
+    <columns>
+      <name>НомерСтроки</name>
+      <title><key>ru</key><value>Номер строки</value></title>
+      <id>1</id>
+      <valueType><types>Number</types><numberQualifiers><precision>10</precision><scale>0</scale></numberQualifiers></valueType>
+      <view><common>true</common></view>
+      <edit><common>true</common></edit>
+    </columns>
+    <columns>
+      <name>Значение</name>
+      <title><key>ru</key><value>Значение</value></title>
+      <id>2</id>
+      <valueType><types>Number</types><numberQualifiers><precision>15</precision><scale>0</scale></numberQualifiers></valueType>
+      <view><common>true</common></view>
+      <edit><common>true</common></edit>
+    </columns>
+    <columns>
+      <name>Метка</name>
+      <title><key>ru</key><value>Метка</value></title>
+      <id>3</id>
+      <valueType><types>String</types><stringQualifiers><length>40</length></stringQualifiers></valueType>
+      <view><common>true</common></view>
+      <edit><common>true</common></edit>
+    </columns>
+  </attributes>
+</form:Form>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="0B524382-D7CB-4CCC-9685-ADF42A5C9263">
+  <name>БенчмаркПроба081КонкуренцияЗаИтоги</name>
+  <synonym>
+    <key>ru</key>
+    <value>Бенчмарк Проба 081 Конкуренция за итоги</value>
+  </synonym>
+  <comment>Параллельные фоновые проведения документов с одинаковыми и разными измерениями регистра</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>false</clientOrdinaryApplication>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+</mdclass:CommonModule>

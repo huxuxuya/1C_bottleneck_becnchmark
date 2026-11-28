@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="5d06c9bf-8b2d-430e-aa93-971350f010f1">
+  <name>БенчмаркПроба084СтоимостьОбработчикаРасширения</name>
+  <synonym>
+    <key>ru</key>
+    <value>Бенчмарк пробы 084. Стоимость обработчика расширения</value>
+  </synonym>
+  <comment>Изолированное сравнение полезной работы в модуле документа и в подписке расширения</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>false</clientOrdinaryApplication>
+  <server>true</server>
+  <serverCall>true</serverCall>
+</mdclass:CommonModule>

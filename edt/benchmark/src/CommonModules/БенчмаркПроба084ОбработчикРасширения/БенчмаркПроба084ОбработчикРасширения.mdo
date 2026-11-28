@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="d64ef784-a131-4671-a438-65550581d326">
+  <name>БенчмаркПроба084ОбработчикРасширения</name>
+  <synonym>
+    <key>ru</key>
+    <value>Бенчмарк пробы 084. Обработчик подписки</value>
+  </synonym>
+  <comment>Серверный обработчик подписки для отдельного типа документа пробы 084</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>false</clientOrdinaryApplication>
+  <server>true</server>
+</mdclass:CommonModule>
