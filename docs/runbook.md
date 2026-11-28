@@ -403,7 +403,7 @@ rg 'CPU_NATIVE_VALUES' build/reports/platform.log
 - Исправлено повторное выполнение одного объекта `Запрос` в профиле 051. Профили 057 и 068 теперь возвращают среднее время записи в соответствии с единицей `мс/записи`. Исправлен конфликт имени локальной переменной формы 074 со свойством контекста.
 - Python-проверки прошли `12/12`. Полный `1cv8` и тонкий `1cv8c` 8.5.1.1529 прошли по `129/129`, `0` failures, `0` errors; отчёты: `build/reports-local-run-0.0.9-r2/` и `build/reports-local-run-0.0.9-thin/`.
 - EDT экспортирован в `build/xml`; релизный `.cf` собран и применён через `ibcmd` 8.5.1.1529 в отдельной ИБ `build/ib-release-0.0.9-alpha`.
-- Основной файл: `releases/1C-Bottleneck-Benchmark-0.0.9-alpha.cf`; SHA-256 и манифест `releases/0.0.9-alpha.json` добавлены рядом. Native API ZIP 0.6.0 использован без пересборки.
+- Основной файл: `releases/1C-Bottleneck-Benchmark-0.0.9-alpha.cf`; SHA-256: `1bf223aa8cd94ef7c3be31ab26e2e8c4ba0641b95753fc206e73ff7eae46d412`. Манифест `releases/0.0.9-alpha.json` ссылается на исходный коммит `66115532ae130d6df0d156d22ea1b988047a8a37`. Native API ZIP 0.6.0 использован без пересборки.
 
 ## Как пополнять runbook
 
