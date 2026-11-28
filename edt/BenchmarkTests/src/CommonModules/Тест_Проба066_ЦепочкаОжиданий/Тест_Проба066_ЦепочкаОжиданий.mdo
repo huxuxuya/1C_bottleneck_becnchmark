@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="2a7d12af-558b-4ed6-81ed-a0d229716c95">
+  <name>Тест_Проба066_ЦепочкаОжиданий</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест Пробы 066 Цепочка ожиданий</value>
+  </synonym>
+  <comment>YAxUnit-проверка недоступности TX_WAIT_CHAIN в BSL</comment>
+  <server>true</server>
+</mdclass:CommonModule>

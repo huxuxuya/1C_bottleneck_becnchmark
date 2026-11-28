@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="c5f95d73-b965-45c2-b8ac-92f6e8bb83f9">
+  <name>Тест_Проба053_ИндексныйДоступИОбход</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест Пробы 053 Индексный доступ и обход</value>
+  </synonym>
+  <comment>YAxUnit-проверка: DB_INDEX_COVER_PROXY</comment>
+  <server>true</server>
+</mdclass:CommonModule>

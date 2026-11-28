@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="8ba5a6f4-4b04-432c-b035-d5abf4a59ae3">
+  <name>Тест_Проба057_СтоимостьИндексируемойЗаписи</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест Проба 057. Стоимость индексируемой записи</value>
+  </synonym>
+  <comment>YAxUnit-проверка контракта профиля стоимости индексируемой записи</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>false</clientOrdinaryApplication>
+  <server>true</server>
+</mdclass:CommonModule>

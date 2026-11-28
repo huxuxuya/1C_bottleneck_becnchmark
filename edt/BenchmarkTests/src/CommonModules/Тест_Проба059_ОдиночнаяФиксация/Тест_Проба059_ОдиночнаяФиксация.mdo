@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="8b8cefd8-7947-46f1-81a4-0c7ca628c301">
+  <name>Тест_Проба059_ОдиночнаяФиксация</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест Пробы 059 Одиночная фиксация</value>
+  </synonym>
+  <comment>YAxUnit-проверка: TX_SINGLE_COMMIT</comment>
+  <server>true</server>
+</mdclass:CommonModule>

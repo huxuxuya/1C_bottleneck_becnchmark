@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="5c295785-fba9-4b08-afe0-d6efb7847078">
+  <name>Тест_Проба051_ПовторноеИспользованиеЗапроса</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест Проба 051. Повторное использование запроса</value>
+  </synonym>
+  <comment>YAxUnit-проверка контракта BSL-прокси повторных запросов</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>false</clientOrdinaryApplication>
+  <server>true</server>
+</mdclass:CommonModule>

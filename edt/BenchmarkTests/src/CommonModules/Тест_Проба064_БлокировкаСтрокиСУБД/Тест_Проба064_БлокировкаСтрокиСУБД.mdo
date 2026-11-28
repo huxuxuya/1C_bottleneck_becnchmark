@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="cc762248-ef9d-46d2-93df-57d0c7ca9333">
+  <name>Тест_Проба064_БлокировкаСтрокиСУБД</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест Проба 064. Блокировка строки СУБД</value>
+  </synonym>
+  <comment>YAxUnit-проверка явного статуса недоступности сведений о блокировках строк СУБД</comment>
+  <server>true</server>
+</mdclass:CommonModule>

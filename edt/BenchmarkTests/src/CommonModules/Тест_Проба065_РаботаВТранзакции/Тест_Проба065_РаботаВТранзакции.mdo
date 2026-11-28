@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="7687b9ec-1d8d-4bce-8858-a64a06c35d49">
+  <name>Тест_Проба065_РаботаВТранзакции</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест Проба 065. Работа в транзакции</value>
+  </synonym>
+  <comment>YAxUnit-проверка метрики и границы измерения TX_LOCK_HOLD_PROXY</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>false</clientOrdinaryApplication>
+  <server>true</server>
+</mdclass:CommonModule>

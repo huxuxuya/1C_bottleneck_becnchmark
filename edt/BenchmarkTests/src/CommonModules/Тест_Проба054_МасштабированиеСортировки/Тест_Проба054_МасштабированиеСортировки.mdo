@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="703c2aa8-89db-45f2-bff6-30872000d3b9">
+  <name>Тест_Проба054_МасштабированиеСортировки</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест Проба 054. Масштабирование сортировки</value>
+  </synonym>
+  <comment>YAxUnit-проверка контракта BSL-прокси сортировки строк табличной части</comment>
+  <server>true</server>
+</mdclass:CommonModule>
