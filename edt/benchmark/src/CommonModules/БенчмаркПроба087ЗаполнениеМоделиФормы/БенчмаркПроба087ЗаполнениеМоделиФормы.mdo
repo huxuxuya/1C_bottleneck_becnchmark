@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="40b4d5f9-881b-4ea6-96b6-e5cb5b9883bc">
+  <name>БенчмаркПроба087ЗаполнениеМоделиФормы</name>
+  <synonym>
+    <key>ru</key>
+    <value>Бенчмарк Проба 087 Заполнение модели формы</value>
+  </synonym>
+  <comment>Клиентское измерение присвоения готовой коллекции реквизиту формы</comment>
+  <clientManagedApplication>true</clientManagedApplication>
+</mdclass:CommonModule>

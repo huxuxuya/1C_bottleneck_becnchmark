@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="ebcac966-398b-49c7-ab2c-a5dc5ffabf37">
+  <name>Тест_Проба083_ОграниченияДоступаКДанным</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест Проба 083. Ограничения доступа к данным</value>
+  </synonym>
+  <comment>YAxUnit-проверка явного статуса недоступности пробы 083</comment>
+  <server>true</server>
+</mdclass:CommonModule>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="77000000-0000-4000-8000-000000000801">
+  <name>Тест_Проба077_КонтекстФормы</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест Проба077 КонтекстФормы</value>
+  </synonym>
+  <comment>Клиентская YAxUnit-проверка формы, масштабов, контрольных сумм и отсутствия записи данных пробы 077</comment>
+  <clientManagedApplication>true</clientManagedApplication>
+</mdclass:CommonModule>

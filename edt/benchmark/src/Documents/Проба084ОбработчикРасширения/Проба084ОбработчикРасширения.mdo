@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:Document xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:core="http://g5.1c.ru/v8/dt/mcore"
+    xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="c264efbb-e82d-416a-9dd0-dab0a6a77463">
+  <producedTypes>
+    <objectType typeId="5ba10e9d-f524-4e1f-94ed-5a6c5db90d88" valueTypeId="8c5426ec-3282-4433-9dcb-a7ae5eaf21a5"/>
+    <refType typeId="88fcfb6d-e461-44bc-a56e-a9099072a929" valueTypeId="dbb1849c-fe9f-4b7d-b851-6fbad31e6f6c"/>
+    <selectionType typeId="6628fc18-f00b-4e52-bef4-ad293276590f" valueTypeId="c613ea70-ae81-42c8-a498-6a547db8ab2a"/>
+    <listType typeId="e3bb52b2-705b-4984-a9c7-4f3cda97676c" valueTypeId="54d809a3-d2ac-4861-be6c-3a2670fad83a"/>
+    <managerType typeId="3e7dd251-deb5-45f5-8103-049e9ac2f796" valueTypeId="e39765d2-3885-4952-938f-df04b94e55d7"/>
+  </producedTypes>
+  <name>Проба084ОбработчикРасширения</name>
+  <synonym>
+    <key>ru</key>
+    <value>Проба 084. Обработчик расширения</value>
+  </synonym>
+  <objectPresentation>
+    <key>ru</key>
+    <value>Проба обработчика расширения</value>
+  </objectPresentation>
+  <listPresentation>
+    <key>ru</key>
+    <value>Пробы обработчика расширения</value>
+  </listPresentation>
+  <useStandardCommands>true</useStandardCommands>
+  <inputByString>Document.Проба084ОбработчикРасширения.StandardAttribute.Number</inputByString>
+  <fullTextSearchOnInputByString>DontUse</fullTextSearchOnInputByString>
+  <createOnInput>DontUse</createOnInput>
+  <dataLockControlMode>Managed</dataLockControlMode>
+  <fullTextSearch>DontUse</fullTextSearch>
+  <numberType>String</numberType>
+  <numberLength>36</numberLength>
+  <numberAllowedLength>Variable</numberAllowedLength>
+  <checkUnique>true</checkUnique>
+  <autonumbering>true</autonumbering>
+  <attributes uuid="aaff6918-d1ce-4326-8f67-9b5e3112d5b7">
+    <name>ИспользоватьОбработчик084</name>
+    <synonym><key>ru</key><value>Запустить работу в подписке</value></synonym>
+    <type><types>Boolean</types></type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fillValue xsi:type="core:BooleanValue"><value>false</value></fillValue>
+  </attributes>
+  <attributes uuid="084abfe3-8f31-47a4-9d7e-746c78d3838d">
+    <name>ЧислоИтераций084</name>
+    <synonym><key>ru</key><value>Число итераций полезной работы</value></synonym>
+    <type><types>Number</types><numberQualifiers><precision>15</precision><scale>0</scale></numberQualifiers></type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fillValue xsi:type="core:UndefinedValue"/>
+  </attributes>
+  <attributes uuid="5a12ee39-d329-4bfb-b457-daa3b5b4ec70">
+    <name>РезультатПолезнойРаботы084</name>
+    <synonym><key>ru</key><value>Результат полезной работы</value></synonym>
+    <type><types>Number</types><numberQualifiers><precision>15</precision><scale>0</scale></numberQualifiers></type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fillValue xsi:type="core:UndefinedValue"/>
+  </attributes>
+  <attributes uuid="618db4b2-730d-4f5a-babd-5e903d0596d9">
+    <name>ЧислоВызововОбработчика084</name>
+    <synonym><key>ru</key><value>Число запусков работы обработчиком</value></synonym>
+    <type><types>Number</types><numberQualifiers><precision>5</precision><scale>0</scale></numberQualifiers></type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fillValue xsi:type="core:UndefinedValue"/>
+  </attributes>
+  <attributes uuid="97159821-ab3e-46f6-b18d-69aeac5b7712">
+    <name>ДлительностьСинхроннойЧасти084Мс</name>
+    <synonym><key>ru</key><value>Длительность синхронной части, мс</value></synonym>
+    <type><types>Number</types><numberQualifiers><precision>15</precision><scale>0</scale></numberQualifiers></type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fillValue xsi:type="core:UndefinedValue"/>
+  </attributes>
+</mdclass:Document>

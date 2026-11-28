@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="039d9db3-64e3-49bb-a70d-22a4d93d0340">
+  <name>Тест_Проба034_ОчередьФоновыхЗаданий</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест Проба 034 Очередь фоновых заданий</value>
+  </synonym>
+  <comment>YAxUnit-тесты контракта метрик, клиент-серверной очереди, таймаутов и очистки Пробы 034</comment>
+  <server>true</server>
+</mdclass:CommonModule>

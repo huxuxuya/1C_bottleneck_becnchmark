@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form:Form xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:form="http://g5.1c.ru/v8/dt/form">
+  <attributes>
+    <name>КоличествоСтрок</name>
+    <title><key>ru</key><value>Количество строк</value></title>
+    <id>1</id>
+    <valueType><types>Number</types><numberQualifiers><precision>10</precision><scale>0</scale></numberQualifiers></valueType>
+    <view><common>true</common></view>
+    <edit><common>true</common></edit>
+  </attributes>
+  <attributes>
+    <name>ДанныеТаблицы</name>
+    <title><key>ru</key><value>Данные интерфейса</value></title>
+    <id>2</id>
+    <valueType><types>ValueTable</types></valueType>
+    <view><common>true</common></view>
+    <edit><common>true</common></edit>
+    <columns>
+      <name>НомерСтроки</name>
+      <title><key>ru</key><value>Номер строки</value></title>
+      <id>1</id>
+      <valueType><types>Number</types><numberQualifiers><precision>10</precision><scale>0</scale></numberQualifiers></valueType>
+      <view><common>true</common></view>
+      <edit><common>true</common></edit>
+    </columns>
+    <columns>
+      <name>Значение</name>
+      <title><key>ru</key><value>Значение</value></title>
+      <id>2</id>
+      <valueType><types>Number</types><numberQualifiers><precision>10</precision><scale>0</scale></numberQualifiers></valueType>
+      <view><common>true</common></view>
+      <edit><common>true</common></edit>
+    </columns>
+    <columns>
+      <name>Метка</name>
+      <title><key>ru</key><value>Метка</value></title>
+      <id>3</id>
+      <valueType><types>String</types><stringQualifiers><length>64</length></stringQualifiers></valueType>
+      <view><common>true</common></view>
+      <edit><common>true</common></edit>
+    </columns>
+  </attributes>
+  <attributes>
+    <name>КонтрольнаяСумма</name>
+    <title><key>ru</key><value>Контрольная сумма</value></title>
+    <id>3</id>
+    <valueType><types>Number</types><numberQualifiers><precision>15</precision><scale>0</scale></numberQualifiers></valueType>
+    <view><common>true</common></view>
+    <edit><common>true</common></edit>
+  </attributes>
+  <attributes>
+    <name>ЧислоСтрокДанных</name>
+    <title><key>ru</key><value>Загружено строк</value></title>
+    <id>4</id>
+    <valueType><types>Number</types><numberQualifiers><precision>10</precision><scale>0</scale></numberQualifiers></valueType>
+    <view><common>true</common></view>
+    <edit><common>true</common></edit>
+  </attributes>
+  <attributes>
+    <name>СозданиеНаСервереОбработано</name>
+    <title><key>ru</key><value>Серверная инициализация завершена</value></title>
+    <id>5</id>
+    <valueType><types>Boolean</types></valueType>
+    <view><common>true</common></view>
+    <edit><common>true</common></edit>
+  </attributes>
+  <attributes>
+    <name>ПриОткрытииОбработано</name>
+    <title><key>ru</key><value>ПриОткрытии обработано</value></title>
+    <id>6</id>
+    <valueType><types>Boolean</types></valueType>
+    <view><common>true</common></view>
+    <edit><common>true</common></edit>
+  </attributes>
+
+  <items xsi:type="form:Table">
+    <name>ТаблицаДанных</name>
+    <id>1</id>
+    <visible>true</visible>
+    <enabled>true</enabled>
+    <readOnly>true</readOnly>
+    <userVisible><common>true</common></userVisible>
+    <dataPath xsi:type="form:DataPath"><segments>ДанныеТаблицы</segments></dataPath>
+    <titleLocation>Top</titleLocation>
+    <representation>Table</representation>
+    <changeRowSet>false</changeRowSet>
+    <changeRowOrder>false</changeRowOrder>
+    <autoMaxWidth>true</autoMaxWidth>
+    <autoMaxHeight>true</autoMaxHeight>
+    <autoMaxRowsCount>true</autoMaxRowsCount>
+    <selectionMode>MultiRow</selectionMode>
+    <header>true</header>
+    <headerHeight>1</headerHeight>
+    <horizontalScrollBar>AutoUse</horizontalScrollBar>
+    <verticalScrollBar>AutoUse</verticalScrollBar>
+    <horizontalLines>true</horizontalLines>
+    <verticalLines>true</verticalLines>
+    <useAlternationRowColor>true</useAlternationRowColor>
+    <items xsi:type="form:FormField">
+      <name>ТаблицаНомерСтроки</name>
+      <id>2</id>
+      <visible>true</visible>
+      <enabled>true</enabled>
+      <userVisible><common>true</common></userVisible>
+      <dataPath xsi:type="form:DataPath"><segments>ДанныеТаблицы.НомерСтроки</segments></dataPath>
+      <type>InputField</type>
+      <editMode>Enter</editMode>
+      <showInHeader>true</showInHeader>
+      <headerHorizontalAlign>Left</headerHorizontalAlign>
+      <showInFooter>false</showInFooter>
+      <extInfo xsi:type="form:InputFieldExtInfo">
+        <autoMaxWidth>true</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><wrap>true</wrap>
+        <chooseType>true</chooseType><typeDomainEnabled>true</typeDomainEnabled><textEdit>true</textEdit>
+      </extInfo>
+    </items>
+    <items xsi:type="form:FormField">
+      <name>ТаблицаЗначение</name>
+      <id>3</id>
+      <visible>true</visible>
+      <enabled>true</enabled>
+      <userVisible><common>true</common></userVisible>
+      <dataPath xsi:type="form:DataPath"><segments>ДанныеТаблицы.Значение</segments></dataPath>
+      <type>InputField</type>
+      <editMode>Enter</editMode>
+      <showInHeader>true</showInHeader>
+      <headerHorizontalAlign>Left</headerHorizontalAlign>
+      <showInFooter>false</showInFooter>
+      <extInfo xsi:type="form:InputFieldExtInfo">
+        <autoMaxWidth>true</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><wrap>true</wrap>
+        <chooseType>true</chooseType><typeDomainEnabled>true</typeDomainEnabled><textEdit>true</textEdit>
+      </extInfo>
+    </items>
+    <items xsi:type="form:FormField">
+      <name>ТаблицаМетка</name>
+      <id>4</id>
+      <visible>true</visible>
+      <enabled>true</enabled>
+      <userVisible><common>true</common></userVisible>
+      <dataPath xsi:type="form:DataPath"><segments>ДанныеТаблицы.Метка</segments></dataPath>
+      <type>InputField</type>
+      <editMode>Enter</editMode>
+      <showInHeader>true</showInHeader>
+      <headerHorizontalAlign>Left</headerHorizontalAlign>
+      <showInFooter>false</showInFooter>
+      <extInfo xsi:type="form:InputFieldExtInfo">
+        <autoMaxWidth>true</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><wrap>true</wrap>
+        <chooseType>true</chooseType><typeDomainEnabled>true</typeDomainEnabled><textEdit>true</textEdit>
+      </extInfo>
+    </items>
+  </items>
+</form:Form>

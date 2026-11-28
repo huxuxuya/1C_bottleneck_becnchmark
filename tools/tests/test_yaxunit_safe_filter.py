@@ -1,0 +1,52 @@
+"""Keep the default batch YAxUnit profile free of Native API install dialogs."""
+
+import json
+from pathlib import Path
+import re
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[2]
+TEST_MODULES = ROOT / "edt/BenchmarkTests/src/CommonModules"
+YAXUNIT_CONFIG = ROOT / "tools/yaxunit.json"
+BUILD_SCRIPT = ROOT / "tools/scripts/build-and-test.sh"
+
+
+class YAxUnitSafeFilterTests(unittest.TestCase):
+    def test_default_filter_excludes_native_install_scenarios(self) -> None:
+        config = json.loads(YAXUNIT_CONFIG.read_text(encoding="utf-8"))
+        selected = set(config["filter"]["modules"])
+
+        excluded = {path.name for path in TEST_MODULES.glob("Тест_CPU_*")}
+        excluded.add("Тест_ФормаЗапускБенчмарка_ОткрытиеИЗапуск")
+        self.assertTrue(excluded)
+        self.assertTrue(selected.isdisjoint(excluded))
+
+        registered = set()
+        install_callers = set()
+        for module_file in TEST_MODULES.glob("*/Module.bsl"):
+            source = module_file.read_text(encoding="utf-8")
+            if re.search(r"Добавить(?:Серверный|Клиентский)Тест\(", source):
+                registered.add(module_file.parent.name)
+            if "УстановитьВнешнююКомпоненту(" in source:
+                install_callers.add(module_file.parent.name)
+        self.assertEqual(install_callers, excluded)
+        self.assertEqual(selected, registered - excluded)
+
+    def test_default_test_minimum_matches_registered_safe_tests(self) -> None:
+        config = json.loads(YAXUNIT_CONFIG.read_text(encoding="utf-8"))
+        selected = config["filter"]["modules"]
+        expected = sum(
+            len(re.findall(
+                r"Добавить(?:Серверный|Клиентский)Тест\(",
+                (TEST_MODULES / module / "Module.bsl").read_text(encoding="utf-8"),
+            ))
+            for module in selected
+        )
+
+        script = BUILD_SCRIPT.read_text(encoding="utf-8")
+        self.assertIn(f'"${{MIN_YAXUNIT_TESTS:-{expected}}}"', script)
+
+
+if __name__ == "__main__":
+    unittest.main()

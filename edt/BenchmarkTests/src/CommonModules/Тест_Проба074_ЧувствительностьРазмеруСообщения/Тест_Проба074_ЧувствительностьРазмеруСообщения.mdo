@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="74000000-0000-4000-8000-000000000901">
+  <name>Тест_Проба074_ЧувствительностьРазмеруСообщения</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест Проба 074. Чувствительность размеру сообщения</value>
+  </synonym>
+  <comment>Клиентский YAxUnit-тест размеров ASCII-эхо, контрольных сумм и ограничений сетевого измерения пробы 074</comment>
+  <clientManagedApplication>true</clientManagedApplication>
+</mdclass:CommonModule>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="9dcc4259-afda-44b2-ad7e-21cfe3f6cee9">
+  <name>БенчмаркПроба063ШиринаУправляемойБлокировки</name>
+  <synonym>
+    <key>ru</key>
+    <value>БенчмаркПроба063ШиринаУправляемойБлокировки</value>
+  </synonym>
+  <comment>Два конкурентных фоновых задания измеряют ширину управляемой блокировки</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>false</clientOrdinaryApplication>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+</mdclass:CommonModule>

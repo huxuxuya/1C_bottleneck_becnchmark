@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="2a25bf48-8292-4878-9709-6cee6df33bd5">
+  <name>БенчмаркПроба070ПолосаОдногоСоединения</name>
+  <synonym>
+    <key>ru</key>
+    <value>Бенчмарк пробы 070. Полоса одного соединения</value>
+  </synonym>
+  <comment>Детерминированный ASCII payload и контракты размера/контрольной суммы пробы 070</comment>
+  <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>false</clientOrdinaryApplication>
+  <server>true</server>
+  <serverCall>true</serverCall>
+</mdclass:CommonModule>

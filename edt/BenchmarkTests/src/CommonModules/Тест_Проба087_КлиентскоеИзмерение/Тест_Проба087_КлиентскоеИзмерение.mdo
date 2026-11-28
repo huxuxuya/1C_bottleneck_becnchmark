@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="5854e26b-2b8c-4a3c-8988-3db52db657e1">
+  <name>Тест_Проба087_КлиентскоеИзмерение</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест Проба087 КлиентскоеИзмерение</value>
+  </synonym>
+  <comment>Клиентская YAxUnit-проверка заполнения модели формы в пробе 087</comment>
+  <clientManagedApplication>true</clientManagedApplication>
+</mdclass:CommonModule>
