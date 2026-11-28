@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="c3152fef-0042-4c8d-81ed-fe12ae030b81">
+  <name>Тест_Проба048_ПромахБуферногоКэша</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест Пробы 048 Промах буферного кэша</value>
+  </synonym>
+  <comment>YAxUnit-проверка: DB_CACHE_MISS_PROXY</comment>
+  <server>true</server>
+</mdclass:CommonModule>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="36061c03-6e89-4c56-a80e-0fce85f388cc">
+  <name>Тест_Проба049_СканированиеНабора</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест Пробы 049 Сканирование набора</value>
+  </synonym>
+  <comment>YAxUnit-проверка: DB_PAGE_SCAN_RATE</comment>
+  <server>true</server>
+</mdclass:CommonModule>

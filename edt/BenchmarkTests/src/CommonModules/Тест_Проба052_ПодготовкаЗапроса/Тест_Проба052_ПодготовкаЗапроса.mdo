@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="7f2127ae-f008-4ee4-92ce-30b103174d28">
+  <name>Тест_Проба052_ПодготовкаЗапроса</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест Проба 052. Подготовка запроса</value>
+  </synonym>
+  <comment>YAxUnit-проверка контракта BSL-прокси стоимости создания и повторного исполнения запроса</comment>
+  <server>true</server>
+</mdclass:CommonModule>

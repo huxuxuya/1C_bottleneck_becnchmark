@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="2f671d42-4d89-46c7-906f-1f38cd8a6c21">
+  <name>Тест_Проба056_ОжиданиеMemoryGrant</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест Проба 056. Ожидание memory grant</value>
+  </synonym>
+  <comment>YAxUnit-проверка явного статуса недоступности диагностики ожидания memory grant</comment>
+  <server>true</server>
+</mdclass:CommonModule>

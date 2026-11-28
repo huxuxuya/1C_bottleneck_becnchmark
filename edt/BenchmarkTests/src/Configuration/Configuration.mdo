@@ -74,11 +74,29 @@
   <commonModules>CommonModule.Тест_Проба026_СкоростьBSL</commonModules>
   <commonModules>CommonModule.Тест_Проба027_БазоваяЦенаСерверногоВызова</commonModules>
   <commonModules>CommonModule.Тест_Проба042ФайловыйВводВывод</commonModules>
+  <commonModules>CommonModule.Тест_Проба047_ТёплыйИндексныйПоиск</commonModules>
+  <commonModules>CommonModule.Тест_Проба048_ПромахБуферногоКэша</commonModules>
+  <commonModules>CommonModule.Тест_Проба049_СканированиеНабора</commonModules>
+  <commonModules>CommonModule.Тест_Проба050_СелективностьЗапроса</commonModules>
+  <commonModules>CommonModule.Тест_Проба051_ПовторноеИспользованиеЗапроса</commonModules>
+  <commonModules>CommonModule.Тест_Проба052_ПодготовкаЗапроса</commonModules>
+  <commonModules>CommonModule.Тест_Проба053_ИндексныйДоступИОбход</commonModules>
+  <commonModules>CommonModule.Тест_Проба054_МасштабированиеСортировки</commonModules>
+  <commonModules>CommonModule.Тест_Проба055_МасштабированиеГруппировки</commonModules>
+  <commonModules>CommonModule.Тест_Проба056_ОжиданиеMemoryGrant</commonModules>
+  <commonModules>CommonModule.Тест_Проба057_СтоимостьИндексируемойЗаписи</commonModules>
+  <commonModules>CommonModule.Тест_Проба059_ОдиночнаяФиксация</commonModules>
+  <commonModules>CommonModule.Тест_Проба060_ПакетнаяФиксация</commonModules>
+  <commonModules>CommonModule.Тест_Проба061_ПодтверждениеРеплики</commonModules>
+  <commonModules>CommonModule.Тест_Проба068_ЗаписьОдногоКлюча</commonModules>
   <commonModules>CommonModule.Тест_ДиагностикиBSL_ИсполнениеПоКодам</commonModules>
   <commonModules>CommonModule.Тест_ХранилищеПрогонов_Контракт</commonModules>
   <commonModules>CommonModule.Тест_Проба034_ОчередьФоновыхЗаданий</commonModules>
   <commonModules>CommonModule.Тест_Проба062_УправляемаяБлокировкаПоКлючу</commonModules>
   <commonModules>CommonModule.Тест_Проба063_ШиринаУправляемойБлокировки</commonModules>
+  <commonModules>CommonModule.Тест_Проба064_БлокировкаСтрокиСУБД</commonModules>
+  <commonModules>CommonModule.Тест_Проба065_РаботаВТранзакции</commonModules>
+  <commonModules>CommonModule.Тест_Проба066_ЦепочкаОжиданий</commonModules>
   <commonModules>CommonModule.Тест_Проба077_КонтекстФормы</commonModules>
   <commonModules>CommonModule.Тест_Проба084_СтоимостьОбработчикаРасширения</commonModules>
   <commonModules>CommonModule.Тест_Проба087_КлиентскоеИзмерение</commonModules>

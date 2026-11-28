@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="5f2c7136-0a73-44b4-b077-492f5d436bd5">
+  <name>Тест_Проба055_МасштабированиеГруппировки</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест Проба 055. Масштабирование группировки</value>
+  </synonym>
+  <comment>YAxUnit-проверка BSL-прокси группировки и ограничений hash spill</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>false</clientOrdinaryApplication>
+  <server>true</server>
+</mdclass:CommonModule>
