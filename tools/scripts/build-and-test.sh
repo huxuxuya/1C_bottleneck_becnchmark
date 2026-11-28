@@ -202,6 +202,7 @@ if [[ -f "${REPORTS_DIR}/exitcode.txt" ]]; then
 
 python3 - "${REPORTS_DIR}/junit.xml" "${REPORTS_DIR}/yaxunit.log" "${MIN_YAXUNIT_TESTS:-129}" <<'PY'
 import sys
+import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -221,12 +222,25 @@ log_text = log.read_text(encoding="utf-8", errors="replace") if log.is_file() el
 compile_markers = ("Ошибка инициализации модуля", "[ОшибкаКомпиляцииВстроенногоЯзыка]")
 if any(marker in log_text for marker in compile_markers):
     raise SystemExit("Ошибка: YAxUnit зарегистрировал ошибку инициализации/компиляции модуля; см. yaxunit.log")
-if tests < minimum:
-    raise SystemExit(f"Ошибка: выполнено {tests} тестов; требуется не менее {minimum}")
+progress = [
+    (int(done), int(total))
+    for done, total in re.findall(r"\((\d+)/(\d+)\) Завершен тест", log_text)
+]
+if not progress:
+    raise SystemExit("Ошибка: в yaxunit.log нет прогресса выполнения тестов")
+completed, registered = max(progress, key=lambda item: (item[1], item[0]))
+if completed < minimum or registered < minimum:
+    raise SystemExit(
+        f"Ошибка: YAxUnit завершил {completed} из {registered} тестов; "
+        f"требуется не менее {minimum}"
+    )
 if failures or errors:
     raise SystemExit(f"Ошибка: JUnit содержит failures={failures}, errors={errors}")
 
-print(f"Проверено тестов по JUnit: {tests}; failures: {failures}; errors: {errors}")
+print(
+    f"YAxUnit progress: {completed}/{registered}; JUnit cases: {tests}; "
+    f"failures: {failures}; errors: {errors}"
+)
 PY
   exit 0
 fi
