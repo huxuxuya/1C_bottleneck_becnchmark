@@ -12,11 +12,14 @@
 #include <iomanip>
 #include <limits>
 #include <locale>
+#include <numeric>
 #include <optional>
+#include <random>
 #include <sstream>
 #include <stdexcept>
 #include <string_view>
 #include <thread>
+#include <utility>
 #include <vector>
 
 #if defined(_WIN32)
@@ -28,9 +31,17 @@
 #include <sysinfoapi.h>
 #elif defined(__linux__) || defined(__APPLE__)
 #include <sys/resource.h>
+#include <sys/mman.h>
 #if defined(__linux__)
+#include <climits>
+#include <cerrno>
+#include <linux/mempolicy.h>
 #include <pthread.h>
 #include <sched.h>
+#include <sys/syscall.h>
+#include <sys/sysinfo.h>
+#include <unistd.h>
+#elif defined(__APPLE__)
 #include <unistd.h>
 #endif
 #endif
@@ -1171,6 +1182,708 @@ DiagnosticResult VcpuWait(const DiagnosticConfig& config) {
                       metrics.str());
 }
 
+// Guest-visible memory probes deliberately report workload behavior, not hardware
+// cache events, DRAM-controller traffic, or physical-host placement.
+std::uint64_t SystemPageSize() {
+#if defined(_WIN32)
+    SYSTEM_INFO info{};
+    GetSystemInfo(&info);
+    return info.dwPageSize;
+#elif defined(__linux__) || defined(__APPLE__)
+    const auto value = sysconf(_SC_PAGESIZE);
+    return value > 0 ? static_cast<std::uint64_t>(value) : 0U;
+#else
+    return 0U;
+#endif
+}
+
+std::uint64_t MedianChainLatency(const volatile std::uint32_t* links,
+                                 const std::uint32_t start,
+                                 const std::uint64_t steps,
+                                 const std::uint32_t samples,
+                                 std::uint64_t& checksum) {
+    std::vector<std::uint64_t> times;
+    times.reserve(samples);
+    for (std::uint32_t sample = 0; sample < samples; ++sample) {
+        auto current = start;
+        const auto begin = Clock::now();
+        for (std::uint64_t step = 0; step < steps; ++step) {
+            current = links[current];
+        }
+        const auto end = Clock::now();
+        checksum = (checksum * 0x100000001B3ULL) ^ current ^ sample;
+        const auto elapsed_ns = static_cast<std::uint64_t>(
+            std::chrono::duration_cast<std::chrono::nanoseconds>(end - begin).count());
+        times.push_back(elapsed_ns / steps);
+    }
+    return Median(std::move(times));
+}
+
+std::uint32_t BuildRandomChain(std::uint32_t* links, const std::size_t count,
+                               const std::uint32_t seed) {
+    std::vector<std::uint32_t> order(count);
+    std::iota(order.begin(), order.end(), 0U);
+    std::mt19937 random(seed);
+    std::shuffle(order.begin(), order.end(), random);
+    for (std::size_t i = 0; i < count; ++i) {
+        links[order[i]] = order[(i + 1U) % count];
+    }
+    return order.front();
+}
+
+DiagnosticResult CacheLatency(const DiagnosticConfig& config) {
+    const auto requested_steps = config.arg1 == 0U ? 200'000U : config.arg1;
+    const auto samples = static_cast<std::uint32_t>(config.arg2 == 0U ? 3U : config.arg2);
+    if (requested_steps < 1'000U || requested_steps > 2'000'000U || samples < 1U || samples > 9U) {
+        throw std::invalid_argument("CPU_018 expects 1000..2000000 dependent loads and 1..9 samples");
+    }
+    constexpr std::array<std::uint64_t, 5> working_sets{{4U << 10U, 32U << 10U, 256U << 10U,
+                                                        2U << 20U, 16U << 20U}};
+    std::vector<std::uint64_t> latency;
+    std::uint64_t checksum = 0;
+    std::ostringstream series;
+    series.imbue(std::locale::classic());
+    series << '[';
+    for (std::size_t i = 0; i < working_sets.size(); ++i) {
+        const auto count = static_cast<std::size_t>(working_sets[i] / sizeof(std::uint32_t));
+        std::vector<std::uint32_t> links(count);
+        const auto start = BuildRandomChain(links.data(), count, static_cast<std::uint32_t>(0x018U + i));
+        const auto steps = std::max<std::uint64_t>(requested_steps, static_cast<std::uint64_t>(count));
+        const auto median_ns = MedianChainLatency(links.data(), start, steps, samples, checksum);
+        latency.push_back(median_ns);
+        if (i != 0U) series << ',';
+        series << "{\"workingSetBytes\":" << working_sets[i]
+               << ",\"stepsPerSample\":" << steps
+               << ",\"medianNsPerDependentLoad\":" << median_ns << '}';
+    }
+    series << ']';
+    std::ostringstream metrics;
+    metrics.imbue(std::locale::classic());
+    metrics << "{\"workingSets\":" << series.str()
+            << ",\"largestWorkingSetNsPerAccess\":" << latency.back()
+            << ",\"hardwareCacheMissCountersAvailable\":false}";
+    return MakeResult("CPU_018_CACHE_LATENCY", "018. Задержка кэша и памяти",
+                      "largestWorkingSetNsPerAccess", "нс/доступ", static_cast<double>(latency.back()),
+                      checksum, "Зависимый случайный обход наборов от 4 КиБ до 16 МиБ; результат отражает гостевую нагрузку, аппаратные промахи и точная граница LLC не читаются",
+                      metrics.str());
+}
+
+struct StreamStats {
+    std::uint64_t bytes = 0;
+    std::uint64_t checksum = 0;
+};
+
+StreamStats RunMemoryStream(std::vector<std::uint64_t>& memory,
+                            const std::uint32_t workers,
+                            const std::uint32_t duration_ms,
+                            const bool write) {
+    std::atomic<bool> start{false};
+    std::atomic<bool> stop{false};
+    std::atomic<std::uint32_t> ready{0U};
+    std::vector<StreamStats> per_worker(workers);
+    std::vector<std::thread> threads;
+    const auto words_per_worker = memory.size() / workers;
+    for (std::uint32_t worker = 0; worker < workers; ++worker) {
+        threads.emplace_back([&, worker] {
+            ready.fetch_add(1U, std::memory_order_release);
+            while (!start.load(std::memory_order_acquire)) std::this_thread::yield();
+            auto* base = memory.data() + static_cast<std::size_t>(worker) * words_per_worker;
+            const auto words = worker + 1U == workers ? memory.size() - static_cast<std::size_t>(worker) * words_per_worker
+                                                      : words_per_worker;
+            auto* volatile_words = reinterpret_cast<volatile std::uint64_t*>(base);
+            std::uint64_t bytes = 0U;
+            std::uint64_t checksum = 0U;
+            std::uint64_t pass = 0U;
+            do {
+                for (std::size_t index = 0; index < words; ++index) {
+                    if (write) {
+                        const auto value = 0x9E3779B97F4A7C15ULL ^ (pass + index + worker);
+                        volatile_words[index] = value;
+                        checksum ^= value + index;
+                    } else {
+                        checksum += volatile_words[index] ^ (index + pass);
+                    }
+                }
+                bytes += static_cast<std::uint64_t>(words) * sizeof(std::uint64_t);
+                ++pass;
+            } while (!stop.load(std::memory_order_relaxed));
+            per_worker[worker] = {bytes, checksum};
+        });
+    }
+    while (ready.load(std::memory_order_acquire) != workers) std::this_thread::yield();
+    const auto began = Clock::now();
+    start.store(true, std::memory_order_release);
+    std::this_thread::sleep_for(std::chrono::milliseconds(duration_ms));
+    stop.store(true, std::memory_order_relaxed);
+    for (auto& thread : threads) thread.join();
+    // Workers finish their current full pass after stop is signaled. Include
+    // that bounded tail in the elapsed time so its bytes do not inflate the
+    // reported throughput.
+    const auto finished = Clock::now();
+    StreamStats result;
+    for (std::uint32_t worker = 0; worker < workers; ++worker) {
+        result.bytes += per_worker[worker].bytes;
+        result.checksum ^= per_worker[worker].checksum + worker;
+    }
+    const auto elapsed = std::max<std::int64_t>(1, std::chrono::duration_cast<std::chrono::nanoseconds>(finished - began).count());
+    result.bytes = static_cast<std::uint64_t>(static_cast<long double>(result.bytes) *
+                                              1'000'000'000.0L /
+                                              static_cast<long double>(elapsed));
+    return result;
+}
+
+DiagnosticResult MemoryBandwidth(const DiagnosticConfig& config, const bool write) {
+    const auto memory_mib = config.arg1 == 0U ? 32U : config.arg1;
+    const auto duration_ms = static_cast<std::uint32_t>(config.arg2 == 0U ? 100U : config.arg2);
+    if (memory_mib < 4U || memory_mib > 128U || duration_ms < 20U || duration_ms > 1'000U) {
+        throw std::invalid_argument("CPU_019/020 expects 4..128 MiB and a 20..1000 ms window");
+    }
+    const auto word_count = static_cast<std::size_t>(memory_mib) * 1024U * 1024U / sizeof(std::uint64_t);
+    std::vector<std::uint64_t> memory(word_count, 0xA5A5A5A5A5A5A5A5ULL);
+    const auto available_workers = std::max<std::uint32_t>(1U, std::thread::hardware_concurrency());
+    const auto max_workers = std::min<std::uint32_t>(4U, available_workers);
+    std::vector<std::uint32_t> counts{1U};
+    if (max_workers >= 2U) counts.push_back(2U);
+    if (max_workers >= 4U) counts.push_back(4U);
+    std::uint64_t checksum = 0U;
+    std::ostringstream series;
+    series.imbue(std::locale::classic());
+    series << '[';
+    double best_gib_per_second = 0.0;
+    std::uint32_t best_workers = 1U;
+    for (std::size_t i = 0; i < counts.size(); ++i) {
+        const auto stats = RunMemoryStream(memory, counts[i], duration_ms, write);
+        const auto gib_per_second = static_cast<double>(stats.bytes) / static_cast<double>(1ULL << 30U);
+        checksum ^= stats.checksum;
+        if (gib_per_second > best_gib_per_second) {
+            best_gib_per_second = gib_per_second;
+            best_workers = counts[i];
+        }
+        if (i != 0U) series << ',';
+        series << "{\"workers\":" << counts[i] << ",\"guestGiBPerSecond\":"
+               << gib_per_second << ",\"checksum\":" << stats.checksum << '}';
+    }
+    series << ']';
+    const auto code = write ? "CPU_020_MEMORY_WRITE_BANDWIDTH" : "CPU_019_MEMORY_READ_BANDWIDTH";
+    const auto name = write ? "020. Скорость записи в память" : "019. Скорость чтения памяти";
+    const auto metric = write ? "maxWriteBandwidthGiBPerSecond" : "maxReadBandwidthGiBPerSecond";
+    std::ostringstream metrics;
+    metrics.imbue(std::locale::classic());
+    metrics << std::setprecision(12) << "{\"workingSetBytes\":" << memory_mib * 1024U * 1024U
+            << ",\"windowMs\":" << duration_ms << ",\"bestWorkerCount\":" << best_workers
+            << ",\"" << metric << "\":" << best_gib_per_second
+            << ",\"workerResults\":" << series.str() << '}';
+    return MakeResult(code, name, metric, "ГиБ/с", best_gib_per_second, checksum,
+                      write ? "Полезные записи в гостевой буфер с повторным проходом; контроллер DRAM, write-combining и физический трафик не измеряются"
+                            : "Последовательное чтение гостевого буфера с повторным проходом; точный LLC и трафик DRAM не определяются",
+                      metrics.str());
+}
+
+DiagnosticResult MemoryContentionLatency(const DiagnosticConfig& config) {
+    const auto requested_steps = config.arg1 == 0U ? 300'000U : config.arg1;
+    const auto chain_mib = config.arg2 == 0U ? 8U : config.arg2;
+    if (requested_steps < 10'000U || requested_steps > 2'000'000U || chain_mib < 1U || chain_mib > 32U) {
+        throw std::invalid_argument("CPU_021 expects 10000..2000000 dependent loads and a 1..32 MiB chain");
+    }
+    const auto count = static_cast<std::size_t>(chain_mib) * 1024U * 1024U / sizeof(std::uint32_t);
+    std::vector<std::uint32_t> links(count);
+    const auto start = BuildRandomChain(links.data(), count, 0x021U);
+    constexpr std::size_t stream_words = (32U * 1024U * 1024U) / sizeof(std::uint64_t);
+    std::vector<std::uint64_t> stream(stream_words, 0x0123456789ABCDEFULL);
+    std::uint64_t checksum = 0U;
+    const auto baseline = MedianChainLatency(links.data(), start, requested_steps, 3U, checksum);
+    std::atomic<bool> ready{false};
+    std::atomic<bool> stop{false};
+    std::uint64_t stream_bytes = 0U;
+    std::uint64_t stream_checksum = 0U;
+    Clock::time_point stream_started;
+    Clock::time_point stream_finished;
+    std::thread background([&] {
+        volatile std::uint64_t* data = stream.data();
+        stream_started = Clock::now();
+        ready.store(true, std::memory_order_release);
+        while (!stop.load(std::memory_order_acquire)) {
+            for (std::size_t i = 0; i < stream.size(); ++i) stream_checksum += data[i] ^ i;
+            stream_bytes += static_cast<std::uint64_t>(stream.size()) * sizeof(std::uint64_t);
+        }
+        stream_finished = Clock::now();
+    });
+    while (!ready.load(std::memory_order_acquire)) std::this_thread::yield();
+    const auto contended = MedianChainLatency(links.data(), start, requested_steps, 3U, checksum);
+    stop.store(true, std::memory_order_release);
+    background.join();
+    const auto stream_elapsed_ns = std::max<std::int64_t>(1,
+        std::chrono::duration_cast<std::chrono::nanoseconds>(stream_finished - stream_started).count());
+    const double bandwidth_gib_per_second = static_cast<double>(stream_bytes) /
+        (1024.0 * 1024.0 * 1024.0) /
+        (static_cast<double>(stream_elapsed_ns) / 1'000'000'000.0);
+    const double slowdown_percent = baseline == 0U ? 0.0
+        : (static_cast<double>(contended) / static_cast<double>(baseline) - 1.0) * 100.0;
+    checksum ^= stream_checksum;
+    std::ostringstream metrics;
+    metrics.imbue(std::locale::classic());
+    metrics << std::setprecision(12) << "{\"chainWorkingSetBytes\":" << chain_mib * 1024U * 1024U
+            << ",\"dependentLoads\":" << requested_steps
+            << ",\"baselineNsPerAccess\":" << baseline
+            << ",\"underLoadNsPerAccess\":" << contended
+            << ",\"latencyIncreasePercent\":" << slowdown_percent
+            << ",\"backgroundGuestReadGiBPerSecond\":" << bandwidth_gib_per_second << '}';
+    return MakeResult("CPU_021_MEMORY_CONTENTION_LATENCY", "021. Задержка памяти под нагрузкой",
+                      "underLoadNsPerAccess", "нс/доступ", static_cast<double>(contended), checksum,
+                      "Сравнивается зависимый обход до и во время гостевого последовательного читателя; рабочие наборы и scheduler влияют, а аппаратный DRAM-трафик не читается",
+                      metrics.str());
+}
+
+DiagnosticResult TlbPressure(const DiagnosticConfig& config) {
+    const auto requested_steps = config.arg1 == 0U ? 200'000U : config.arg1;
+    const auto pages_requested = config.arg2 == 0U ? 2'048U : config.arg2;
+    const auto page_size = SystemPageSize();
+    if (requested_steps < 10'000U || requested_steps > 10'000'000U || pages_requested < 16U || pages_requested > 8'192U) {
+        throw std::invalid_argument("CPU_022 expects 10000..10000000 dependent loads and 16..8192 pages");
+    }
+    if (page_size < sizeof(std::uint32_t) || page_size > 1U << 20U) {
+        return Unavailable("CPU_022_TLB_PRESSURE", "022. Давление на трансляцию страниц", "pageStrideNsPerAccess",
+                           "ОС не предоставила допустимый размер страницы");
+    }
+    const auto footprint = static_cast<std::uint64_t>(pages_requested) * page_size;
+    if (footprint > (128U << 20U)) {
+        throw std::invalid_argument("CPU_022 maximum page-stride footprint is 128 MiB");
+    }
+    const auto pages = static_cast<std::size_t>(pages_requested);
+    const auto count = static_cast<std::size_t>(footprint / sizeof(std::uint32_t));
+    std::vector<std::uint32_t> links(count, 0U);
+    std::vector<std::uint32_t> order(pages);
+    std::iota(order.begin(), order.end(), 0U);
+    std::mt19937 random(0x022U);
+    std::shuffle(order.begin(), order.end(), random);
+    const auto words_per_page = static_cast<std::size_t>(page_size / sizeof(std::uint32_t));
+    for (std::size_t i = 0; i < pages; ++i) {
+        const auto current = static_cast<std::size_t>(order[i]) * words_per_page;
+        const auto next = static_cast<std::size_t>(order[(i + 1U) % pages]) * words_per_page;
+        links[current] = static_cast<std::uint32_t>(next);
+    }
+    const auto steps = std::max<std::uint64_t>(requested_steps, static_cast<std::uint64_t>(pages) * 32U);
+    std::uint64_t checksum = 0U;
+    const auto median_ns = MedianChainLatency(links.data(), order.front() * static_cast<std::uint32_t>(words_per_page),
+                                              steps, 3U, checksum);
+    std::ostringstream metrics;
+    metrics.imbue(std::locale::classic());
+    metrics << "{\"pageSizeBytes\":" << page_size << ",\"pagesInRandomChain\":" << pages
+            << ",\"workingSetBytes\":" << footprint << ",\"stepsPerSample\":" << steps
+            << ",\"pageStrideNsPerAccess\":" << median_ns
+            << ",\"hardwareTlbCountersAvailable\":false}";
+    return MakeResult("CPU_022_TLB_PRESSURE", "022. Давление на трансляцию страниц",
+                      "pageStrideNsPerAccess", "нс/доступ", static_cast<double>(median_ns), checksum,
+                      "Случайный зависимый обход одной позиции на ОС-страницу; это гостевой proxy и он не подтверждает аппаратные TLB misses или page-walk события",
+                      metrics.str());
+}
+
+struct AdjacentAtomicCounters {
+    std::atomic<std::uint64_t> values[2]{};
+};
+
+struct alignas(128) PaddedAtomicCounter {
+    std::atomic<std::uint64_t> value{0U};
+};
+
+std::pair<double, std::uint64_t> MeasureTwoCounters(std::atomic<std::uint64_t>& first,
+                                                    std::atomic<std::uint64_t>& second,
+                                                    const std::uint64_t iterations) {
+    std::atomic<bool> start{false};
+    std::array<std::uint64_t, 2> checksums{};
+    auto run = [&](const std::uint32_t index) {
+        while (!start.load(std::memory_order_acquire)) std::this_thread::yield();
+        for (std::uint64_t i = 0; i < iterations; ++i) {
+            auto& counter = index == 0U ? first : second;
+            counter.fetch_add(1U, std::memory_order_relaxed);
+        }
+        checksums[index] = (index == 0U ? first : second).load(std::memory_order_relaxed);
+    };
+    std::thread one(run, 0U);
+    std::thread two(run, 1U);
+    const auto began = Clock::now();
+    start.store(true, std::memory_order_release);
+    one.join();
+    two.join();
+    const auto elapsed = std::max<std::int64_t>(1, std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() - began).count());
+    return {static_cast<double>(iterations * 2U) * 1'000'000'000.0 / static_cast<double>(elapsed),
+            checksums[0] ^ (checksums[1] << 1U)};
+}
+
+DiagnosticResult FalseSharing(const DiagnosticConfig& config) {
+    const auto iterations = config.arg1 == 0U ? 500'000U : config.arg1;
+    if (iterations < 10'000U || iterations > 5'000'000U) {
+        throw std::invalid_argument("CPU_023 expects 10000..5000000 atomic increments per worker");
+    }
+    if (std::thread::hardware_concurrency() < 2U) {
+        return Unavailable("CPU_023_FALSE_SHARING", "023. Совместное использование линии кэша",
+                           "separatedCounterOpsPerSecond", "ОС сообщает менее двух аппаратных потоков для парного прогона");
+    }
+    AdjacentAtomicCounters adjacent;
+    PaddedAtomicCounter padded_one;
+    PaddedAtomicCounter padded_two;
+    const auto shared = MeasureTwoCounters(adjacent.values[0], adjacent.values[1], iterations);
+    const auto separate = MeasureTwoCounters(padded_one.value, padded_two.value, iterations);
+    const auto percent = shared.first == 0.0 ? 0.0 : separate.first * 100.0 / shared.first;
+    std::ostringstream metrics;
+    metrics.imbue(std::locale::classic());
+    metrics << std::setprecision(12) << "{\"iterationsPerWorker\":" << iterations
+            << ",\"adjacentCounterOpsPerSecond\":" << shared.first
+            << ",\"separatedCounterOpsPerSecond\":" << separate.first
+            << ",\"separatedPercentOfAdjacent\":" << percent
+            << ",\"counterSeparationBytes\":128"
+            << ",\"hardwareCoherenceCountersAvailable\":false}";
+    return MakeResult("CPU_023_FALSE_SHARING", "023. Совместное использование линии кэша",
+                      "separatedCounterOpsPerSecond", "ops/с", separate.first,
+                      shared.second ^ separate.second,
+                      "Два потока выполняют атомарные приращения соседних и разнесённых счётчиков; ОС-раскладка и атомики влияют, события когерентности не читаются",
+                      metrics.str());
+}
+
+#if defined(__linux__)
+struct MappedMemory {
+    void* data = MAP_FAILED;
+    std::size_t size = 0U;
+    ~MappedMemory() { if (data != MAP_FAILED) munmap(data, size); }
+    bool Allocate(const std::size_t bytes) {
+        data = mmap(nullptr, bytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+        if (data == MAP_FAILED) return false;
+        size = bytes;
+        return true;
+    }
+};
+
+bool ParseUnsignedList(const std::string& text, std::vector<unsigned int>& values) {
+    std::istringstream parts(text);
+    std::string part;
+    while (std::getline(parts, part, ',')) {
+        const auto dash = part.find('-');
+        try {
+            const auto first = std::stoul(part.substr(0, dash));
+            const auto last = dash == std::string::npos ? first : std::stoul(part.substr(dash + 1U));
+            if (last < first || last - first > 4'096U) return false;
+            for (auto value = first; value <= last; ++value) values.push_back(static_cast<unsigned int>(value));
+        } catch (...) { return false; }
+    }
+    return !values.empty();
+}
+
+std::vector<unsigned int> OnlineNumaNodes() {
+    std::ifstream online("/sys/devices/system/node/online");
+    std::string list;
+    std::vector<unsigned int> nodes;
+    if (online && online >> list) ParseUnsignedList(list, nodes);
+    return nodes;
+}
+
+std::optional<int> FirstCpuInNumaNode(const unsigned int node) {
+    std::ifstream cpu_list("/sys/devices/system/node/node" + std::to_string(node) + "/cpulist");
+    std::string list;
+    std::vector<int> cpus;
+    if (!cpu_list || !(cpu_list >> list) || !ParseCpuList(list, cpus)) return std::nullopt;
+    cpu_set_t allowed{};
+    if (sched_getaffinity(0, sizeof(allowed), &allowed) != 0) return std::nullopt;
+    for (const auto cpu : cpus) if (CPU_ISSET(cpu, &allowed)) return cpu;
+    return std::nullopt;
+}
+
+bool BindMappedPagesToNode(void* data, const std::size_t bytes, const unsigned int node) {
+    const auto bits = static_cast<unsigned int>(sizeof(unsigned long) * CHAR_BIT);
+    std::vector<unsigned long> mask(static_cast<std::size_t>(node / bits) + 1U, 0UL);
+    mask[node / bits] |= 1UL << (node % bits);
+    const auto maxnode = node + 1U;
+    return syscall(SYS_mbind, data, bytes, MPOL_BIND, mask.data(), maxnode, 0U) == 0;
+}
+
+class ScopedCpuAffinity {
+public:
+    explicit ScopedCpuAffinity(const int cpu) {
+        cpu_set_t target{};
+        CPU_ZERO(&saved_);
+        CPU_ZERO(&target);
+        if (cpu < 0 || cpu >= CPU_SETSIZE || sched_getaffinity(0, sizeof(saved_), &saved_) != 0) return;
+        CPU_SET(cpu, &target);
+        active_ = sched_setaffinity(0, sizeof(target), &target) == 0;
+    }
+    ~ScopedCpuAffinity() { if (active_) sched_setaffinity(0, sizeof(saved_), &saved_); }
+    bool active() const { return active_; }
+private:
+    cpu_set_t saved_{};
+    bool active_ = false;
+};
+
+std::uint64_t MeasureMappedReadBandwidth(const volatile std::uint64_t* data,
+                                         const std::size_t words,
+                                         const std::uint32_t duration_ms,
+                                         std::uint64_t& checksum) {
+    std::uint64_t bytes = 0U;
+    const auto deadline = Clock::now() + std::chrono::milliseconds(duration_ms);
+    do {
+        for (std::size_t i = 0; i < words; ++i) checksum += data[i] ^ i;
+        bytes += static_cast<std::uint64_t>(words) * sizeof(std::uint64_t);
+    } while (Clock::now() < deadline);
+    const auto elapsed = std::max<std::int64_t>(1, std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() - (deadline - std::chrono::milliseconds(duration_ms))).count());
+    return static_cast<std::uint64_t>(static_cast<long double>(bytes) * 1'000'000'000.0L /
+                                      static_cast<long double>(elapsed));
+}
+#endif
+
+DiagnosticResult NumaLatency(const DiagnosticConfig& config) {
+    const auto steps = config.arg1 == 0U ? 100'000U : config.arg1;
+    const auto memory_mib = config.arg2 == 0U ? 8U : config.arg2;
+    constexpr auto code = "CPU_014_NUMA_REMOTE_LATENCY";
+    constexpr auto name = "014. Задержка удалённой NUMA-памяти";
+    if (steps < 10'000U || steps > 5'000'000U || memory_mib < 1U || memory_mib > 16U) {
+        throw std::invalid_argument("CPU_014 expects 10000..5000000 dependent loads and a 1..16 MiB chain");
+    }
+#if defined(__linux__)
+    const auto nodes = OnlineNumaNodes();
+    if (nodes.size() < 2U) return Unavailable(code, name, "remoteNsPerAccess",
+        "Linux guest exposes fewer than two online NUMA nodes; remote NUMA access was not tested");
+    const auto cpu = FirstCpuInNumaNode(nodes[0]);
+    if (!cpu) return Unavailable(code, name, "remoteNsPerAccess",
+        "The current process has no allowed CPU in the first guest NUMA node");
+    const auto bytes = static_cast<std::size_t>(memory_mib) * 1024U * 1024U;
+    MappedMemory local;
+    MappedMemory remote;
+    if (!local.Allocate(bytes) || !remote.Allocate(bytes)) return Unavailable(code, name, "remoteNsPerAccess",
+        "Linux could not reserve the bounded anonymous NUMA test buffers");
+    if (!BindMappedPagesToNode(local.data, bytes, nodes[0]) || !BindMappedPagesToNode(remote.data, bytes, nodes[1])) {
+        return Unavailable(code, name, "remoteNsPerAccess",
+            "Linux mbind could not request strict guest page placement on both online nodes");
+    }
+    auto* local_links = static_cast<std::uint32_t*>(local.data);
+    auto* remote_links = static_cast<std::uint32_t*>(remote.data);
+    const auto count = bytes / sizeof(std::uint32_t);
+    const auto local_start = BuildRandomChain(local_links, count, 0x014U);
+    const auto remote_start = BuildRandomChain(remote_links, count, 0x114U);
+    ScopedCpuAffinity pin(*cpu);
+    if (!pin.active()) return Unavailable(code, name, "remoteNsPerAccess",
+        "Linux refused to pin the measuring thread to a CPU in the first guest NUMA node");
+    std::uint64_t checksum = 0U;
+    const auto effective_steps = std::max<std::uint64_t>(steps, static_cast<std::uint64_t>(count));
+    const auto local_ns = MedianChainLatency(local_links, local_start, effective_steps, 3U, checksum);
+    const auto remote_ns = MedianChainLatency(remote_links, remote_start, effective_steps, 3U, checksum);
+    const auto ratio = local_ns == 0U ? 0.0 : static_cast<double>(remote_ns) / static_cast<double>(local_ns);
+    std::ostringstream metrics;
+    metrics.imbue(std::locale::classic());
+    metrics << std::setprecision(12) << "{\"guestLocalNode\":" << nodes[0] << ",\"guestRemoteNode\":" << nodes[1]
+            << ",\"measurementCpu\":" << *cpu << ",\"workingSetBytesPerNode\":" << bytes
+            << ",\"stepsPerSample\":" << effective_steps << ",\"localNsPerAccess\":" << local_ns
+            << ",\"remoteNsPerAccess\":" << remote_ns << ",\"remoteToLocalRatio\":" << ratio
+            << ",\"placementRequestedWithMbind\":true}";
+    return MakeResult(code, name, "remoteNsPerAccess", "нс/доступ", static_cast<double>(remote_ns), checksum,
+        "Измеряется зависимый обход с CPU в гостевом node 0 и памятью, запрошенной через mbind в nodes 0/1; миграция и физическое размещение гипервизора не проверяются",
+        metrics.str());
+#else
+    (void)steps; (void)memory_mib;
+    return Unavailable(code, name, "remoteNsPerAccess",
+        "Доступная платформенная реализация NUMA placement отсутствует; probe не выводит удалённую задержку из скорости памяти");
+#endif
+}
+
+DiagnosticResult NumaBandwidth(const DiagnosticConfig& config) {
+    const auto memory_mib = config.arg1 == 0U ? 4U : config.arg1;
+    const auto duration_ms = static_cast<std::uint32_t>(config.arg2 == 0U ? 100U : config.arg2);
+    constexpr auto code = "CPU_015_NUMA_BANDWIDTH";
+    constexpr auto name = "015. Межузловая полоса NUMA";
+    if (memory_mib < 4U || memory_mib > 128U || duration_ms < 20U || duration_ms > 1'000U) {
+        throw std::invalid_argument("CPU_015 expects 4..128 MiB and a 20..1000 ms read window");
+    }
+#if defined(__linux__)
+    const auto nodes = OnlineNumaNodes();
+    if (nodes.size() < 2U) return Unavailable(code, name, "remoteReadGiBPerSecond",
+        "Linux guest exposes fewer than two online NUMA nodes; inter-node bandwidth was not tested");
+    const auto cpu = FirstCpuInNumaNode(nodes[0]);
+    if (!cpu) return Unavailable(code, name, "remoteReadGiBPerSecond",
+        "The current process has no allowed CPU in the first guest NUMA node");
+    const auto page_size = SystemPageSize();
+    const auto bytes = static_cast<std::size_t>(memory_mib) * 1024U * 1024U;
+    MappedMemory local;
+    MappedMemory remote;
+    if (!local.Allocate(bytes) || !remote.Allocate(bytes)) return Unavailable(code, name, "remoteReadGiBPerSecond",
+        "Linux could not reserve the bounded guest NUMA buffers");
+    if (!BindMappedPagesToNode(local.data, bytes, nodes[0]) || !BindMappedPagesToNode(remote.data, bytes, nodes[1])) {
+        return Unavailable(code, name, "remoteReadGiBPerSecond",
+            "Linux mbind could not request guest page placement on both online nodes");
+    }
+    for (std::size_t i = 0; i < bytes; i += sizeof(std::uint64_t)) {
+        static_cast<std::uint64_t*>(local.data)[i / sizeof(std::uint64_t)] = i ^ 0x0150A5A5U;
+        static_cast<std::uint64_t*>(remote.data)[i / sizeof(std::uint64_t)] = i ^ 0x0151A5A5U;
+    }
+    ScopedCpuAffinity pin(*cpu);
+    if (!pin.active()) return Unavailable(code, name, "remoteReadGiBPerSecond",
+        "Linux refused to pin the measuring thread to a CPU in the first guest NUMA node");
+    std::uint64_t checksum = 0U;
+    const auto words = bytes / sizeof(std::uint64_t);
+    const auto local_bps = MeasureMappedReadBandwidth(static_cast<volatile std::uint64_t*>(local.data), words,
+                                                       duration_ms, checksum);
+    const auto remote_bps = MeasureMappedReadBandwidth(static_cast<volatile std::uint64_t*>(remote.data), words,
+                                                        duration_ms, checksum);
+    const auto local_gib = static_cast<double>(local_bps) / static_cast<double>(1ULL << 30U);
+    const auto remote_gib = static_cast<double>(remote_bps) / static_cast<double>(1ULL << 30U);
+    std::ostringstream metrics;
+    metrics.imbue(std::locale::classic());
+    metrics << std::setprecision(12) << "{\"guestLocalNode\":" << nodes[0] << ",\"guestRemoteNode\":" << nodes[1]
+            << ",\"measurementCpu\":" << *cpu << ",\"workingSetBytesPerNode\":" << bytes
+            << ",\"pageSizeBytes\":" << page_size << ",\"localReadGiBPerSecond\":" << local_gib
+            << ",\"remoteReadGiBPerSecond\":" << remote_gib << ",\"placementRequestedWithMbind\":true}";
+    return MakeResult(code, name, "remoteReadGiBPerSecond", "ГиБ/с", remote_gib, checksum,
+        "Однопоточное чтение гостевых страниц, привязанных через mbind, с CPU в node 0; это guest NUMA path, а физическая межсокетная полоса хоста не выводится",
+        metrics.str());
+#else
+    (void)memory_mib; (void)duration_ms;
+    return Unavailable(code, name, "remoteReadGiBPerSecond",
+        "Доступная платформенная реализация NUMA placement отсутствует; guest inter-node bandwidth не измеряется");
+#endif
+}
+
+#if defined(__linux__)
+struct ProcessFaults {
+    std::uint64_t minor = 0U;
+    std::uint64_t major = 0U;
+};
+
+std::optional<ProcessFaults> ReadProcessFaults() {
+    std::ifstream stat("/proc/self/stat");
+    std::string line;
+    if (!stat || !std::getline(stat, line)) return std::nullopt;
+    const auto close = line.rfind(')');
+    if (close == std::string::npos || close + 2U >= line.size()) return std::nullopt;
+    std::istringstream fields(line.substr(close + 2U));
+    std::string value;
+    ProcessFaults result;
+    // Remaining fields begin at field 3 (state); minflt and majflt are fields 10 and 12.
+    for (unsigned int field = 3U; field <= 12U; ++field) {
+        if (!(fields >> value)) return std::nullopt;
+        if (field == 10U || field == 12U) {
+            std::uint64_t parsed = 0U;
+            try { parsed = std::stoull(value); } catch (...) { return std::nullopt; }
+            if (field == 10U) result.minor = parsed;
+            else result.major = parsed;
+        }
+    }
+    return result;
+}
+
+std::optional<std::uint64_t> AvailableGuestMemoryBytes() {
+    struct sysinfo info{};
+    if (sysinfo(&info) != 0) return std::nullopt;
+    return static_cast<std::uint64_t>(info.freeram + info.bufferram) * info.mem_unit;
+}
+#endif
+
+DiagnosticResult GuestReclaim(const DiagnosticConfig& config) {
+    const auto memory_mib = config.arg1 == 0U ? 2U : config.arg1;
+    if (memory_mib < 1U || memory_mib > 4U) {
+        throw std::invalid_argument("CPU_024 expects a bounded 1..4 MiB anonymous working set");
+    }
+    constexpr auto code = "CPU_024_GUEST_RECLAIM";
+    constexpr auto name = "024. Повторное касание гостевой памяти";
+#if defined(__linux__) && defined(MADV_DONTNEED)
+    const auto page_size = SystemPageSize();
+    const auto bytes = static_cast<std::size_t>(memory_mib) * 1024U * 1024U;
+    const auto available = AvailableGuestMemoryBytes();
+    if (!available || bytes > *available / 10U) return Unavailable(code, name, "refaultNsPerPage",
+        "Недостаточно свободной памяти по гостевому sysinfo для безопасного буфера до 10% доступной памяти");
+    MappedMemory buffer;
+    if (!buffer.Allocate(bytes)) return Unavailable(code, name, "refaultNsPerPage",
+        "Linux could not reserve the bounded anonymous working set");
+    const auto pages = bytes / static_cast<std::size_t>(page_size);
+    auto* data = static_cast<volatile std::uint64_t*>(buffer.data);
+    for (std::size_t page = 0; page < pages; ++page) data[page * static_cast<std::size_t>(page_size) / sizeof(std::uint64_t)] = page ^ 0x024A5A5AU;
+    const auto before = ReadProcessFaults();
+    if (madvise(buffer.data, bytes, MADV_DONTNEED) != 0) return Unavailable(code, name, "refaultNsPerPage",
+        "Linux MADV_DONTNEED не удалось для гостевого anonymous buffer");
+    const auto began = Clock::now();
+    std::uint64_t checksum = 0U;
+    for (std::size_t page = 0; page < pages; ++page) {
+        const auto word = page * static_cast<std::size_t>(page_size) / sizeof(std::uint64_t);
+        data[word] = page ^ 0x024A5A5AU;
+        checksum += data[word];
+    }
+    const auto elapsed = static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() - began).count());
+    const auto after = ReadProcessFaults();
+    if (!before || !after) return Unavailable(code, name, "refaultNsPerPage",
+        "Linux process fault counters in /proc/self/stat are unavailable");
+    const auto minor = after->minor >= before->minor ? after->minor - before->minor : 0U;
+    const auto major = after->major >= before->major ? after->major - before->major : 0U;
+    const auto ns_per_page = pages == 0U ? 0U : elapsed / pages;
+    std::ostringstream metrics;
+    metrics << "{\"workingSetBytes\":" << bytes << ",\"pageSizeBytes\":" << page_size
+            << ",\"pagesRefaulted\":" << pages << ",\"refaultNsPerPage\":" << ns_per_page
+            << ",\"minorFaultDelta\":" << minor << ",\"majorFaultDelta\":" << major
+            << ",\"guestMemoryPressureInduced\":false}";
+    return MakeResult(code, name, "refaultNsPerPage", "нс/страницу", static_cast<double>(ns_per_page), checksum,
+        "Измеряется повторное выделение нулевых страниц в пределах собственного буфера после MADV_DONTNEED; внешнее давление не создаётся, а direct reclaim этим результатом не утверждается",
+        metrics.str());
+#else
+    (void)memory_mib;
+    return Unavailable(code, name, "refaultNsPerPage",
+        "Поддерживается только на Linux с MADV_DONTNEED и счётчиками /proc/self/stat; guest reclaim не выводится на этой ОС");
+#endif
+}
+
+DiagnosticResult GuestSwapReturn(const DiagnosticConfig& config) {
+    const auto memory_mib = config.arg1 == 0U ? 2U : config.arg1;
+    if (memory_mib < 1U || memory_mib > 4U) {
+        throw std::invalid_argument("CPU_025 expects a bounded 1..4 MiB anonymous working set");
+    }
+    constexpr auto code = "CPU_025_GUEST_SWAP_RETURN";
+    constexpr auto name = "025. Возврат гостевых страниц после pageout";
+#if defined(__linux__) && defined(MADV_PAGEOUT)
+    const auto page_size = SystemPageSize();
+    const auto bytes = static_cast<std::size_t>(memory_mib) * 1024U * 1024U;
+    const auto available = AvailableGuestMemoryBytes();
+    if (!available || bytes > *available / 10U) return Unavailable(code, name, "swapInNsPerPage",
+        "Недостаточно свободной памяти по гостевому sysinfo для безопасного буфера до 10% доступной памяти");
+    MappedMemory buffer;
+    if (!buffer.Allocate(bytes)) return Unavailable(code, name, "swapInNsPerPage",
+        "Linux could not reserve the bounded anonymous working set");
+    const auto pages = bytes / static_cast<std::size_t>(page_size);
+    auto* data = static_cast<volatile std::uint64_t*>(buffer.data);
+    for (std::size_t page = 0; page < pages; ++page) {
+        data[page * static_cast<std::size_t>(page_size) / sizeof(std::uint64_t)] =
+            0x025D1CEULL ^ (page * 0x9E3779B9ULL);
+    }
+    if (madvise(buffer.data, bytes, MADV_PAGEOUT) != 0) return Unavailable(code, name, "swapInNsPerPage",
+        "Linux MADV_PAGEOUT не удалось; проба не инициировала возврат страниц");
+    const auto before = ReadProcessFaults();
+    if (!before) return Unavailable(code, name, "swapInNsPerPage",
+        "Linux process fault counters in /proc/self/stat are unavailable");
+    std::vector<std::size_t> order(pages);
+    std::iota(order.begin(), order.end(), 0U);
+    std::mt19937 random(0x025U);
+    std::shuffle(order.begin(), order.end(), random);
+    const auto began = Clock::now();
+    std::uint64_t checksum = 0U;
+    for (const auto page : order) {
+        const auto word = page * static_cast<std::size_t>(page_size) / sizeof(std::uint64_t);
+        checksum += data[word];
+    }
+    const auto elapsed = static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() - began).count());
+    const auto after = ReadProcessFaults();
+    if (!after) return Unavailable(code, name, "swapInNsPerPage",
+        "Linux process fault counters became unavailable during guest pageout test");
+    const auto major = after->major >= before->major ? after->major - before->major : 0U;
+    if (major == 0U) return Unavailable(code, name, "swapInNsPerPage",
+        "Guest MADV_PAGEOUT completed but no process major faults were observed on reaccess; actual swap-in was not demonstrated");
+    const auto ns_per_page = pages == 0U ? 0U : elapsed / pages;
+    std::ostringstream metrics;
+    metrics << "{\"workingSetBytes\":" << bytes << ",\"pageSizeBytes\":" << page_size
+            << ",\"pagesReaccessed\":" << pages << ",\"swapInNsPerPage\":" << ns_per_page
+            << ",\"majorFaultDelta\":" << major << ",\"pageoutRequested\":true"
+            << ",\"checksum\":" << checksum << '}';
+    return MakeResult(code, name, "swapInNsPerPage", "нс/страницу", static_cast<double>(ns_per_page), checksum,
+        "Linux pageout запросился только для ограниченного буфера текущего процесса; major faults наблюдены при повторном обходе, но сам fault counter не различает тип backing store",
+        metrics.str());
+#else
+    (void)memory_mib;
+    return Unavailable(code, name, "swapInNsPerPage",
+        "Поддерживается только на Linux с MADV_PAGEOUT и process major-fault counters; guest swap-in не измеряется на этой ОС");
+#endif
+}
+
 } // namespace
 
 DiagnosticResult RunDiagnostic(const std::string& probe_code, const DiagnosticConfig& config) {
@@ -1184,6 +1897,16 @@ DiagnosticResult RunDiagnostic(const std::string& probe_code, const DiagnosticCo
     if (probe_code == "CPU_009_SUSTAINED_SPEED") return SustainedSpeed(config);
     if (probe_code == "CPU_010_INTERRUPT_JITTER") return InterruptJitter(config);
     if (probe_code == "CPU_011_VCPU_WAIT") return VcpuWait(config);
+    if (probe_code == "CPU_014_NUMA_REMOTE_LATENCY") return NumaLatency(config);
+    if (probe_code == "CPU_015_NUMA_BANDWIDTH") return NumaBandwidth(config);
+    if (probe_code == "CPU_018_CACHE_LATENCY") return CacheLatency(config);
+    if (probe_code == "CPU_019_MEMORY_READ_BANDWIDTH") return MemoryBandwidth(config, false);
+    if (probe_code == "CPU_020_MEMORY_WRITE_BANDWIDTH") return MemoryBandwidth(config, true);
+    if (probe_code == "CPU_021_MEMORY_CONTENTION_LATENCY") return MemoryContentionLatency(config);
+    if (probe_code == "CPU_022_TLB_PRESSURE") return TlbPressure(config);
+    if (probe_code == "CPU_023_FALSE_SHARING") return FalseSharing(config);
+    if (probe_code == "CPU_024_GUEST_RECLAIM") return GuestReclaim(config);
+    if (probe_code == "CPU_025_GUEST_SWAP_RETURN") return GuestSwapReturn(config);
     throw std::invalid_argument("unknown CPU native diagnostic code: " + probe_code);
 }
 
@@ -1198,7 +1921,17 @@ std::vector<DiagnosticResult> RunAllDiagnostics() {
         RunDiagnostic("CPU_008_IDLE_RECOVERY", {100U, 200'000U, 5U}),
         RunDiagnostic("CPU_009_SUSTAINED_SPEED", {3'000U, 250U, 0U}),
         RunDiagnostic("CPU_010_INTERRUPT_JITTER", {10'000U, 10U, 0U}),
-        RunDiagnostic("CPU_011_VCPU_WAIT", {500U, 1'000U, 0U})};
+        RunDiagnostic("CPU_011_VCPU_WAIT", {500U, 1'000U, 0U}),
+        RunDiagnostic("CPU_014_NUMA_REMOTE_LATENCY", {20'000U, 2U, 0U}),
+        RunDiagnostic("CPU_015_NUMA_BANDWIDTH", {4U, 20U, 0U}),
+        RunDiagnostic("CPU_018_CACHE_LATENCY", {20'000U, 1U, 0U}),
+        RunDiagnostic("CPU_019_MEMORY_READ_BANDWIDTH", {8U, 20U, 0U}),
+        RunDiagnostic("CPU_020_MEMORY_WRITE_BANDWIDTH", {8U, 20U, 0U}),
+        RunDiagnostic("CPU_021_MEMORY_CONTENTION_LATENCY", {30'000U, 2U, 0U}),
+        RunDiagnostic("CPU_022_TLB_PRESSURE", {30'000U, 256U, 0U}),
+        RunDiagnostic("CPU_023_FALSE_SHARING", {100'000U, 0U, 0U}),
+        RunDiagnostic("CPU_024_GUEST_RECLAIM", {4U, 0U, 0U}),
+        RunDiagnostic("CPU_025_GUEST_SWAP_RETURN", {4U, 0U, 0U})};
 }
 
 std::string ToJson(const DiagnosticResult& result) {

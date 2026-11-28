@@ -63,6 +63,7 @@ native-test:
 	ctest --test-dir build/native/test --output-on-failure
 	python3 native/cpu-frequency/tests/validate_diagnostics_json.py build/native/test/cpu-frequency
 	python3 native/cpu-frequency/tests/validate_system_info_json.py build/native/test/cpu-frequency
+	python3 native/cpu-frequency/tests/validate_process_info_json.py build/native/test/cpu_frequency_process_info_json
 
 native-linux-i386:
 	@./native/scripts/build-native.sh linux-i386

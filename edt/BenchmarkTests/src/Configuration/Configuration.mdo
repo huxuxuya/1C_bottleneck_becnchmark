@@ -106,4 +106,6 @@
   <commonModules>CommonModule.Тест_Проба086_КлиентскоеИзмерение</commonModules>
   <commonModules>CommonModule.Тест_Проба070_ПолосаОдногоСоединения</commonModules>
   <commonModules>CommonModule.Тест_Проба074_ЧувствительностьРазмеруСообщения</commonModules>
+  <commonModules>CommonModule.Тест_Проба035_СменаРабочегоПроцесса</commonModules>
+  <commonModules>CommonModule.ТестовыеУтилитыНативнойКомпоненты</commonModules>
 </mdclass:Configuration>

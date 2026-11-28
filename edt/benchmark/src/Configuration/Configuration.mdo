@@ -19,7 +19,7 @@
   <defaultRunMode>ManagedApplication</defaultRunMode>
   <usePurposes>PersonalComputer</usePurposes>
   <scriptVariant>Russian</scriptVariant>
-  <version>0.0.9</version>
+  <version>0.0.10</version>
   <defaultLanguage>Language.Русский</defaultLanguage>
   <dataLockControlMode>Managed</dataLockControlMode>
   <objectAutonumerationMode>NotAutoFree</objectAutonumerationMode>
@@ -99,6 +99,7 @@
   <commonModules>CommonModule.БенчмаркПроба088ГотовностьИнтерфейса</commonModules>
   <commonModules>CommonModule.БенчмаркПроба070ПолосаОдногоСоединения</commonModules>
   <commonModules>CommonModule.БенчмаркДиагностикиBSL</commonModules>
+  <commonModules>CommonModule.БенчмаркПроба035СменаРабочегоПроцесса</commonModules>
   <eventSubscriptions>EventSubscription.БенчмаркПроба084ОбработчикРасширения</eventSubscriptions>
   <commonTemplates>CommonTemplate.CpuFrequencyProbe</commonTemplates>
 </mdclass:Configuration>

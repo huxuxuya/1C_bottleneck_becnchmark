@@ -65,17 +65,33 @@ int main() {
         Require(vcpu_wait.checksum != 0U, "CPU_011 must produce a nonzero work checksum");
         CheckDiagnostic("CPU_011_VCPU_WAIT", {100U, 1'000U, 0U}, "effectiveCpuPercentOfWall");
 
+        CheckDiagnostic("CPU_014_NUMA_REMOTE_LATENCY", {20'000U, 2U, 0U}, "remoteNsPerAccess");
+        CheckDiagnostic("CPU_015_NUMA_BANDWIDTH", {4U, 20U, 0U}, "remoteReadGiBPerSecond");
+        CheckDiagnostic("CPU_018_CACHE_LATENCY", {20'000U, 1U, 0U}, "largestWorkingSetNsPerAccess");
+        CheckDiagnostic("CPU_019_MEMORY_READ_BANDWIDTH", {4U, 20U, 0U}, "maxReadBandwidthGiBPerSecond");
+        CheckDiagnostic("CPU_020_MEMORY_WRITE_BANDWIDTH", {4U, 20U, 0U}, "maxWriteBandwidthGiBPerSecond");
+        CheckDiagnostic("CPU_021_MEMORY_CONTENTION_LATENCY", {10'000U, 1U, 0U}, "underLoadNsPerAccess");
+        CheckDiagnostic("CPU_022_TLB_PRESSURE", {10'000U, 64U, 0U}, "pageStrideNsPerAccess");
+        CheckDiagnostic("CPU_023_FALSE_SHARING", {50'000U, 0U, 0U}, "separatedCounterOpsPerSecond");
+        // Exercise the public no-argument defaults as well as the bounded
+        // configuration used by RunAllDiagnostics.
+        CheckDiagnostic("CPU_024_GUEST_RECLAIM", {0U, 0U, 0U}, "refaultNsPerPage");
+        CheckDiagnostic("CPU_025_GUEST_SWAP_RETURN", {0U, 0U, 0U}, "swapInNsPerPage");
+
         const auto all = cpu_frequency::RunAllDiagnostics();
-        Require(all.size() == 10U, "RunAllDiagnostics must return all ten probes");
+        Require(all.size() == 20U, "RunAllDiagnostics must return all twenty scoped probes");
         const auto all_json = cpu_frequency::ToJson(all);
         for (const auto* code : {
                  "CPU_002_INDEPENDENT_INSTRUCTIONS", "CPU_003_WAKE_LATENCY", "CPU_004_READY_QUEUE",
                  "CPU_005_CPU_QUOTA", "CPU_006_SMT_COMPETITION", "CPU_007_CORE_MIGRATION",
                  "CPU_008_IDLE_RECOVERY", "CPU_009_SUSTAINED_SPEED", "CPU_010_INTERRUPT_JITTER",
-                 "CPU_011_VCPU_WAIT"}) {
+                 "CPU_011_VCPU_WAIT", "CPU_014_NUMA_REMOTE_LATENCY", "CPU_015_NUMA_BANDWIDTH",
+                 "CPU_018_CACHE_LATENCY", "CPU_019_MEMORY_READ_BANDWIDTH", "CPU_020_MEMORY_WRITE_BANDWIDTH",
+                 "CPU_021_MEMORY_CONTENTION_LATENCY", "CPU_022_TLB_PRESSURE", "CPU_023_FALSE_SHARING",
+                 "CPU_024_GUEST_RECLAIM", "CPU_025_GUEST_SWAP_RETURN"}) {
             Require(all_json.find(code) != std::string::npos, std::string("suite missed ") + code);
         }
-        std::cout << "PASS: all ten native CPU diagnostics executed and serialized\n";
+        std::cout << "PASS: all twenty scoped native diagnostics executed and serialized\n";
         return EXIT_SUCCESS;
     } catch (const std::exception& error) {
         std::cerr << "FAIL: " << error.what() << '\n';

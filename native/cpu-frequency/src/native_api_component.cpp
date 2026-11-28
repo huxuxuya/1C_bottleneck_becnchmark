@@ -1,5 +1,7 @@
 #include "cpu_frequency/benchmark.hpp"
 #include "cpu_frequency/diagnostics.hpp"
+#include "cpu_frequency/network_dns.hpp"
+#include "cpu_frequency/process_info.hpp"
 #include "cpu_frequency/system_info.hpp"
 
 #include "AddInDefBase.h"
@@ -31,11 +33,19 @@ constexpr char16_t kMethodNameEnglish[] = u"Measure";
 constexpr char16_t kMethodNameLocal[] = u"Измерить";
 constexpr char16_t kSystemInfoMethodNameEnglish[] = u"GetSystemInfo";
 constexpr char16_t kSystemInfoMethodNameLocal[] = u"ПолучитьИнформациюОСистеме";
+constexpr char16_t kProcessInfoMethodNameEnglish[] = u"GetProcessInfo";
+constexpr char16_t kProcessInfoMethodNameLocal[] = u"ПолучитьИнформациюОПроцессе";
+constexpr char16_t kResolveHostMethodNameEnglish[] = u"ResolveHost";
+constexpr char16_t kResolveHostMethodNameLocal[] = u"РазрешитьИмя";
 constexpr char16_t kErrorSource[] = u"CpuFrequencyProbe";
-constexpr char16_t kInvalidArguments[] = u"Measure expects positive blocks or a diagnostic selector from -1 through -11.";
+constexpr char16_t kInvalidArguments[] = u"Measure expects positive blocks or a supported diagnostic selector from -1 through -25.";
+constexpr char16_t kInvalidSystemInfoArguments[] = u"GetSystemInfo expects no arguments.";
 constexpr char16_t kUnknownDiagnostic[] = u"Unknown native CPU diagnostic selector.";
 constexpr char16_t kInvalidDiagnosticArguments[] = u"Native CPU diagnostic arguments must be non-negative integers.";
 constexpr char16_t kInvalidDiagnosticConfiguration[] = u"Native CPU diagnostic parameters are outside the supported range.";
+constexpr char16_t kInvalidProcessInfoArguments[] = u"GetProcessInfo expects an optional Boolean includeMemory argument.";
+constexpr char16_t kInvalidResolveHostArguments[] = u"ResolveHost expects an ASCII hostname (use punycode for internationalized names) and 1..100 repeat lookups.";
+constexpr char16_t kDnsResolutionFailed[] = u"DNS resolution failed for the requested hostname.";
 constexpr char16_t kMemoryError[] = u"The 1C memory manager could not allocate the result string.";
 constexpr char16_t kRuntimeError[] = u"The native CPU benchmark could not complete.";
 
@@ -183,6 +193,57 @@ bool ToSignedInteger(const tVariant& value, std::int64_t& destination) noexcept 
     }
 }
 
+bool ToBoolean(const tVariant& value, bool& destination) noexcept {
+    if (static_cast<TYPEVAR>(value.vt & VTYPE_TYPEMASK) != VTYPE_BOOL) return false;
+    destination = value.bVal != 0;
+    return true;
+}
+
+bool ToAsciiHostname(const tVariant& value, std::string& destination) noexcept {
+    const auto type = static_cast<TYPEVAR>(value.vt & VTYPE_TYPEMASK);
+    destination.clear();
+    if (type == VTYPE_PSTR) {
+        if (value.pstrVal == nullptr || value.strLen == 0U || value.strLen > 253U) return false;
+        destination.assign(value.pstrVal, value.strLen);
+    } else if (type == VTYPE_PWSTR) {
+        if (value.pwstrVal == nullptr || value.wstrLen == 0U || value.wstrLen > 253U) return false;
+        destination.reserve(value.wstrLen);
+        for (std::uint32_t index = 0; index < value.wstrLen; ++index) {
+            const auto code_unit = static_cast<std::uint32_t>(value.pwstrVal[index]);
+            if (code_unit == 0U || code_unit > 0x7fU) return false;
+            destination.push_back(static_cast<char>(code_unit));
+        }
+    } else {
+        return false;
+    }
+
+    if (destination.empty() || destination.size() > 253U) return false;
+    for (const char raw_character : destination) {
+        const auto character = static_cast<unsigned char>(raw_character);
+        const bool alpha = (character >= 'A' && character <= 'Z') ||
+                           (character >= 'a' && character <= 'z');
+        const bool digit = character >= '0' && character <= '9';
+        const bool punctuation = character == '.' || character == '-' ||
+                                character == ':' || character == '%';
+        if (!alpha && !digit && !punctuation) return false;
+    }
+    return true;
+}
+
+std::string ComponentVersion() {
+    static const std::string version = [] {
+        const auto system_info = cpu_frequency::GetSystemInfoJson();
+        constexpr std::string_view marker = "\"componentVersion\":\"";
+        const auto start = system_info.find(marker);
+        if (start == std::string::npos) return std::string("unknown");
+        const auto value_start = start + marker.size();
+        const auto end = system_info.find('"', value_start);
+        if (end == std::string::npos || end == value_start) return std::string("unknown");
+        return system_info.substr(value_start, end - value_start);
+    }();
+    return version;
+}
+
 const char* DiagnosticCodeForCommand(const std::int64_t command) noexcept {
     switch (command) {
     case -2: return "CPU_002_INDEPENDENT_INSTRUCTIONS";
@@ -195,6 +256,16 @@ const char* DiagnosticCodeForCommand(const std::int64_t command) noexcept {
     case -9: return "CPU_009_SUSTAINED_SPEED";
     case -10: return "CPU_010_INTERRUPT_JITTER";
     case -11: return "CPU_011_VCPU_WAIT";
+    case -14: return "CPU_014_NUMA_REMOTE_LATENCY";
+    case -15: return "CPU_015_NUMA_BANDWIDTH";
+    case -18: return "CPU_018_CACHE_LATENCY";
+    case -19: return "CPU_019_MEMORY_READ_BANDWIDTH";
+    case -20: return "CPU_020_MEMORY_WRITE_BANDWIDTH";
+    case -21: return "CPU_021_MEMORY_CONTENTION_LATENCY";
+    case -22: return "CPU_022_TLB_PRESSURE";
+    case -23: return "CPU_023_FALSE_SHARING";
+    case -24: return "CPU_024_GUEST_RECLAIM";
+    case -25: return "CPU_025_GUEST_SWAP_RETURN";
     default: return nullptr;
     }
 }
@@ -231,7 +302,7 @@ public:
     bool ADDIN_API SetPropVal(const long, tVariant*) override { return false; }
     bool ADDIN_API IsPropReadable(const long) override { return false; }
     bool ADDIN_API IsPropWritable(const long) override { return false; }
-    long ADDIN_API GetNMethods() override { return 2; }
+    long ADDIN_API GetNMethods() override { return 4; }
 
     long ADDIN_API FindMethod(const WCHAR_T* method_name) override {
         if (method_name == nullptr) {
@@ -259,26 +330,66 @@ public:
             static_cast<WCHAR_T>(0x0438), static_cast<WCHAR_T>(0x0441),
             static_cast<WCHAR_T>(0x0442), static_cast<WCHAR_T>(0x0435),
             static_cast<WCHAR_T>(0x043C), static_cast<WCHAR_T>(0x0435), 0};
+        constexpr WCHAR_T process_info_english[] = {
+            'G', 'e', 't', 'P', 'r', 'o', 'c', 'e', 's', 's', 'I', 'n', 'f', 'o', 0};
+        constexpr WCHAR_T process_info_local[] = {
+            static_cast<WCHAR_T>(0x041F), static_cast<WCHAR_T>(0x043E),
+            static_cast<WCHAR_T>(0x043B), static_cast<WCHAR_T>(0x0443),
+            static_cast<WCHAR_T>(0x0447), static_cast<WCHAR_T>(0x0438),
+            static_cast<WCHAR_T>(0x0442), static_cast<WCHAR_T>(0x044C),
+            static_cast<WCHAR_T>(0x0418), static_cast<WCHAR_T>(0x043D),
+            static_cast<WCHAR_T>(0x0444), static_cast<WCHAR_T>(0x043E),
+            static_cast<WCHAR_T>(0x0440), static_cast<WCHAR_T>(0x043C),
+            static_cast<WCHAR_T>(0x0430), static_cast<WCHAR_T>(0x0446),
+            static_cast<WCHAR_T>(0x0438), static_cast<WCHAR_T>(0x044E),
+            static_cast<WCHAR_T>(0x041E), static_cast<WCHAR_T>(0x043F),
+            static_cast<WCHAR_T>(0x0440), static_cast<WCHAR_T>(0x043E),
+            static_cast<WCHAR_T>(0x0446), static_cast<WCHAR_T>(0x0435),
+            static_cast<WCHAR_T>(0x0441), static_cast<WCHAR_T>(0x0441),
+            static_cast<WCHAR_T>(0x0435), 0};
+        constexpr WCHAR_T resolve_host_english[] = {
+            'R', 'e', 's', 'o', 'l', 'v', 'e', 'H', 'o', 's', 't', 0};
+        constexpr WCHAR_T resolve_host_local[] = {
+            static_cast<WCHAR_T>(0x0420), static_cast<WCHAR_T>(0x0430),
+            static_cast<WCHAR_T>(0x0437), static_cast<WCHAR_T>(0x0440),
+            static_cast<WCHAR_T>(0x0435), static_cast<WCHAR_T>(0x0448),
+            static_cast<WCHAR_T>(0x0438), static_cast<WCHAR_T>(0x0442),
+            static_cast<WCHAR_T>(0x044c), static_cast<WCHAR_T>(0x0418),
+            static_cast<WCHAR_T>(0x043c), static_cast<WCHAR_T>(0x044f), 0};
         if (SameName(method_name, method_english) || SameName(method_name, method_local)) return 0;
         if (SameName(method_name, system_info_english) || SameName(method_name, system_info_local)) return 1;
+        if (SameName(method_name, process_info_english) || SameName(method_name, process_info_local)) return 2;
+        if (SameName(method_name, resolve_host_english) || SameName(method_name, resolve_host_local)) return 3;
         return -1;
     }
 
     const WCHAR_T* ADDIN_API GetMethodName(const long method_number, const long alias) override {
-        if ((method_number != 0 && method_number != 1) || (alias != 0 && alias != 1)) {
+        if (method_number < 0 || method_number > 3 || (alias != 0 && alias != 1)) {
             return nullptr;
         }
         WCHAR_T* method_name = nullptr;
         const auto* source = method_number == 0
             ? (alias == 0 ? kMethodNameEnglish : kMethodNameLocal)
-            : (alias == 0 ? kSystemInfoMethodNameEnglish : kSystemInfoMethodNameLocal);
+            : method_number == 1
+                ? (alias == 0 ? kSystemInfoMethodNameEnglish : kSystemInfoMethodNameLocal)
+                : method_number == 2
+                    ? (alias == 0 ? kProcessInfoMethodNameEnglish : kProcessInfoMethodNameLocal)
+                    : (alias == 0 ? kResolveHostMethodNameEnglish : kResolveHostMethodNameLocal);
         const auto size = method_number == 0
             ? (alias == 0
                 ? sizeof(kMethodNameEnglish) / sizeof(kMethodNameEnglish[0]) - 1U
                 : sizeof(kMethodNameLocal) / sizeof(kMethodNameLocal[0]) - 1U)
-            : (alias == 0
-                ? sizeof(kSystemInfoMethodNameEnglish) / sizeof(kSystemInfoMethodNameEnglish[0]) - 1U
-                : sizeof(kSystemInfoMethodNameLocal) / sizeof(kSystemInfoMethodNameLocal[0]) - 1U);
+            : method_number == 1
+                ? (alias == 0
+                    ? sizeof(kSystemInfoMethodNameEnglish) / sizeof(kSystemInfoMethodNameEnglish[0]) - 1U
+                    : sizeof(kSystemInfoMethodNameLocal) / sizeof(kSystemInfoMethodNameLocal[0]) - 1U)
+                    : method_number == 2
+                        ? (alias == 0
+                            ? sizeof(kProcessInfoMethodNameEnglish) / sizeof(kProcessInfoMethodNameEnglish[0]) - 1U
+                            : sizeof(kProcessInfoMethodNameLocal) / sizeof(kProcessInfoMethodNameLocal[0]) - 1U)
+                        : (alias == 0
+                            ? sizeof(kResolveHostMethodNameEnglish) / sizeof(kResolveHostMethodNameEnglish[0]) - 1U
+                            : sizeof(kResolveHostMethodNameLocal) / sizeof(kResolveHostMethodNameLocal[0]) - 1U);
         if (!CopyWideText(memory_manager_, source, size, &method_name)) {
             return nullptr;
         }
@@ -286,16 +397,32 @@ public:
     }
 
     long ADDIN_API GetNParams(const long method_number) override {
-        return method_number == 0 ? 3 : 0;
+        if (method_number == 0) return 3;
+        if (method_number == 2) return 1;
+        return method_number == 3 ? 2 : 0;
     }
 
     bool ADDIN_API GetParamDefValue(const long method_number,
                                     const long parameter_number,
                                     tVariant* default_value) override {
-        if (method_number != 0 || parameter_number < 0 || parameter_number > 2 || default_value == nullptr) {
+        if (default_value == nullptr) {
             return false;
         }
         std::memset(default_value, 0, sizeof(*default_value));
+        if (method_number == 2 && parameter_number == 0) {
+            default_value->bVal = false;
+            default_value->vt = VTYPE_BOOL;
+            return true;
+        }
+        if (method_number == 3 && parameter_number == 1) {
+            default_value->lVal = 5;
+            default_value->vt = VTYPE_I4;
+            return true;
+        }
+        if (method_number == 3) return false;
+        if (method_number != 0 || parameter_number < 0 || parameter_number > 2) {
+            return false;
+        }
         if (parameter_number == 0) {
             default_value->llVal = 1'000'000;
             default_value->vt = VTYPE_I8;
@@ -306,7 +433,9 @@ public:
         return true;
     }
 
-    bool ADDIN_API HasRetVal(const long method_number) override { return method_number == 0 || method_number == 1; }
+    bool ADDIN_API HasRetVal(const long method_number) override {
+        return method_number >= 0 && method_number <= 3;
+    }
     bool ADDIN_API CallAsProc(const long, tVariant*, const long) override { return false; }
 
     bool ADDIN_API CallAsFunc(const long method_number,
@@ -315,7 +444,7 @@ public:
                               const long parameter_count) override {
         if (method_number == 1) {
             if (return_value == nullptr || parameter_count != 0) {
-                ReportError(kInvalidArguments);
+                ReportError(kInvalidSystemInfoArguments);
                 return false;
             }
             try {
@@ -326,6 +455,66 @@ public:
                 return true;
             } catch (...) {
                 ReportError(kRuntimeError);
+                return false;
+            }
+        }
+
+        if (method_number == 2) {
+            if (return_value == nullptr || parameter_count < 0 || parameter_count > 1 ||
+                (parameter_count == 1 && parameters == nullptr)) {
+                ReportError(kInvalidProcessInfoArguments);
+                return false;
+            }
+            try {
+                bool include_memory = false;
+                if (parameter_count == 1 && parameters[0].vt != VTYPE_EMPTY &&
+                    !ToBoolean(parameters[0], include_memory)) {
+                    ReportError(kInvalidProcessInfoArguments);
+                    return false;
+                }
+                const auto json = cpu_frequency::GetProcessInfoJson(ComponentVersion(), include_memory);
+                if (!CopyAsciiText(memory_manager_, json, return_value)) {
+                    ReportError(kMemoryError);
+                    return false;
+                }
+                return true;
+            } catch (...) {
+                ReportError(kRuntimeError);
+                return false;
+            }
+        }
+
+        if (method_number == 3) {
+            if (return_value == nullptr || parameters == nullptr ||
+                parameter_count < 1 || parameter_count > 2) {
+                ReportError(kInvalidResolveHostArguments);
+                return false;
+            }
+            try {
+                std::string hostname;
+                if (!ToAsciiHostname(parameters[0], hostname)) {
+                    ReportError(kInvalidResolveHostArguments);
+                    return false;
+                }
+                std::uint64_t repeats = 5;
+                if (parameter_count == 2 && parameters[1].vt != VTYPE_EMPTY &&
+                    !ToUnsignedInteger(parameters[1], repeats)) {
+                    ReportError(kInvalidResolveHostArguments);
+                    return false;
+                }
+                if (repeats < 1U || repeats > 100U) {
+                    ReportError(kInvalidResolveHostArguments);
+                    return false;
+                }
+                const auto json = cpu_frequency::ToJson(cpu_frequency::ResolveHost(
+                    hostname, static_cast<std::uint32_t>(repeats)));
+                if (!CopyAsciiText(memory_manager_, json, return_value)) {
+                    ReportError(kMemoryError);
+                    return false;
+                }
+                return true;
+            } catch (...) {
+                ReportError(kDnsResolutionFailed);
                 return false;
             }
         }

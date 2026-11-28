@@ -105,6 +105,21 @@ class BenchmarkFormCommandTests(unittest.TestCase):
             "the form command must name its BSL handler",
         )
 
+    def test_native_diagnostics_button_label_matches_twenty_probe_bundle(self) -> None:
+        root = ET.parse(FORM_PATH).getroot()
+        commands = [
+            command
+            for command in root.findall("formCommands")
+            if child_text(command, "name") == "ВыполнитьНативныеДиагностикиCPU"
+        ]
+        self.assertEqual(len(commands), 1)
+        titles = [
+            element.text
+            for element in commands[0].iter()
+            if element.tag.rsplit("}", 1)[-1] == "value"
+        ]
+        self.assertIn("CPU: нативные диагностики (20)", titles)
+
         module = MODULE_PATH.read_text(encoding="utf-8")
         self.assertRegex(
             module,
@@ -117,6 +132,13 @@ class BenchmarkFormCommandTests(unittest.TestCase):
         self.assertIn("Форма.ВыполнитьПрогон(Неопределено);", source)
         self.assertIn("Форма.ОбщийБалл", source)
         self.assertIn("Форма.Результаты.Количество()", source)
+
+    def test_native_process_and_dns_methods_have_runtime_contract_checks(self) -> None:
+        source = YAXUNIT_PATH.read_text(encoding="utf-8")
+        self.assertIn("ИзмерительCPUКлиента.GetProcessInfo()", source)
+        self.assertIn('ИнформацияОПроцессе.scope).Равно("currentProcess")', source)
+        self.assertIn('ИзмерительCPUКлиента.ResolveHost("localhost", 2)', source)
+        self.assertIn("РезультатDNS.repeatCount).Равно(2)", source)
 
     def test_file_probe_button_is_bound_to_server_runner(self) -> None:
         root = ET.parse(FORM_PATH).getroot()
