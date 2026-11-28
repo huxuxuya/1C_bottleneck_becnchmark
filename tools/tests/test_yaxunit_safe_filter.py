@@ -46,6 +46,7 @@ class YAxUnitSafeFilterTests(unittest.TestCase):
 
         script = BUILD_SCRIPT.read_text(encoding="utf-8")
         self.assertIn(f'"${{MIN_YAXUNIT_TESTS:-{expected}}}"', script)
+        self.assertIn("Завершен тест", script)
 
 
 if __name__ == "__main__":

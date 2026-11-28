@@ -2,7 +2,7 @@
 
 **90 диагностических проб для клиент-серверной 1С.** Каталог помогает обследовать установку до появления жалоб. Каждая проба меняет одно условие и показывает, где возникает задержка, при какой нагрузке она растёт и чем проверить её причину.
 
-[Каталог проб](docs/tests/README.md) · [Протокол измерений](docs/tests/protocol.md) · [Нативные CPU-пробы](docs/native-cpu-probe.md) · [Пакет Native API 0.6.0](releases/CpuFrequencyProbe-0.6.0.zip) · [Архитектура](docs/architecture.md) · [Сборка и запуск](docs/development.md) · [Практический runbook](docs/runbook.md) · [CF альфа-релиза 0.0.7](releases/1C-Bottleneck-Benchmark-0.0.7-alpha.cf) · [Манифест альфа-релиза 0.0.7](releases/0.0.7-alpha.json)
+[Каталог проб](docs/tests/README.md) · [Протокол измерений](docs/tests/protocol.md) · [Нативные CPU-пробы](docs/native-cpu-probe.md) · [Пакет Native API 0.6.0](releases/CpuFrequencyProbe-0.6.0.zip) · [Архитектура](docs/architecture.md) · [Сборка и запуск](docs/development.md) · [Практический runbook](docs/runbook.md) · [CF альфа-релиза 0.0.8](releases/1C-Bottleneck-Benchmark-0.0.8-alpha.cf) · [Манифест альфа-релиза 0.0.8](releases/0.0.8-alpha.json)
 
 ## Как выбрать пробу
 
