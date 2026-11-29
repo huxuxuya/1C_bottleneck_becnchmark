@@ -110,5 +110,8 @@
   <commonModules>CommonModule.Тест_Проба074_ЧувствительностьРазмеруСообщения</commonModules>
   <commonModules>CommonModule.Тест_Проба029_РаспределениеРабочихПроцессов</commonModules>
   <commonModules>CommonModule.Тест_Проба035_СменаРабочегоПроцесса</commonModules>
+  <commonModules>CommonModule.Тест_Проба035_КонтрактСбораСмены</commonModules>
+  <commonModules>CommonModule.Тест_Проба071072_НативнаяСеть</commonModules>
+  <commonModules>CommonModule.Тест_Проба089_ПутьВебПубликации</commonModules>
   <commonModules>CommonModule.ТестовыеУтилитыНативнойКомпоненты</commonModules>
 </mdclass:Configuration>
