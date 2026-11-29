@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="A4CBC839-D82B-4D25-810A-3952CB90E528">
+  <name>Тест_Проба071072_НативнаяСеть</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест Пробы071 и 072. Native API сеть</value>
+  </synonym>
+  <comment>Focused runtime-проверки Native API сетевых методов 071 и 072</comment>
+  <clientManagedApplication>true</clientManagedApplication>
+</mdclass:CommonModule>

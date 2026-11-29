@@ -22,6 +22,7 @@ class YAxUnitSafeFilterTests(unittest.TestCase):
         focused_only = {
             "Тест_Проба083_RLS",
             "Тест_Проба083_ПодготовкаRLS",
+            "Тест_Проба071072_НативнаяСеть",
         }
         setup_module = TEST_MODULES / "ТестовыеУтилитыНативнойКомпоненты"
         self.assertTrue(excluded)

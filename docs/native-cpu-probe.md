@@ -145,7 +145,7 @@ JSONРазрешенияИмени = ИзмерительЧастотыCPU.Resol
 
 ## Проверки и статус пакета 0.8.0
 
-В 0.8.0 добавлены `MeasureTcpThroughput()` и `MeasureLoadedRtt()`. `make native-test` на macOS ARM64 запускает 5 CTest-наборов: диагностики, DNS, TCP throughput, loaded RTT и process info; CLI JSON-контракты проверяют 20 CPU-диагностик, `GetSystemInfo()` и оба режима `GetProcessInfo()`. Loopback endpoints проверяют обмен и отчёт ошибок, но не реальную сеть. Native API-библиотеки собираются для семи платформ и упаковываются; сборка и CTest не подтверждают загрузку/вызов методов внутри 1С. Безопасный YAxUnit-профиль исключает девять сценариев установки компоненты, способных показать интерактивное подтверждение.
+В 0.8.0 добавлены `MeasureTcpThroughput()` и `MeasureLoadedRtt()`. `make native-test` на macOS ARM64 запускает 5 CTest-наборов: диагностики, DNS, TCP throughput, loaded RTT и process info; CLI JSON-контракты проверяют 20 CPU-диагностик, `GetSystemInfo()` и оба режима `GetProcessInfo()`. Loopback endpoints проверяют обмен и отчёт ошибок, но не реальную сеть. Для runtime-вызова 071/072 добавлены focused YAxUnit-тест и runner `tools/scripts/run-native-network-integration.sh`: он использует только loopback, временную файловую ИБ и отказывается запускать тест без `xvfb-run`, если явно не разрешён видимый интерфейс. Этот runtime-тест пока не выполнен. Безопасный YAxUnit-профиль исключает девять сценариев установки компоненты, способных показать интерактивное подтверждение.
 
 Новый комплект 20 проб на macOS ARM64 сообщил NUMA `014–015` и page-reclaim `024–025` как недоступные для этой ОС; 018–023 выполнились. Недоступность платформенного источника — штатный результат, а не ошибка всего комплекта.
 

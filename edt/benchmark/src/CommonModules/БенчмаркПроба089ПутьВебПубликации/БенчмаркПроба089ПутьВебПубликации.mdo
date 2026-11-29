@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="89000000-0000-4000-8000-000000000801">
+  <name>БенчмаркПроба089ПутьВебПубликации</name>
+  <synonym>
+    <key>ru</key>
+    <value>Бенчмарк Проба 089 Путь веб-публикации</value>
+  </synonym>
+  <comment>Клиентское асинхронное измерение HTTP-публикации; отдельные времена прокси и веб-сервера требуют их журналов</comment>
+  <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>false</clientOrdinaryApplication>
+  <server>true</server>
+  <serverCall>true</serverCall>
+</mdclass:CommonModule>
