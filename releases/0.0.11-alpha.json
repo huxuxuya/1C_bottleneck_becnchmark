@@ -1,0 +1,26 @@
+{
+  "manifestVersion": 1,
+  "project": "1C Bottleneck Benchmark",
+  "sourceRevision": "436b11cef187c38582c9762a8d0fdaa6fc3543a1",
+  "release": {
+    "version": "0.0.11-alpha",
+    "channel": "alpha",
+    "configurationVersion": "0.0.11"
+  },
+  "components": {
+    "configurationSource": "edt/benchmark",
+    "testExtensionSource": "edt/BenchmarkTests"
+  },
+  "nativeComponent": {
+    "version": "0.8.0",
+    "path": "releases/CpuFrequencyProbe-0.8.0.zip",
+    "format": "zip",
+    "sha256": "f78875586e7979c783ba33c29425c7dc6327afa1410682e256c41d39558e3674"
+  },
+  "artifact": {
+    "path": "releases/1C-Bottleneck-Benchmark-0.0.11-alpha.cf",
+    "format": "cf",
+    "builtWithPlatform": "8.5.1.1529",
+    "sha256": "c9b681535a1be90ab8819fa6167bf5f4fba2f272e3f728065cfe40c2ed672809"
+  }
+}
