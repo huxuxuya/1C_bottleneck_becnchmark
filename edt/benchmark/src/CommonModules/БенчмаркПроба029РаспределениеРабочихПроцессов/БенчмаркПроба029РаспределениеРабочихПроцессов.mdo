@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="4080804a-916a-46d4-b4f5-9dfe2ecde7b5">
+  <name>БенчмаркПроба029РаспределениеРабочихПроцессов</name>
+  <synonym>
+    <key>ru</key>
+    <value>Распределение заданий по рабочим процессам, проба 029</value>
+  </synonym>
+  <comment>Ограниченный фоновой workload с идентификацией rphost через Native API</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>false</clientOrdinaryApplication>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+</mdclass:CommonModule>

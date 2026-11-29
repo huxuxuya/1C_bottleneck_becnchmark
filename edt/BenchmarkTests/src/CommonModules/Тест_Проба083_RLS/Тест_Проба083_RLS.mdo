@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="57c7e010-3590-4768-a747-1ff3d9678e45">
+  <name>Тест_Проба083_RLS</name>
+  <synonym>
+    <key>ru</key>
+    <value>Измерение RLS пробы 083</value>
+  </synonym>
+  <comment>Только focused запуск YAxUnit от YAxUnit083 с ограниченной ролью и без широких дополнительных ролей</comment>
+  <server>true</server>
+</mdclass:CommonModule>

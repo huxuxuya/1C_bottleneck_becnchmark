@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="d435ef77-1da9-444c-88f8-c5bcd7a945b7">
+  <name>Тест_Проба029_РаспределениеРабочихПроцессов</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест распределения задач по рабочим процессам, проба 029</value>
+  </synonym>
+  <comment>Контракты анализа и доступности пробы 029 без создания фоновой нагрузки</comment>
+  <server>true</server>
+</mdclass:CommonModule>

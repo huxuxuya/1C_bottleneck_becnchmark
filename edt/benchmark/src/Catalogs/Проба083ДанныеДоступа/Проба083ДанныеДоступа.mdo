@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:Catalog xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:core="http://g5.1c.ru/v8/dt/mcore"
+    xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="acc18053-9a44-4854-8f18-5c38bd6ed981">
+  <producedTypes>
+    <objectType typeId="5cf7024d-88d7-499c-b93f-1c6cf862a249" valueTypeId="72de91a2-b6fb-4dca-a15b-77a51da22816"/>
+    <refType typeId="d74d78cd-3be5-4824-9fbd-34b5e8826bba" valueTypeId="93bafed2-4515-4639-845d-154684af3f75"/>
+    <selectionType typeId="08cabccf-fd97-46dd-bf6a-fb4d15d6e006" valueTypeId="3e5a2d3b-132d-4d95-8e27-1d6a9bc45f4d"/>
+    <listType typeId="92944f55-b116-4202-ab51-337b9d6f3821" valueTypeId="b1abcdb9-c145-459a-8016-27642a60027e"/>
+    <managerType typeId="27702814-fe5b-4892-a99e-179d49a7647c" valueTypeId="937cfcf9-5cea-4712-82d4-33e314c93584"/>
+  </producedTypes>
+  <name>Проба083ДанныеДоступа</name>
+  <synonym>
+    <key>ru</key>
+    <value>Данные пробы 083</value>
+  </synonym>
+  <objectPresentation>
+    <key>ru</key>
+    <value>Данные пробы 083</value>
+  </objectPresentation>
+  <listPresentation>
+    <key>ru</key>
+    <value>Данные пробы 083</value>
+  </listPresentation>
+  <useStandardCommands>true</useStandardCommands>
+  <inputByString>Catalog.Проба083ДанныеДоступа.StandardAttribute.Code</inputByString>
+  <fullTextSearchOnInputByString>DontUse</fullTextSearchOnInputByString>
+  <createOnInput>DontUse</createOnInput>
+  <dataLockControlMode>Managed</dataLockControlMode>
+  <fullTextSearch>DontUse</fullTextSearch>
+  <levelCount>1</levelCount>
+  <foldersOnTop>false</foldersOnTop>
+  <codeLength>30</codeLength>
+  <descriptionLength>100</descriptionLength>
+  <codeType>String</codeType>
+  <codeAllowedLength>Variable</codeAllowedLength>
+  <checkUnique>true</checkUnique>
+  <autonumbering>false</autonumbering>
+  <defaultPresentation>AsDescription</defaultPresentation>
+  <editType>InDialog</editType>
+  <choiceMode>BothWays</choiceMode>
+  <attributes uuid="34479bcf-995c-4908-8371-9005a458d7ce">
+    <name>ГруппаДоступа</name>
+    <synonym>
+      <key>ru</key>
+      <value>Группа доступа</value>
+    </synonym>
+    <type>
+      <types>String</types>
+      <stringQualifiers>
+        <length>16</length>
+      </stringQualifiers>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fillValue xsi:type="core:StringValue">
+      <value></value>
+    </fillValue>
+    <indexing>Index</indexing>
+    <fullTextSearch>DontUse</fullTextSearch>
+  </attributes>
+  <attributes uuid="f4dd76f4-3f1e-49cd-9b63-851b2dc40da7">
+    <name>Значение</name>
+    <synonym>
+      <key>ru</key>
+      <value>Значение</value>
+    </synonym>
+    <type>
+      <types>Number</types>
+      <numberQualifiers>
+        <precision>15</precision>
+        <scale>0</scale>
+      </numberQualifiers>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fillValue xsi:type="core:NumberValue">
+      <value>0</value>
+    </fillValue>
+    <indexing>DontIndex</indexing>
+    <fullTextSearch>DontUse</fullTextSearch>
+  </attributes>
+</mdclass:Catalog>

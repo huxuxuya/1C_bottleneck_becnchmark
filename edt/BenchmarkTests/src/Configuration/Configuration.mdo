@@ -101,11 +101,14 @@
   <commonModules>CommonModule.Тест_Проба084_СтоимостьОбработчикаРасширения</commonModules>
   <commonModules>CommonModule.Тест_Проба087_КлиентскоеИзмерение</commonModules>
   <commonModules>CommonModule.Тест_Проба083_ОграниченияДоступаКДанным</commonModules>
+  <commonModules>CommonModule.Тест_Проба083_ПодготовкаRLS</commonModules>
+  <commonModules>CommonModule.Тест_Проба083_RLS</commonModules>
   <commonModules>CommonModule.Тест_Проба081_КонкуренцияЗаИтоги</commonModules>
   <commonModules>CommonModule.Тест_Проба088_ГотовностьИнтерфейса</commonModules>
   <commonModules>CommonModule.Тест_Проба086_КлиентскоеИзмерение</commonModules>
   <commonModules>CommonModule.Тест_Проба070_ПолосаОдногоСоединения</commonModules>
   <commonModules>CommonModule.Тест_Проба074_ЧувствительностьРазмеруСообщения</commonModules>
+  <commonModules>CommonModule.Тест_Проба029_РаспределениеРабочихПроцессов</commonModules>
   <commonModules>CommonModule.Тест_Проба035_СменаРабочегоПроцесса</commonModules>
   <commonModules>CommonModule.ТестовыеУтилитыНативнойКомпоненты</commonModules>
 </mdclass:Configuration>

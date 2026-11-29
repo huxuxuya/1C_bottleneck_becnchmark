@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:Role xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="34da6841-b3fd-4c71-8655-ef102c98a53f">
+  <name>Проба083ОграниченноеЧтение</name>
+  <synonym>
+    <key>ru</key>
+    <value>Проба 083. Чтение разрешённой группы</value>
+  </synonym>
+  <comment>Изолированная роль для focused YAxUnit-проверки RLS пробы 083</comment>
+</mdclass:Role>

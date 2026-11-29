@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="dc0d6a13-a552-4cd5-b0b4-571da93b193c">
+  <name>Тест_Проба083_ПодготовкаRLS</name>
+  <synonym>
+    <key>ru</key>
+    <value>Подготовка RLS-теста пробы 083</value>
+  </synonym>
+  <comment>Admin-bootstrap для disposable файловой ИБ; создаёт fixture и пустую тестовую учётную запись</comment>
+  <server>true</server>
+</mdclass:CommonModule>

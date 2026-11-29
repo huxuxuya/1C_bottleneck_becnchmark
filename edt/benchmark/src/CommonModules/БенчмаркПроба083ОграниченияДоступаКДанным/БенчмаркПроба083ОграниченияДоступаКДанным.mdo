@@ -10,5 +10,5 @@
   <clientManagedApplication>false</clientManagedApplication>
   <clientOrdinaryApplication>false</clientOrdinaryApplication>
   <server>true</server>
-  <serverCall>true</serverCall>
+  <serverCall>false</serverCall>
 </mdclass:CommonModule>

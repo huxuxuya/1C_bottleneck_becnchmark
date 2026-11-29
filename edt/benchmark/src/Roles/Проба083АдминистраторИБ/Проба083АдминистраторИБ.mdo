@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:Role xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="4a58cb3c-ce2e-46b6-8a57-0f2e230ddc18">
+  <name>Проба083АдминистраторИБ</name>
+  <synonym>
+    <key>ru</key>
+    <value>Администрирование пользователей для пробы 083</value>
+  </synonym>
+  <comment>Минимальные права управления пользователями для изолированного focused-теста RLS</comment>
+</mdclass:Role>
