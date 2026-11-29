@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(CpuFrequencyProbe VERSION 0.7.0 LANGUAGES CXX)
+project(CpuFrequencyProbe VERSION 0.8.0 LANGUAGES CXX)
 
 option(BUILD_NATIVEAPI_COMPONENT "Build the 1C Native API shared library" OFF)
 option(BUILD_BENCHMARK_CLI "Build the standalone benchmark runner" ON)
@@ -11,6 +11,8 @@ add_library(cpu_frequency_core STATIC
     src/diagnostics.cpp
     src/json.cpp
     src/network_dns.cpp
+    src/network_loaded_rtt.cpp
+    src/network_tcp.cpp
     src/process_info.cpp
     src/system_info.cpp)
 target_include_directories(cpu_frequency_core PUBLIC include)
@@ -92,6 +94,14 @@ if(BUILD_TESTING)
     add_executable(cpu_frequency_network_dns_test tests/network_dns_test.cpp)
     target_link_libraries(cpu_frequency_network_dns_test PRIVATE cpu_frequency_core)
     add_test(NAME cpu_frequency_network_dns COMMAND cpu_frequency_network_dns_test)
+
+    add_executable(cpu_frequency_network_tcp_test tests/network_tcp_test.cpp)
+    target_link_libraries(cpu_frequency_network_tcp_test PRIVATE cpu_frequency_core)
+    add_test(NAME cpu_frequency_network_tcp COMMAND cpu_frequency_network_tcp_test)
+
+    add_executable(cpu_frequency_network_loaded_rtt_test tests/network_loaded_rtt_test.cpp)
+    target_link_libraries(cpu_frequency_network_loaded_rtt_test PRIVATE cpu_frequency_core)
+    add_test(NAME cpu_frequency_network_loaded_rtt COMMAND cpu_frequency_network_loaded_rtt_test)
 
     add_executable(cpu_frequency_process_info_json tests/process_info_json.cpp)
     target_link_libraries(cpu_frequency_process_info_json PRIVATE cpu_frequency_core)

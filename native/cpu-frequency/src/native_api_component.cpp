@@ -1,6 +1,8 @@
 #include "cpu_frequency/benchmark.hpp"
 #include "cpu_frequency/diagnostics.hpp"
 #include "cpu_frequency/network_dns.hpp"
+#include "cpu_frequency/network_loaded_rtt.hpp"
+#include "cpu_frequency/network_tcp.hpp"
 #include "cpu_frequency/process_info.hpp"
 #include "cpu_frequency/system_info.hpp"
 
@@ -37,6 +39,10 @@ constexpr char16_t kProcessInfoMethodNameEnglish[] = u"GetProcessInfo";
 constexpr char16_t kProcessInfoMethodNameLocal[] = u"ПолучитьИнформациюОПроцессе";
 constexpr char16_t kResolveHostMethodNameEnglish[] = u"ResolveHost";
 constexpr char16_t kResolveHostMethodNameLocal[] = u"РазрешитьИмя";
+constexpr char16_t kTcpThroughputMethodNameEnglish[] = u"MeasureTcpThroughput";
+constexpr char16_t kTcpThroughputMethodNameLocal[] = u"ИзмеритьПропускнуюСпособностьTCP";
+constexpr char16_t kLoadedRttMethodNameEnglish[] = u"MeasureLoadedRtt";
+constexpr char16_t kLoadedRttMethodNameLocal[] = u"ИзмеритьRTTПодНагрузкой";
 constexpr char16_t kErrorSource[] = u"CpuFrequencyProbe";
 constexpr char16_t kInvalidArguments[] = u"Measure expects positive blocks or a supported diagnostic selector from -1 through -25.";
 constexpr char16_t kInvalidSystemInfoArguments[] = u"GetSystemInfo expects no arguments.";
@@ -45,6 +51,10 @@ constexpr char16_t kInvalidDiagnosticArguments[] = u"Native CPU diagnostic argum
 constexpr char16_t kInvalidDiagnosticConfiguration[] = u"Native CPU diagnostic parameters are outside the supported range.";
 constexpr char16_t kInvalidProcessInfoArguments[] = u"GetProcessInfo expects an optional Boolean includeMemory argument.";
 constexpr char16_t kInvalidResolveHostArguments[] = u"ResolveHost expects an ASCII hostname (use punycode for internationalized names) and 1..100 repeat lookups.";
+constexpr char16_t kInvalidTcpThroughputArguments[] = u"MeasureTcpThroughput expects hostname, port 1..65535, bytes per stream, and 1..16 streams.";
+constexpr char16_t kTcpThroughputFailed[] = u"The TCP throughput probe could not complete against the configured receiver.";
+constexpr char16_t kInvalidLoadedRttArguments[] = u"MeasureLoadedRtt expects hostname, port, and optional bounded RTT/load settings.";
+constexpr char16_t kLoadedRttFailed[] = u"The loaded RTT probe could not complete against the configured endpoint.";
 constexpr char16_t kDnsResolutionFailed[] = u"DNS resolution failed for the requested hostname.";
 constexpr char16_t kMemoryError[] = u"The 1C memory manager could not allocate the result string.";
 constexpr char16_t kRuntimeError[] = u"The native CPU benchmark could not complete.";
@@ -302,7 +312,7 @@ public:
     bool ADDIN_API SetPropVal(const long, tVariant*) override { return false; }
     bool ADDIN_API IsPropReadable(const long) override { return false; }
     bool ADDIN_API IsPropWritable(const long) override { return false; }
-    long ADDIN_API GetNMethods() override { return 4; }
+    long ADDIN_API GetNMethods() override { return 6; }
 
     long ADDIN_API FindMethod(const WCHAR_T* method_name) override {
         if (method_name == nullptr) {
@@ -360,11 +370,15 @@ public:
         if (SameName(method_name, system_info_english) || SameName(method_name, system_info_local)) return 1;
         if (SameName(method_name, process_info_english) || SameName(method_name, process_info_local)) return 2;
         if (SameName(method_name, resolve_host_english) || SameName(method_name, resolve_host_local)) return 3;
+        if (SameName(method_name, reinterpret_cast<const WCHAR_T*>(kTcpThroughputMethodNameEnglish)) ||
+            SameName(method_name, reinterpret_cast<const WCHAR_T*>(kTcpThroughputMethodNameLocal))) return 4;
+        if (SameName(method_name, reinterpret_cast<const WCHAR_T*>(kLoadedRttMethodNameEnglish)) ||
+            SameName(method_name, reinterpret_cast<const WCHAR_T*>(kLoadedRttMethodNameLocal))) return 5;
         return -1;
     }
 
     const WCHAR_T* ADDIN_API GetMethodName(const long method_number, const long alias) override {
-        if (method_number < 0 || method_number > 3 || (alias != 0 && alias != 1)) {
+        if (method_number < 0 || method_number > 5 || (alias != 0 && alias != 1)) {
             return nullptr;
         }
         WCHAR_T* method_name = nullptr;
@@ -374,7 +388,11 @@ public:
                 ? (alias == 0 ? kSystemInfoMethodNameEnglish : kSystemInfoMethodNameLocal)
                 : method_number == 2
                     ? (alias == 0 ? kProcessInfoMethodNameEnglish : kProcessInfoMethodNameLocal)
-                    : (alias == 0 ? kResolveHostMethodNameEnglish : kResolveHostMethodNameLocal);
+                    : method_number == 3
+                        ? (alias == 0 ? kResolveHostMethodNameEnglish : kResolveHostMethodNameLocal)
+                        : method_number == 4
+                            ? (alias == 0 ? kTcpThroughputMethodNameEnglish : kTcpThroughputMethodNameLocal)
+                            : (alias == 0 ? kLoadedRttMethodNameEnglish : kLoadedRttMethodNameLocal);
         const auto size = method_number == 0
             ? (alias == 0
                 ? sizeof(kMethodNameEnglish) / sizeof(kMethodNameEnglish[0]) - 1U
@@ -387,9 +405,17 @@ public:
                         ? (alias == 0
                             ? sizeof(kProcessInfoMethodNameEnglish) / sizeof(kProcessInfoMethodNameEnglish[0]) - 1U
                             : sizeof(kProcessInfoMethodNameLocal) / sizeof(kProcessInfoMethodNameLocal[0]) - 1U)
-                        : (alias == 0
-                            ? sizeof(kResolveHostMethodNameEnglish) / sizeof(kResolveHostMethodNameEnglish[0]) - 1U
-                            : sizeof(kResolveHostMethodNameLocal) / sizeof(kResolveHostMethodNameLocal[0]) - 1U);
+                        : method_number == 3
+                            ? (alias == 0
+                                ? sizeof(kResolveHostMethodNameEnglish) / sizeof(kResolveHostMethodNameEnglish[0]) - 1U
+                                : sizeof(kResolveHostMethodNameLocal) / sizeof(kResolveHostMethodNameLocal[0]) - 1U)
+                            : method_number == 4
+                                ? (alias == 0
+                                    ? sizeof(kTcpThroughputMethodNameEnglish) / sizeof(kTcpThroughputMethodNameEnglish[0]) - 1U
+                                    : sizeof(kTcpThroughputMethodNameLocal) / sizeof(kTcpThroughputMethodNameLocal[0]) - 1U)
+                                : (alias == 0
+                                    ? sizeof(kLoadedRttMethodNameEnglish) / sizeof(kLoadedRttMethodNameEnglish[0]) - 1U
+                                    : sizeof(kLoadedRttMethodNameLocal) / sizeof(kLoadedRttMethodNameLocal[0]) - 1U);
         if (!CopyWideText(memory_manager_, source, size, &method_name)) {
             return nullptr;
         }
@@ -399,7 +425,9 @@ public:
     long ADDIN_API GetNParams(const long method_number) override {
         if (method_number == 0) return 3;
         if (method_number == 2) return 1;
-        return method_number == 3 ? 2 : 0;
+        if (method_number == 3) return 2;
+        if (method_number == 4) return 4;
+        return method_number == 5 ? 7 : 0;
     }
 
     bool ADDIN_API GetParamDefValue(const long method_number,
@@ -419,6 +447,15 @@ public:
             default_value->vt = VTYPE_I4;
             return true;
         }
+        if (method_number == 5 && parameter_number >= 2 && parameter_number <= 6) {
+            if (parameter_number == 2) default_value->lVal = 20;
+            else if (parameter_number == 3) default_value->lVal = 1'000;
+            else if (parameter_number == 4) default_value->llVal = 64LL * 1024LL * 1024LL;
+            else if (parameter_number == 5) default_value->lVal = 10'000;
+            else default_value->lVal = 2'000;
+            default_value->vt = parameter_number == 4 ? VTYPE_I8 : VTYPE_I4;
+            return true;
+        }
         if (method_number == 3) return false;
         if (method_number != 0 || parameter_number < 0 || parameter_number > 2) {
             return false;
@@ -434,7 +471,7 @@ public:
     }
 
     bool ADDIN_API HasRetVal(const long method_number) override {
-        return method_number >= 0 && method_number <= 3;
+        return method_number >= 0 && method_number <= 5;
     }
     bool ADDIN_API CallAsProc(const long, tVariant*, const long) override { return false; }
 
@@ -480,6 +517,107 @@ public:
                 return true;
             } catch (...) {
                 ReportError(kRuntimeError);
+                return false;
+            }
+        }
+
+        if (method_number == 4) {
+            if (return_value == nullptr || parameters == nullptr || parameter_count != 4) {
+                ReportError(kInvalidTcpThroughputArguments);
+                return false;
+            }
+            try {
+                std::string hostname;
+                if (!ToAsciiHostname(parameters[0], hostname)) {
+                    ReportError(kInvalidTcpThroughputArguments);
+                    return false;
+                }
+                std::uint64_t port = 0;
+                std::uint64_t bytes_per_stream = 0;
+                std::uint64_t streams = 0;
+                if (!ToUnsignedInteger(parameters[1], port) || port == 0U || port > 65'535U ||
+                    !ToUnsignedInteger(parameters[2], bytes_per_stream) ||
+                    !ToUnsignedInteger(parameters[3], streams) || streams == 0U || streams > 16U) {
+                    ReportError(kInvalidTcpThroughputArguments);
+                    return false;
+                }
+                cpu_frequency::TcpThroughputConfig config;
+                config.hostname = hostname;
+                config.port = static_cast<std::uint32_t>(port);
+                config.bytes_per_stream = bytes_per_stream;
+                config.streams = static_cast<std::uint32_t>(streams);
+                const auto json = cpu_frequency::ToJson(cpu_frequency::MeasureTcpThroughput(config));
+                if (!CopyAsciiText(memory_manager_, json, return_value)) {
+                    ReportError(kMemoryError);
+                    return false;
+                }
+                return true;
+            } catch (const std::invalid_argument&) {
+                ReportError(kInvalidTcpThroughputArguments);
+                return false;
+            } catch (...) {
+                ReportError(kTcpThroughputFailed);
+                return false;
+            }
+        }
+
+        if (method_number == 5) {
+            if (return_value == nullptr || parameters == nullptr ||
+                parameter_count < 2 || parameter_count > 7) {
+                ReportError(kInvalidLoadedRttArguments);
+                return false;
+            }
+            try {
+                std::string hostname;
+                std::uint64_t port = 0;
+                if (!ToAsciiHostname(parameters[0], hostname) ||
+                    !ToUnsignedInteger(parameters[1], port) || port == 0U || port > 65'535U) {
+                    ReportError(kInvalidLoadedRttArguments);
+                    return false;
+                }
+
+                std::uint64_t baseline_samples = 20U;
+                std::uint64_t loaded_duration_ms = 1'000U;
+                std::uint64_t max_load_bytes = 64ULL * 1024ULL * 1024ULL;
+                std::uint64_t max_loaded_samples = 10'000U;
+                std::uint64_t timeout_ms = 2'000U;
+                std::uint64_t* optional_values[] = {
+                    &baseline_samples, &loaded_duration_ms, &max_load_bytes,
+                    &max_loaded_samples, &timeout_ms};
+                for (long index = 2; index < parameter_count; ++index) {
+                    auto& destination = *optional_values[index - 2];
+                    if (parameters[index].vt != VTYPE_EMPTY &&
+                        !ToUnsignedInteger(parameters[index], destination)) {
+                        ReportError(kInvalidLoadedRttArguments);
+                        return false;
+                    }
+                }
+                if (loaded_duration_ms > std::numeric_limits<std::uint32_t>::max() ||
+                    max_loaded_samples > std::numeric_limits<std::uint32_t>::max() ||
+                    timeout_ms > std::numeric_limits<std::uint32_t>::max()) {
+                    ReportError(kInvalidLoadedRttArguments);
+                    return false;
+                }
+
+                cpu_frequency::LoadedRttConfig config;
+                config.hostname = hostname;
+                config.port = static_cast<std::uint32_t>(port);
+                config.baseline_samples = static_cast<std::uint32_t>(baseline_samples);
+                config.loaded_duration_ms = static_cast<std::uint32_t>(loaded_duration_ms);
+                config.max_load_bytes = max_load_bytes;
+                config.max_loaded_samples = static_cast<std::uint32_t>(max_loaded_samples);
+                config.timeout_ms = static_cast<std::uint32_t>(timeout_ms);
+                const auto json = cpu_frequency::ToJson(cpu_frequency::MeasureLoadedRtt(config));
+                if (!CopyAsciiText(memory_manager_, json, return_value)) {
+                    ReportError(kMemoryError);
+                    return false;
+                }
+                return true;
+            } catch (const std::invalid_argument&) {
+                ReportError(kInvalidLoadedRttArguments);
+                return false;
+            } catch (...) {
+                ReportError(kLoadedRttFailed);
                 return false;
             }
         }

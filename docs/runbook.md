@@ -14,7 +14,7 @@ make export-xml
 make test-local
 ```
 
-`make export-xml` переносит проекты EDT в XML. `make test-local` пересоздаёт файловую ИБ в `build/ib-local-test`, устанавливает расширения тестов и запускает YAxUnit пакетно. Сейчас `tools/yaxunit.json` выбирает **132 теста из 73 модулей** и пропускает восемь `Тест_CPU_*` и один тест формы: эти девять сценариев явно вызывают установку Native API-компоненты и могут показывать интерактивное подтверждение. Общий helper сокращает установку компоненты в ручном интеграционном прогоне до одной попытки на клиентскую сессию. Отчёты появятся в `build/reports/`.
+`make export-xml` переносит проекты EDT в XML. `make test-local` пересоздаёт файловую ИБ в `build/ib-local-test`, устанавливает расширения тестов и запускает YAxUnit пакетно. Сейчас `tools/yaxunit.json` выбирает **136 тестов** и пропускает восемь `Тест_CPU_*` и один тест формы: эти девять сценариев явно вызывают установку Native API-компоненты и могут показывать интерактивное подтверждение. Focused admin-bootstrap и restricted-user тест 083 тоже исключены из общего профиля; status-only контракт 083 остаётся в безопасном профиле. Отчёты появятся в `build/reports/`.
 
 Порог `MIN_YAXUNIT_TESTS` в `tools/scripts/build-and-test.sh` равен числу зарегистрированных тестов в безопасном пакетном профиле. При добавлении тестов обновляйте конфигурацию фильтра, порог и проверку `tools/tests/test_yaxunit_safe_filter.py` вместе.
 
@@ -415,6 +415,18 @@ rg 'CPU_NATIVE_VALUES' build/reports/platform.log
 - Основной файл: `releases/1C-Bottleneck-Benchmark-0.0.10-alpha.cf`; SHA-256: `cab5ac94d1817dd4555065936a2c1cee11f55419a5f0e693c26701cd8c546bc3`. Манифест: `releases/0.0.10-alpha.json`; `sourceRevision` указывает на коммит исходников до добавления release manifest.
 - Native API ZIP: `releases/CpuFrequencyProbe-0.7.0.zip`; SHA-256: `e889fd8c566fd81a9dd17b5d3df73e132b0cd509ff1e630879d9dfd985e81f87`.
 - Отчёты YAxUnit: `build/reports-local-0.0.10-final/`, `build/reports-local-0.0.10-thin/`; адресный профиль 035: `build/reports-local-targeted-035-r3/`.
+
+### Релиз 0.0.11-alpha (29.11.2026)
+
+- Версия конфигурации — `0.0.11`; Native API — `0.8.0`. В Native API добавлены TCP throughput `071` и loaded RTT `072`; BSL добавлен harness `029`, а `083` получил RLS fixture, роли и focused runner.
+- Native API 0.8.0 собрана для Linux i386/x86_64/ARM64, Windows x86/x64 и macOS x86_64/ARM64. `make native-test` на macOS ARM64 прошёл CTest 5/5, 20 проверок JSON-результатов и проверки схем `GetSystemInfo()`/`GetProcessInfo()`.
+- ZIP `releases/CpuFrequencyProbe-0.8.0.zip` прошёл `unzip -t` и совпадает с `Template.addin`; SHA-256: `f78875586e7979c783ba33c29425c7dc6327afa1410682e256c41d39558e3674`. Вызов Native API методов 071/072 из 1С и удалённый endpoint пока не проверены.
+- На 1С 8.5.1.1529 полный клиент прошёл безопасный YAxUnit-профиль `136/136`, `0 failures`, `0 errors`; адресный модуль BSL-диагностик — `45/45`. Python: `14/14`. Отдельный focused runner 083: bootstrap `1/1`, restricted-user RLS `1/1`, без failures/errors; он подтвердил 512 видимых строк из fixture в 1024 строки и контрольную сумму 131328. Девять тестов, показывающих диалог установки Native API, исключены из общего профиля. Тонкий клиент в этом релизном прогоне не запускался.
+- Причина предыдущего зависания `ibcmd config import` — право `Использование` у вспомогательного общего модуля 083; оно удалено, модуль оставлен серверным. Ограниченной роли добавлено только необходимое для запуска YAxUnit право `SaveUserData`; admin-bootstrap создаёт отдельную учётную запись с правами управления пользователями, restricted user её не получает.
+- EDT CLI выдал XML основной конфигурации и расширения тестов; все 175 XML-файлов разбираются, но процесс экспорта основной конфигурации не завершился штатно. Перед импортом BSL-модуль 083 синхронизирован с источником EDT. Эти XML применены в одноразовой ИБ; `.cf` отдельно загружен и применён в `build/ib-verify-release-cf`.
+- Основной файл: `releases/1C-Bottleneck-Benchmark-0.0.11-alpha.cf`; SHA-256: `c9b681535a1be90ab8819fa6167bf5f4fba2f272e3f728065cfe40c2ed672809`. SHA-файл: `releases/1C-Bottleneck-Benchmark-0.0.11-alpha.cf.sha256`. Manifest: `releases/0.0.11-alpha.json`; его `sourceRevision` указывает на коммит исходников до добавления манифеста.
+- Отчёты: `build/reports-release-0.0.11-final/`, `build/reports-release-0.0.11-targeted/` и `build/rls083-run.GL5p8q/reports/`.
+- Остаток проверки: кластерные runtime `029`/live `035` и первый вызов процесса `031`, удалённые runtime-проверки Native API `071–072`, TLS `076` и web publication `089`. Недоступные гипервизорные и административные счётчики остаются вне реализации.
 
 ## Как пополнять runbook
 
