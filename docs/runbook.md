@@ -428,7 +428,7 @@ rg 'CPU_NATIVE_VALUES' build/reports/platform.log
 - EDT CLI выдал XML основной конфигурации и расширения тестов; все 175 XML-файлов разбираются, но процесс экспорта основной конфигурации не завершился штатно. Перед импортом BSL-модуль 083 синхронизирован с источником EDT. Эти XML применены в одноразовой ИБ; `.cf` отдельно загружен и применён в `build/ib-verify-release-cf`.
 - Основной файл: `releases/1C-Bottleneck-Benchmark-0.0.11-alpha.cf`; SHA-256: `c9b681535a1be90ab8819fa6167bf5f4fba2f272e3f728065cfe40c2ed672809`. SHA-файл: `releases/1C-Bottleneck-Benchmark-0.0.11-alpha.cf.sha256`. Manifest: `releases/0.0.11-alpha.json`; его `sourceRevision` указывает на коммит исходников до добавления манифеста.
 - Отчёты: `build/reports-release-0.0.11-final/`, `build/reports-release-0.0.11-targeted/` и `build/rls083-run.GL5p8q/reports/`.
-- Остаток проверки: кластерные runtime `029`/live `035` и первый вызов процесса `031`, удалённые runtime-проверки Native API `071–072`, TLS `076` и web publication `089`. Недоступные гипервизорные и административные счётчики остаются вне реализации.
+- Остаток проверки: кластерные runtime `029`/live `035` и первый вызов процесса `031`, удалённые runtime-проверки Native API `071–072` и web publication `089`. Недоступные гипервизорные и административные счётчики остаются вне реализации; `076` TLS отменён.
 
 ## Как пополнять runbook
 
