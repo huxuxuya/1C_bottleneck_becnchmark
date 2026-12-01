@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(CpuFrequencyProbe VERSION 0.8.0 LANGUAGES CXX)
+project(CpuFrequencyProbe VERSION 0.9.0 LANGUAGES CXX)
 
 option(BUILD_NATIVEAPI_COMPONENT "Build the 1C Native API shared library" OFF)
 option(BUILD_BENCHMARK_CLI "Build the standalone benchmark runner" ON)
@@ -14,6 +14,7 @@ add_library(cpu_frequency_core STATIC
     src/network_loaded_rtt.cpp
     src/network_tcp.cpp
     src/process_info.cpp
+    src/storage_io.cpp
     src/system_info.cpp)
 target_include_directories(cpu_frequency_core PUBLIC include)
 target_compile_features(cpu_frequency_core PUBLIC cxx_std_17)
@@ -106,4 +107,8 @@ if(BUILD_TESTING)
     add_executable(cpu_frequency_process_info_json tests/process_info_json.cpp)
     target_link_libraries(cpu_frequency_process_info_json PRIVATE cpu_frequency_core)
     add_test(NAME cpu_frequency_process_info_json COMMAND cpu_frequency_process_info_json)
+
+    add_executable(cpu_frequency_storage_io_test tests/storage_io_test.cpp)
+    target_link_libraries(cpu_frequency_storage_io_test PRIVATE cpu_frequency_core)
+    add_test(NAME cpu_frequency_storage_io COMMAND cpu_frequency_storage_io_test)
 endif()

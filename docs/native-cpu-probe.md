@@ -54,6 +54,24 @@
 
 Даже при поддержке ОС конкретный контейнер/ВМ может скрыть cgroup, SMT-соседа или разрешение affinity. В этом случае JSON содержит доступность и причину. В Linux проба 005 читает квоту и счётчики cgroup, но не изменяет лимит. Windows Job Object сообщает конфигурацию CPU-rate, а не фактическое время throttling.
 
+## Storage I/O пробы (0.9.0)
+
+`MeasureStorageProbe(probeNumber, targetPath, secondPath, arg1, arg2, arg3, arg4)` (`ИзмеритьПробуХранилища`) реализует native-пробы `036–041,043–044,046`. Метод требует явный путь (каталог или файл); создаваемые временные файлы удаляются до возврата. Для `043` обязателен второй путь. Пробы используют direct/no-buffering где это применимо (`O_DIRECT`/`FILE_FLAG_NO_BUFFERING`/`F_NOCACHE`), но не заменяют замер на целевом томе СУБД.
+
+| Probe | Основная метрика | Аргументы по умолчанию |
+|---|---|---|
+| 036 random read QD=1 | `p50ReadUs`, мкс | block=8KiB, ops=256, file=64MiB |
+| 037 random write QD=1 | `p50WriteUs`, мкс | block=8KiB, ops=256, file=64MiB |
+| 038 durable flush | `p50FlushUs`, мкс | block=8KiB, ops=64 |
+| 039 random IOPS ladder | `maxIops`, IOPS | block=8KiB, file=256MiB, duration=500ms/step, QD [1,4,16,32] |
+| 040 sequential read | `readMiBps`, МиБ/с | block=1MiB, file=256MiB, direct=0 |
+| 041 sustained write | `writeMiBps`, МиБ/с | block=1MiB, duration=3000ms, syncEach=0 |
+| 043 shared path | `interferenceRatio`, ratio | block=1MiB, duration=1000ms, нужны pathA+pathB |
+| 044 OS cache effect | `cacheSpeedupRatio`, ratio | block=1MiB, file=256MiB |
+| 046 file growth | `p99AppendUs`, мкс | block=64KiB, ops=128, flush each append |
+
+Runtime-вызовы из 1С для этих методов пока не подтверждены; CTest покрывает контракт ядра на локальной FS.
+
 ## Интерфейс Native API
 
 `make native-package` берёт версию из `native/cpu-frequency/CMakeLists.txt` и добавляет её к именам библиотек в `MANIFEST.XML`, например `CpuFrequencyProbe_MacOS64_v0_5_0.dylib`. Клиент 1С распаковывает Native API в `~/.1cv8/1C/1cv8/ExtCompT`; новое имя даёт следующей версии отдельный путь и обходит старый извлечённый бинарник.

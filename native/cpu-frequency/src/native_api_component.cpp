@@ -4,6 +4,7 @@
 #include "cpu_frequency/network_loaded_rtt.hpp"
 #include "cpu_frequency/network_tcp.hpp"
 #include "cpu_frequency/process_info.hpp"
+#include "cpu_frequency/storage_io.hpp"
 #include "cpu_frequency/system_info.hpp"
 
 #include "AddInDefBase.h"
@@ -43,6 +44,8 @@ constexpr char16_t kTcpThroughputMethodNameEnglish[] = u"MeasureTcpThroughput";
 constexpr char16_t kTcpThroughputMethodNameLocal[] = u"ИзмеритьПропускнуюСпособностьTCP";
 constexpr char16_t kLoadedRttMethodNameEnglish[] = u"MeasureLoadedRtt";
 constexpr char16_t kLoadedRttMethodNameLocal[] = u"ИзмеритьRTTПодНагрузкой";
+constexpr char16_t kStorageProbeMethodNameEnglish[] = u"MeasureStorageProbe";
+constexpr char16_t kStorageProbeMethodNameLocal[] = u"ИзмеритьПробуХранилища";
 constexpr char16_t kErrorSource[] = u"CpuFrequencyProbe";
 constexpr char16_t kInvalidArguments[] = u"Measure expects positive blocks or a supported diagnostic selector from -1 through -25.";
 constexpr char16_t kInvalidSystemInfoArguments[] = u"GetSystemInfo expects no arguments.";
@@ -55,6 +58,8 @@ constexpr char16_t kInvalidTcpThroughputArguments[] = u"MeasureTcpThroughput exp
 constexpr char16_t kTcpThroughputFailed[] = u"The TCP throughput probe could not complete against the configured receiver.";
 constexpr char16_t kInvalidLoadedRttArguments[] = u"MeasureLoadedRtt expects hostname, port, and optional bounded RTT/load settings.";
 constexpr char16_t kLoadedRttFailed[] = u"The loaded RTT probe could not complete against the configured endpoint.";
+constexpr char16_t kInvalidStorageProbeArguments[] = u"MeasureStorageProbe expects probe number 36-46, target path, optional second path, and up to four non-negative numeric arguments.";
+constexpr char16_t kStorageProbeFailed[] = u"The storage probe could not complete on the requested path.";
 constexpr char16_t kDnsResolutionFailed[] = u"DNS resolution failed for the requested hostname.";
 constexpr char16_t kMemoryError[] = u"The 1C memory manager could not allocate the result string.";
 constexpr char16_t kRuntimeError[] = u"The native CPU benchmark could not complete.";
@@ -312,7 +317,7 @@ public:
     bool ADDIN_API SetPropVal(const long, tVariant*) override { return false; }
     bool ADDIN_API IsPropReadable(const long) override { return false; }
     bool ADDIN_API IsPropWritable(const long) override { return false; }
-    long ADDIN_API GetNMethods() override { return 6; }
+    long ADDIN_API GetNMethods() override { return 7; }
 
     long ADDIN_API FindMethod(const WCHAR_T* method_name) override {
         if (method_name == nullptr) {
@@ -378,7 +383,7 @@ public:
     }
 
     const WCHAR_T* ADDIN_API GetMethodName(const long method_number, const long alias) override {
-        if (method_number < 0 || method_number > 5 || (alias != 0 && alias != 1)) {
+        if (method_number < 0 || method_number > 6 || (alias != 0 && alias != 1)) {
             return nullptr;
         }
         WCHAR_T* method_name = nullptr;
@@ -392,7 +397,9 @@ public:
                         ? (alias == 0 ? kResolveHostMethodNameEnglish : kResolveHostMethodNameLocal)
                         : method_number == 4
                             ? (alias == 0 ? kTcpThroughputMethodNameEnglish : kTcpThroughputMethodNameLocal)
-                            : (alias == 0 ? kLoadedRttMethodNameEnglish : kLoadedRttMethodNameLocal);
+                            : method_number == 5
+                                ? (alias == 0 ? kLoadedRttMethodNameEnglish : kLoadedRttMethodNameLocal)
+                                : (alias == 0 ? kStorageProbeMethodNameEnglish : kStorageProbeMethodNameLocal);
         const auto size = method_number == 0
             ? (alias == 0
                 ? sizeof(kMethodNameEnglish) / sizeof(kMethodNameEnglish[0]) - 1U
@@ -401,21 +408,25 @@ public:
                 ? (alias == 0
                     ? sizeof(kSystemInfoMethodNameEnglish) / sizeof(kSystemInfoMethodNameEnglish[0]) - 1U
                     : sizeof(kSystemInfoMethodNameLocal) / sizeof(kSystemInfoMethodNameLocal[0]) - 1U)
-                    : method_number == 2
+                : method_number == 2
+                    ? (alias == 0
+                        ? sizeof(kProcessInfoMethodNameEnglish) / sizeof(kProcessInfoMethodNameEnglish[0]) - 1U
+                        : sizeof(kProcessInfoMethodNameLocal) / sizeof(kProcessInfoMethodNameLocal[0]) - 1U)
+                    : method_number == 3
                         ? (alias == 0
-                            ? sizeof(kProcessInfoMethodNameEnglish) / sizeof(kProcessInfoMethodNameEnglish[0]) - 1U
-                            : sizeof(kProcessInfoMethodNameLocal) / sizeof(kProcessInfoMethodNameLocal[0]) - 1U)
-                        : method_number == 3
+                            ? sizeof(kResolveHostMethodNameEnglish) / sizeof(kResolveHostMethodNameEnglish[0]) - 1U
+                            : sizeof(kResolveHostMethodNameLocal) / sizeof(kResolveHostMethodNameLocal[0]) - 1U)
+                        : method_number == 4
                             ? (alias == 0
-                                ? sizeof(kResolveHostMethodNameEnglish) / sizeof(kResolveHostMethodNameEnglish[0]) - 1U
-                                : sizeof(kResolveHostMethodNameLocal) / sizeof(kResolveHostMethodNameLocal[0]) - 1U)
-                            : method_number == 4
+                                ? sizeof(kTcpThroughputMethodNameEnglish) / sizeof(kTcpThroughputMethodNameEnglish[0]) - 1U
+                                : sizeof(kTcpThroughputMethodNameLocal) / sizeof(kTcpThroughputMethodNameLocal[0]) - 1U)
+                            : method_number == 5
                                 ? (alias == 0
-                                    ? sizeof(kTcpThroughputMethodNameEnglish) / sizeof(kTcpThroughputMethodNameEnglish[0]) - 1U
-                                    : sizeof(kTcpThroughputMethodNameLocal) / sizeof(kTcpThroughputMethodNameLocal[0]) - 1U)
-                                : (alias == 0
                                     ? sizeof(kLoadedRttMethodNameEnglish) / sizeof(kLoadedRttMethodNameEnglish[0]) - 1U
-                                    : sizeof(kLoadedRttMethodNameLocal) / sizeof(kLoadedRttMethodNameLocal[0]) - 1U);
+                                    : sizeof(kLoadedRttMethodNameLocal) / sizeof(kLoadedRttMethodNameLocal[0]) - 1U)
+                                : (alias == 0
+                                    ? sizeof(kStorageProbeMethodNameEnglish) / sizeof(kStorageProbeMethodNameEnglish[0]) - 1U
+                                    : sizeof(kStorageProbeMethodNameLocal) / sizeof(kStorageProbeMethodNameLocal[0]) - 1U);
         if (!CopyWideText(memory_manager_, source, size, &method_name)) {
             return nullptr;
         }
@@ -427,7 +438,9 @@ public:
         if (method_number == 2) return 1;
         if (method_number == 3) return 2;
         if (method_number == 4) return 4;
-        return method_number == 5 ? 7 : 0;
+        if (method_number == 5) return 7;
+        if (method_number == 6) return 7;
+        return 0;
     }
 
     bool ADDIN_API GetParamDefValue(const long method_number,
@@ -455,6 +468,21 @@ public:
             else default_value->lVal = 2'000;
             default_value->vt = parameter_number == 4 ? VTYPE_I8 : VTYPE_I4;
             return true;
+        }
+        if (method_number == 6) {
+            // 0: probe number (required), 1: path (required), 2: second path (optional empty),
+            // 3..6: arg1..arg4 (optional, default 0 means probe default).
+            if (parameter_number == 2) {
+                // Empty string default - cannot be represented as VTYPE_PSTR without alloc;
+                // report no default so caller must pass it explicitly (can pass "").
+                return false;
+            }
+            if (parameter_number >= 3 && parameter_number <= 6) {
+                default_value->llVal = 0;
+                default_value->vt = VTYPE_I8;
+                return true;
+            }
+            return false;
         }
         if (method_number == 3) return false;
         if (method_number != 0 || parameter_number < 0 || parameter_number > 2) {
@@ -618,6 +646,83 @@ public:
                 return false;
             } catch (...) {
                 ReportError(kLoadedRttFailed);
+                return false;
+            }
+        }
+
+        if (method_number == 6) {
+            if (return_value == nullptr || parameters == nullptr ||
+                parameter_count < 2 || parameter_count > 7) {
+                ReportError(kInvalidStorageProbeArguments);
+                return false;
+            }
+            try {
+                std::uint64_t probe_number = 0;
+                if (!ToUnsignedInteger(parameters[0], probe_number) || probe_number > 65535U) {
+                    ReportError(kInvalidStorageProbeArguments);
+                    return false;
+                }
+
+                std::string target_path;
+                // Accept string in parameter 1
+                const auto p1type = static_cast<TYPEVAR>(parameters[1].vt & VTYPE_TYPEMASK);
+                if (p1type == VTYPE_PSTR && parameters[1].pstrVal != nullptr) {
+                    target_path.assign(parameters[1].pstrVal, parameters[1].strLen);
+                } else if (p1type == VTYPE_PWSTR && parameters[1].pwstrVal != nullptr) {
+                    target_path.reserve(parameters[1].wstrLen);
+                    for (std::uint32_t i = 0; i < parameters[1].wstrLen; ++i) {
+                        const auto cu = static_cast<std::uint32_t>(parameters[1].pwstrVal[i]);
+                        if (cu > 0x7fU) { ReportError(kInvalidStorageProbeArguments); return false; }
+                        target_path.push_back(static_cast<char>(cu));
+                    }
+                } else {
+                    ReportError(kInvalidStorageProbeArguments);
+                    return false;
+                }
+                if (target_path.empty()) { ReportError(kInvalidStorageProbeArguments); return false; }
+
+                std::string second_path;
+                if (parameter_count > 2 && parameters[2].vt != VTYPE_EMPTY) {
+                    const auto p2type = static_cast<TYPEVAR>(parameters[2].vt & VTYPE_TYPEMASK);
+                    if (p2type == VTYPE_PSTR && parameters[2].pstrVal != nullptr) {
+                        second_path.assign(parameters[2].pstrVal, parameters[2].strLen);
+                    } else if (p2type == VTYPE_PWSTR && parameters[2].pwstrVal != nullptr) {
+                        for (std::uint32_t i = 0; i < parameters[2].wstrLen; ++i) {
+                            const auto cu = static_cast<std::uint32_t>(parameters[2].pwstrVal[i]);
+                            if (cu > 0x7fU) { ReportError(kInvalidStorageProbeArguments); return false; }
+                            second_path.push_back(static_cast<char>(cu));
+                        }
+                    } else if (p2type != VTYPE_EMPTY) {
+                        ReportError(kInvalidStorageProbeArguments);
+                        return false;
+                    }
+                }
+
+                std::uint64_t a1 = 0, a2 = 0, a3 = 0, a4 = 0;
+                std::uint64_t* args[4] = {&a1, &a2, &a3, &a4};
+                for (long i = 3; i < parameter_count && i < 7; ++i) {
+                    if (parameters[i].vt != VTYPE_EMPTY && !ToUnsignedInteger(parameters[i], *args[i - 3])) {
+                        ReportError(kInvalidStorageProbeArguments);
+                        return false;
+                    }
+                }
+
+                cpu_frequency::StorageProbeConfig config;
+                config.probe_number = static_cast<std::uint32_t>(probe_number);
+                config.target_path = target_path;
+                config.second_path = second_path;
+                config.arg1 = a1; config.arg2 = a2; config.arg3 = a3; config.arg4 = a4;
+                const auto json = cpu_frequency::ToJson(cpu_frequency::RunStorageProbe(config));
+                if (!CopyAsciiText(memory_manager_, json, return_value)) {
+                    ReportError(kMemoryError);
+                    return false;
+                }
+                return true;
+            } catch (const std::invalid_argument&) {
+                ReportError(kInvalidStorageProbeArguments);
+                return false;
+            } catch (...) {
+                ReportError(kStorageProbeFailed);
                 return false;
             }
         }
@@ -792,6 +897,13 @@ extern "C" CPU_API_EXPORT long DestroyObject(IComponentBase** component) {
 }
 
 extern "C" CPU_API_EXPORT AppCapabilities SetPlatformCapabilities(const AppCapabilities capabilities) {
+    return capabilities >= eAppCapabilities1 ? eAppCapabilities1 : eAppCapabilitiesInvalid;
+}
+
+extern "C" CPU_API_EXPORT AttachType GetAttachType() {
+    return eCanAttachAny;
+}
+t AppCapabilities capabilities) {
     return capabilities >= eAppCapabilities1 ? eAppCapabilities1 : eAppCapabilitiesInvalid;
 }
 
