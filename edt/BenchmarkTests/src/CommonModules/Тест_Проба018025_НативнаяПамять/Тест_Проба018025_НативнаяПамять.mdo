@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="761e019f-6e4c-45dd-9da1-9c4024b70973">
+  <name>Тест_Проба018025_НативнаяПамять</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест Пробы 018-025. Native API память</value>
+  </synonym>
+  <comment>Runtime-проверки Native API memory/guest-проб 018-025</comment>
+  <clientManagedApplication>true</clientManagedApplication>
+</mdclass:CommonModule>

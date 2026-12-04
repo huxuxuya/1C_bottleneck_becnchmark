@@ -1,6 +1,7 @@
 """Static contract checks for normalized run storage and client/server probe 027."""
 
 from pathlib import Path
+import re
 import xml.etree.ElementTree as ET
 import unittest
 
@@ -65,6 +66,21 @@ class RunStorageContractTests(unittest.TestCase):
         self.assertIn('ИначеЕсли Результат.Статус = "BSL-прокси"', source)
         self.assertIn('Или Результат.Статус = "Косвенный сигнал" Тогда', source)
         self.assertIn('СтатусХранилища = "Косвенный сигнал";', source)
+
+    def test_diagnostics_count_matches_yaxunit_expectation(self) -> None:
+        source = DIAGNOSTICS_PATH.read_text(encoding="utf-8")
+        codes = re.findall(r'"(\d{3})\|[A-Z_]+', source)
+        self.assertGreater(len(codes), 0)
+        self.assertEqual(len(codes), len(set(codes)), "duplicate diagnostics codes")
+
+        test_source = (
+            ROOT
+            / "edt/BenchmarkTests/src/CommonModules/Тест_ДиагностикиBSL_ИсполнениеПоКодам/Module.bsl"
+        ).read_text(encoding="utf-8")
+        expected = re.search(r"ЮТест\.ОжидаетЧто\(Итог\.КоличествоПроверок\)\.Равно\((\d+)\)", test_source)
+        self.assertIsNotNone(expected, "YAxUnit run-all test must assert diagnostics count")
+        self.assertEqual(int(expected.group(1)), len(codes))
+        self.assertIn(f"ЮТест.ОжидаетЧто(Записи.Количество()).Равно({len(codes)});", test_source)
 
     def test_yaxunit_storage_contract_test_is_registered(self) -> None:
         config = ET.parse(YAXUNIT_CONFIG_PATH).getroot()

@@ -499,7 +499,7 @@ public:
     }
 
     bool ADDIN_API HasRetVal(const long method_number) override {
-        return method_number >= 0 && method_number <= 5;
+        return method_number >= 0 && method_number <= 6;
     }
     bool ADDIN_API CallAsProc(const long, tVariant*, const long) override { return false; }
 
@@ -897,13 +897,6 @@ extern "C" CPU_API_EXPORT long DestroyObject(IComponentBase** component) {
 }
 
 extern "C" CPU_API_EXPORT AppCapabilities SetPlatformCapabilities(const AppCapabilities capabilities) {
-    return capabilities >= eAppCapabilities1 ? eAppCapabilities1 : eAppCapabilitiesInvalid;
-}
-
-extern "C" CPU_API_EXPORT AttachType GetAttachType() {
-    return eCanAttachAny;
-}
-t AppCapabilities capabilities) {
     return capabilities >= eAppCapabilities1 ? eAppCapabilities1 : eAppCapabilitiesInvalid;
 }
 

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="17010e30-a9e8-4158-8119-7a49a9a283d6">
+  <name>Тест_Проба036046_НативноеХранилище</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест Пробы 036-046. Native API хранилище</value>
+  </synonym>
+  <comment>Focused runtime-проверки Native API storage-проб 036-041,043,044,046</comment>
+  <clientManagedApplication>true</clientManagedApplication>
+</mdclass:CommonModule>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="09c41e46-2414-4fe6-af6a-c1aacf2cb712">
+  <name>Тест_Проба014015_НативнаяNUMA</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест Пробы 014-015. Native API NUMA</value>
+  </synonym>
+  <comment>Runtime-проверки Native API NUMA-проб 014 и 015</comment>
+  <clientManagedApplication>true</clientManagedApplication>
+</mdclass:CommonModule>
