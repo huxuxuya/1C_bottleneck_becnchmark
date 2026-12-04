@@ -111,6 +111,11 @@
   <commonModules>CommonModule.Тест_Проба029_РаспределениеРабочихПроцессов</commonModules>
   <commonModules>CommonModule.Тест_Проба035_СменаРабочегоПроцесса</commonModules>
   <commonModules>CommonModule.Тест_Проба035_КонтрактСбораСмены</commonModules>
+  <commonModules>CommonModule.Тест_НативныйAPI_СистемныеМетоды</commonModules>
+  <commonModules>CommonModule.Тест_Проба010011_НативныйCPU</commonModules>
+  <commonModules>CommonModule.Тест_Проба014015_НативнаяNUMA</commonModules>
+  <commonModules>CommonModule.Тест_Проба018025_НативнаяПамять</commonModules>
+  <commonModules>CommonModule.Тест_Проба036046_НативноеХранилище</commonModules>
   <commonModules>CommonModule.Тест_Проба071072_НативнаяСеть</commonModules>
   <commonModules>CommonModule.Тест_Проба089_ПутьВебПубликации</commonModules>
   <commonModules>CommonModule.ТестовыеУтилитыНативнойКомпоненты</commonModules>

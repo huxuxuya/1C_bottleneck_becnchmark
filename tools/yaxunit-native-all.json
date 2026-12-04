@@ -1,0 +1,22 @@
+{
+  "reportFormat": "jUnit",
+  "reportPath": "/workspace/build/reports/junit.xml",
+  "closeAfterTests": true,
+  "exitCode": "/workspace/build/reports/exitcode.txt",
+  "logging": {
+    "file": "/workspace/build/reports/yaxunit.log"
+  },
+  "filter": {
+    "extensions": [
+      "BenchmarkTests"
+    ],
+    "modules": [
+      "Тест_НативныйAPI_СистемныеМетоды",
+      "Тест_Проба010011_НативныйCPU",
+      "Тест_Проба014015_НативнаяNUMA",
+      "Тест_Проба018025_НативнаяПамять",
+      "Тест_Проба036046_НативноеХранилище",
+      "Тест_Проба071072_НативнаяСеть"
+    ]
+  }
+}

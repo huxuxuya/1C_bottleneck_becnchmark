@@ -33,6 +33,7 @@
 #endif
 #include <windows.h>
 #include <io.h>
+#include <malloc.h>
 #else
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -383,7 +384,7 @@ struct AlignedBuffer {
     }
     ~AlignedBuffer() {
 #if defined(_WIN32)
-        if (base) _aligned_malloc_free(base);
+        if (base) _aligned_free(base);
 #else
         if (ptr) std::free(ptr);
 #endif
@@ -398,7 +399,7 @@ struct AlignedBuffer {
     AlignedBuffer& operator=(AlignedBuffer&& o) noexcept {
         if (this != &o) {
 #if defined(_WIN32)
-            if (base) _aligned_malloc_free(base);
+            if (base) _aligned_free(base);
             base = o.base; o.base = nullptr;
 #else
             if (ptr) std::free(ptr);

@@ -23,6 +23,11 @@ class YAxUnitSafeFilterTests(unittest.TestCase):
             "Тест_Проба083_RLS",
             "Тест_Проба083_ПодготовкаRLS",
             "Тест_Проба071072_НативнаяСеть",
+            "Тест_НативныйAPI_СистемныеМетоды",
+            "Тест_Проба010011_НативныйCPU",
+            "Тест_Проба014015_НативнаяNUMA",
+            "Тест_Проба018025_НативнаяПамять",
+            "Тест_Проба036046_НативноеХранилище",
         }
         setup_module = TEST_MODULES / "ТестовыеУтилитыНативнойКомпоненты"
         self.assertTrue(excluded)
@@ -39,7 +44,7 @@ class YAxUnitSafeFilterTests(unittest.TestCase):
         self.assertEqual(install_callers, {setup_module.name})
         setup_source = (setup_module / "Module.bsl").read_text(encoding="utf-8")
         self.assertEqual(setup_source.count("УстановитьВнешнююКомпоненту("), 1)
-        self.assertIn("ПодключениеНативнойКомпонентыОбработано", setup_source)
+        self.assertIn("ПроверитьПодключениеВнешнейКомпоненты", setup_source)
         for module_name in excluded:
             source = (TEST_MODULES / module_name / "Module.bsl").read_text(encoding="utf-8")
             self.assertIn(
