@@ -544,6 +544,52 @@ make native-core            # или cmake --build build/native/test
 | `Процедура или функция с указанным именем не определена (ЗначениеВСтроку)` при `ОткрытьФорму` пробы 086 | В BSL нет метода `ЗначениеВСтроку(Массив)`: ошибка возникает при инициализации модуля формы, а симптом — падение `ОткрытьФорму` без внятного текста в тесте. Переписать сборку существующими средствами (`СтрСоединить`/блоки), не изобретать методов | Исправлено 04.12.2026; см. «Что буксовало на оптимизации 086» |
 | `ОписаниеОшибки(true)` — ошибка компиляции | У `ОписаниеОшибки()` в BSL нет параметров; вызов с аргументом не компилируется | Исправлено; вызывать без аргументов |
 | 512-КБ замер в BSL занимает минуты | Побайтовая BSL-нарезка с конкатенацией `Строка = Строка + Символ` квадратична: на 524288 символах это минуты чистого копирования, а не «распаковка». Собирать строки блоками (в 086 — по 64 КБ + `СтрСоединить`), контрольную сумму — одним линейным проходом | Подтверждено: 086 ускорен с ~162 с до ~28 с тем же контрактом 512 КБ |
+| Скриншот GUI чёрный, «окно 1С не найдено» | На `cluster-lic-851` окно клиента не успевает подняться за дефолтные 25 с. Всегда запускать `SCREENSHOT_ARGS="--wait 90" make ui-screenshot-cluster`; при чёрном кадре — повторить один раз | Подтверждено 07.12.2026: при 25 с — чёрный кадр, при 90 с — окно и панель разделов видны |
+| `Не найдена лицензия` при первом GUI-запуске после рестарта клиента | Первичный промах получения лицензии после рестарта/предыдущего падения клиента. Не чинить ничего: просто повторить `make ui-screenshot-cluster` — второй запуск проходит | Подтверждено 07.12.2026, трижды |
+| `Ссылка на неизвестный цвет - {http://v8.1c.ru/8.1/data/ui/style}TextColor` при импорте | Платформа 8.5.1.1529 не принимает `style:TextColor` в `Form.form`. Убрать атрибут `textColor` у элементов формы, не подбирать другие стили | Подтверждено 07.12.2026 на форме 086 |
+| Раздел ИР («Попытки проб», «Результаты прогонов»…) остался в панели разделов | У независимого информационного регистра раздел генерирует платформа, но команду можно скрыть так же, как у справочника: фрагмент `InformationRegister.<Имя>.StandardCommand.OpenList` в `edt/benchmark/src/Configuration/CommandInterface.cmi` + `make export-xml` + импорт. Не искать `SubsystemsVisibility` — для ИР он не нужен | Подтверждено 07.12.2026: скрыты все 7 ИР, панель осталась из деловых разделов |
+| Зомби-сессии в ИБ, `rac session terminate` / `infobase connections` падают | На `cluster-lic-851` команды rac для terminate не работают. Убивать напрямую: `psql -U onecadmin -h 127.0.0.1 -d bench086 -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE ..."` | Подтверждено на стенде 07.12.2026 |
+| `log_statement=all` раздувает журнал postgres на стенде | Вернуть `log_statement = 'ddl'` в `/var/lib/pgpro/1c-16/data/postgresql.conf` (`sed -i`) и `SELECT pg_reload_conf();` — reload, не рестарт | Выполнено 07.12.2026 |
+| Импорт «ничего не изменился» на стенде, хотя `build/xml` свежий | `docker cp` в старый каталог контейнера мог смешать файлы. Копировать в свежий каталог: `docker cp build/xml/cf/. cluster-lic-851-client851-1:/tmp/cf-vN-tmp/` (повышать N), импорт из `/tmp/cf-vN-tmp` | Подтверждено 07.12.2026: рабочий рецепт `/tmp/cf-v4-tmp` |
+
+## Быстрый путь: типовые операции стенда (без поиска)
+
+Готовые последовательности для частых задач. Выполнять буквально, не изобретая вариантов.
+
+**1. Скриншот GUI на `cluster-lic-851`:**
+```
+SCREENSHOT_ARGS="--wait 90" make ui-screenshot-cluster
+```
+При `Не найдена лицензия` — повторить ту же команду (второй запуск проходит). Чёрный кадр — повторить ещё раз. Проверочный файл — `build/screenshots/01-initial.png`.
+
+**2. Применить правки конфигурации в ИБ `Bench086` (БД `bench086`):**
+```
+make export-xml
+docker cp build/xml/cf/. cluster-lic-851-client851-1:/tmp/cf-vN-tmp/   # свежий каталог, N++
+docker exec cluster-lic-851-client851-1 /opt/1cv8/arm64/8.5.1.1529/ibcmd infobase config import \
+  --dbms=PostgreSQL --db-server="cluster-lic-851-postgres-1 port=5432" \
+  --db-name=bench086 --db-user=onecadmin --db-pwd=lab-1c-pg-password \
+  --data=/tmp/ibdata /tmp/cf-vN-tmp
+docker exec cluster-lic-851-client851-1 /opt/1cv8/arm64/8.5.1.1529/ibcmd infobase config apply \
+  --dbms=PostgreSQL --db-server="cluster-lic-851-postgres-1 port=5432" \
+  --db-name=bench086 --db-user=onecadmin --db-pwd=lab-1c-pg-password --force
+```
+Без `make export-xml` импорт молча берёт старый код. Перед импортом проверить, что `build/xml/cf/Ext/CommandInterface.xml` содержит ожидаемые `Command name=`.
+
+**3. Скрыть объект из панели разделов:**
+Добавить в `edt/benchmark/src/Configuration/CommandInterface.cmi` фрагмент:
+- Каталог/документ: `<command>Catalog.<Имя>.StandardCommand.OpenList</command>` / `Document.<Имя>...`
+- Обработка: `DataProcessor.<Имя>.StandardCommand.Open`
+- Независимый ИР: `InformationRegister.<Имя>.StandardCommand.OpenList`
+Внутри — `<visible><common>false</common></visible>`. Дальше — рецепт 2.
+
+**4. Убить зомби-сессию в ИБ:**
+```
+docker exec cluster-lic-851-postgres-1 psql -U onecadmin -h 127.0.0.1 -d bench086 \
+  -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='bench086' AND pid <> pg_backend_pid();"
+```
+
+**5. Уменьшить шум логов postgres:** `log_statement` → `'ddl'` в `/var/lib/pgpro/1c-16/data/postgresql.conf` + `SELECT pg_reload_conf();`.
 
 ## Подготовка релиза `.cf`
 
