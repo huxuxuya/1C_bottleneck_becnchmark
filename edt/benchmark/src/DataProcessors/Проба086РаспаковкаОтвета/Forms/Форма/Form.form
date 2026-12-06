@@ -17,4 +17,115 @@
     <view><common>true</common></view>
     <edit><common>true</common></edit>
   </attributes>
+  <attributes>
+    <name>РезультатыОсмотра</name>
+    <title><key>ru</key><value>Результаты визуального осмотра пробы 086</value></title>
+    <id>3</id>
+    <valueType><types>ValueTable</types></valueType>
+    <view><common>true</common></view>
+    <edit><common>true</common></edit>
+    <columns>
+      <name>Показатель</name>
+      <title><key>ru</key><value>Показатель</value></title>
+      <id>1</id>
+      <valueType><types>String</types><stringQualifiers><length>120</length></stringQualifiers></valueType>
+      <view><common>true</common></view>
+      <edit><common>true</common></edit>
+    </columns>
+    <columns>
+      <name>Значение</name>
+      <title><key>ru</key><value>Значение</value></title>
+      <id>2</id>
+      <valueType><types>String</types><stringQualifiers><length>300</length></stringQualifiers></valueType>
+      <view><common>true</common></view>
+      <edit><common>true</common></edit>
+    </columns>
+  </attributes>
+
+  <items xsi:type="form:Button">
+    <name>КнопкаПровестиОсмотр</name>
+    <id>10</id>
+    <visible>true</visible>
+    <enabled>true</enabled>
+    <userVisible><common>true</common></userVisible>
+    <extendedTooltip>
+      <name>КнопкаПровестиО осмотрРасширеннаяПодсказка</name>
+      <id>10</id>
+      <visible>true</visible>
+      <userVisible><common>true</common></userVisible>
+    </extendedTooltip>
+    <type>UsualButton</type>
+    <defaultButton>true</defaultButton>
+    <commandName>Form.Command.ПровестиОсмотр</commandName>
+  </items>
+
+  <items xsi:type="form:Table">
+    <name>ТаблицаРезультатов</name>
+    <id>11</id>
+    <visible>true</visible>
+    <enabled>true</enabled>
+    <readOnly>true</readOnly>
+    <userVisible><common>true</common></userVisible>
+    <dataPath xsi:type="form:DataPath"><segments>РезультатыОсмотра</segments></dataPath>
+    <titleLocation>Top</titleLocation>
+    <representation>Table</representation>
+    <changeRowSet>false</changeRowSet>
+    <changeRowOrder>false</changeRowOrder>
+    <autoMaxWidth>true</autoMaxWidth>
+    <autoMaxHeight>true</autoMaxHeight>
+    <autoMaxRowsCount>true</autoMaxRowsCount>
+    <selectionMode>MultiRow</selectionMode>
+    <header>true</header>
+    <headerHeight>1</headerHeight>
+    <horizontalScrollBar>AutoUse</horizontalScrollBar>
+    <verticalScrollBar>AutoUse</verticalScrollBar>
+    <horizontalLines>true</horizontalLines>
+    <verticalLines>true</verticalLines>
+    <useAlternationRowColor>true</useAlternationRowColor>
+    <items xsi:type="form:FormField">
+      <name>ТаблицаПоказатель</name>
+      <id>12</id>
+      <visible>true</visible>
+      <enabled>true</enabled>
+      <userVisible><common>true</common></userVisible>
+      <dataPath xsi:type="form:DataPath"><segments>РезультатыОсмотра.Показатель</segments></dataPath>
+      <type>InputField</type>
+      <editMode>Enter</editMode>
+      <showInHeader>true</showInHeader>
+      <headerHorizontalAlign>Left</headerHorizontalAlign>
+      <showInFooter>false</showInFooter>
+      <extInfo xsi:type="form:InputFieldExtInfo">
+        <autoMaxWidth>true</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><wrap>true</wrap>
+        <chooseType>true</chooseType><typeDomainEnabled>true</typeDomainEnabled><textEdit>true</textEdit>
+      </extInfo>
+    </items>
+    <items xsi:type="form:FormField">
+      <name>ТаблицаЗначение</name>
+      <id>13</id>
+      <visible>true</visible>
+      <enabled>true</enabled>
+      <userVisible><common>true</common></userVisible>
+      <dataPath xsi:type="form:DataPath"><segments>РезультатыОсмотра.Значение</segments></dataPath>
+      <type>InputField</type>
+      <editMode>Enter</editMode>
+      <showInHeader>true</showInHeader>
+      <headerHorizontalAlign>Left</headerHorizontalAlign>
+      <showInFooter>false</showInFooter>
+      <extInfo xsi:type="form:InputFieldExtInfo">
+        <autoMaxWidth>true</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><wrap>true</wrap>
+        <chooseType>true</chooseType><typeDomainEnabled>true</typeDomainEnabled><textEdit>true</textEdit>
+      </extInfo>
+    </items>
+  </items>
+
+  <formCommands>
+    <name>ПровестиОсмотр</name>
+    <title><key>ru</key><value>Провести осмотр</value></title>
+    <id>1</id>
+    <use><common>true</common></use>
+    <action xsi:type="form:FormCommandHandlerContainer">
+      <handler><name>ПровестиОсмотр</name></handler>
+    </action>
+    <currentRowUse>Auto</currentRowUse>
+  </formCommands>
 </form:Form>
