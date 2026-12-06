@@ -1,4 +1,4 @@
-.PHONY: help download-yaxunit export-xml export-xml-docker build-edt build-ibcmd test-ibcmd test-local build-postgres up-postgres test-postgres native-core native-test native-linux-i386 native-linux-x86_64 native-linux-arm64 native-windows-i386 native-windows-x86_64 native-macos-x86_64 native-macos-arm64 native-package down clean
+.PHONY: help download-yaxunit export-xml export-xml-docker build-edt build-ibcmd test-ibcmd test-local build-postgres up-postgres test-postgres ui-screenshot ui-screenshot-run ui-screenshot-cluster native-core native-test native-linux-i386 native-linux-x86_64 native-linux-arm64 native-windows-i386 native-windows-x86_64 native-macos-x86_64 native-macos-arm64 native-package down clean
 
 COMPOSE := docker compose -f docker/docker-compose.yml
 
@@ -14,6 +14,9 @@ help:
 	@echo "  make build-postgres     - Собрать Docker-образы для профиля postgres"
 	@echo "  make up-postgres        - Поднять PostgreSQL и Сервер 1С в фоне"
 	@echo "  make test-postgres      - Создать ИБ в PostgreSQL и прогнать тесты YAxUnit"
+	@echo "  make ui-screenshot         - Запустить 1С в Docker (Xvfb) и снять скриншот формы"
+	@echo "  make ui-screenshot-run     - Снять скриншоты формы до и после запуска теста"
+	@echo "  make ui-screenshot-cluster - Снять скриншот с кластера PostgreSQL (cluster-lic-851-net)"
 	@echo "  make native-core        - Собрать переносимое C++ ядро и CLI в Docker"
 	@echo "  make native-test        - Собрать и выполнить тесты всех нативных CPU-проб на текущей ОС"
 	@echo "  make native-linux-*     - Собрать Native API под Linux (нужен SDK 1С)"
@@ -53,6 +56,24 @@ up-postgres:
 
 test-postgres: download-yaxunit
 	$(COMPOSE) --profile postgres run --rm runner-postgres
+
+ui-screenshot:
+	$(COMPOSE) --profile ibcmd run --rm runner-ibcmd /workspace/tools/scripts/capture-ui-screenshots.sh --mode ibcmd $(SCREENSHOT_ARGS)
+
+ui-screenshot-run:
+	$(COMPOSE) --profile ibcmd run --rm runner-ibcmd /workspace/tools/scripts/capture-ui-screenshots.sh --mode ibcmd --run-benchmark $(SCREENSHOT_ARGS)
+
+ui-screenshot-cluster:
+	DOCKER_PLATFORM=$${DOCKER_PLATFORM:-linux/arm64} docker run --rm \
+		--network $${CLUSTER_NETWORK:-cluster-lic-851-net} \
+		--user onec \
+		-v "$(CURDIR):/workspace" \
+		-w /workspace \
+		-e WORKSPACE=/workspace \
+		-e ONEC_SERVER_HOST=$${ONEC_SERVER_HOST:-cluster-lic-851-central-1} \
+		-e ONEC_IB_NAME=$${ONEC_IB_NAME:-Bench086} \
+		$${ONEC_IBCMD_IMAGE:-onec-benchmark-ibcmd:latest} \
+		/workspace/tools/scripts/capture-ui-screenshots.sh --mode postgres --wait 25 $(SCREENSHOT_ARGS)
 
 native-core:
 	@./native/scripts/build-native.sh core
