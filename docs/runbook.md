@@ -722,6 +722,24 @@ SCREENSHOT_ARGS="--wait 90" make ui-screenshot-cluster
 
 Побочно: в `cluster-lic-851-postgres-1` `log_statement` возвращён с `all` на `ddl` (`sed` по `/var/lib/pgpro/1c-16/data/postgresql.conf` + `pg_reload_conf()`), журнал СУБД снова не раздувается.
 
+### Скрытая строка поиска (Ctrl+F) над таблицами (07.12.2026)
+
+На первом экране формы «Запуск бенчмарка» платформы автоматически рисуют строку «Поиск (Ctrl+F)» над каждой таблицей. Полное решение:
+
+- В EDT `Form.form` у каждой таблицы проставить три свойства (это прямые свойства `Table` в метамодели `com._1c.g5.v8.dt.form.model`, смотреть `model/Form.xcore`, а не вложенный `extInfo`):
+  - `<searchOnInput>DontUse</searchOnInput>` — отключает автопоиск по вводу;
+  - `<searchStringLocation>None</searchStringLocation>` — убирает строку поиска;
+  - `<searchControlLocation>None</searchControlLocation>` — убирает кнопку поиска.
+- Проставлено в 3 таблицах формы `ЗапускБенчмарка` (ТаблицаПокрытия, ТаблицаРезультатов, ТочкиПроб042) и 1 таблице `Проба086РаспаковкаОтвета`.
+
+Тупики, чтобы не повторять:
+
+- `searchOnInput=Disable` — невалидно: XDTO-enum платформы 8.5.1 принимает только `Auto`/`Use`/`DontUse` (проверено импортом; `Disable` и `AutoUse` падают с «Несоответствие свойства и элемента данных XDTO»). Валидные значения enum EDT — в `com._1c.g5.v8.dt.form.model.SearchOnInput` (`Auto`, `Use`, `DontUse`).
+- `SearchOnInput=DontUse` сам по себе строку поиска не убирает (в экспортированном XML нет отдельного элемента строки поиска — она создаётся платформой автоматически). Убирает её именно `SearchStringLocation=None`.
+- Пытаться проставлять через `<extInfo xsi:type="form:TableExtInfo">` — EDT молча игнорирует такой extInfo для таблиц, он не экспортируется.
+- Пост-экспортный патч `Form.xml` в `export-edt-to-xml.sh` не понадобился — при корректных значениях в `Form.form` EDT сам печатает `DontUse`/`None`; функция `patch_search_on_input` удалена из скрипта.
+- Свойства `SearchStringLocation`/`SearchControlLocation` — enum'ы: `Auto | Top | Bottom | CommandBar | FormCaption | PullFromTop | None` (для SearchControl только `Auto | CommandBar | None`).
+
 ## Как пополнять runbook
 
 Когда находится решение повторяемой проблемы, добавить строку в таблицу выше: наблюдаемый текст ошибки, доказанная причина, минимальная рабочая команда/изменение, способ проверки и ограничения. Если причина не установлена, пометить её как неизвестную, как для `Ошибка формата потока`; не записывать догадку как исправление. Не сохранять в Git лицензии, пароли, приватные `.env` и пользовательские дампы.
