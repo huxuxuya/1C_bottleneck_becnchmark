@@ -151,6 +151,47 @@ IBCMD=/opt/1cv8/8.5.1.1621/ibcmd
 
 Ожидаемый результат: форма обработки (или стартовый бенчмарк) видна на скриншоте целиком, интерфейс отвечает, статус-бар без ошибок.
 
+### GUI-запуск и скриншоты в Docker (PostgreSQL + Rust-сервис лицензий)
+
+Рецепт для автоматического визуального контроля формы 1С внутри Docker (`Xvfb` + `openbox` + `scrot` + `xdotool`) без привязки к окнам macOS. Проверено 06.12.2026 на Apple Silicon (`linux/arm64`) с клиентом `1cv8c` `8.5.1.1529`, кластером `cluster-lic-851-central-1` (PostgreSQL) и сервисом выдачи лицензий на Rust (`cluster-lic-851-license-1`) в сети `cluster-lic-851-net`.
+
+**1. Собрать образ с GUI-утилитами** (однократно или после правки `docker/1c-ibcmd/Dockerfile`):
+
+```bash
+DOCKER_PLATFORM=linux/arm64 docker compose -f docker/docker-compose.yml --profile ibcmd build \
+  --build-arg BASE_IMAGE=cluster-lic-client:8.5.1.1529-arm64 runner-ibcmd
+```
+
+*(Если используете собственные `.deb`-пакеты из `docker/dist/`, достаточно `make build-ibcmd`.)*
+
+**2. Снять скриншот стартовой формы с кластера:**
+
+```bash
+make ui-screenshot-cluster
+```
+
+По умолчанию команда подключается к сети `cluster-lic-851-net`, серверу `cluster-lic-851-central-1` и базе `Bench086` (переопределяется через `CLUSTER_NETWORK`, `ONEC_SERVER_HOST`, `ONEC_IB_NAME`). Готовый полноэкранный PNG (`1440x900`) сохраняется в `build/screenshots/01-initial.png`.
+
+**3. Снять скриншоты до и после нажатия кнопки по умолчанию («Проверить стенд»):**
+
+```bash
+make ui-screenshot-cluster SCREENSHOT_ARGS="--run-benchmark --run-wait 12"
+```
+
+Скрипт снимет `build/screenshots/01-initial.png`, отправит `Return` в активное окно 1С, подождёт `12` секунд и сохранит `build/screenshots/02-after-run.png`.
+
+**4. Быстрый цикл доработки интерфейса:**
+1. Отредактировать `edt/benchmark/src/DataProcessors/ЗапускБенчмарка/Forms/Форма/Form.form` (или модуль формы).
+2. Выполнить `make export-xml`.
+3. Применить обновлённый `build/xml/cf` в целевую ИБ (если обновляете кластерную ИБ `Bench086` — через `ibcmd`/`Конфигуратор` при отсутствии активных сеансов).
+4. Выполнить `make ui-screenshot-cluster` и просмотреть `build/screenshots/01-initial.png`.
+
+**Что важно знать (уже учтено в `tools/scripts/capture-ui-screenshots.sh`):**
+- **Файловый режим в клиентском контейнере не используется:** `cluster-lic-client` содержит только тонкий клиент `1cv8c` без локальных `.lic` файлов; лицензии выдаёт Rust-сервис внутри сети `cluster-lic-851-net`, поэтому используется `--mode postgres` (подключение `/Scluster-lic-851-central-1\Bench086`).
+- **`LD_PRELOAD` системной `libstdc++.so.6`:** встроенная библиотека в `/opt/1cv8/arm64/8.5.1.1529/` старее требуемой системным `libwebkit2gtk`; скрипт автоматически подгружает `/lib/aarch64-linux-gnu/libstdc++.so.6` (или `x86_64` эквивалент).
+- **Поиск окна по PID и растягивание на экран:** скрипт ждёт окно именно по `--pid` процесса `1cv8c` (иначе `xdotool` находит служебное окно `openbox` раньше старта 1С) и принудительно выставляет геометрию `1440x900` + `Alt+F10`.
+- **Если клиент упал до появления окна:** смотрите `build/screenshots/client-stdout.log` и `build/screenshots/client.log`.
+
 ### Где запускается проект и где тестировать
 
 - Исходники редактируются в проектах EDT `edt/benchmark` и `edt/BenchmarkTests`. После правок выполнить `make export-xml`; результат для запуска — `build/xml/`.
@@ -617,6 +658,23 @@ make native-core            # или cmake --build build/native/test
 - Основной файл: `releases/1C-Bottleneck-Benchmark-0.0.11-alpha.cf`; SHA-256: `c9b681535a1be90ab8819fa6167bf5f4fba2f272e3f728065cfe40c2ed672809`. SHA-файл: `releases/1C-Bottleneck-Benchmark-0.0.11-alpha.cf.sha256`. Manifest: `releases/0.0.11-alpha.json`; его `sourceRevision` указывает на коммит исходников до добавления манифеста.
 - Отчёты: `build/reports-release-0.0.11-final/`, `build/reports-release-0.0.11-targeted/` и `build/rls083-run.GL5p8q/reports/`.
 - Остаток проверки: кластерные runtime `029`/live `035` и первый вызов процесса `031`, удалённые runtime-проверки Native API `071–072` и web publication `089`. Недоступные гипервизорные и административные счётчики остаются вне реализации; `076` TLS отменён.
+
+### GUI-проверка формы и скрытие пробных разделов (07.12.2026)
+
+Скриншоты GUI на стенде `cluster-lic-851` снимаются штатной целью:
+
+```
+SCREENSHOT_ARGS="--wait 90" make ui-screenshot-cluster
+```
+
+- `--wait 90` вместо дефолтных 25 с: за меньшее время окно клиента на этом стенде часто не успевает подняться, кадр выходит чёрным. Если клиент упал с `Не найдена лицензия` — это первое падение после рестарта; повторить цель, второй запуск проходит.
+- Проверочный кадр: `build/screenshots/01-initial.png` — форма «Запуск бенчмарка» с вкладками «Диагностика»/«Детали проверок»/«Файлы 042 и Native CPU», строкой паспорта среды и таблицей покрытия звеньев.
+- Импортировать правки конфигурации в ИБ `Bench086` через свежий каталог в контейнере: `make export-xml`, затем `docker cp build/xml/cf/. cluster-lic-851-client851-1:/tmp/cf-v4-tmp/` и `ibcmd infobase config import ... /tmp/cf-v4-tmp`, после чего `config apply --force`. Импорт берёт `build/xml/cf/`, а не `edt/` — пропущенный `make export-xml` молча применяет старый код.
+- Ссылка на неизвестный цвет `style:TextColor` в `Form.form` не поддерживается платформой 8.5.1.1529 — атрибут `textColor` у элементов формы убран.
+
+Скрытие пробных разделов из панели разделов сделано EDT-артефактом `edt/benchmark/src/Configuration/CommandInterface.cmi` (`commandsVisibility` → `visibilityFragments` → `command` + `visible.common=false`). `make export-xml` генерирует из него платформенный `build/xml/cf/Ext/CommandInterface.xml` (`xr:Common=false`), который применяется вместе с конфигурацией. Скрыто 14 команд: каталог Проба083, документ Проба084, обработки 070/074/077/086/088 и все семь независимых ИР (ПаспортаСистем, ПоказателиПопыток, ПопыткиПроб, РезультатыПроб042, РезультатыПрогонов, РезультатыФайловойПроб042, РядыИзмерений) — у независимого ИР раздел генерируется платформой, но команду `InformationRegister.<Имя>.StandardCommand.OpenList` для него можно скрывать так же, как для справочников. Результат подтверждён скриншотом: в панели остались только деловые разделы «Движение товаров», «Прогоны испытаний», «Склады», «Товары».
+
+Побочно: в `cluster-lic-851-postgres-1` `log_statement` возвращён с `all` на `ddl` (`sed` по `/var/lib/pgpro/1c-16/data/postgresql.conf` + `pg_reload_conf()`), журнал СУБД снова не раздувается.
 
 ## Как пополнять runbook
 

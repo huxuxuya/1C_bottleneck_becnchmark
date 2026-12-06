@@ -4,12 +4,15 @@
 ARG BASE_IMAGE=ubuntu:22.04
 FROM ${BASE_IMAGE}
 
+USER root
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     curl \
     fontconfig \
+    fonts-dejavu-core \
+    fonts-liberation \
     libfreetype6 \
     libglib2.0-0 \
     libgsf-1-114 \
@@ -18,7 +21,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libxcb1 \
     libxrender1 \
     locales \
+    openbox \
+    procps \
+    scrot \
     xauth \
+    xdotool \
     xvfb \
     && sed -i '/ru_RU.UTF-8/s/^# //g' /etc/locale.gen \
     && locale-gen ru_RU.UTF-8 \
