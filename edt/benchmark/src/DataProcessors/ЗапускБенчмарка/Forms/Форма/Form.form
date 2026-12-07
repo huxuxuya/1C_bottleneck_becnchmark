@@ -1807,6 +1807,14 @@
     <view><common>true</common></view>
     <edit><common>true</common></edit>
   </attributes>
+  <attributes>
+    <name>ПодсказкаТриасса</name>
+    <title><key>ru</key><value>Подсказка углублённых проверок по триггерам</value></title>
+    <id>14</id>
+    <valueType><types>String</types><stringQualifiers><length>500</length></stringQualifiers></valueType>
+    <view><common>true</common></view>
+    <edit><common>true</common></edit>
+  </attributes>
   <formCommands>
     <name>СброситьФильтрРезультатов</name>
     <title><key>ru</key><value>Сбросить</value></title>
