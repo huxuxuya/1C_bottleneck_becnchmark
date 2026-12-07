@@ -180,6 +180,16 @@
       <userVisible><common>true</common></userVisible>
       <title><key>ru</key><value>Диагноз</value></title>
       <type>Page</type>
+      <extendedTooltip>
+        <name>СтраницаДиагнозРасширеннаяПодсказка</name>
+        <id>2010</id>
+        <type>Label</type>
+        <autoMaxWidth>true</autoMaxWidth>
+        <autoMaxHeight>true</autoMaxHeight>
+        <extInfo xsi:type="form:LabelDecorationExtInfo">
+          <horizontalAlign>Left</horizontalAlign>
+        </extInfo>
+      </extendedTooltip>
       <extInfo xsi:type="form:PageGroupExtInfo">
         <group>Vertical</group>
         <showTitle>true</showTitle>
@@ -197,6 +207,19 @@
           <horizontalAlign>Left</horizontalAlign>
         </extInfo>
       </items>
+      <items xsi:type="form:Decoration">
+        <name>ПодсказкаВердикт</name>
+        <id>2311</id>
+        <visible>true</visible>
+        <userVisible><common>true</common></userVisible>
+        <title><key>ru</key><value>Нажмите на звено в таблице ниже, чтобы открыть его проверки.</value></title>
+        <type>Label</type>
+        <autoMaxWidth>true</autoMaxWidth>
+        <autoMaxHeight>true</autoMaxHeight>
+        <extInfo xsi:type="form:LabelDecorationExtInfo">
+          <horizontalAlign>Left</horizontalAlign>
+        </extInfo>
+      </items>
       <items xsi:type="form:Table">
         <name>ТаблицаПокрытия</name><id>2201</id><visible>true</visible><enabled>true</enabled><readOnly>true</readOnly>
         <userVisible><common>true</common></userVisible>
@@ -206,7 +229,7 @@
         <searchStringLocation>None</searchStringLocation>
         <searchControlLocation>None</searchControlLocation>
         <changeRowSet>false</changeRowSet><changeRowOrder>false</changeRowOrder>
-        <horizontalStretch>true</horizontalStretch><verticalStretch>true</verticalStretch>
+        <horizontalStretch>false</horizontalStretch><verticalStretch>false</verticalStretch>
         <autoMaxWidth>true</autoMaxWidth><autoMaxHeight>false</autoMaxHeight><autoMaxRowsCount>true</autoMaxRowsCount>
         <selectionMode>SingleRow</selectionMode><header>true</header><headerHeight>1</headerHeight>
         <horizontalScrollBar>AutoUse</horizontalScrollBar><verticalScrollBar>AutoUse</verticalScrollBar>
@@ -218,6 +241,7 @@
         <items xsi:type="form:FormField">
           <name>ПокрытиеЗвено</name><id>2202</id><visible>true</visible><enabled>true</enabled>
           <userVisible><common>true</common></userVisible>
+          <title><key>ru</key><value>Звено</value></title>
           <dataPath xsi:type="form:DataPath"><segments>ПокрытиеПоЗвеньям.Звено</segments></dataPath>
           <type>InputField</type><editMode>Enter</editMode>
           <showInHeader>true</showInHeader><headerHorizontalAlign>Left</headerHorizontalAlign>
@@ -230,6 +254,7 @@
         <items xsi:type="form:FormField">
           <name>ПокрытиеПрямые</name><id>2203</id><visible>true</visible><enabled>true</enabled>
           <userVisible><common>true</common></userVisible>
+          <title><key>ru</key><value>Прямые</value></title>
           <dataPath xsi:type="form:DataPath"><segments>ПокрытиеПоЗвеньям.ПрямыеИзмерения</segments></dataPath>
           <type>InputField</type><editMode>Enter</editMode>
           <showInHeader>true</showInHeader><headerHorizontalAlign>Left</headerHorizontalAlign>
@@ -242,6 +267,7 @@
         <items xsi:type="form:FormField">
           <name>ПокрытиеКонтекст</name><id>2204</id><visible>true</visible><enabled>true</enabled>
           <userVisible><common>true</common></userVisible>
+          <title><key>ru</key><value>Контекст</value></title>
           <dataPath xsi:type="form:DataPath"><segments>ПокрытиеПоЗвеньям.КонтекстныеСигналы</segments></dataPath>
           <type>InputField</type><editMode>Enter</editMode>
           <showInHeader>true</showInHeader><headerHorizontalAlign>Left</headerHorizontalAlign>
@@ -254,6 +280,7 @@
         <items xsi:type="form:FormField">
           <name>ПокрытиеНедоступно</name><id>2205</id><visible>true</visible><enabled>true</enabled>
           <userVisible><common>true</common></userVisible>
+          <title><key>ru</key><value>Недоступно</value></title>
           <dataPath xsi:type="form:DataPath"><segments>ПокрытиеПоЗвеньям.НедоступныеПроверки</segments></dataPath>
           <type>InputField</type><editMode>Enter</editMode>
           <showInHeader>true</showInHeader><headerHorizontalAlign>Left</headerHorizontalAlign>
@@ -266,6 +293,7 @@
         <items xsi:type="form:FormField">
           <name>ПокрытиеОшибки</name><id>2206</id><visible>true</visible><enabled>true</enabled>
           <userVisible><common>true</common></userVisible>
+          <title><key>ru</key><value>Ошибки</value></title>
           <dataPath xsi:type="form:DataPath"><segments>ПокрытиеПоЗвеньям.ОшибкиИзмерения</segments></dataPath>
           <type>InputField</type><editMode>Enter</editMode>
           <showInHeader>true</showInHeader><headerHorizontalAlign>Left</headerHorizontalAlign>
@@ -278,6 +306,7 @@
         <items xsi:type="form:FormField">
           <name>ПокрытиеБезКлассификации</name><id>2207</id><visible>true</visible><enabled>true</enabled>
           <userVisible><common>true</common></userVisible>
+          <title><key>ru</key><value>Без классификации</value></title>
           <dataPath xsi:type="form:DataPath"><segments>ПокрытиеПоЗвеньям.БезКлассификации</segments></dataPath>
           <type>InputField</type><editMode>Enter</editMode>
           <showInHeader>true</showInHeader><headerHorizontalAlign>Left</headerHorizontalAlign>
@@ -297,6 +326,16 @@
       <userVisible><common>true</common></userVisible>
       <title><key>ru</key><value>Детали проверок</value></title>
       <type>Page</type>
+      <extendedTooltip>
+        <name>СтраницаПроверкиРасширеннаяПодсказка</name>
+        <id>2011</id>
+        <type>Label</type>
+        <autoMaxWidth>true</autoMaxWidth>
+        <autoMaxHeight>true</autoMaxHeight>
+        <extInfo xsi:type="form:LabelDecorationExtInfo">
+          <horizontalAlign>Left</horizontalAlign>
+        </extInfo>
+      </extendedTooltip>
       <extInfo xsi:type="form:PageGroupExtInfo">
         <group>Vertical</group>
         <showTitle>true</showTitle>
@@ -312,6 +351,7 @@
         <items xsi:type="form:FormField">
           <name>ПолеФильтрЗвена</name><id>2211</id><visible>true</visible><enabled>true</enabled>
           <userVisible><common>true</common></userVisible>
+          <title><key>ru</key><value>Звено</value></title>
           <dataPath xsi:type="form:DataPath"><segments>ФильтрЗвена</segments></dataPath>
           <type>InputField</type><editMode>Enter</editMode>
           <showInHeader>true</showInHeader><headerHorizontalAlign>Left</headerHorizontalAlign>
@@ -328,6 +368,7 @@
         <items xsi:type="form:FormField">
           <name>ПолеФильтрРесурса</name><id>2212</id><visible>true</visible><enabled>true</enabled>
           <userVisible><common>true</common></userVisible>
+          <title><key>ru</key><value>Ресурс</value></title>
           <dataPath xsi:type="form:DataPath"><segments>ФильтрРесурса</segments></dataPath>
           <type>InputField</type><editMode>Enter</editMode>
           <showInHeader>true</showInHeader><headerHorizontalAlign>Left</headerHorizontalAlign>
@@ -808,6 +849,16 @@
       <userVisible><common>true</common></userVisible>
       <title><key>ru</key><value>Файлы 042 и Native CPU</value></title>
       <type>Page</type>
+      <extendedTooltip>
+        <name>СтраницаСпецпробыРасширеннаяПодсказка</name>
+        <id>2312</id>
+        <type>Label</type>
+        <autoMaxWidth>true</autoMaxWidth>
+        <autoMaxHeight>true</autoMaxHeight>
+        <extInfo xsi:type="form:LabelDecorationExtInfo">
+          <horizontalAlign>Left</horizontalAlign>
+        </extInfo>
+      </extendedTooltip>
       <extInfo xsi:type="form:PageGroupExtInfo">
         <group>Vertical</group>
         <showTitle>true</showTitle>
