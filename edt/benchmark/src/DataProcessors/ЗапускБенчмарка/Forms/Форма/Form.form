@@ -229,7 +229,7 @@
         <searchStringLocation>None</searchStringLocation>
         <searchControlLocation>None</searchControlLocation>
         <changeRowSet>false</changeRowSet><changeRowOrder>false</changeRowOrder>
-        <horizontalStretch>false</horizontalStretch><verticalStretch>false</verticalStretch>
+        <horizontalStretch>true</horizontalStretch><verticalStretch>false</verticalStretch>
         <autoMaxWidth>true</autoMaxWidth><autoMaxHeight>false</autoMaxHeight><autoMaxRowsCount>true</autoMaxRowsCount>
         <selectionMode>SingleRow</selectionMode><header>true</header><headerHeight>1</headerHeight>
         <horizontalScrollBar>AutoUse</horizontalScrollBar><verticalScrollBar>AutoUse</verticalScrollBar>
