@@ -14,6 +14,8 @@ DISPLAY_NUM="${DISPLAY_NUM:-:99}"
 INTERACTIVE=0
 INTERACT_WAIT_SEC="${INTERACT_WAIT_SEC:-180}"
 CAPTURE_TABS=0
+VERIFY_CLASSIFICATION=0
+VERIFY_WAIT_SEC="${VERIFY_WAIT_SEC:-150}"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -53,6 +55,14 @@ while [[ $# -gt 0 ]]; do
       CAPTURE_TABS=1
       shift
       ;;
+    --verify-classification)
+      VERIFY_CLASSIFICATION=1
+      shift
+      ;;
+    --verify-wait)
+      VERIFY_WAIT_SEC="${2:?Укажите таймаут ожидания прогона в секундах}"
+      shift 2
+      ;;
     *)
       echo "Неизвестный аргумент: $1" >&2
       exit 2
@@ -62,6 +72,11 @@ done
 
 if [[ "${INTERACTIVE}" -eq 1 && "${RUN_BENCHMARK}" -eq 1 ]]; then
   echo "Ошибка: используйте либо --interactive, либо --run-benchmark, чтобы не запустить прогон дважды." >&2
+  exit 2
+fi
+
+if [[ "${VERIFY_CLASSIFICATION}" -eq 1 && ( "${RUN_BENCHMARK}" -eq 1 || "${INTERACTIVE}" -eq 1 ) ]]; then
+  echo "Ошибка: --verify-classification нельзя совмещать с --run-benchmark или --interactive." >&2
   exit 2
 fi
 
@@ -426,6 +441,47 @@ if [[ "${INTERACTIVE}" -eq 1 ]]; then
     echo "Ошибка: не дождались стабилизации результатов." >&2
     exit 1
   fi
+fi
+
+if [[ "${VERIFY_CLASSIFICATION}" -eq 1 ]]; then
+  if [[ "${MODE}" != postgres ]]; then
+    echo "Ошибка: --verify-classification поддерживает только режим postgres (Bench086)." >&2
+    exit 1
+  fi
+  if [[ -z "${WIN_ID}" ]]; then
+    echo "Ошибка: для проверки классификации нужно окно формы." >&2
+    exit 1
+  fi
+  BASE_COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов Bench086 (_inforg105)." >&2; exit 1; }
+  echo "Строк результатов до проверки: ${BASE_COUNT}"
+  xdotool windowactivate --sync "${WIN_ID}"
+  # Кнопка «Проверить стенд» по умолчанию — те же координаты, что в интерактивном режиме.
+  xdotool mousemove --sync 87 184
+  xdotool click 1
+  LAST_COUNT="${BASE_COUNT}"
+  STABLE=0
+  CHANGED=0
+  for ((s=1; s<=VERIFY_WAIT_SEC; s++)); do
+    sleep 1
+    COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов." >&2; exit 1; }
+    if (( COUNT > BASE_COUNT )); then CHANGED=1; fi
+    if (( CHANGED == 1 && COUNT == LAST_COUNT )); then STABLE=$((STABLE + 1)); else STABLE=0; fi
+    LAST_COUNT="${COUNT}"
+    if (( STABLE >= 15 )); then break; fi
+  done
+  scrot -o "${SCREENSHOTS_DIR}/06-verify-verdict.png"
+  echo "Сохранён скриншот вердикта: ${SCREENSHOTS_DIR}/06-verify-verdict.png"
+  if (( CHANGED == 0 )); then
+    echo "Ошибка: новые строки результатов не обнаружены (прогон не стартовал?)." >&2
+    exit 1
+  fi
+  echo "Новые строки результатов: ${BASE_COUNT} → ${LAST_COUNT}."
+  # Открываем вкладку «Результаты», чтобы в кадре была таблица классификации.
+  xdotool windowactivate --sync "${WIN_ID}"
+  xdotool mousemove --sync 148 259 click 1
+  sleep 2
+  scrot -o "${SCREENSHOTS_DIR}/07-verify-results.png"
+  echo "Сохранён скриншот таблицы результатов: ${SCREENSHOTS_DIR}/07-verify-results.png"
 fi
 
 if [[ "${CAPTURE_TABS}" -eq 1 ]]; then

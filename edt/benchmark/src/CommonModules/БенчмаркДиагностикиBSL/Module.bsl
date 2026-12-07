@@ -106,7 +106,19 @@
 	+ "DOC_POSTING|Сервер 1С ↔ СУБД|Запись и транзакции" + Символы.ПС
 	+ "CPU_NATIVE_7ZIP|Клиент|CPU" + Символы.ПС
 	+ "CPU_NATIVE_CLIENT|Клиент|CPU" + Символы.ПС
-	+ "CPU_NATIVE_SERVER|Сервер 1С|CPU" + Символы.ПС;
+	+ "CPU_NATIVE_SERVER|Сервер 1С|CPU" + Символы.ПС
+	// Семантические коды раннера 002–011 — то же звено/ресурс, что legacy-диапазон 001–011
+	+ "CPU_FIXED_PACKAGE|Сервер 1С|CPU" + Символы.ПС
+	+ "CPU_INDEPENDENT|Сервер 1С|CPU" + Символы.ПС
+	+ "CPU_ACTIVE_LAG|Сервер 1С|CPU" + Символы.ПС
+	+ "CPU_SHORT_TASK|Сервер 1С|CPU" + Символы.ПС
+	+ "CPU_WINDOW_RATE|Сервер 1С|CPU" + Символы.ПС
+	+ "CPU_CHAIN_INTERLEAVE|Сервер 1С|CPU" + Символы.ПС
+	+ "CPU_CHUNK_VARIANCE|Сервер 1С|CPU" + Символы.ПС
+	+ "CPU_WARMUP_FIRST|Сервер 1С|CPU" + Символы.ПС
+	+ "CPU_SUSTAIN_RATE|Сервер 1С|CPU" + Символы.ПС
+	+ "CPU_TAIL_P95|Сервер 1С|CPU" + Символы.ПС
+	+ "VCPU_EFFECTIVE_RATE|Сервер 1С|CPU";
 
 	Таблица = Новый Соответствие;
 	Для Каждого СтрокаОписания Из СтрРазделить(ТекстТаблицы, Символы.ПС) Цикл
