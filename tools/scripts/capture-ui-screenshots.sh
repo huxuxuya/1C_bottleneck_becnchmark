@@ -11,6 +11,9 @@ SCREEN_RES="${SCREEN_RES:-1440x900x24}"
 WAIT_WINDOW_SEC="${WAIT_WINDOW_SEC:-30}"
 RUN_WAIT_SEC="${RUN_WAIT_SEC:-8}"
 DISPLAY_NUM="${DISPLAY_NUM:-:99}"
+INTERACTIVE=0
+INTERACT_WAIT_SEC="${INTERACT_WAIT_SEC:-180}"
+CAPTURE_TABS=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -38,6 +41,18 @@ while [[ $# -gt 0 ]]; do
       RUN_WAIT_SEC="${2:?Укажите время ожидания после запуска теста в секундах}"
       shift 2
       ;;
+    --interactive)
+      INTERACTIVE=1
+      shift
+      ;;
+    --interact-wait)
+      INTERACT_WAIT_SEC="${2:?Укажите таймаут интерактивного ожидания в секундах}"
+      shift 2
+      ;;
+    --capture-tabs)
+      CAPTURE_TABS=1
+      shift
+      ;;
     *)
       echo "Неизвестный аргумент: $1" >&2
       exit 2
@@ -45,16 +60,155 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+if [[ "${INTERACTIVE}" -eq 1 && "${RUN_BENCHMARK}" -eq 1 ]]; then
+  echo "Ошибка: используйте либо --interactive, либо --run-benchmark, чтобы не запустить прогон дважды." >&2
+  exit 2
+fi
+
+
 WORKSPACE="${WORKSPACE:-/workspace}"
 XML_DIR="${XML_DIR:-${WORKSPACE}/build/xml}"
 IB_DIR="${IB_DIR:-${WORKSPACE}/build/ib-ui}"
 SCREENSHOTS_DIR="${SCREENSHOTS_DIR:-${WORKSPACE}/build/screenshots}"
 
-PG_HOST="${PG_HOST:-postgres}"
+PG_HOST="${PG_HOST:-cluster-lic-851-postgres-1}"
 PG_PORT="${PG_PORT:-5432}"
 PG_DB="${PG_DB:-benchmark_ib}"
-PG_USER="${PG_USER:-postgres}"
-PG_PASSWORD="${PG_PASSWORD:-postgres}"
+PG_USER="${PG_USER:-onecadmin}"
+PG_PASSWORD="${PG_PASSWORD:-lab-1c-pg-password}"
+PG_DB_NAME="${PG_DB_NAME:-bench086}"
+
+# Число сохранённых строк регистра результатов на стенде Bench086.
+# Таблица специфична для данной базы; ошибку подключения нельзя считать нулём.
+run_result_count() {
+  [[ -n "${PG_DB_NAME}" ]] || return 1
+  command -v python3 >/dev/null 2>&1 || return 1
+  python3 - "${PG_HOST}" "${PG_PORT}" "${PG_USER}" "${PG_PASSWORD}" "${PG_DB_NAME}" <<'PYEOF' 2>/dev/null
+import base64, hashlib, hmac, os, socket, struct, sys
+
+host, port, user, password, dbname = sys.argv[1:6]
+port = int(port)
+
+def send_msg(sock, typ, body):
+    sock.sendall(typ + struct.pack("!I", len(body) + 4) + body)
+
+def read_msg(sock):
+    hdr = b""
+    while len(hdr) < 5:
+        chunk = sock.recv(5 - len(hdr))
+        if not chunk:
+            return None, None
+        hdr += chunk
+    typ = hdr[:1]
+    ln, = struct.unpack("!I", hdr[1:5])
+    data = b""
+    while len(data) < ln - 4:
+        chunk = sock.recv(ln - 4 - len(data))
+        if not chunk:
+            break
+        data += chunk
+    return typ, data
+
+def auth_code(data):
+    code, = struct.unpack("!I", data[:4])
+    return code
+
+def do_scram(sock, mech):
+    # SCRAM-SHA-256 по RFC 5802; mech уже получен внешним циклом.
+    if mech != b"SCRAM-SHA-256":
+        return False
+    c_nonce = base64.b64encode(os.urandom(16)).decode()
+    # client-first-message = gs2-header ("n,,") + client-first-message-bare
+    client_first_bare = "n=,r=" + c_nonce
+    client_first_message = "n,," + client_first_bare
+    body = mech + b"\x00" + struct.pack("!I", len(client_first_message)) + client_first_message.encode()
+    send_msg(sock, b"p", body)  # SASLInitialResponse
+    typ, data = read_msg(sock)
+    if typ != b"R" or auth_code(data) != 11:  # SASLContinue
+        return False
+    server_first = data[4:].rstrip(b"\x00").decode()
+    parts = dict(p.split("=", 1) for p in server_first.split(",") if "=" in p)
+    s_nonce = parts.get("r", "")
+    if not s_nonce.startswith(c_nonce):
+        return False
+    salt = base64.b64decode(parts.get("s", ""))
+    iterations = int(parts.get("i", "4096"))
+    salted = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, iterations)
+    client_key = hmac.new(salted, b"Client Key", hashlib.sha256).digest()
+    stored_key = hashlib.sha256(client_key).digest()
+    client_final_no_proof = "c=biws,r=" + s_nonce
+    auth_message = ",".join((client_first_bare, server_first, client_final_no_proof))
+    client_sig = hmac.new(stored_key, auth_message.encode(), hashlib.sha256).digest()
+    client_proof = base64.b64encode(bytes(a ^ b for a, b in zip(client_key, client_sig))).decode()
+    client_final = client_final_no_proof + ",p=" + client_proof
+    send_msg(sock, b"p", client_final.encode())  # SASLResponse
+    typ, data = read_msg(sock)
+    if typ != b"R":
+        return False
+    return auth_code(data) == 12  # SASLFinal
+
+def handle_auth(sock, data):
+    """Обрабатывает уже прочитанное сообщение Authentication. True — OK."""
+    code = auth_code(data)
+    if code == 0:  # AuthenticationOk
+        return True
+    if code == 3:  # cleartext password
+        send_msg(sock, b"p", password.encode() + b"\x00")
+        return True
+    if code == 5:  # md5
+        salt = data[4:8]
+        inner = hashlib.md5((password + user).encode()).hexdigest()
+        outer = hashlib.md5(salt + inner.encode()).hexdigest()
+        send_msg(sock, b"p", b"md5" + outer.encode() + b"\x00")
+        return True
+    if code == 10:  # AuthenticationSASL: механизмы в data[4:], завершены \0
+        mech = data[4:].split(b"\x00", 1)[0]
+        return do_scram(sock, mech)
+    return False  # Error/неожиданный шаг
+
+try:
+    sock = socket.create_connection((host, port), timeout=5)
+    params = b"".join(
+        k.encode() + b"\x00" + v.encode() + b"\x00"
+        for k, v in (("user", user), ("database", dbname))
+    ) + b"\x00"
+    body = struct.pack("!I", 196608) + params  # protocol 3.0
+    send_msg(sock, b"", body)  # StartupMessage: только длина + тело
+    # Читаем до ReadyForQuery; каждый R — шаг аутентификации.
+    ready = False
+    while not ready:
+        typ, data = read_msg(sock)
+        if typ is None:
+            break
+        if typ == b"R":
+            if not handle_auth(sock, data):
+                break
+        elif typ == b"Z":
+            ready = True
+        # прочие сообщения (ParameterStatus и т.п.) просто пропускаем
+    if not ready:
+        sys.exit(1)
+    sql = "SELECT count(*) FROM _inforg105;"
+    send_msg(sock, b"Q", sql.encode() + b"\x00")
+    active = None
+    while True:
+        typ, data = read_msg(sock)
+        if typ is None:
+            break
+        if typ == b"D":  # DataRow: int16 число полей + int4 длина + текст
+            ln, = struct.unpack("!I", data[2:6])
+            active = int(data[6:6 + ln].decode().strip() or 0)
+        elif typ == b"Z":
+            break
+    sock.close()
+    if active is None:
+        sys.exit(1)
+    print(active)
+    sys.exit(0)
+except Exception:
+    sys.exit(1)
+PYEOF
+}
 ONEC_SERVER_HOST="${ONEC_SERVER_HOST:-1c-server}"
 ONEC_IB_NAME="${ONEC_IB_NAME:-benchmark_ib}"
 
@@ -195,10 +349,31 @@ else
   SCREEN_W="${SCREEN_RES%%x*}"
   REST="${SCREEN_RES#*x}"
   SCREEN_H="${REST%%x*}"
-  xdotool windowactivate --sync "${WIN_ID}" 2>/dev/null || true
-  xdotool windowmove "${WIN_ID}" 0 0 2>/dev/null || true
-  xdotool windowsize "${WIN_ID}" "${SCREEN_W}" "${SCREEN_H}" 2>/dev/null || true
-  xdotool key --window "${WIN_ID}" alt+F10 2>/dev/null || true
+  # Ищем top-level окно по имени «Бенчмарк» (окно формы может быть
+  # вложенным, и windowmove/windowsize на него падают с BadWindow).
+  FORM_WIN=""
+  for ((w=1; w<=10; w++)); do
+    FORM_WIN="$(xdotool search --name 'Бенчмарк' 2>/dev/null | head -n 1 || true)"
+    [[ -n "${FORM_WIN}" ]] && break
+    sleep 1
+  done
+  if [[ -n "${FORM_WIN}" ]]; then
+    echo "Окно формы: ${FORM_WIN}" >&2
+    # Разворачиваем именно его; alt+F10 не используем — он переключатель.
+    for ((g=1; g<=6; g++)); do
+      xdotool windowactivate --sync "${FORM_WIN}" 2>/dev/null || true
+      xdotool windowmove "${FORM_WIN}" 0 0 2>/dev/null || true
+      xdotool windowsize "${FORM_WIN}" "${SCREEN_W}" "${SCREEN_H}" 2>/dev/null || true
+      sleep 1
+      if xdotool getwindowgeometry "${FORM_WIN}" 2>/dev/null | grep -q "${SCREEN_W}x${SCREEN_H}"; then
+        echo "Окно развёрнуто (${SCREEN_W}x${SCREEN_H}) с попытки ${g}" >&2
+        break
+      fi
+    done
+    WIN_ID="${FORM_WIN}"
+  else
+    echo "Предупреждение: окно по имени 'Бенчмарк' не найдено, используем ${WIN_ID}" >&2
+  fi
 fi
 
 # Даём форме время на полную отрисовку
@@ -216,4 +391,54 @@ if [[ "${RUN_BENCHMARK}" -eq 1 ]]; then
   sleep "${RUN_WAIT_SEC}"
   scrot -o "${SCREENSHOTS_DIR}/02-after-run.png"
   echo "Сохранён скриншот: ${SCREENSHOTS_DIR}/02-after-run.png"
+fi
+
+if [[ "${INTERACTIVE}" -eq 1 ]]; then
+  if [[ "${MODE}" != postgres || -z "${WIN_ID}" ]]; then
+    echo "Ошибка: интерактивная проверка поддерживается для Bench086 в postgres и требует окно формы." >&2
+    exit 1
+  fi
+  BASE_COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов Bench086 (_inforg105)." >&2; exit 1; }
+  echo "Строк результатов до нажатия: ${BASE_COUNT}"
+  xdotool windowactivate --sync "${WIN_ID}"
+  xdotool mousemove --sync 87 184
+  xdotool click 1
+  LAST_COUNT="${BASE_COUNT}"
+  STABLE=0
+  CHANGED=0
+  for ((s=1; s<=INTERACT_WAIT_SEC; s++)); do
+    sleep 1
+    COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов." >&2; exit 1; }
+    if (( COUNT > BASE_COUNT )); then CHANGED=1; fi
+    if (( CHANGED == 1 && COUNT == LAST_COUNT )); then STABLE=$((STABLE + 1)); else STABLE=0; fi
+    LAST_COUNT="${COUNT}"
+    if (( STABLE >= 15 )); then break; fi
+  done
+  scrot -o "${SCREENSHOTS_DIR}/03-after-interact.png"
+  echo "Сохранён скриншот: ${SCREENSHOTS_DIR}/03-after-interact.png"
+  if (( CHANGED == 0 )); then
+    echo "Ошибка: новые строки результатов не обнаружены." >&2
+    exit 1
+  fi
+  echo "Сохранены новые строки результатов: ${BASE_COUNT} → ${LAST_COUNT}."
+  echo "Стабильность числа строк 15 секунд не доказывает завершение всех клиентских операций; проверьте кадр и журнал."
+  if (( STABLE < 15 )); then
+    echo "Ошибка: не дождались стабилизации результатов." >&2
+    exit 1
+  fi
+fi
+
+if [[ "${CAPTURE_TABS}" -eq 1 ]]; then
+  if [[ -z "${WIN_ID}" || "${SCREEN_RES}" != "1440x900x24" ]]; then
+    echo "Ошибка: для снимков вкладок нужно окно формы и разрешение 1440x900x24." >&2
+    exit 1
+  fi
+  xdotool windowactivate --sync "${WIN_ID}"
+  xdotool mousemove --sync 148 259 click 1
+  sleep 2
+  scrot -o "${SCREENSHOTS_DIR}/04-details.png"
+  xdotool mousemove --sync 288 259 click 1
+  sleep 2
+  scrot -o "${SCREENSHOTS_DIR}/05-files-native.png"
+  echo "Сохранены снимки вкладок: 04-details.png, 05-files-native.png"
 fi
