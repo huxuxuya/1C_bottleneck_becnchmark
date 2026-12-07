@@ -719,6 +719,15 @@ docker exec cluster-lic-851-postgres-1 psql -U onecadmin -h 127.0.0.1 -d bench08
 - Отчёты: `build/reports-release-0.0.11-final/`, `build/reports-release-0.0.11-targeted/` и `build/rls083-run.GL5p8q/reports/`.
 - Остаток проверки: кластерные runtime `029`/live `035` и первый вызов процесса `031`, удалённые runtime-проверки Native API `071–072` и web publication `089`. Недоступные гипервизорные и административные счётчики остаются вне реализации; `076` TLS отменён.
 
+### Релиз 0.0.12-alpha (07.12.2026)
+
+- Версия конфигурации — `0.0.12`; Native API — `0.9.0` (без пересборки в этом релизе: ZIP взят из `build/native/`, `unzip -t` без ошибок).
+- Состав релиза — переработка формы «Запуск бенчмарка» ветки `feature/native-component` (коммиты `d057b39`…`b64a8a9`): компактный первый экран «Диагноз» (вердикт слева, таблица покрытия звеньев справа, `horizontalStretch`), подсказка в Decoration, скрытая строка поиска над таблицами, все три кнопки диагностик одной горизонтальной строкой в шапке вместо popup «Дополнительно»; ссылки в `Module.bsl` переименованы под новые элементы.
+- GUI проверена в живой ИБ `Bench086` на платформе 8.5.1.1529: эталонные кадры `docs/screenshots/2026-12-07-gui-form-diag-horizontal.png` и `docs/screenshots/2026-12-07-gui-form-header-buttons.png`; окно формы компактно (естественный размер 1078×661), полосы прокрутки нет.
+- `.cf` собран по штатному рецепту в контейнере `cluster-lic-851-client851-1` (локальный `ibcmd` 8.5.1.1621 не подходит — релизная серия 8.5.1.1529): `make export-xml` → свежий `/tmp/cf-vN-tmp` → `ibcmd infobase create` в пустую ИБ → `config import` → `config apply --force` → `config save`.
+- Основной файл: `releases/1C-Bottleneck-Benchmark-0.0.12-alpha.cf`; SHA-256: `9b43c0a2cd9b5542cb16dc90a770ca0f76ff3abcb77205fae50c68187be3d07d`. Манифест: `releases/0.0.12-alpha.json`; `sourceRevision` — `b64a8a93f266a4206b8afc14e50fced5a0923d88` (коммит исходников до bump версии — тот же приём, что в манифестах 0.0.10/0.0.11). Native API ZIP: `releases/CpuFrequencyProbe-0.9.0.zip`; SHA-256: `20a781403888226c28311c69e13fadc70ec6fce0921d4b42a43bbabc38ed933e`, совпадает с `Template.addin` по именам файлов (`*_v0_9_0.*`).
+- Тестовый прогон: YAxUnit в этом релизе не перезапускался (правка формы не затрагивает тестовый код); актуальные результаты — с релиза 0.0.11.
+
 ### GUI-проверка формы и скрытие пробных разделов (07.12.2026)
 
 Скриншоты GUI на стенде `cluster-lic-851` снимаются штатной целью:

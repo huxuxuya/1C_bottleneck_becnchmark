@@ -110,7 +110,7 @@ JSONРазрешенияИмени = ИзмерительЧастотыCPU.Resol
 ```json
 {
   "schemaVersion": 1,
-  "componentVersion": "0.8.0",
+  "componentVersion": "0.9.0",
   "probeCode": "CPU_003_WAKE_LATENCY",
   "probeName": "003. Задержка пробуждения",
   "available": true,
@@ -129,7 +129,7 @@ JSONРазрешенияИмени = ИзмерительЧастотыCPU.Resol
 ```json
 {
   "schemaVersion": 1,
-  "componentVersion": "0.8.0",
+  "componentVersion": "0.9.0",
   "system": {
     "name": "Linux",
     "version": "Debian GNU/Linux 12",
@@ -161,9 +161,9 @@ JSONРазрешенияИмени = ИзмерительЧастотыCPU.Resol
 
 Обработка **«ЗапускБенчмарка»** содержит кнопку **«CPU: нативные диагностики (20)»**. Клиентская часть запускается асинхронно в приложении пользователя, после чего серверная директива повторяет комплект из 20 проб в серверном процессе. Одна кнопка создаёт один ID прогона, сохраняет до 40 строк диагностик и по одной записи паспорта в каждом доступном контексте. В клиент-серверной ИБ серверные измерения исполняются в `rphost`; в файловой ИБ серверная директива не создаёт отдельный серверный процесс.
 
-## Проверки и статус пакета 0.8.0
+## Проверки и статус пакета 0.9.0
 
-В 0.8.0 добавлены `MeasureTcpThroughput()` и `MeasureLoadedRtt()`. `make native-test` на macOS ARM64 запускает 6 CTest-наборов: диагностики, DNS, TCP throughput, loaded RTT, process info и storage I/O; CLI JSON-контракты проверяют 20 CPU-диагностик, `GetSystemInfo()` и оба режима `GetProcessInfo()`. Loopback endpoints проверяют обмен и отчёт ошибок, но не реальную сеть. Для runtime-вызова 071/072 добавлены focused YAxUnit-тест и runner `tools/scripts/run-native-network-integration.sh`: он использует только loopback, временную файловую ИБ и отказывается запускать тест без `xvfb-run`, если явно не разрешён видимый интерфейс. Этот runtime-тест выполнен 01.12.2026: focused YAxUnit и полный native-набор (28/28) прошли на 1С 8.5.1.1621 через loopback. Безопасный YAxUnit-профиль исключает девять сценариев установки компоненты, способных показать интерактивное подтверждение.
+В 0.8.0 добавлены `MeasureTcpThroughput()` и `MeasureLoadedRtt()`; в 0.9.0 — storage-пробы 036–041, 043, 044, 046. `make native-test` на macOS ARM64 запускает 6 CTest-наборов: диагностики, DNS, TCP throughput, loaded RTT, process info и storage I/O; CLI JSON-контракты проверяют 20 CPU-диагностик, `GetSystemInfo()` и оба режима `GetProcessInfo()`. Loopback endpoints проверяют обмен и отчёт ошибок, но не реальную сеть. Для runtime-вызова 071/072 добавлены focused YAxUnit-тест и runner `tools/scripts/run-native-network-integration.sh`: он использует только loopback, временную файловую ИБ и отказывается запускать тест без `xvfb-run`, если явно не разрешён видимый интерфейс. Этот runtime-тест выполнен 01.12.2026: focused YAxUnit и полный native-набор (28/28) прошли на 1С 8.5.1.1621 через loopback. Безопасный YAxUnit-профиль исключает девять сценариев установки компоненты, способных показать интерактивное подтверждение.
 
 Новый комплект 20 проб на macOS ARM64 сообщил NUMA `014–015` и page-reclaim `024–025` как недоступные для этой ОС; 018–023 выполнились. Недоступность платформенного источника — штатный результат, а не ошибка всего комплекта.
 
@@ -236,7 +236,7 @@ make export-xml
 make test-local
 ```
 
-`native-test` запускает CTest, JSON-валидатор диагностик от `--all-diagnostics`, паспорт от `--system-info` и process-info-контракты CLI. Для исходников 0.8.0 CTest содержит отдельные наборы для JSON диагностик, DNS, TCP throughput, loaded RTT и process info; CLI валидаторы проверяют 20 диагностик, `GetSystemInfo()` и оба режима `GetProcessInfo()`. Сетевые CTest используют loopback и не являются замером реального сетевого пути. Эти проверки относятся к нативному ядру/CLI; runtime-вызовы новых методов из 1С проверяются отдельно.
+`native-test` запускает CTest, JSON-валидатор диагностик от `--all-diagnostics`, паспорт от `--system-info` и process-info-контракты CLI. Для исходников 0.9.0 CTest содержит отдельные наборы для JSON диагностик, DNS, TCP throughput, loaded RTT, process info и storage I/O; CLI валидаторы проверяют 20 диагностик, `GetSystemInfo()` и оба режима `GetProcessInfo()`. Сетевые CTest используют loopback и не являются замером реального сетевого пути. Эти проверки относятся к нативному ядру/CLI; runtime-вызовы новых методов из 1С проверяются отдельно.
 
 27 ноября 2026 года `make native-test` прошёл на macOS ARM64. После добавления CPU_011 CTest и JSON-контракты также прошли для Linux ARM64 CLI в Docker; Linux вернул доступный агрегатный steal-счётчик. Эти прогоны проверяют нативное ядро/CLI, а не загрузку компоненты в 1С на Linux.
 
@@ -263,4 +263,4 @@ NATIVEAPI_INCLUDE_DIR="/путь/к/VNCOMPS/include" make native-macos-arm64
 make native-package NATIVE_TARGETS="linux-arm64 linux-x86_64 linux-i386 windows-x86_64 windows-i386 macos-x86_64 macos-arm64"
 ```
 
-Полный пакет Native API 0.8.0 доступен в [`CpuFrequencyProbe-0.8.0.zip`](../releases/CpuFrequencyProbe-0.8.0.zip); SHA-256 записан рядом. В него входят Linux i386/x86_64/ARM64, Windows x86/x64 и macOS x86_64/ARM64; тот же ZIP встраивается в `Template.addin`. Сборка сама по себе не заменяет runtime-проверку в 1С на каждой ОС и в отдельном `rphost`.
+Полный пакет Native API 0.9.0 доступен в [`CpuFrequencyProbe-0.9.0.zip`](../releases/CpuFrequencyProbe-0.9.0.zip); SHA-256 записан рядом. В него входят Linux i386/x86_64/ARM64, Windows x86/x64 и macOS x86_64/ARM64; тот же ZIP встраивается в `Template.addin`. Сборка сама по себе не заменяет runtime-проверку в 1С на каждой ОС и в отдельном `rphost`.
