@@ -35,7 +35,7 @@ class BenchmarkFormCommandTests(unittest.TestCase):
         page_items = pages[0].findall("items")
         self.assertEqual(
             [child_text(page, "name") for page in page_items],
-            ["СтраницаДиагноз", "СтраницаПроверки"],
+            ["СтраницаДиагноз", "СтраницаПроверки", "СтраницаСпецпробы"],
             "the diagnosis page must be the default first page",
         )
 
@@ -49,15 +49,46 @@ class BenchmarkFormCommandTests(unittest.TestCase):
             for element in page_items[1].iter()
             if child_text(element, "name")
         }
-        self.assertIn("КнопкаВыполнитьПрогон", diagnosis_names)
-        self.assertIn("ГлавноеУзкоеМесто", diagnosis_names)
-        self.assertIn("ОбщийБалл", diagnosis_names)
+        special_names = {
+            child_text(element, "name")
+            for element in page_items[2].iter()
+            if child_text(element, "name")
+        }
+        command_group = [
+            element
+            for element in root.iter()
+            if child_text(element, "name") == "ГруппаКнопкаПроверка"
+        ]
+        self.assertEqual(
+            len(command_group), 1, "the form must have one command button group"
+        )
+        command_names = {
+            child_text(element, "name")
+            for element in command_group[0].iter()
+            if child_text(element, "name")
+        }
+        self.assertTrue(
+            {
+                "КнопкаВыполнитьПрогон",
+                "КнопкаДиагностикаBSL",
+                "КнопкаНативнаяПробаCPU",
+                "КнопкаНативныеДиагностикиCPU",
+            }
+            <= command_names,
+            "the renamed action buttons must live in the header command group",
+        )
+        self.assertNotIn("КнопкаВыполнитьПрогон", diagnosis_names)
         self.assertNotIn("ТаблицаРезультатов", diagnosis_names)
+        self.assertIn("ПлашкаВердикт", diagnosis_names)
         self.assertIn("ТаблицаРезультатов", checks_names)
-        self.assertIn("ТочкиПроб042", checks_names)
-        self.assertIn("ГруппаДополнительныеПроверки", checks_names)
+        self.assertIn("ПолеФильтрЗвена", checks_names)
+        self.assertIn("ПолеФильтрРесурса", checks_names)
         self.assertIn("ТаблицаПокрытия", diagnosis_names)
         self.assertIn("ГруппаФильтраРезультатов", checks_names)
+        self.assertIn("ГруппаПроба042", special_names)
+        self.assertIn("КнопкаВыполнитьПробу042", special_names)
+        self.assertIn("ТочкиПроб042", special_names)
+        self.assertNotIn("ТочкиПроб042", checks_names)
 
         attributes = {
             child_text(element, "name"): element
@@ -65,6 +96,8 @@ class BenchmarkFormCommandTests(unittest.TestCase):
             if child_text(element, "name")
         }
         self.assertIn("ПокрытиеПоЗвеньям", attributes)
+        self.assertIn("ГлавноеУзкоеМесто", attributes)
+        self.assertIn("ОбщийБалл", attributes)
         result_columns = {
             child_text(column, "name")
             for column in attributes["Результаты"].findall("columns")
@@ -118,7 +151,7 @@ class BenchmarkFormCommandTests(unittest.TestCase):
             for element in commands[0].iter()
             if element.tag.rsplit("}", 1)[-1] == "value"
         ]
-        self.assertIn("CPU: нативные диагностики (20)", titles)
+        self.assertIn("Расширенный нативный замер CPU", titles)
 
         module = MODULE_PATH.read_text(encoding="utf-8")
         self.assertRegex(
@@ -126,6 +159,62 @@ class BenchmarkFormCommandTests(unittest.TestCase):
             r"Процедура\s+ВыполнитьПрогон\s*\(Команда\)\s+Экспорт(?s:.*?)ВыполнитьПрогонНаСервере\(\);",
             "the exported command handler must invoke the server-side benchmark",
         )
+
+    def test_renamed_commands_have_fresh_labels_and_tooltips(self) -> None:
+        root = ET.parse(FORM_PATH).getroot()
+        expected_titles = {
+            "ВыполнитьПрогон": "Полная диагностика + индекс",
+            "ВыполнитьВсеДиагностикиBSL": "Диагностика звеньев (028–090, без индекса)",
+            "ВыполнитьНативнуюПробуCPU": "Замер частоты CPU / vCPU",
+            "ВыполнитьНативныеДиагностикиCPU": "Расширенный нативный замер CPU",
+        }
+        for command_name, title in expected_titles.items():
+            commands = [
+                command
+                for command in root.findall("formCommands")
+                if child_text(command, "name") == command_name
+            ]
+            self.assertEqual(len(commands), 1, f"command {command_name} must exist once")
+            titles = [
+                element.text
+                for element in commands[0].iter()
+                if element.tag.rsplit("}", 1)[-1] == "value"
+            ]
+            self.assertIn(title, titles, f"command {command_name} must be renamed")
+
+        buttons = {
+            child_text(element, "name"): element
+            for element in root.iter()
+            if element.tag.rsplit("}", 1)[-1] == "items"
+            and (child_text(element, "name") or "").startswith("Кнопка")
+            and child_text(element, "commandName")
+        }
+        for name in (
+            "КнопкаВыполнитьПрогон",
+            "КнопкаДиагностикаBSL",
+            "КнопкаНативнаяПробаCPU",
+            "КнопкаНативныеДиагностикиCPU",
+        ):
+            self.assertIn(name, buttons)
+            tooltip_values = [
+                element.text
+                for element in buttons[name].iter()
+                if element.tag.rsplit("}", 1)[-1] == "value"
+            ]
+            self.assertTrue(
+                any(tooltip_values),
+                f"button {name} must carry an explanatory tooltip",
+            )
+
+    def test_verdict_shows_run_timestamp_from_history(self) -> None:
+        module = MODULE_PATH.read_text(encoding="utf-8")
+        self.assertIn(
+            "ПолучитьМоментПрогонаНаСервере",
+            module,
+            "the verdict must source the run moment from the history register",
+        )
+        self.assertIn("Прогон от ", module)
+        self.assertIn("проверок: ", module)
 
     def test_yaxunit_form_scenario_checks_run_results(self) -> None:
         source = YAXUNIT_PATH.read_text(encoding="utf-8")

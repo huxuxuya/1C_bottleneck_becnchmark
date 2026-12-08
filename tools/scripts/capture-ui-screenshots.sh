@@ -455,7 +455,7 @@ if [[ "${VERIFY_CLASSIFICATION}" -eq 1 ]]; then
   BASE_COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов Bench086 (_inforg105)." >&2; exit 1; }
   echo "Строк результатов до проверки: ${BASE_COUNT}"
   xdotool windowactivate --sync "${WIN_ID}"
-  # Кнопка «Проверить стенд» по умолчанию — те же координаты, что в интерактивном режиме.
+  # Кнопка «Полная диагностика + индекс» по умолчанию — те же координаты, что в интерактивном режиме.
   xdotool mousemove --sync 87 184
   xdotool click 1
   LAST_COUNT="${BASE_COUNT}"

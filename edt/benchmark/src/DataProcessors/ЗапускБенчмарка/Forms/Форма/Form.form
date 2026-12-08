@@ -73,6 +73,7 @@
               <name>КнопкаВыполнитьПрогонРасширеннаяПодсказка</name>
               <id>7</id>
               <type>Label</type>
+              <title><key>ru</key><value>Запускает все BSL-проверки звеньев, считает индекс стенда и вердикт. Результат сохраняется в историю прогона.</value></title>
               <autoMaxWidth>true</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
               <extInfo xsi:type="form:LabelDecorationExtInfo">
@@ -89,6 +90,17 @@
             <type>UsualButton</type>
             <defaultButton>false</defaultButton>
             <commandName>Form.Command.ВыполнитьВсеДиагностикиBSL</commandName>
+            <extendedTooltip>
+              <name>КнопкаДиагностикаBSLРасширеннаяПодсказка</name>
+              <id>144</id>
+              <type>Label</type>
+              <title><key>ru</key><value>Прогоняет диагностики 028–090 и показывает покрытие звеньев. Индекс стенда не пересчитывается.</value></title>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
           </items>
           <items xsi:type="form:Button">
             <name>КнопкаНативнаяПробаCPU</name>
@@ -99,6 +111,17 @@
             <type>UsualButton</type>
             <defaultButton>false</defaultButton>
             <commandName>Form.Command.ВыполнитьНативнуюПробуCPU</commandName>
+            <extendedTooltip>
+              <name>КнопкаНативнаяПробаCPUРасширеннаяПодсказка</name>
+              <id>146</id>
+              <type>Label</type>
+              <title><key>ru</key><value>Однократный нативный замер: измеряет эффективную частоту CPU клиента и сервера 1С.</value></title>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
           </items>
           <items xsi:type="form:Button">
             <name>КнопкаНативныеДиагностикиCPU</name>
@@ -109,6 +132,17 @@
             <type>UsualButton</type>
             <defaultButton>false</defaultButton>
             <commandName>Form.Command.ВыполнитьНативныеДиагностикиCPU</commandName>
+            <extendedTooltip>
+              <name>КнопкаНативныеДиагностикиCPUРасширеннаяПодсказка</name>
+              <id>148</id>
+              <type>Label</type>
+              <title><key>ru</key><value>Расширенный набор из 20 нативных замеров CPU: пропускная способность, латентность, память. Результаты видит только сервер 1С.</value></title>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
           </items>
         </items>
         <items xsi:type="form:FormField">
@@ -236,7 +270,7 @@
             <id>2310</id>
             <visible>true</visible>
             <userVisible><common>true</common></userVisible>
-            <title><key>ru</key><value>Проверок ещё не было. Нажмите «Проверить стенд» — через минуту здесь появится вердикт и индекс стенда.</value></title>
+            <title><key>ru</key><value>Проверок ещё не было. Нажмите «Полная диагностика + индекс» — через минуту здесь появится вердикт и индекс стенда.</value></title>
             <type>Label</type>
             <autoMaxWidth>true</autoMaxWidth>
             <autoMaxHeight>true</autoMaxHeight>
@@ -1833,7 +1867,7 @@
     <name>ВыполнитьПрогон</name>
     <title>
       <key>ru</key>
-      <value>Проверить стенд</value>
+      <value>Полная диагностика + индекс</value>
     </title>
     <id>1</id>
     <use>
@@ -1848,7 +1882,7 @@
   </formCommands>
   <formCommands>
     <name>ВыполнитьВсеДиагностикиBSL</name>
-    <title><key>ru</key><value>Запустить все BSL-диагностики</value></title>
+    <title><key>ru</key><value>Диагностика звеньев (028–090, без индекса)</value></title>
     <id>3</id>
     <use><common>true</common></use>
     <action xsi:type="form:FormCommandHandlerContainer">
@@ -1868,7 +1902,7 @@
   </formCommands>
   <formCommands>
     <name>ВыполнитьНативнуюПробуCPU</name>
-    <title><key>ru</key><value>CPU: клиент + сервер</value></title>
+    <title><key>ru</key><value>Замер частоты CPU / vCPU</value></title>
     <id>4</id>
     <use><common>true</common></use>
     <action xsi:type="form:FormCommandHandlerContainer">
@@ -1878,7 +1912,7 @@
   </formCommands>
   <formCommands>
     <name>ВыполнитьНативныеДиагностикиCPU</name>
-    <title><key>ru</key><value>CPU: нативные диагностики (20)</value></title>
+    <title><key>ru</key><value>Расширенный нативный замер CPU</value></title>
     <id>5</id>
     <use><common>true</common></use>
     <action xsi:type="form:FormCommandHandlerContainer">

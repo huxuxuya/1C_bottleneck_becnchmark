@@ -180,7 +180,7 @@ make ui-screenshot-cluster
 
 По умолчанию команда подключается к сети `cluster-lic-851-net`, серверу `cluster-lic-851-central-1` и базе `Bench086` (переопределяется через `CLUSTER_NETWORK`, `ONEC_SERVER_HOST`, `ONEC_IB_NAME`). Готовый полноэкранный PNG (`1440x900`) сохраняется в `build/screenshots/01-initial.png`.
 
-**3. Снять скриншоты до и после нажатия кнопки по умолчанию («Проверить стенд»):**
+**3. Снять скриншоты до и после нажатия кнопки по умолчанию («Полная диагностика + индекс»):**
 
 ```bash
 make ui-screenshot-cluster SCREENSHOT_ARGS="--run-benchmark --run-wait 12"
