@@ -51,7 +51,7 @@
           <userVisible><common>true</common></userVisible>
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
-            <group>HorizontalIfPossible</group>
+            <group>AlwaysHorizontal</group>
             <showTitle>false</showTitle>
             <showLeftMargin>false</showLeftMargin>
             <united>true</united>
@@ -243,7 +243,7 @@
         <userVisible><common>true</common></userVisible>
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
-          <group>HorizontalIfPossible</group>
+          <group>Vertical</group>
           <showTitle>false</showTitle>
           <showLeftMargin>false</showLeftMargin>
           <united>true</united>
@@ -272,11 +272,133 @@
             <userVisible><common>true</common></userVisible>
             <title><key>ru</key><value>Проверок ещё не было. Нажмите «Полная диагностика + индекс» — через минуту здесь появится вердикт и индекс стенда.</value></title>
             <type>Label</type>
-            <autoMaxWidth>true</autoMaxWidth>
+            <autoMaxWidth>false</autoMaxWidth>
             <autoMaxHeight>true</autoMaxHeight>
+            <horizontalStretch>true</horizontalStretch>
             <extInfo xsi:type="form:LabelDecorationExtInfo">
               <horizontalAlign>Left</horizontalAlign>
             </extInfo>
+          </items>
+          <items xsi:type="form:Decoration">
+            <name>ВердиктДетали</name>
+            <id>2323</id>
+            <visible>true</visible>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value></value></title>
+            <type>Label</type>
+            <autoMaxWidth>false</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <horizontalStretch>true</horizontalStretch>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </items>
+          <items xsi:type="form:FormGroup">
+            <name>ГруппаЗвеньев</name>
+            <id>2318</id>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <type>UsualGroup</type>
+            <extInfo xsi:type="form:UsualGroupExtInfo">
+              <group>AlwaysHorizontal</group>
+              <showTitle>false</showTitle>
+              <showLeftMargin>false</showLeftMargin>
+              <united>true</united>
+              <throughAlign>Auto</throughAlign>
+              <currentRowUse>Auto</currentRowUse>
+            </extInfo>
+            <items xsi:type="form:Decoration">
+              <name>ЗвеноКлиент</name>
+              <id>2319</id>
+              <visible>true</visible>
+              <userVisible><common>true</common></userVisible>
+              <title><key>ru</key><value>Клиент</value></title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </items>
+            <items xsi:type="form:Decoration">
+              <name>Стрелка1</name>
+              <id>2324</id>
+              <visible>true</visible>
+              <userVisible><common>true</common></userVisible>
+              <title><key>ru</key><value>→</value></title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </items>
+            <items xsi:type="form:Decoration">
+              <name>ЗвеноКанал</name>
+              <id>2320</id>
+              <visible>true</visible>
+              <userVisible><common>true</common></userVisible>
+              <title><key>ru</key><value>Канал</value></title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </items>
+            <items xsi:type="form:Decoration">
+              <name>Стрелка2</name>
+              <id>2325</id>
+              <visible>true</visible>
+              <userVisible><common>true</common></userVisible>
+              <title><key>ru</key><value>→</value></title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </items>
+            <items xsi:type="form:Decoration">
+              <name>ЗвеноСервер</name>
+              <id>2321</id>
+              <visible>true</visible>
+              <userVisible><common>true</common></userVisible>
+              <title><key>ru</key><value>Сервер 1С</value></title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </items>
+            <items xsi:type="form:Decoration">
+              <name>Стрелка3</name>
+              <id>2326</id>
+              <visible>true</visible>
+              <userVisible><common>true</common></userVisible>
+              <title><key>ru</key><value>→</value></title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </items>
+            <items xsi:type="form:Decoration">
+              <name>ЗвеноСУБД</name>
+              <id>2322</id>
+              <visible>true</visible>
+              <userVisible><common>true</common></userVisible>
+              <title><key>ru</key><value>СУБД</value></title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </items>
           </items>
           <items xsi:type="form:Decoration">
             <name>ПодсказкаВердикт</name>
@@ -285,13 +407,31 @@
             <userVisible><common>true</common></userVisible>
             <title><key>ru</key><value>Нажмите на звено в таблице справа, чтобы открыть его проверки.</value></title>
             <type>Label</type>
-            <autoMaxWidth>true</autoMaxWidth>
+            <autoMaxWidth>false</autoMaxWidth>
             <autoMaxHeight>true</autoMaxHeight>
             <extInfo xsi:type="form:LabelDecorationExtInfo">
               <horizontalAlign>Left</horizontalAlign>
             </extInfo>
           </items>
         </items>
+        <items xsi:type="form:FormGroup">
+          <name>ГруппаПокрытиеПодробно</name>
+          <id>2327</id>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible><common>true</common></userVisible>
+          <title><key>ru</key><value>Подробное покрытие по звеньям</value></title>
+          <type>UsualGroup</type>
+          <extInfo xsi:type="form:UsualGroupExtInfo">
+            <group>Vertical</group>
+            <behavior>Collapsible</behavior>
+            <collapsed>false</collapsed>
+            <showTitle>true</showTitle>
+            <showLeftMargin>false</showLeftMargin>
+            <united>true</united>
+            <throughAlign>Auto</throughAlign>
+            <currentRowUse>Auto</currentRowUse>
+          </extInfo>
         <items xsi:type="form:Table">
           <name>ТаблицаПокрытия</name><id>2201</id><visible>true</visible><enabled>true</enabled><readOnly>true</readOnly>
           <userVisible><common>true</common></userVisible>
@@ -328,6 +468,19 @@
             <userVisible><common>true</common></userVisible>
             <title><key>ru</key><value>Прямые</value></title>
             <dataPath xsi:type="form:DataPath"><segments>ПокрытиеПоЗвеньям.ПрямыеИзмерения</segments></dataPath>
+            <type>InputField</type><editMode>Enter</editMode>
+            <showInHeader>true</showInHeader><headerHorizontalAlign>Left</headerHorizontalAlign>
+            <showInFooter>false</showInFooter>
+            <extInfo xsi:type="form:InputFieldExtInfo">
+              <autoMaxWidth>true</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><wrap>true</wrap>
+              <chooseType>true</chooseType><typeDomainEnabled>true</typeDomainEnabled><textEdit>true</textEdit>
+            </extInfo>
+          </items>
+          <items xsi:type="form:FormField">
+            <name>ПокрытиеДоляПрямых</name><id>2399</id><visible>true</visible><enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Прямых, %</value></title>
+            <dataPath xsi:type="form:DataPath"><segments>ПокрытиеПоЗвеньям.ДоляПрямых</segments></dataPath>
             <type>InputField</type><editMode>Enter</editMode>
             <showInHeader>true</showInHeader><headerHorizontalAlign>Left</headerHorizontalAlign>
             <showInFooter>false</showInFooter>
@@ -388,6 +541,7 @@
               <chooseType>true</chooseType><typeDomainEnabled>true</typeDomainEnabled><textEdit>true</textEdit>
             </extInfo>
           </items>
+        </items>
         </items>
       </items>
     </items>
@@ -745,7 +899,7 @@
             <common>true</common>
           </userVisible>
           <dataPath xsi:type="form:DataPath">
-            <segments>Результаты.Баллы</segments>
+            <segments>Результаты.БаллОтображение</segments>
           </dataPath>
           <extendedTooltip>
             <name>РезультатыБаллыРасширеннаяПодсказка</name>
@@ -936,6 +1090,19 @@
         <group>Vertical</group>
         <showTitle>true</showTitle>
       </extInfo>
+      <items xsi:type="form:Decoration">
+        <name>Пояснение042</name>
+        <id>2317</id>
+        <visible>true</visible>
+        <userVisible><common>true</common></userVisible>
+        <title><key>ru</key><value>Проба 042 пишет 64 МиБ псевдослучайных данных во временный каталог сервера и читает обратно. Показывает путь temp на сервере; не заменяет fio/fsync и не проверяет разделение томов.</value></title>
+        <type>Label</type>
+        <autoMaxWidth>true</autoMaxWidth>
+        <autoMaxHeight>true</autoMaxHeight>
+        <extInfo xsi:type="form:LabelDecorationExtInfo">
+          <horizontalAlign>Left</horizontalAlign>
+        </extInfo>
+      </items>
       <items xsi:type="form:FormGroup">
         <name>ГруппаПроба042</name>
         <id>44</id>
@@ -1690,6 +1857,14 @@
       </edit>
     </columns>
     <columns>
+      <name>БаллОтображение</name>
+      <title><key>ru</key><value>Балл</value></title>
+      <id>9001</id>
+      <valueType><types>String</types><stringQualifiers><length>16</length></stringQualifiers></valueType>
+      <view><common>true</common></view>
+      <edit><common>true</common></edit>
+    </columns>
+    <columns>
       <name>Индекс</name>
       <title><key>ru</key><value>Точный индекс</value></title>
       <id>9</id>
@@ -1760,6 +1935,7 @@
     <columns><name>НедоступныеПроверки</name><title><key>ru</key><value>Недоступно</value></title><id>4</id><valueType><types>Number</types><numberQualifiers><precision>5</precision><scale>0</scale></numberQualifiers></valueType><view><common>true</common></view><edit><common>true</common></edit></columns>
     <columns><name>ОшибкиИзмерения</name><title><key>ru</key><value>Ошибки</value></title><id>5</id><valueType><types>Number</types><numberQualifiers><precision>5</precision><scale>0</scale></numberQualifiers></valueType><view><common>true</common></view><edit><common>true</common></edit></columns>
     <columns><name>БезКлассификации</name><title><key>ru</key><value>Без классификации</value></title><id>6</id><valueType><types>Number</types><numberQualifiers><precision>5</precision><scale>0</scale></numberQualifiers></valueType><view><common>true</common></view><edit><common>true</common></edit></columns>
+    <columns><name>ДоляПрямых</name><title><key>ru</key><value>Прямых, %</value></title><id>7</id><valueType><types>Number</types><numberQualifiers><precision>3</precision><scale>0</scale></numberQualifiers></valueType><view><common>true</common></view><edit><common>true</common></edit></columns>
   </attributes>
   <attributes>
     <name>ТочкиПроб042</name>

@@ -1,0 +1,101 @@
+"""Static regression checks for the diagnosis verdict banner and link strip."""
+
+from pathlib import Path
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[2]
+FORM_PATH = ROOT / "edt/benchmark/src/DataProcessors/ЗапускБенчмарка/Forms/Форма/Form.form"
+MODULE_PATH = ROOT / "edt/benchmark/src/DataProcessors/ЗапускБенчмарка/Forms/Форма/Module.bsl"
+RANNER_PATH = ROOT / "edt/benchmark/src/CommonModules/БенчмаркРаннер/Module.bsl"
+
+
+class VerdictBannerTests(unittest.TestCase):
+    def test_index_is_described_as_relative_to_budget(self) -> None:
+        module = MODULE_PATH.read_text(encoding="utf-8")
+        self.assertNotIn("из 100", module, "the open index must not be worded as 'out of 100'")
+        self.assertIn("к бюджету", module)
+        self.assertIn("100 = ровно в бюджете", module)
+        # Timestamp/history anchors are also asserted by test_benchmark_form_command.
+        self.assertIn("Прогон от ", module)
+        self.assertIn("проверок: ", module)
+
+    def test_summary_exposes_status_and_structured_bottleneck(self) -> None:
+        source = RANNER_PATH.read_text(encoding="utf-8")
+        self.assertIn('"ОбщийБалл,КоличествоОцениваемыхПроб', source)
+        for field in (
+            "МинимальныйИндекс",
+            "ИндексУзкогоМеста",
+            "КодУзкогоМеста",
+            "НаименованиеУзкогоМеста",
+            "СтатусСтенда",
+        ):
+            self.assertIn(field, source, f"summary must return {field}")
+
+        for status in (
+            "Сбалансирован",
+            "Есть замедление",
+            "Критическое узкое место",
+            "Неполный прогон",
+        ):
+            self.assertIn(status, source, f"summary must classify status {status}")
+
+    def test_verdict_colors_are_set_at_runtime_not_via_style(self) -> None:
+        module = MODULE_PATH.read_text(encoding="utf-8")
+        self.assertIn("Элементы.ПлашкаВердикт.ЦветФона = Новый Цвет(", module)
+        self.assertIn("Элементы.ПлашкаВердикт.ЦветТекста = Новый Цвет(", module)
+        self.assertIn("Элементы.ПлашкаВердикт.Шрифт = Новый Шрифт(", module)
+
+        form = FORM_PATH.read_text(encoding="utf-8")
+        self.assertNotIn("style:TextColor", form, "8.5.1.1529 rejects style:TextColor")
+        self.assertNotIn("<textColor>", form, "declare no colours in Form.form; set them at runtime")
+
+    def test_link_cards_are_wired_and_colored_at_runtime(self) -> None:
+        form = FORM_PATH.read_text(encoding="utf-8")
+        for name in ("ГруппаЗвеньев", "ЗвеноКлиент", "ЗвеноКанал", "ЗвеноСервер", "ЗвеноСУБД"):
+            self.assertIn(f"<name>{name}</name>", form)
+        self.assertNotIn("<name>ПолосаЗвеньев</name>", form, "text strip replaced by cards")
+
+        module = MODULE_PATH.read_text(encoding="utf-8")
+        self.assertIn("Процедура ОбновитьКарточкиЗвеньев()", module)
+        self.assertIn("Процедура ЗаполнитьКарточкуЗвена(", module)
+        self.assertIn("Элементы.ГруппаЗвеньев.Видимость = Истина;", module)
+        for link in ('"Клиент"', '"Клиент ↔ сервер"', '"Сервер 1С"', '"Сервер 1С ↔ СУБД"'):
+            self.assertIn(f"Счетчики.Получить({link})", module)
+        self.assertIn("Элемент.ЦветФона = Новый Цвет(", module)
+        self.assertIn("Элемент.ЦветТекста = Новый Цвет(", module)
+
+    def test_score_column_shows_value_or_dash(self) -> None:
+        form = FORM_PATH.read_text(encoding="utf-8")
+        self.assertIn("<name>БаллОтображение</name>", form)
+        self.assertIn("<segments>Результаты.БаллОтображение</segments>", form)
+
+        module = MODULE_PATH.read_text(encoding="utf-8")
+        self.assertIn('НоваяСтрока.БаллОтображение = Формат(НоваяСтрока.Баллы, "ЧДЦ=1")', module)
+        self.assertIn('НоваяСтрока.БаллОтображение = "—"', module)
+
+    def test_coverage_share_column_is_computed(self) -> None:
+        form = FORM_PATH.read_text(encoding="utf-8")
+        self.assertIn("<name>ДоляПрямых</name>", form)
+        self.assertIn("<segments>ПокрытиеПоЗвеньям.ДоляПрямых</segments>", form)
+
+        module = MODULE_PATH.read_text(encoding="utf-8")
+        self.assertIn("СтрокаПокрытия.ДоляПрямых = Окр(", module)
+
+    def test_verdict_details_chain_and_collapsible_coverage(self) -> None:
+        form = FORM_PATH.read_text(encoding="utf-8")
+        self.assertIn("<name>ВердиктДетали</name>", form)
+        self.assertIn("<name>ГруппаПокрытиеПодробно</name>", form)
+        self.assertIn("<behavior>Collapsible</behavior>", form)
+        self.assertIn("<collapsed>false</collapsed>", form)
+        for arrow in ("Стрелка1", "Стрелка2", "Стрелка3"):
+            self.assertIn(f"<name>{arrow}</name>", form)
+
+        module = MODULE_PATH.read_text(encoding="utf-8")
+        self.assertIn("Функция СформироватьПолосуОтношения(", module)
+        self.assertIn("Элементы.ВердиктДетали.Заголовок = СтрСоединить(СтрокиДеталей, Символы.ПС);", module)
+        self.assertIn('+ "% к бюджету"', module)
+
+
+if __name__ == "__main__":
+    unittest.main()
