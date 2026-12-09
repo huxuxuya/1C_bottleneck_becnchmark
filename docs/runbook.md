@@ -155,6 +155,59 @@ IBCMD=/opt/1cv8/8.5.1.1621/ibcmd
 
 Ожидаемый результат: форма обработки (или стартовый бенчмарк) видна на скриншоте целиком, интерфейс отвечает, статус-бар без ошибок.
 
+### Preflight перед UI-правкой: выбрать петлю скриншота
+
+Цена пропуска этого шага — поиск того, чего на машине нет, и «правка не доехала». Проверить за минуту:
+
+1. **EDT CLI для `make export-xml`.** На `PATH` его нет; `export-edt-to-xml.sh` находит сам (таблица «Найденное локальное окружение»). Smoke-test:
+   ```bash
+   "/Applications/1C/1CE/components/1c-edt-2026.2.2+21-x86_64/1cedt (2026.2.2+21).app/Contents/Eclipse/1cedtcli" -help
+   ```
+   Голый `find /Applications/1C -maxdepth 6` этот путь не находит — файл глубже (≈7 уровней от `/Applications/1C`); вручную не искать.
+2. **Свежесть `build/xml`.** После правок `edt/` всегда `make export-xml`. Быстрая сверка mtime:
+   ```bash
+   stat -f '%Sm %N' \
+     edt/benchmark/src/DataProcessors/ЗапускБенчмарка/Forms/Форма/Form.form \
+     build/xml/cf/DataProcessors/ЗапускБенчмарка/Forms/Форма/Ext/Form.xml
+   ```
+   Если XML старше исходника — клиент и YAxUnit молча берут прежний код.
+3. **Какая петля скриншота доступна здесь:**
+   - macOS GUI (раздел «GUI-запуск на ноутбуке») — без Docker и кластера.
+   - `make ui-screenshot-cluster` — только если подняты контейнеры `cluster-lic-851-*` и сеть (штатный способ для стенда).
+   - Docker `make ui-screenshot` (файловая ИБ в `runner-ibcmd`) — нужен `.env` и непустой license volume; без них клиент падает до окна с `Файл программной лицензии не найден`.
+
+### Тесты в Docker на этой машине: что работает и как правильно (09.12.2026)
+
+**Работает без лицензии — Python-контракты:**
+```bash
+docker run --rm -v "$PWD":/workspace -w /workspace python:3-slim \
+  python -m unittest discover -s tools/tests -p 'test_*.py' -v
+```
+09.12.2026 — 25/25 OK. BSL при этом не компилируется; для BSL нужен YAxUnit (ниже).
+
+**`make test-ibcmd` здесь не работает** → `Ошибка: утилита ibcmd не найдена в PATH и /opt/1cv8`. Причина: локальный образ `onec-benchmark-ibcmd:latest` собран из `cluster-lic-client` — это тонкий клиент без `ibcmd`; бинарники/runtime лежат в volume `cluster-lic-851-client-runtime` (`/opt/1cv8`), который смонтирован только в работающий контейнер, а volume `docker_1c-licenses` пуст. Файловую ИБ в одноразовом контейнере так не собрать.
+
+**Одноразовый клиент в сети стенда.** У образа `ENTRYPOINT ["/bin/bash"]` и `User=onec`; запускать как `docker run ... onec-benchmark-ibcmd:latest -c '<bash>'` (не `sh -c` — будет `cannot execute binary file`). Для файловой ИБ из `cluster-lic-client` нужно смонтировать `cluster-lic-851-client-runtime:/opt/1cv8` и выставить `LD_PRELOAD` системной `libstdc++` (иначе `GLIBCXX_3.4.29/30 not found`).
+
+**YAxUnit против `Bench086` — порядок (когда есть совместимая версия):**
+```bash
+IBCMD=/opt/1cv8/arm64/8.5.1.1529/ibcmd        # внутри client851
+DB=(--dbms=PostgreSQL --db-server="cluster-lic-851-postgres-1 port=5432" \
+    --db-name=bench086 --db-user=onecadmin --db-pwd=lab-1c-pg-password --data=/tmp/ibdata)
+# поставить BenchmarkTests: config extension create --name=BenchmarkTests --name-prefix=Тест_ --purpose=customization
+#   → config import --extension=BenchmarkTests <build/xml/cfe/BenchmarkTests> → extension update --safe-mode=no → apply --extension --force
+# поставить YAXUnit: config extension create --name=YAXUnit --name-prefix=ЮТ → config load --extension=YAXUnit <YAxUnit.cfe> → update → apply
+# прогон (одноразовый контейнер в cluster-lic-851-net, репозиторий смонтирован в /workspace):
+#   xvfb-run -a ... 1cv8c ENTERPRISE "/Scluster-lic-851-central-1\Bench086" \
+#     /Out build/reports/platform.log -NoTruncate /DisableStartupDialogs /DisableStartupMessages \
+#     "/CRunUnitTests=/workspace/build/reports/yaxunit-run.json"
+# снять: config extension delete <DB> --name=<Имя>   (БЕЗ --force), затем config apply --force
+```
+
+**Стоп-точка (09.12.2026):** YAxUnit 25.04 на `8.5.1.1529` показывает модальное **«Неподдерживаемый тип платформы»** и тесты не начинаются. Нужна версия YAxUnit, совместимая с `8.5.1.1529`, либо платформа из подтверждённого прогона (`8.5.1.1621`).
+
+**Чистка (обязательна после попытки, чтобы не оставить тестовые расширения в стенде).** `infobase config extension delete` **не принимает `--force`**; имя для `delete` — точное из `extension list` (у YAXUnit в списке встречается верхний регистр `YAXUNIT`). После удаления — `config apply --force`. Проверка: `ibcmd infobase config extension list <DB>` пуст.
+
 ### GUI-запуск и скриншоты в Docker (PostgreSQL + Rust-сервис лицензий)
 
 Рецепт для автоматического визуального контроля формы 1С внутри Docker (`Xvfb` + `openbox` + `scrot` + `xdotool`) без привязки к окнам macOS. Проверено 06.12.2026 на Apple Silicon (`linux/arm64`) с клиентом `1cv8c` `8.5.1.1529`, кластером `cluster-lic-851-central-1` (PostgreSQL) и сервисом выдачи лицензий на Rust (`cluster-lic-851-license-1`) в сети `cluster-lic-851-net`.
@@ -196,7 +249,16 @@ SCREENSHOT_ARGS="--wait 90 --interactive --interact-wait 120" make ui-screenshot
 
 07.12.2026 команда завершилась успешно и сохранила `01-initial.png` и `03-after-interact.png`; в регистре появились 23 строки, семь обязательных проб имели положительный индекс. Стабилизация количества строк — эвристика, а не идентификатор именно этой сессии: не запускать параллельные прогоны, сверять кадр и результаты. Файл `02-after-run.png` создаётся только отдельным режимом `--run-benchmark`, который не проверяет завершение прогона.
 
-Для кадров вкладок добавьте `--capture-tabs`: `SCREENSHOT_ARGS="--wait 90 --interactive --interact-wait 120 --capture-tabs" make ui-screenshot-cluster`. При разрешении `1440x900x24` снимки `04-details.png` и `05-files-native.png` показывают вкладки «Детали проверок» и «Файлы 042 и Native CPU». Проверено 07.12.2026 с новым прогоном и визуальной проверкой обоих файлов. Координаты привязаны к текущей компоновке формы и разрешению; после изменений интерфейса кадры необходимо проверять заново.
+Для кадров вкладок добавьте `--capture-tabs`: `SCREENSHOT_ARGS="--wait 90 --capture-tabs" make ui-screenshot-cluster` (без `--interactive`). При разрешении `1440x900x24` снимки `04-details.png` и `05-files-native.png` показывают вкладки «Детали проверок» и «Файлы 042 и Native CPU».
+
+**Координаты клика по вкладкам** зашиты в `capture-ui-screenshots.sh` и зависят от **высоты шапки**. При однострочной шапке (`AlwaysHorizontal`) ряд вкладок на `y≈259` (`135 259` — «Детали проверок», `288 259` — «Файлы 042»). Если шапка вырастает до нескольких строк (кнопки столбиком), ряд вкладок опускается к `y≈367`, и клики `y=259` попадают в кнопку «Расширенный нативный замер CPU» → модалка «Внешняя компонента успешно установлена» вместо смены вкладки. После любого изменения шапки переснять `04-details`/`05-files-native` и, если кадры совпали, поправить `y` в скрипте.
+
+**Актуальный эталонный набор кадров формы (09.12.2026)** — по одной картинке на вкладку, хранится в `docs/screenshots/`:
+- `2026-12-09-gui-form-diag-verdict-color.png` — «Диагноз» (цветной баннер вердикта + полоса звеньев);
+- `2026-12-09-gui-form-details-tab.png` — «Детали проверок» (таблица + инспектор пробы);
+- `2026-12-09-gui-form-files-native-tab.png` — «Файлы 042 и Native CPU».
+
+Перегенерировать после доработок: `SCREENSHOT_ARGS="--wait 90 --capture-tabs" make ui-screenshot-cluster`, затем скопировать `build/screenshots/{01-initial,04-details,05-files-native}.png` в `docs/screenshots/` под именами выше.
 
 **4. Быстрый цикл доработки интерфейса:**
 1. Отредактировать `edt/benchmark/src/DataProcessors/ЗапускБенчмарка/Forms/Форма/Form.form` (или модуль формы).
@@ -767,6 +829,27 @@ SCREENSHOT_ARGS="--wait 90" make ui-screenshot-cluster
 - Пытаться проставлять через `<extInfo xsi:type="form:TableExtInfo">` — EDT молча игнорирует такой extInfo для таблиц, он не экспортируется.
 - Пост-экспортный патч `Form.xml` в `export-edt-to-xml.sh` не понадобился — при корректных значениях в `Form.form` EDT сам печатает `DontUse`/`None`; функция `patch_search_on_input` удалена из скрипта.
 - Свойства `SearchStringLocation`/`SearchControlLocation` — enum'ы: `Auto | Top | Bottom | CommandBar | FormCaption | PullFromTop | None` (для SearchControl только `Auto | CommandBar | None`).
+
+### Вердикт-баннер и окрашивание decoration в рантайме (09.12.2026)
+
+Первый экран «Диагноз» получил цветную плашку вердикта по статусу стенда и строку покрытия звеньев. Эталонный кадр — `docs/screenshots/2026-12-09-gui-form-diag-verdict-color.png` (стенд `Bench086`; форма показывает «Есть замедление · индекс к бюджету 253.1 …, самый узкий участок `DB_POINT_QUERY` индекс 64.1»).
+
+**Проверенный способ красить `Надпись`-декорацию** без импортной ошибки `style:TextColor` (см. строку «Ссылка на неизвестный цвет …» в таблице проблем):
+- В `Form.form` цвета **не объявлять**: платформа 8.5.1.1529 падает на `{style}TextColor` при импорте.
+- Задавать в модуле формы (`&НаСервере`) конструктором `Новый Цвет(R, G, B)`:
+  ```bsl
+  Элементы.ПлашкаВердикт.ЦветФона = Новый Цвет(255, 245, 208);   // LabelDecorationExtInfo.backColor
+  Элементы.ПлашкаВердикт.ЦветТекста = Новый Цвет(132, 92, 0);     // Decoration.textColor
+  Элементы.ПлашкаВердикт.Шрифт = Новый Шрифт(, 12, Истина);        // Decoration.font: размер 12, жирный
+  ```
+- Метамодель (`com._1c.g5.v8.dt.form.model`, `model/Form.xcore`): `ЦветФона` → `LabelDecorationExtInfo.backColor`, `ЦветТекста` → `Decoration.textColor`, `Шрифт` → `Decoration.font`. Имя шрифта в `Новый Шрифт` не задавать (пусто → системный), чтобы не зависеть от наличия конкретного шрифта на Linux.
+- Проверено в живом клиенте 8.5.1.1529: цвета и жирный шрифт отображаются, `config import`/`apply` проходят, `style:TextColor` в XML отсутствует.
+
+**Логика вердикта.** `БенчмаркРаннер.РассчитатьСводкуПоРезультатам` дополнительно возвращает `СтатусСтенда` (`Сбалансирован` / `Есть замедление` / `Критическое узкое место` / `Неполный прогон`), `МинимальныйИндекс`, `ИндексУзкогоМеста`, `КодУзкогоМеста`, `НаименованиеУзкогоМеста`. Формулировка «из 100» убрана — индекс открытый (`100` = ровно в бюджете, выше — быстрее). Покрытие звеньев рисует `Форма.ОбновитьКарточкиЗвеньев()` — 4 цветные карточки `Клиент · Канал · Сервер 1С · СУБД`.
+
+**Первый экран (09.12.2026):** шапка в одну строку (`AlwaysHorizontal`); строка среды без технического хвоста (`… · ОС: Linux`); крупный цветной баннер вердикта «Статус · N% к бюджету»; отдельная строка деталей «слабейшее звено + полоса-шкала `[██████···]` + % к бюджету + момент прогона»; карточки звеньев как цепочка `Клиент → Канал → Сервер 1С → СУБД` с числом прямых и % (цвет в рантайме); подсказка «Что проверить дальше: …» человеческим языком без кодов; сворачиваемая группа «Подробное покрытие по звеньям» (`behavior=Collapsible`, раскрыта по умолчанию — `collapsed=false`) с колонкой «Прямых, %». Колонка «Балл» в деталях показывает значение или «—».
+
+**Подводный камень форм EDT:** у каждого элемента формы `id` должен быть уникальным. Дубликат `id` (например, новый `<items>` получил `2303`, уже занятый `ПолеДеталиВыбраннойПробы`) — платформа **не падает** и импорт проходит, но поле молча не работает (значения пустые/0). Назначать свободный `id` и проверять: `grep -o "<id>NNN</id>" Form.form | wc -l` = 1.
 
 ### Восстановление лабораторного сервиса лицензий (07.12.2026)
 
