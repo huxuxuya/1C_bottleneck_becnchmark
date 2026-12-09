@@ -1,6 +1,7 @@
 """Static regression checks for the diagnosis verdict banner and link strip."""
 
 from pathlib import Path
+import re
 import unittest
 
 
@@ -42,8 +43,10 @@ class VerdictBannerTests(unittest.TestCase):
 
     def test_verdict_colors_are_set_at_runtime_not_via_style(self) -> None:
         module = MODULE_PATH.read_text(encoding="utf-8")
-        self.assertIn("Элементы.ПлашкаВердикт.ЦветФона = Новый Цвет(", module)
-        self.assertIn("Элементы.ПлашкаВердикт.ЦветТекста = Новый Цвет(", module)
+        self.assertIn("ЦветФона = Новый Цвет(", module)
+        self.assertIn("ЦветТекста = Новый Цвет(", module)
+        self.assertIn("Элементы.ПлашкаВердикт.ЦветФона = ЦветФона;", module)
+        self.assertIn("Элементы.ПлашкаВердикт.ЦветТекста = ЦветТекста;", module)
         self.assertIn("Элементы.ПлашкаВердикт.Шрифт = Новый Шрифт(", module)
 
         form = FORM_PATH.read_text(encoding="utf-8")
@@ -95,6 +98,41 @@ class VerdictBannerTests(unittest.TestCase):
         self.assertIn("Функция СформироватьПолосуОтношения(", module)
         self.assertIn("Элементы.ВердиктДетали.Заголовок = СтрСоединить(СтрокиДеталей, Символы.ПС);", module)
         self.assertIn('+ "% к бюджету"', module)
+
+    def test_header_status_line_is_shared_across_tabs(self) -> None:
+        form = FORM_PATH.read_text(encoding="utf-8")
+        self.assertIn("<name>СтатусШапки</name>", form)
+
+        module = MODULE_PATH.read_text(encoding="utf-8")
+        self.assertIn('Элементы.СтатусШапки.Заголовок = "Статус: " + Сводка.СтатусСтенда;', module)
+
+    def test_bsl_and_042_commands_show_progress_and_block(self) -> None:
+        module = MODULE_PATH.read_text(encoding="utf-8")
+        for proc in ("ВыполнитьВсеДиагностикиBSL", "ВыполнитьПробу042"):
+            block = re.search(rf"Процедура\s+{proc}\(Команда\).*?КонецПроцедуры", module, re.S)
+            self.assertIsNotNone(block, f"{proc} not found")
+            body = block.group(0)
+            self.assertIn("УстановитьКнопкиПрогонаДоступны(Ложь)", body)
+            self.assertIn("УстановитьКнопкиПрогонаДоступны(Истина)", body)
+            self.assertIn('Элементы.ПаспортСреды.Заголовок = "Идёт', body)
+
+    def test_system_passport_panel_is_present_and_wired(self) -> None:
+        form = FORM_PATH.read_text(encoding="utf-8")
+        self.assertIn("<name>ГруппаПаспортСистемы</name>", form)
+        self.assertIn("<name>ПаспортСистемыТекст</name>", form)
+        # Ids must stay unique — EDT silently ignores duplicates.
+        # formCommands have a separate id namespace; check element ids only.
+        ids = re.findall(r"<id>(\d+)</id>", form)
+        element_ids = [i for i in ids if int(i) >= 100]
+        duplicates = {i for i in element_ids if element_ids.count(i) > 1}
+        self.assertFalse(duplicates, f"duplicate form element ids: {duplicates}")
+
+        module = MODULE_PATH.read_text(encoding="utf-8")
+        self.assertIn("Процедура ОбновитьПаспортСистемыНаСервере()", module)
+        self.assertIn("Функция ОписатьПаспортСистемы(", module)
+        self.assertIn("Элементы.ПаспортСистемыТекст.Заголовок = ЗаголовокПаспорта;", module)
+        # Panel refreshes on form open and after native CPU runs save passports.
+        self.assertGreaterEqual(module.count("ОбновитьПаспортСистемыНаСервере();"), 3)
 
 
 if __name__ == "__main__":
