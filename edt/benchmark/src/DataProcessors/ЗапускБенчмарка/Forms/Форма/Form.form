@@ -81,6 +81,24 @@
               </extInfo>
             </extendedTooltip>
           </items>
+          <items xsi:type="form:FormGroup">
+            <name>ГруппаДополнительныеЗамеры</name>
+            <id>2329</id>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Дополнительные замеры</value></title>
+            <type>UsualGroup</type>
+            <extInfo xsi:type="form:UsualGroupExtInfo">
+              <group>AlwaysHorizontal</group>
+              <behavior>Collapsible</behavior>
+              <collapsed>true</collapsed>
+              <showTitle>true</showTitle>
+              <showLeftMargin>false</showLeftMargin>
+              <united>true</united>
+              <throughAlign>Auto</throughAlign>
+              <currentRowUse>Auto</currentRowUse>
+            </extInfo>
           <items xsi:type="form:Button">
             <name>КнопкаДиагностикаBSL</name>
             <id>143</id>
@@ -143,6 +161,7 @@
                 <horizontalAlign>Left</horizontalAlign>
               </extInfo>
             </extendedTooltip>
+          </items>
           </items>
         </items>
         <items xsi:type="form:FormField">
@@ -542,6 +561,20 @@
             </extInfo>
           </items>
         </items>
+        <items xsi:type="form:Decoration">
+          <name>ПояснениеПокрытия</name>
+          <id>2328</id>
+          <visible>true</visible>
+          <userVisible><common>true</common></userVisible>
+          <title><key>ru</key><value>Пустая ячейка = 0; жёлтая строка — текущая выделенная; «Прямых, %» — доля прямых измерений среди всех свидетельств звена.</value></title>
+          <type>Label</type>
+          <autoMaxWidth>false</autoMaxWidth>
+          <autoMaxHeight>true</autoMaxHeight>
+          <horizontalStretch>true</horizontalStretch>
+          <extInfo xsi:type="form:LabelDecorationExtInfo">
+            <horizontalAlign>Left</horizontalAlign>
+          </extInfo>
+        </items>
         </items>
       </items>
     </items>
@@ -853,7 +886,7 @@
         <items xsi:type="form:FormField">
           <name>РезультатыЕдиницаИзмерения</name>
           <id>131</id>
-          <visible>false</visible>
+          <visible>true</visible>
           <enabled>true</enabled>
           <userVisible>
             <common>true</common>
