@@ -477,9 +477,9 @@ if [[ "${VERIFY_CLASSIFICATION}" -eq 1 ]]; then
   fi
   echo "Новые строки результатов: ${BASE_COUNT} → ${LAST_COUNT}."
   # Открываем вкладку «Детали проверок», чтобы в кадре была таблица классификации.
-  # Координаты привязаны к компоновке: при однострочной шапке ряд вкладок на y≈259.
+  # Координаты привязаны к компоновке: при однострочной шапке и однострочной среде ряд вкладок на y≈244.
   xdotool windowactivate --sync "${WIN_ID}"
-  xdotool mousemove --sync 135 259 click 1
+  xdotool mousemove --sync 135 244 click 1
   sleep 2
   scrot -o "${SCREENSHOTS_DIR}/07-verify-results.png"
   echo "Сохранён скриншот таблицы результатов: ${SCREENSHOTS_DIR}/07-verify-results.png"
@@ -491,10 +491,10 @@ if [[ "${CAPTURE_TABS}" -eq 1 ]]; then
     exit 1
   fi
   xdotool windowactivate --sync "${WIN_ID}"
-  xdotool mousemove --sync 135 259 click 1
+  xdotool mousemove --sync 135 244 click 1
   sleep 2
   scrot -o "${SCREENSHOTS_DIR}/04-details.png"
-  xdotool mousemove --sync 288 259 click 1
+  xdotool mousemove --sync 288 244 click 1
   sleep 2
   scrot -o "${SCREENSHOTS_DIR}/05-files-native.png"
   echo "Сохранены снимки вкладок: 04-details.png, 05-files-native.png"
