@@ -535,11 +535,12 @@
             <title><key>ru</key><value>Прямые</value></title>
             <dataPath xsi:type="form:DataPath"><segments>ПокрытиеПоЗвеньям.ПрямыеИзмерения</segments></dataPath>
             <type>InputField</type><editMode>Enter</editMode>
-            <showInHeader>true</showInHeader><headerHorizontalAlign>Left</headerHorizontalAlign>
+            <showInHeader>true</showInHeader><headerHorizontalAlign>Right</headerHorizontalAlign>
             <showInFooter>false</showInFooter>
             <extInfo xsi:type="form:InputFieldExtInfo">
               <autoMaxWidth>true</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><wrap>true</wrap>
               <chooseType>true</chooseType><typeDomainEnabled>true</typeDomainEnabled><textEdit>true</textEdit>
+              <horizontalAlign>Right</horizontalAlign>
             </extInfo>
           </items>
           <items xsi:type="form:FormField">
@@ -548,11 +549,12 @@
             <title><key>ru</key><value>Прямых, %</value></title>
             <dataPath xsi:type="form:DataPath"><segments>ПокрытиеПоЗвеньям.ДоляПрямых</segments></dataPath>
             <type>InputField</type><editMode>Enter</editMode>
-            <showInHeader>true</showInHeader><headerHorizontalAlign>Left</headerHorizontalAlign>
+            <showInHeader>true</showInHeader><headerHorizontalAlign>Right</headerHorizontalAlign>
             <showInFooter>false</showInFooter>
             <extInfo xsi:type="form:InputFieldExtInfo">
               <autoMaxWidth>true</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><wrap>true</wrap>
               <chooseType>true</chooseType><typeDomainEnabled>true</typeDomainEnabled><textEdit>true</textEdit>
+              <horizontalAlign>Right</horizontalAlign>
             </extInfo>
           </items>
           <items xsi:type="form:FormField">
@@ -561,11 +563,12 @@
             <title><key>ru</key><value>Контекст</value></title>
             <dataPath xsi:type="form:DataPath"><segments>ПокрытиеПоЗвеньям.КонтекстныеСигналы</segments></dataPath>
             <type>InputField</type><editMode>Enter</editMode>
-            <showInHeader>true</showInHeader><headerHorizontalAlign>Left</headerHorizontalAlign>
+            <showInHeader>true</showInHeader><headerHorizontalAlign>Right</headerHorizontalAlign>
             <showInFooter>false</showInFooter>
             <extInfo xsi:type="form:InputFieldExtInfo">
               <autoMaxWidth>true</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><wrap>true</wrap>
               <chooseType>true</chooseType><typeDomainEnabled>true</typeDomainEnabled><textEdit>true</textEdit>
+              <horizontalAlign>Right</horizontalAlign>
             </extInfo>
           </items>
           <items xsi:type="form:FormField">
@@ -574,11 +577,12 @@
             <title><key>ru</key><value>Недоступно</value></title>
             <dataPath xsi:type="form:DataPath"><segments>ПокрытиеПоЗвеньям.НедоступныеПроверки</segments></dataPath>
             <type>InputField</type><editMode>Enter</editMode>
-            <showInHeader>true</showInHeader><headerHorizontalAlign>Left</headerHorizontalAlign>
+            <showInHeader>true</showInHeader><headerHorizontalAlign>Right</headerHorizontalAlign>
             <showInFooter>false</showInFooter>
             <extInfo xsi:type="form:InputFieldExtInfo">
               <autoMaxWidth>true</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><wrap>true</wrap>
               <chooseType>true</chooseType><typeDomainEnabled>true</typeDomainEnabled><textEdit>true</textEdit>
+              <horizontalAlign>Right</horizontalAlign>
             </extInfo>
           </items>
           <items xsi:type="form:FormField">
@@ -587,11 +591,12 @@
             <title><key>ru</key><value>Ошибки</value></title>
             <dataPath xsi:type="form:DataPath"><segments>ПокрытиеПоЗвеньям.ОшибкиИзмерения</segments></dataPath>
             <type>InputField</type><editMode>Enter</editMode>
-            <showInHeader>true</showInHeader><headerHorizontalAlign>Left</headerHorizontalAlign>
+            <showInHeader>true</showInHeader><headerHorizontalAlign>Right</headerHorizontalAlign>
             <showInFooter>false</showInFooter>
             <extInfo xsi:type="form:InputFieldExtInfo">
               <autoMaxWidth>true</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><wrap>true</wrap>
               <chooseType>true</chooseType><typeDomainEnabled>true</typeDomainEnabled><textEdit>true</textEdit>
+              <horizontalAlign>Right</horizontalAlign>
             </extInfo>
           </items>
           <items xsi:type="form:FormField">
@@ -600,11 +605,12 @@
             <title><key>ru</key><value>Без классификации</value></title>
             <dataPath xsi:type="form:DataPath"><segments>ПокрытиеПоЗвеньям.БезКлассификации</segments></dataPath>
             <type>InputField</type><editMode>Enter</editMode>
-            <showInHeader>true</showInHeader><headerHorizontalAlign>Left</headerHorizontalAlign>
+            <showInHeader>true</showInHeader><headerHorizontalAlign>Right</headerHorizontalAlign>
             <showInFooter>false</showInFooter>
             <extInfo xsi:type="form:InputFieldExtInfo">
               <autoMaxWidth>true</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><wrap>true</wrap>
               <chooseType>true</chooseType><typeDomainEnabled>true</typeDomainEnabled><textEdit>true</textEdit>
+              <horizontalAlign>Right</horizontalAlign>
             </extInfo>
           </items>
         </items>
@@ -652,7 +658,7 @@
         <userVisible><common>true</common></userVisible>
         <title><key>ru</key><value>Отбор по звену и ресурсу</value></title><type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
-          <group>HorizontalIfPossible</group><showTitle>false</showTitle><showLeftMargin>true</showLeftMargin>
+          <group>AlwaysHorizontal</group><showTitle>false</showTitle><showLeftMargin>true</showLeftMargin>
           <united>true</united><throughAlign>Auto</throughAlign><currentRowUse>Auto</currentRowUse>
         </extInfo>
         <items xsi:type="form:FormField">
@@ -1192,7 +1198,7 @@
         <title><key>ru</key><value>042 · Сервер 1С · файловый ввод-вывод · прямое BSL-измерение</value></title>
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
-          <group>HorizontalIfPossible</group>
+          <group>AlwaysHorizontal</group>
           <showTitle>true</showTitle>
           <showLeftMargin>true</showLeftMargin>
           <united>true</united>
