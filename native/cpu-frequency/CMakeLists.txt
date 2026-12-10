@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(CpuFrequencyProbe VERSION 0.9.0 LANGUAGES CXX)
+project(CpuFrequencyProbe VERSION 0.9.1 LANGUAGES CXX)
 
 option(BUILD_NATIVEAPI_COMPONENT "Build the 1C Native API shared library" OFF)
 option(BUILD_BENCHMARK_CLI "Build the standalone benchmark runner" ON)
@@ -54,6 +54,13 @@ if(BUILD_NATIVEAPI_COMPONENT)
     endforeach()
 
     add_library(cpu_frequency_addin SHARED src/native_api_component.cpp)
+    if(UNIX AND NOT APPLE)
+        # Статически слинкованный libstdc++ GCC 12+ (Debian bookworm)
+        # оставляет висячую ссылку на arc4random (GLIBC 2.36); на стендах
+        # с glibc < 2.36 это ломает dlopen. Определяем символ здесь,
+        # чтобы компоновщик связал ссылку на наше скрытое определение.
+        target_sources(cpu_frequency_addin PRIVATE src/arc4random_compat.cpp)
+    endif()
     target_include_directories(cpu_frequency_addin PRIVATE
         "${ONEC_NATIVEAPI_INCLUDE_DIR}"
         include)
