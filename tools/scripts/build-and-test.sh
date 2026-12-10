@@ -38,12 +38,21 @@ ONEC_IB_NAME="${ONEC_IB_NAME:-benchmark_ib}"
 find_1c_bin() {
   local name="$1"
   local found
+  # 1) Явный выбор пользователя: <NAME>_BIN из окружения (например, IBCMD_BIN=/opt/1cv8/8.5.1.1621/ibcmd).
+  found="$(eval "echo \"\${${name}_BIN:-}\"" 2>/dev/null || true)"
+  if [[ -n "${found}" && -x "${found}" ]]; then
+    echo "${found}"
+    return 0
+  fi
+  # 2) PATH.
   found="$(command -v "${name}" 2>/dev/null || true)"
   if [[ -n "${found}" ]]; then
     echo "${found}"
     return 0
   fi
-  found="$(find /opt/1cv8 -type f -name "${name}" 2>/dev/null | head -n 1 || true)"
+  # 3) /opt/1cv8: наивысшая версия (путь вида /opt/1cv8/<версия>/…/<name>);
+  # выбор «первого попавшегося» брал платформу 8.3.x, не понимающую экспорт EDT 2026.2.2.
+  found="$(find /opt/1cv8 -type f -name "${name}" 2>/dev/null | sort -V -r | head -n 1 || true)"
   if [[ -n "${found}" ]]; then
     echo "${found}"
     return 0
@@ -69,7 +78,13 @@ if [[ ! -f "${XML_DIR}/cf/Configuration.xml" ]]; then
 fi
 
 mkdir -p "${REPORTS_DIR}"
-rm -f "${REPORTS_DIR}/junit.xml" "${REPORTS_DIR}/exitcode.txt" "${REPORTS_DIR}/yaxunit.log" "${REPORTS_DIR}/platform.log"
+# Прежние артефакты не стираются, а сохраняются как *.prev: неудачный прогон
+# (например, несовместимая платформа) не должен уничтожать доказательство прошлого успешного.
+for artifact in junit.xml exitcode.txt yaxunit.log platform.log; do
+  if [[ -f "${REPORTS_DIR}/${artifact}" ]]; then
+    mv -f "${REPORTS_DIR}/${artifact}" "${REPORTS_DIR}/${artifact}.prev"
+  fi
+done
 
 case "${MODE}" in
   ibcmd)
@@ -200,7 +215,7 @@ if [[ -f "${REPORTS_DIR}/exitcode.txt" ]]; then
     exit "${TEST_CODE:-1}"
   fi
 
-python3 - "${REPORTS_DIR}/junit.xml" "${REPORTS_DIR}/yaxunit.log" "${MIN_YAXUNIT_TESTS:-144}" <<'PY'
+python3 - "${REPORTS_DIR}/junit.xml" "${REPORTS_DIR}/yaxunit.log" "${MIN_YAXUNIT_TESTS:-145}" <<'PY'
 import sys
 import re
 import xml.etree.ElementTree as ET
