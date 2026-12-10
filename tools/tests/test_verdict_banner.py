@@ -134,6 +134,20 @@ class VerdictBannerTests(unittest.TestCase):
         # Panel refreshes on form open and after native CPU runs save passports.
         self.assertGreaterEqual(module.count("ОбновитьПаспортСистемыНаСервере();"), 3)
 
+    def test_extended_native_run_repoints_form_run_id(self) -> None:
+        # Панель паспорта и таблица читают регистры по ИдентификаторуПрогона
+        # формы; расширенный нативный прогон обязан перепривязать его к
+        # своему ID до обновлений, иначе панель показывает fallback,
+        # хотя паспорт уже сохранён (runtime-баг на Bench086, 10.12.2026).
+        module = MODULE_PATH.read_text(encoding="utf-8")
+        block = re.search(
+            r"Процедура ЗавершитьСборНативныхДиагностикИПаспортаCPU\(.*?КонецПроцедуры",
+            module,
+            re.S,
+        )
+        self.assertIsNotNone(block, "ЗавершитьСборНативныхДиагностикИПаспортаCPU not found")
+        self.assertIn("ИдентификаторПрогона = ИдентификаторНативногоПрогонаCPU;", block.group(0))
+
     def test_comparison_with_last_full_run(self) -> None:
         module = MODULE_PATH.read_text(encoding="utf-8")
         self.assertIn("Функция ПолучитьСводкуПоследнегоПолногоПрогона(", module)
