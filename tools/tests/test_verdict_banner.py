@@ -43,10 +43,11 @@ class VerdictBannerTests(unittest.TestCase):
 
     def test_verdict_colors_are_set_at_runtime_not_via_style(self) -> None:
         module = MODULE_PATH.read_text(encoding="utf-8")
-        self.assertIn("ЦветФона = Новый Цвет(", module)
-        self.assertIn("ЦветТекста = Новый Цвет(", module)
-        self.assertIn("Элементы.ПлашкаВердикт.ЦветФона = ЦветФона;", module)
-        self.assertIn("Элементы.ПлашкаВердикт.ЦветТекста = ЦветТекста;", module)
+        # Волна 2, фаза 1: цвета состояний задаёт единственная ПалитраСостояния,
+        # применяется к элементам в рантайме (Новый Цвет), не через style:TextColor.
+        self.assertIn("Функция ПалитраСостояния(", module)
+        self.assertIn("Элементы.ПлашкаВердикт.ЦветФона = Палитра.Фон;", module)
+        self.assertIn("Элементы.ПлашкаВердикт.ЦветТекста = Палитра.Текст;", module)
         self.assertIn("Элементы.ПлашкаВердикт.Шрифт = Новый Шрифт(", module)
 
         form = FORM_PATH.read_text(encoding="utf-8")
@@ -65,8 +66,10 @@ class VerdictBannerTests(unittest.TestCase):
         self.assertIn("Элементы.ГруппаЗвеньев.Видимость = Истина;", module)
         for link in ('"Клиент"', '"Клиент ↔ сервер"', '"Сервер 1С"', '"Сервер 1С ↔ СУБД"'):
             self.assertIn(f"Счетчики.Получить({link})", module)
-        self.assertIn("Элемент.ЦветФона = Новый Цвет(", module)
-        self.assertIn("Элемент.ЦветТекста = Новый Цвет(", module)
+        # Окраска карточек — через единую точку применения палитры (волна 2).
+        self.assertIn("Процедура ПрименитьПалитруКЭлементу(", module)
+        self.assertIn("Элемент.ЦветФона = Палитра.Фон;", module)
+        self.assertIn("Элемент.ЦветТекста = Палитра.Текст;", module)
 
     def test_score_column_shows_value_or_dash(self) -> None:
         form = FORM_PATH.read_text(encoding="utf-8")
@@ -133,6 +136,29 @@ class VerdictBannerTests(unittest.TestCase):
         self.assertIn("Элементы.ПаспортСистемыТекст.Заголовок = ЗаголовокПаспорта;", module)
         # Panel refreshes on form open and after native CPU runs save passports.
         self.assertGreaterEqual(module.count("ОбновитьПаспортСистемыНаСервере();"), 3)
+
+    def test_state_palette_is_single_source(self) -> None:
+        # Волна 2, фаза 1: «цвет = ровно одно состояние». RGB-пары состояний
+        # должны жить только в ПалитраСостояния; дубли в Module.bsl —
+        # источник рассинхрона (было: два независимых набора в
+        # УстановитьЦветаВердикта и ЗаполнитьКарточкуЗвена).
+        module = MODULE_PATH.read_text(encoding="utf-8")
+        palette = re.search(
+            r"Функция ПалитраСостояния\(.*?КонецФункции", module, re.S
+        )
+        self.assertIsNotNone(palette, "ПалитраСостояния not found")
+        palette_body = palette.group(0)
+        self.assertEqual(palette_body.count("Новый Цвет("), 8)  # 4 пары Фон+Текст
+        # Вне тела палитры — ни одного прямого конструирования цвета
+        # состояний: только через ПалитраСостояния.
+        outside = module.replace(palette_body, "")
+        self.assertNotIn("Новый Цвет(226, 243, 226)", outside)
+        self.assertNotIn("Новый Цвет(255, 245, 208)", outside)
+        self.assertNotIn("Новый Цвет(255, 226, 226)", outside)
+        self.assertNotIn("Новый Цвет(240, 240, 240)", outside)
+        # И потребители используют единую точку применения.
+        self.assertIn("ПрименитьПалитруКЭлементу", outside)
+        self.assertIn("ПалитраСостояния(", outside)
 
     def test_extended_native_run_repoints_form_run_id(self) -> None:
         # Панель паспорта и таблица читают регистры по ИдентификаторуПрогона

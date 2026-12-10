@@ -18,6 +18,12 @@ VERIFY_CLASSIFICATION=0
 VERIFY_WAIT_SEC="${VERIFY_WAIT_SEC:-150}"
 VERIFY_PASSPORT=0
 PASSPORT_WAIT_SEC="${PASSPORT_WAIT_SEC:-90}"
+# Все координаты кликов переопределяются переменными окружения; дефолты
+# привязаны к текущей компоновке шапки при 1440x900: DIAG_BTN_X/Y — кнопка
+# «Полная диагностика + индекс», ADDITIONAL_GROUP_X/Y — ссылка «Дополнительные
+# замеры», TAB_DETAILS_X/Y и TAB_FILES_X/Y — вкладки, NATIVE_BTN_X/Y —
+# «Расширенный нативный замер CPU», PASSPORT_PANEL_X/Y — панель паспорта.
+# При изменении шапки сверьте дефолты с эталонным кадром (см. runbook).
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -448,7 +454,7 @@ if [[ "${INTERACTIVE}" -eq 1 ]]; then
   BASE_COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов Bench086 (_inforg105)." >&2; exit 1; }
   echo "Строк результатов до нажатия: ${BASE_COUNT}"
   xdotool windowactivate --sync "${WIN_ID}"
-  xdotool mousemove --sync 87 184
+  xdotool mousemove --sync "${DIAG_BTN_X:-87}" "${DIAG_BTN_Y:-184}"
   xdotool click 1
   LAST_COUNT="${BASE_COUNT}"
   STABLE=0
@@ -488,7 +494,7 @@ if [[ "${VERIFY_CLASSIFICATION}" -eq 1 ]]; then
   echo "Строк результатов до проверки: ${BASE_COUNT}"
   xdotool windowactivate --sync "${WIN_ID}"
   # Кнопка «Полная диагностика + индекс» по умолчанию — те же координаты, что в интерактивном режиме.
-  xdotool mousemove --sync 87 184
+  xdotool mousemove --sync "${DIAG_BTN_X:-87}" "${DIAG_BTN_Y:-184}"
   xdotool click 1
   LAST_COUNT="${BASE_COUNT}"
   STABLE=0
@@ -511,7 +517,7 @@ if [[ "${VERIFY_CLASSIFICATION}" -eq 1 ]]; then
   # Открываем вкладку «Детали проверок», чтобы в кадре была таблица классификации.
   # Координаты привязаны к компоновке: при однострочной шапке и однострочной среде ряд вкладок на y≈277.
   xdotool windowactivate --sync "${WIN_ID}"
-  xdotool mousemove --sync 135 277 click 1
+  xdotool mousemove --sync "${TAB_DETAILS_X:-135}" "${TAB_DETAILS_Y:-277}" click 1
   sleep 2
   scrot -o "${SCREENSHOTS_DIR}/07-verify-results.png"
   echo "Сохранён скриншот таблицы результатов: ${SCREENSHOTS_DIR}/07-verify-results.png"
@@ -527,7 +533,7 @@ if [[ "${VERIFY_PASSPORT}" -eq 1 ]]; then
   echo "Строк паспортов до запуска: ${BASE_PASSPORTS}"
   xdotool windowactivate --sync "${WIN_ID}"
   # 1. Раскрыть сворачиваемую группу «Дополнительные замеры» (заголовок-ссылка в шапке).
-  xdotool mousemove --sync 345 180 click 1
+  xdotool mousemove --sync "${ADDITIONAL_GROUP_X:-345}" "${ADDITIONAL_GROUP_Y:-180}" click 1
   sleep 1
   scrot -o "${SCREENSHOTS_DIR}/08-passport-group-expanded.png"
   echo "Сохранён кадр раскрытой группы: ${SCREENSHOTS_DIR}/08-passport-group-expanded.png"
@@ -570,10 +576,10 @@ if [[ "${CAPTURE_TABS}" -eq 1 ]]; then
     exit 1
   fi
   xdotool windowactivate --sync "${WIN_ID}"
-  xdotool mousemove --sync 135 277 click 1
+  xdotool mousemove --sync "${TAB_DETAILS_X:-135}" "${TAB_DETAILS_Y:-277}" click 1
   sleep 2
   scrot -o "${SCREENSHOTS_DIR}/04-details.png"
-  xdotool mousemove --sync 288 277 click 1
+  xdotool mousemove --sync "${TAB_FILES_X:-288}" "${TAB_FILES_Y:-277}" click 1
   sleep 2
   scrot -o "${SCREENSHOTS_DIR}/05-files-native.png"
   echo "Сохранены снимки вкладок: 04-details.png, 05-files-native.png"
