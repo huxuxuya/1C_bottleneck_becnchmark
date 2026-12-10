@@ -70,6 +70,7 @@ ui-screenshot-cluster:
 		-v "$(CURDIR):/workspace" \
 		-w /workspace \
 		-e WORKSPACE=/workspace \
+		-e SCREEN_RES=$${SCREEN_RES:-1440x900x24} \
 		-e ONEC_SERVER_HOST=$${ONEC_SERVER_HOST:-cluster-lic-851-central-1} \
 		-e ONEC_IB_NAME=$${ONEC_IB_NAME:-Bench086} \
 		$${ONEC_IBCMD_IMAGE:-onec-benchmark-ibcmd:latest} \
