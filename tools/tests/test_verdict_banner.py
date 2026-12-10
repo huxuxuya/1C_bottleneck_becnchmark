@@ -134,6 +134,12 @@ class VerdictBannerTests(unittest.TestCase):
         # Panel refreshes on form open and after native CPU runs save passports.
         self.assertGreaterEqual(module.count("ОбновитьПаспортСистемыНаСервере();"), 3)
 
+    def test_comparison_with_last_full_run(self) -> None:
+        module = MODULE_PATH.read_text(encoding="utf-8")
+        self.assertIn("Функция ПолучитьСводкуПоследнегоПолногоПрогона(", module)
+        self.assertIn("К прошлому полному прогону: средняя", module)
+        self.assertIn("ПредыдущаяСводка <> Неопределено", module)
+
 
 if __name__ == "__main__":
     unittest.main()
