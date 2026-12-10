@@ -121,6 +121,27 @@
             </extendedTooltip>
           </items>
           <items xsi:type="form:Button">
+            <name>КнопкаПроверитьГипотезуФиксации</name>
+            <id>2340</id>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <type>UsualButton</type>
+            <defaultButton>false</defaultButton>
+            <commandName>Form.Command.ПроверитьГипотезуФиксации</commandName>
+            <extendedTooltip>
+              <name>КнопкаПроверитьГипотезуФиксацииРасширеннаяПодсказка</name>
+              <id>2341</id>
+              <type>Label</type>
+              <title><key>ru</key><value>Адресная A/B-проверка гипотезы фиксации транзакции: одним нажатием выполняет TX_SINGLE_COMMIT и TX_BATCH_COMMIT и показывает разницу между вариантами. Это проверка гипотезы, а не изменение системы: изменённый фактор не фиксируется — применяйте изменение сами и делайте сопоставимый повторный замер.</value></title>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+          </items>
+          <items xsi:type="form:Button">
             <name>КнопкаНативнаяПробаCPU</name>
             <id>145</id>
             <visible>true</visible>
@@ -440,6 +461,19 @@
             <visible>true</visible>
             <userVisible><common>true</common></userVisible>
             <title><key>ru</key><value>Нажмите на звено в таблице справа, чтобы открыть его проверки.</value></title>
+            <type>Label</type>
+            <autoMaxWidth>false</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </items>
+          <items xsi:type="form:Decoration">
+            <name>ПолеРезультатПроверкиГипотезы</name>
+            <id>2342</id>
+            <visible>false</visible>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value></value></title>
             <type>Label</type>
             <autoMaxWidth>false</autoMaxWidth>
             <autoMaxHeight>true</autoMaxHeight>
@@ -2149,6 +2183,16 @@
     <use><common>true</common></use>
     <action xsi:type="form:FormCommandHandlerContainer">
       <handler><name>ВыполнитьВсеДиагностикиBSL</name></handler>
+    </action>
+    <currentRowUse>Auto</currentRowUse>
+  </formCommands>
+  <formCommands>
+    <name>ПроверитьГипотезуФиксации</name>
+    <title><key>ru</key><value>Проверить гипотезу фиксации</value></title>
+    <id>8</id>
+    <use><common>true</common></use>
+    <action xsi:type="form:FormCommandHandlerContainer">
+      <handler><name>ПроверитьГипотезуФиксации</name></handler>
     </action>
     <currentRowUse>Auto</currentRowUse>
   </formCommands>
