@@ -662,6 +662,8 @@ docker exec cluster-lic-851-client851-1 /opt/1cv8/arm64/8.5.1.1529/ibcmd infobas
 ```
 Без `make export-xml` импорт молча берёт старый код. Перед импортом проверить, что `build/xml/cf/Ext/CommandInterface.xml` содержит ожидаемые `Command name=`.
 
+**Важно про `/tmp/cf-vN-tmp`:** каждый раз берите **новый** каталог (`N++`), не переиспользуйте и не удаляйте старые. Старые каталоги от прежних `docker cp` со временем становятся неудаляемыми (`rm: Permission denied`, `chmod: Operation not permitted` даже через `docker exec -u root` — файлы остаются root/unmapped в userns). Удаление падает и `set -e` рвёт деплой. Обезопасить: `rm -rf /tmp/cf-vN-tmp >/dev/null 2>&1 || true` (для несуществующего — no-op), затем `docker cp build/xml/cf/. …:/tmp/cf-vN-tmp/`, и **проверить число файлов ~150** (`find … | wc -l`); если 0 — `cp` не сработал, повторите в следующем каталоге.
+
 **3. Скрыть объект из панели разделов:**
 Добавить в `edt/benchmark/src/Configuration/CommandInterface.cmi` фрагмент:
 - Каталог/документ: `<command>Catalog.<Имя>.StandardCommand.OpenList</command>` / `Document.<Имя>...`
