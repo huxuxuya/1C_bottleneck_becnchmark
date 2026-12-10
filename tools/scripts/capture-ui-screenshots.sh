@@ -16,6 +16,8 @@ INTERACT_WAIT_SEC="${INTERACT_WAIT_SEC:-180}"
 CAPTURE_TABS=0
 VERIFY_CLASSIFICATION=0
 VERIFY_WAIT_SEC="${VERIFY_WAIT_SEC:-150}"
+VERIFY_PASSPORT=0
+PASSPORT_WAIT_SEC="${PASSPORT_WAIT_SEC:-90}"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -63,6 +65,14 @@ while [[ $# -gt 0 ]]; do
       VERIFY_WAIT_SEC="${2:?Укажите таймаут ожидания прогона в секундах}"
       shift 2
       ;;
+    --verify-passport)
+      VERIFY_PASSPORT=1
+      shift
+      ;;
+    --passport-wait)
+      PASSPORT_WAIT_SEC="${2:?Укажите таймаут ожидания паспорта в секундах}"
+      shift 2
+      ;;
     *)
       echo "Неизвестный аргумент: $1" >&2
       exit 2
@@ -80,6 +90,11 @@ if [[ "${VERIFY_CLASSIFICATION}" -eq 1 && ( "${RUN_BENCHMARK}" -eq 1 || "${INTER
   exit 2
 fi
 
+if [[ "${VERIFY_PASSPORT}" -eq 1 && "${MODE}" != postgres ]]; then
+  echo "Ошибка: --verify-passport поддерживает только режим postgres (Bench086)." >&2
+  exit 2
+fi
+
 
 WORKSPACE="${WORKSPACE:-/workspace}"
 XML_DIR="${XML_DIR:-${WORKSPACE}/build/xml}"
@@ -93,12 +108,13 @@ PG_USER="${PG_USER:-onecadmin}"
 PG_PASSWORD="${PG_PASSWORD:-lab-1c-pg-password}"
 PG_DB_NAME="${PG_DB_NAME:-bench086}"
 
-# Число сохранённых строк регистра результатов на стенде Bench086.
-# Таблица специфична для данной базы; ошибку подключения нельзя считать нулём.
+# Число сохранённых строк регистра на стенде Bench086.
+# Таблицы специфичны для данной базы; ошибку подключения нельзя считать нулём.
+# Аргумент: имя таблицы регистра (по умолчанию _inforg105 — результаты прогонов).
 run_result_count() {
   [[ -n "${PG_DB_NAME}" ]] || return 1
   command -v python3 >/dev/null 2>&1 || return 1
-  python3 - "${PG_HOST}" "${PG_PORT}" "${PG_USER}" "${PG_PASSWORD}" "${PG_DB_NAME}" <<'PYEOF' 2>/dev/null
+  python3 - "${PG_HOST}" "${PG_PORT}" "${PG_USER}" "${PG_PASSWORD}" "${PG_DB_NAME}" "${1:-_inforg105}" <<'PYEOF' 2>/dev/null
 import base64, hashlib, hmac, os, socket, struct, sys
 
 host, port, user, password, dbname = sys.argv[1:6]
@@ -203,7 +219,7 @@ try:
         # прочие сообщения (ParameterStatus и т.п.) просто пропускаем
     if not ready:
         sys.exit(1)
-    sql = "SELECT count(*) FROM _inforg105;"
+    sql = "SELECT count(*) FROM " + sys.argv[6] + ";"
     send_msg(sock, b"Q", sql.encode() + b"\x00")
     active = None
     while True:
@@ -344,6 +360,22 @@ fi
   /Out "${SCREENSHOTS_DIR}/client.log" -NoTruncate >"${SCREENSHOTS_DIR}/client-stdout.log" 2>&1 &
 CLIENT_PID=$!
 
+# Закрыть все малые модальные диалоги клиента (установка компоненты,
+# результаты замеров). Модалка блокирует главное окно, поэтому без
+# закрытия клик по панели паспорта уходит в пустоту.
+dismiss_client_modals() {
+  local w width height
+  for w in $(xdotool search --onlyvisible --pid "${CLIENT_PID}" 2>/dev/null || true); do
+    [[ "$w" == "${WIN_ID}" ]] && continue
+    width="$(xdotool getwindowgeometry --shell "$w" 2>/dev/null | awk -F= '/^WIDTH=/{print $2}')" || continue
+    height="$(xdotool getwindowgeometry --shell "$w" 2>/dev/null | awk -F= '/^HEIGHT=/{print $2}')" || continue
+    [[ -n "$width" && -n "$height" ]] || continue
+    (( width < 900 && height < 400 )) || continue
+    xdotool windowactivate --sync "$w" 2>/dev/null || continue
+    xdotool key --clearmodifiers Return 2>/dev/null || true
+  done
+}
+
 WIN_ID=""
 for ((i=1; i<=WAIT_WINDOW_SEC; i++)); do
   if ! kill -0 "${CLIENT_PID}" 2>/dev/null; then
@@ -483,6 +515,53 @@ if [[ "${VERIFY_CLASSIFICATION}" -eq 1 ]]; then
   sleep 2
   scrot -o "${SCREENSHOTS_DIR}/07-verify-results.png"
   echo "Сохранён скриншот таблицы результатов: ${SCREENSHOTS_DIR}/07-verify-results.png"
+fi
+
+if [[ "${VERIFY_PASSPORT}" -eq 1 ]]; then
+  if [[ -z "${WIN_ID}" ]]; then
+    echo "Ошибка: для проверки паспорта нужно окно формы." >&2
+    exit 1
+  fi
+  # Паспорт хранится в _inforg207 (единственный пустой регистр с timestamp-колонкой ДатаСбора).
+  BASE_PASSPORTS="$(run_result_count _inforg207)" || { echo "Ошибка чтения регистра паспортов Bench086 (_inforg207)." >&2; exit 1; }
+  echo "Строк паспортов до запуска: ${BASE_PASSPORTS}"
+  xdotool windowactivate --sync "${WIN_ID}"
+  # 1. Раскрыть сворачиваемую группу «Дополнительные замеры» (заголовок-ссылка в шапке).
+  xdotool mousemove --sync 345 180 click 1
+  sleep 1
+  scrot -o "${SCREENSHOTS_DIR}/08-passport-group-expanded.png"
+  echo "Сохранён кадр раскрытой группы: ${SCREENSHOTS_DIR}/08-passport-group-expanded.png"
+  # 2. Кликнуть «Расширенный нативный замер CPU» (координаты сверены с кадром 08-passport-group-expanded.png).
+  xdotool mousemove --sync "${NATIVE_BTN_X:-907}" "${NATIVE_BTN_Y:-205}" click 1
+  sleep 1
+  LAST_COUNT="${BASE_PASSPORTS}"
+  STABLE=0
+  CHANGED=0
+  for ((s=1; s<=PASSPORT_WAIT_SEC; s++)); do
+    # На каждом шаге закрывать модалки («Внешняя компонента успешно установлена»,
+    # «Нативные CPU-пробы сохранены…») — они блокируют форму.
+    dismiss_client_modals
+    sleep 1
+    COUNT="$(run_result_count _inforg207)" || { echo "Ошибка чтения регистра паспортов." >&2; exit 1; }
+    if (( COUNT > BASE_PASSPORTS )); then CHANGED=1; fi
+    if (( CHANGED == 1 && COUNT == LAST_COUNT )); then STABLE=$((STABLE + 1)); else STABLE=0; fi
+    LAST_COUNT="${COUNT}"
+    if (( STABLE >= 5 )); then break; fi
+  done
+  # Финально закрыть оставшиеся модалки и дать панели обновиться.
+  dismiss_client_modals
+  sleep 2
+  # 3. Раскрыть панель «Паспорт системы (железо, с которого получены результаты)» (координаты сверены с кадром 09-passport-panel.png).
+  xdotool windowactivate --sync "${WIN_ID}"
+  xdotool mousemove --sync "${PASSPORT_PANEL_X:-267}" "${PASSPORT_PANEL_Y:-469}" click 1
+  sleep 1
+  scrot -o "${SCREENSHOTS_DIR}/09-passport-panel.png"
+  echo "Сохранён кадр панели паспорта: ${SCREENSHOTS_DIR}/09-passport-panel.png"
+  if (( CHANGED == 0 )); then
+    echo "Ошибка: новые строки паспортов не обнаружены (нативный замер не стартовал?)." >&2
+    exit 1
+  fi
+  echo "Новые строки паспортов: ${BASE_PASSPORTS} → ${LAST_COUNT}."
 fi
 
 if [[ "${CAPTURE_TABS}" -eq 1 ]]; then
