@@ -90,6 +90,7 @@
   <commonModules>CommonModule.Тест_Проба061_ПодтверждениеРеплики</commonModules>
   <commonModules>CommonModule.Тест_Проба068_ЗаписьОдногоКлюча</commonModules>
   <commonModules>CommonModule.Тест_ДиагностикиBSL_ИсполнениеПоКодам</commonModules>
+  <commonModules>CommonModule.Тест_ДиагностикиBSL_ПсевдонимTXSplitCommit</commonModules>
   <commonModules>CommonModule.Тест_ХранилищеПрогонов_Контракт</commonModules>
   <commonModules>CommonModule.Тест_Проба034_ОчередьФоновыхЗаданий</commonModules>
   <commonModules>CommonModule.Тест_Проба062_УправляемаяБлокировкаПоКлючу</commonModules>
