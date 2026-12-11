@@ -24,6 +24,11 @@ struct StorageProbeResult {
     std::string primary_metric;
     double primary_value = 0.0;
     std::string primary_unit;
+    // Признак состояния кэша для основной метрики пробы. Additive-поле:
+    // пуст у проб, не разделяющих cold/warm (тогда JSON не меняется).
+    // Для 038 принимает значение "cold+warm": проба измеряет оба прохода
+    // и фиксирует признак в метаданных (см. measurements_json).
+    std::string cache_state;
     std::uint64_t checksum = 0;
     std::string details;
     std::string measurements_json = "{}";
