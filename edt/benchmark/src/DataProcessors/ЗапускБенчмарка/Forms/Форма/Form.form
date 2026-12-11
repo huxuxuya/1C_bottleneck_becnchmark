@@ -81,6 +81,27 @@
               </extInfo>
             </extendedTooltip>
           </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаОстановитьПрогон</name>
+            <id>2360</id>
+            <visible>true</visible>
+            <enabled>false</enabled>
+            <userVisible><common>true</common></userVisible>
+            <type>UsualButton</type>
+            <defaultButton>false</defaultButton>
+            <commandName>Form.Command.ОстановитьПрогон</commandName>
+            <extendedTooltip>
+              <name>КнопкаОстановитьПрогонРасширеннаяПодсказка</name>
+              <id>2361</id>
+              <type>Label</type>
+              <title><key>ru</key><value>Прервать прогон: раннер честно завершится на текущей пробе и сохранит частичные результаты.</value></title>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+          </items>
           <items xsi:type="form:FormGroup">
             <name>ГруппаДополнительныеЗамеры</name>
             <id>2329</id>
@@ -223,6 +244,47 @@
           <wrap>true</wrap>
           <chooseType>true</chooseType>
           <typeDomainEnabled>true</typeDomainEnabled>
+          <textEdit>true</textEdit>
+        </extInfo>
+      </items>
+      <items xsi:type="form:FormField">
+        <name>ПолеНамеренноеИзменение</name>
+        <id>2350</id>
+        <visible>true</visible>
+        <enabled>true</enabled>
+        <userVisible>
+          <common>true</common>
+        </userVisible>
+        <dataPath xsi:type="form:DataPath">
+          <segments>НамеренноеИзменение</segments>
+        </dataPath>
+        <extendedTooltip>
+          <name>ПолеНамеренноеИзменениеРасширеннаяПодсказка</name>
+          <id>2351</id>
+          <type>Label</type>
+          <title><key>ru</key><value>Свободный текст: что вы намеренно изменили перед этим прогоном (настройка, код, данные). Запись фиксируется в документе прогона и явно показывается в вердикте; если поле пусто — «не зафиксировано».</value></title>
+          <autoMaxWidth>true</autoMaxWidth>
+          <autoMaxHeight>true</autoMaxHeight>
+          <extInfo xsi:type="form:LabelDecorationExtInfo">
+            <horizontalAlign>Left</horizontalAlign>
+          </extInfo>
+        </extendedTooltip>
+        <contextMenu>
+          <name>ПолеНамеренноеИзменениеКонтекстноеМеню</name>
+          <id>2352</id>
+          <autoFill>true</autoFill>
+        </contextMenu>
+        <type>InputField</type>
+        <editMode>Enter</editMode>
+        <showInHeader>true</showInHeader>
+        <headerHorizontalAlign>Left</headerHorizontalAlign>
+        <showInFooter>true</showInFooter>
+        <extInfo xsi:type="form:InputFieldExtInfo">
+          <width>50</width>
+          <autoMaxWidth>true</autoMaxWidth>
+          <autoMaxHeight>true</autoMaxHeight>
+          <wrap>true</wrap>
+          <inputHint><key>ru</key><value>что вы намеренно изменили перед этим прогоном</value></inputHint>
           <textEdit>true</textEdit>
         </extInfo>
       </items>
@@ -2145,6 +2207,14 @@
     <view><common>true</common></view>
     <edit><common>true</common></edit>
   </attributes>
+  <attributes>
+    <name>НамеренноеИзменение</name>
+    <title><key>ru</key><value>Намеренное изменение</value></title>
+    <id>15</id>
+    <valueType><types>String</types><stringQualifiers><length>500</length></stringQualifiers></valueType>
+    <view><common>true</common></view>
+    <edit><common>true</common></edit>
+  </attributes>
   <formCommands>
     <name>СброситьФильтрРезультатов</name>
     <title><key>ru</key><value>Сбросить</value></title>
@@ -2172,6 +2242,23 @@
     <action xsi:type="form:FormCommandHandlerContainer">
       <handler>
         <name>ВыполнитьПрогон</name>
+      </handler>
+    </action>
+    <currentRowUse>Auto</currentRowUse>
+  </formCommands>
+  <formCommands>
+    <name>ОстановитьПрогон</name>
+    <title>
+      <key>ru</key>
+      <value>Стоп</value>
+    </title>
+    <id>9</id>
+    <use>
+      <common>true</common>
+    </use>
+    <action xsi:type="form:FormCommandHandlerContainer">
+      <handler>
+        <name>ОстановитьПрогон</name>
       </handler>
     </action>
     <currentRowUse>Auto</currentRowUse>

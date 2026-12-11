@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:InformationRegister xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:core="http://g5.1c.ru/v8/dt/mcore"
+    xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="10000000-0000-4000-8000-000000000801">
+  <producedTypes>
+    <selectionType typeId="10000000-0000-4000-8000-000000000811" valueTypeId="10000000-0000-4000-8000-000000000812"/>
+    <listType typeId="10000000-0000-4000-8000-000000000813" valueTypeId="10000000-0000-4000-8000-000000000814"/>
+    <recordSetType typeId="10000000-0000-4000-8000-000000000815" valueTypeId="10000000-0000-4000-8000-000000000816"/>
+    <recordKeyType typeId="10000000-0000-4000-8000-000000000817" valueTypeId="10000000-0000-4000-8000-000000000818"/>
+    <recordType typeId="10000000-0000-4000-8000-000000000819" valueTypeId="10000000-0000-4000-8000-00000000081a"/>
+    <recordManagerType typeId="10000000-0000-4000-8000-00000000081b" valueTypeId="10000000-0000-4000-8000-00000000081c"/>
+  </producedTypes>
+  <name>ФлагиОстановкиПрогонов</name>
+  <synonym>
+    <key>ru</key>
+    <value>Флаги остановки прогонов</value>
+  </synonym>
+  <recordPresentation>
+    <key>ru</key>
+    <value>Флаг остановки прогона</value>
+  </recordPresentation>
+  <listPresentation>
+    <key>ru</key>
+    <value>Флаги остановки прогонов</value>
+  </listPresentation>
+  <useStandardCommands>false</useStandardCommands>
+  <editType>InDialog</editType>
+  <dataLockControlMode>Managed</dataLockControlMode>
+  <resources uuid="10000000-0000-4000-8000-000000000802">
+    <name>Остановить</name>
+    <synonym>
+      <key>ru</key>
+      <value>Остановить</value>
+    </synonym>
+    <type>
+      <types>Boolean</types>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>Use</fullTextSearch>
+    <dataHistory>Use</dataHistory>
+    <fillValue xsi:type="core:UndefinedValue"/>
+  </resources>
+  <dimensions uuid="10000000-0000-4000-8000-000000000803">
+    <name>ИдентификаторПрогона</name>
+    <synonym>
+      <key>ru</key>
+      <value>Идентификатор прогона</value>
+    </synonym>
+    <type>
+      <types>String</types>
+      <stringQualifiers>
+        <length>36</length>
+      </stringQualifiers>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>Use</fullTextSearch>
+    <dataHistory>Use</dataHistory>
+    <fillValue xsi:type="core:StringValue">
+      <value></value>
+    </fillValue>
+    <mainFilter>true</mainFilter>
+  </dimensions>
+</mdclass:InformationRegister>

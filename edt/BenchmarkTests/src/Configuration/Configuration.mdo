@@ -46,6 +46,7 @@
   <commonModules>CommonModule.Тест_ПробаРабочийНаборКоллекции_КорректныеМетрики</commonModules>
   <commonModules>CommonModule.Тест_ПробаФиксацияТранзакции_ПакетИРаздельно</commonModules>
   <commonModules>CommonModule.Тест_ПробыЗапросовБД_ТочечныйИГруппировка</commonModules>
+  <commonModules>CommonModule.Тест_Раннер_TXПараПовторыИМедиана</commonModules>
   <commonModules>CommonModule.Тест_Раннер_ОценкаПоказателяИБаллы</commonModules>
   <commonModules>CommonModule.Тест_Раннер_ПолныйПрогонСЗаписьюВРегистр</commonModules>
   <commonModules>CommonModule.Тест_ФормаЗапускБенчмарка_ОткрытиеИЗапуск</commonModules>

@@ -71,6 +71,7 @@
   <informationRegisters>InformationRegister.РезультатыПроб042</informationRegisters>
   <informationRegisters>InformationRegister.РезультатыФайловойПроб042</informationRegisters>
   <informationRegisters>InformationRegister.ПаспортаСистем</informationRegisters>
+  <informationRegisters>InformationRegister.ФлагиОстановкиПрогонов</informationRegisters>
   <accumulationRegisters>AccumulationRegister.ОстаткиТоваров</accumulationRegisters>
   <commonModules>CommonModule.БенчмаркПроба012CoStopESXi</commonModules>
   <commonModules>CommonModule.БенчмаркПроба013АсимметрияvCPU</commonModules>
