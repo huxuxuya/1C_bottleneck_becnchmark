@@ -18,11 +18,16 @@ VERIFY_CLASSIFICATION=0
 VERIFY_WAIT_SEC="${VERIFY_WAIT_SEC:-150}"
 VERIFY_PASSPORT=0
 PASSPORT_WAIT_SEC="${PASSPORT_WAIT_SEC:-90}"
+STOP_RUN=0
+# Сколько секунд ждать старта фонового прогона (рост строк регистра) перед
+# кликом «Стоп». Клик в ещё не стартовавший прогон не доказывает остановку.
+STOP_START_TIMEOUT_SEC="${STOP_START_TIMEOUT_SEC:-30}"
 # Все координаты кликов переопределяются переменными окружения; дефолты
 # привязаны к текущей компоновке шапки при 1440x900: DIAG_BTN_X/Y — кнопка
 # «Полная диагностика + индекс», ADDITIONAL_GROUP_X/Y — ссылка «Дополнительные
 # замеры», TAB_DETAILS_X/Y и TAB_FILES_X/Y — вкладки, NATIVE_BTN_X/Y —
-# «Расширенный нативный замер CPU», PASSPORT_PANEL_X/Y — панель паспорта.
+# «Расширенный нативный замер CPU», PASSPORT_PANEL_X/Y — панель паспорта,
+# STOP_BTN_X/Y — кнопка «Стоп» (тот же ряд шапки, что и DIAG_BTN_X/Y).
 # При изменении шапки сверьте дефолты с эталонным кадром (см. runbook).
 
 while [[ $# -gt 0 ]]; do
@@ -75,6 +80,14 @@ while [[ $# -gt 0 ]]; do
       VERIFY_PASSPORT=1
       shift
       ;;
+    --stop-run)
+      STOP_RUN=1
+      shift
+      ;;
+    --stop-start-timeout)
+      STOP_START_TIMEOUT_SEC="${2:?Укажите таймаут ожидания старта прогона в секундах}"
+      shift 2
+      ;;
     --passport-wait)
       PASSPORT_WAIT_SEC="${2:?Укажите таймаут ожидания паспорта в секундах}"
       shift 2
@@ -99,6 +112,17 @@ fi
 if [[ "${VERIFY_PASSPORT}" -eq 1 && "${MODE}" != postgres ]]; then
   echo "Ошибка: --verify-passport поддерживает только режим postgres (Bench086)." >&2
   exit 2
+fi
+
+if [[ "${STOP_RUN}" -eq 1 ]]; then
+  if [[ "${RUN_BENCHMARK}" -eq 1 || "${INTERACTIVE}" -eq 1 || "${VERIFY_CLASSIFICATION}" -eq 1 || "${VERIFY_PASSPORT}" -eq 1 ]]; then
+    echo "Ошибка: --stop-run нельзя совмещать с --run-benchmark, --interactive, --verify-classification или --verify-passport." >&2
+    exit 2
+  fi
+  if [[ "${MODE}" != postgres ]]; then
+    echo "Ошибка: --stop-run поддерживает только режим postgres (Bench086)." >&2
+    exit 2
+  fi
 fi
 
 
@@ -435,6 +459,86 @@ sleep 3
 echo "=== [3/3] Снятие скриншотов в ${SCREENSHOTS_DIR} ==="
 scrot -o "${SCREENSHOTS_DIR}/01-initial.png"
 echo "Сохранён скриншот: ${SCREENSHOTS_DIR}/01-initial.png"
+
+if [[ "${STOP_RUN}" -eq 1 ]]; then
+  # Фаза 5, итерация 2: runtime-доказательство клика по «Стоп».
+  # Критерии: (a) кадр до клика — прогон живой (строки растут); (b) после
+  # клика рост строк прекращается (freeze по последним 10 с наблюдения);
+  # (c) кнопки восстановлены; (d) модала платформы нет — (c)/(d) по кадрам.
+  if [[ -z "${WIN_ID}" ]]; then
+    echo "Ошибка: для проверки «Стоп» нужно окно формы." >&2
+    exit 1
+  fi
+  BASE_COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов Bench086 (_inforg105)." >&2; exit 1; }
+  echo "Строк результатов до запуска: ${BASE_COUNT}"
+  xdotool windowactivate --sync "${WIN_ID}"
+  xdotool mousemove --sync "${DIAG_BTN_X:-87}" "${DIAG_BTN_Y:-184}"
+  xdotool click 1
+  # Ждём старта фонового прогона: строки регистра должны начать расти.
+  # Клик «Стоп» в ещё не стартовавший прогон не доказывает остановку.
+  STARTED=0
+  for ((s=1; s<=STOP_START_TIMEOUT_SEC; s++)); do
+    sleep 1
+    COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов." >&2; exit 1; }
+    if (( COUNT > BASE_COUNT )); then STARTED=1; break; fi
+  done
+  if (( STARTED == 0 )); then
+    scrot -o "${SCREENSHOTS_DIR}/10-stop-run-not-started.png"
+    echo "Ошибка: прогон не стартовал за ${STOP_START_TIMEOUT_SEC}с — клик «Стоп» не доказывает остановку. Кадр: 10-stop-run-not-started.png" >&2
+    exit 1
+  fi
+  PRE_COUNT="${COUNT}"
+  # Кадр (a): прогон в фоне живой (строки растут с ${BASE_COUNT} до ${PRE_COUNT}).
+  scrot -o "${SCREENSHOTS_DIR}/10a-stop-before-click.png"
+  echo "Прогон стартовал (${BASE_COUNT} → ${PRE_COUNT} строк). Кадр до клика «Стоп»: 10a-stop-before-click.png"
+  # Клик по «Стоп» — координаты параметризованы как у остальных кнопок.
+  xdotool mousemove --sync "${STOP_BTN_X:-359}" "${STOP_BTN_Y:-184}"
+  xdotool click 1
+  scrot -o "${SCREENSHOTS_DIR}/10b-stop-immediately.png"
+  echo "Клик по «Стоп» выполнен. Кадр: 10b-stop-immediately.png"
+  # Критерий (b): остановка подтверждается остановкой роста строк регистра.
+  # Прямое сравнение stop+10s и stop+25s может попасть в легальный
+  # клиентский хвост (пробы 027/078 дописываются уже после статуса
+  # «Остановлен пользователем»), поэтому freeze считается по последним
+  # 10 секундам наблюдения (t+31…t+40): COUNT не изменился ни на секунду,
+  # а дельта stop+10s/stop+25s остаётся справочной метрикой в отчёте.
+  COUNTS=()
+  for ((t=1; t<=40; t++)); do
+    sleep 1
+    COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов после остановки." >&2; exit 1; }
+    COUNTS+=("${COUNT}")
+  done
+  TIMELINE=""
+  for ((t=0; t<40; t++)); do TIMELINE="${TIMELINE}t+$((t+1))s=${COUNTS[$t]} "; done
+  echo "Временная шкала COUNT после клика: ${TIMELINE}"
+  # Freeze: все замеры t+31…t+40 равны финальному COUNT.
+  FINAL_COUNT="${COUNTS[39]}"
+  for ((t=30; t<40; t++)); do
+    if [[ "${COUNTS[$t]}" != "${FINAL_COUNT}" ]]; then
+      echo "ОШИБКА_ФРИЗ: строки менялись в последние 10 секунд наблюдения (t+$((t+1))s=${COUNTS[$t]} ≠ ${FINAL_COUNT}) — остановка не подтверждена." >&2
+      exit 1
+    fi
+  done
+  # Момент freezes: последний отсчёт, на котором COUNT вырос относительно предыдущего.
+  FREEZE_AT="не определён (роста не было и после клика)"
+  for ((t=1; t<40; t++)); do
+    if [[ "${COUNTS[$t]}" != "${COUNTS[$((t-1))]}" ]]; then
+      FREEZE_AT="t+$((t+1))s (рост ${COUNTS[$((t-1))]} → ${COUNTS[$t]})"
+    fi
+  done
+  echo "FREEZE_OK: COUNT=${FINAL_COUNT} без изменений на t+31…t+40; последний рост строк: ${FREEZE_AT}."
+  COUNT10="${COUNTS[9]}"
+  COUNT25="${COUNTS[24]}"
+  DELTA=$((COUNT25 - COUNT10))
+  echo "Справочно: stop+10s=${COUNT10}, stop+25s=${COUNT25}, дельта=${DELTA} (хвост 027/078 может дописываться уже после статуса останова — freeze доказан шкалой выше)."
+  # Кадр (c)/(d): итоговое состояние формы — кнопки восстановлены, модалы нет.
+  scrot -o "${SCREENSHOTS_DIR}/10c-stop-final.png"
+  echo "Итоговый кадр (после временной шкалы): 10c-stop-final.png"
+  if (( COUNT10 <= BASE_COUNT )); then
+    echo "ОШИБКА_КЛИК: после клика строк не прибавилось (до клика ${BASE_COUNT}, stop+10s ${COUNT10}) — клик не попал в живой прогон." >&2
+    exit 1
+  fi
+fi
 
 if [[ "${RUN_BENCHMARK}" -eq 1 ]]; then
   if [[ -n "${WIN_ID}" ]]; then

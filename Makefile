@@ -74,6 +74,10 @@ ui-screenshot-cluster:
 		-e ONEC_SERVER_HOST=$${ONEC_SERVER_HOST:-cluster-lic-851-central-1} \
 		-e ONEC_IB_NAME=$${ONEC_IB_NAME:-Bench086} \
 		-e PROGRESS_SHOT_AFTER_CLICK_SEC=$${PROGRESS_SHOT_AFTER_CLICK_SEC:-} \
+		-e STOP_START_TIMEOUT_SEC=$${STOP_START_TIMEOUT_SEC:-} \
+		-e STOP_BTN_X=$${STOP_BTN_X:-} \
+		-e STOP_BTN_Y=$${STOP_BTN_Y:-} \
+		-v "$(CURDIR)/docker/techlog/logcfg.xml:/opt/1cv8/conf/logcfg.xml:ro" \
 		$${ONEC_IBCMD_IMAGE:-onec-benchmark-ibcmd:latest} \
 		/workspace/tools/scripts/capture-ui-screenshots.sh --mode postgres --wait 25 $(SCREENSHOT_ARGS)
 
