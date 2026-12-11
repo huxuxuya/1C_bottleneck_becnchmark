@@ -19,7 +19,9 @@ class VerdictBannerTests(unittest.TestCase):
         self.assertIn("100 = ровно в бюджете", module)
         # Timestamp/history anchors are also asserted by test_benchmark_form_command.
         self.assertIn("Прогон от ", module)
-        self.assertIn("проверок: ", module)
+        # D5: «проверок: N» переименовано в «записей результата: N (включая
+        # контекстные и ошибки)» — единый регистр, честное имя сущности.
+        self.assertIn("записей результата: ", module)
 
     def test_summary_exposes_status_and_structured_bottleneck(self) -> None:
         source = RANNER_PATH.read_text(encoding="utf-8")
@@ -30,8 +32,15 @@ class VerdictBannerTests(unittest.TestCase):
             "КодУзкогоМеста",
             "НаименованиеУзкогоМеста",
             "СтатусСтенда",
+            "НедостающиеКоды",
         ):
             self.assertIn(field, source, f"summary must return {field}")
+
+        # Аддитивность: НедостающиеКоды добавлены в конец списка полей структуры,
+        # порядок существующих полей не изменён; коды собираются из уже
+        # существующего набора ОбязательныеКоды, без дублирования списка.
+        self.assertRegex(source, r'СтатусСтенда"\s*\+\s*",НедостающиеКоды"')
+        self.assertIn("НедостающиеКоды.Добавить(Код)", source)
 
         for status in (
             "Сбалансирован",
@@ -61,7 +70,8 @@ class VerdictBannerTests(unittest.TestCase):
         self.assertNotIn("<name>ПолосаЗвеньев</name>", form, "text strip replaced by cards")
 
         module = MODULE_PATH.read_text(encoding="utf-8")
-        self.assertIn("Процедура ОбновитьКарточкиЗвеньев()", module)
+        # D3: флаг частичного прогона прокидывается в карточки звена.
+        self.assertIn("Процедура ОбновитьКарточкиЗвеньев(НеполныйПрогон = Ложь)", module)
         self.assertIn("Процедура ЗаполнитьКарточкуЗвена(", module)
         self.assertIn("Элементы.ГруппаЗвеньев.Видимость = Истина;", module)
         for link in ('"Клиент"', '"Клиент ↔ сервер"', '"Сервер 1С"', '"Сервер 1С ↔ СУБД"'):
@@ -100,7 +110,8 @@ class VerdictBannerTests(unittest.TestCase):
         module = MODULE_PATH.read_text(encoding="utf-8")
         self.assertIn("Функция СформироватьПолосуОтношения(", module)
         self.assertIn("Элементы.ВердиктДетали.Заголовок = СтрСоединить(СтрокиДеталей, Символы.ПС);", module)
-        self.assertIn('+ "% к бюджету"', module)
+        # D7: полоса дублирует точный множитель текстом поверх полос.
+        self.assertIn('+ "] ×" + Формат(Множитель, "ЧДЦ=1") + " к бюджету"', module)
 
     def test_header_status_line_is_shared_across_tabs(self) -> None:
         form = FORM_PATH.read_text(encoding="utf-8")
@@ -177,7 +188,7 @@ class VerdictBannerTests(unittest.TestCase):
     def test_comparison_with_last_full_run(self) -> None:
         module = MODULE_PATH.read_text(encoding="utf-8")
         self.assertIn("Функция ПолучитьСводкуПоследнегоПолногоПрогона(", module)
-        self.assertIn("К прошлому полному прогону: средняя", module)
+        self.assertIn("К прошлому полному прогону: средний индекс ", module)
         self.assertIn("ПредыдущаяСводка <> Неопределено", module)
 
 

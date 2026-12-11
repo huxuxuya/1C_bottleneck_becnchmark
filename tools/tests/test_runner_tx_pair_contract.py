@@ -196,7 +196,7 @@ class RunnerTxPairContractTests(unittest.TestCase):
             ))
             for module in yaxunit["filter"]["modules"]
         )
-        self.assertEqual(expected, 148)
+        self.assertEqual(expected, 151)
         self.assertIn(f'"${{MIN_YAXUNIT_TESTS:-{expected}}}"', script)
 
     def test_live_full_run_test_checks_tx_details(self) -> None:

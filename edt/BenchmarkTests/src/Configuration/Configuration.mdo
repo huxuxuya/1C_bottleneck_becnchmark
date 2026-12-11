@@ -49,6 +49,9 @@
   <commonModules>CommonModule.Тест_Раннер_TXПараПовторыИМедиана</commonModules>
   <commonModules>CommonModule.Тест_Раннер_ОценкаПоказателяИБаллы</commonModules>
   <commonModules>CommonModule.Тест_Раннер_ПолныйПрогонСЗаписьюВРегистр</commonModules>
+  <commonModules>CommonModule.Тест_ОбменJSON_КруговойПеренос</commonModules>
+  <commonModules>CommonModule.Тест_ОбменJSON_БитыйJSON</commonModules>
+  <commonModules>CommonModule.Тест_ОбменJSON_ВнешнийЭталон</commonModules>
   <commonModules>CommonModule.Тест_ФормаЗапускБенчмарка_ОткрытиеИЗапуск</commonModules>
   <commonModules>CommonModule.Тест_CPU_002_НезависимыеИнструкции</commonModules>
   <commonModules>CommonModule.Тест_CPU_003_WakeLatency</commonModules>

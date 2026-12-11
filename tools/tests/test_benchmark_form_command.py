@@ -214,7 +214,8 @@ class BenchmarkFormCommandTests(unittest.TestCase):
             "the verdict must source the run moment from the history register",
         )
         self.assertIn("Прогон от ", module)
-        self.assertIn("проверок: ", module)
+        # D5: единый регистр и честное имя сущности вместо «проверок: ».
+        self.assertIn("записей результата: ", module)
 
     def test_yaxunit_form_scenario_checks_run_results(self) -> None:
         source = YAXUNIT_PATH.read_text(encoding="utf-8")
@@ -290,6 +291,61 @@ class BenchmarkFormCommandTests(unittest.TestCase):
         self.assertIn('Новый ФиксированнаяСтруктура(ОтборСтрок)', module)
         self.assertIn('"Сервер 1С ↔ СУБД"', module)
         self.assertIn('"Запросы и чтение"', module)
+
+    def test_scheme_b_primary_action_is_fully_wired(self) -> None:
+        # Миссия 2, победившая схема B: единственный главный шаг («Открыть
+        # проверки узкого звена») связан по всей цепочке — кнопка → команда →
+        # клиентский обработчик → серверный гейт D2 → видимость в вердикте.
+        root = ET.parse(FORM_PATH).getroot()
+
+        buttons = [
+            element
+            for element in root.iter()
+            if element.tag.rsplit("}", 1)[-1] == "items"
+            and child_text(element, "name") == "КнопкаОткрытьУзкоеЗвено"
+        ]
+        self.assertEqual(len(buttons), 1, "the form must have exactly one primary-action button")
+        self.assertEqual(
+            child_text(buttons[0], "commandName"),
+            "Form.Command.ОткрытьУзкоеЗвено",
+        )
+        self.assertEqual(
+            child_text(buttons[0], "visible"),
+            "false",
+            "the button must be hidden until a signal exists",
+        )
+
+        commands = [
+            command
+            for command in root.findall("formCommands")
+            if child_text(command, "name") == "ОткрытьУзкоеЗвено"
+        ]
+        self.assertEqual(len(commands), 1)
+        self.assertIn("ОткрытьУзкоеЗвено",
+                      [child_text(element, "name") for element in commands[0].iter()])
+
+        module = MODULE_PATH.read_text(encoding="utf-8")
+        self.assertRegex(
+            module,
+            r"&НаКлиенте\s+Процедура\s+ОткрытьУзкоеЗвено\(Команда\)\s+Экспорт",
+            "the primary-action handler must be client-side and exported like other command handlers",
+        )
+        self.assertIn("ФильтрЗвена = УзкоеЗвеноДействия;", module)
+        self.assertRegex(
+            module,
+            r"&НаСервере\s+Функция\s+НайтиЗвеноХудшегоСигнала\(\)",
+        )
+        # Текущий прогон сохраняется при переходе к деталям: обработчик
+        # меняет только фильтр и не очищает Результаты.
+        handler_body = module.split("Процедура ОткрытьУзкоеЗвено(Команда)", 1)[1]
+        handler_body = handler_body.split("КонецПроцедуры", 1)[0]
+        self.assertNotIn("Очистить", handler_body)
+        # Видимость кнопки привязана к наличию сигнала (гейт D2), а не всегда.
+        self.assertIn(
+            "Элементы.КнопкаОткрытьУзкоеЗвено.Видимость = Не ПустаяСтрока(УзкоеЗвеноДействия);",
+            module,
+        )
+        self.assertIn("УзкоеЗвеноДействия = НайтиЗвеноХудшегоСигнала();", module)
 
 
 if __name__ == "__main__":

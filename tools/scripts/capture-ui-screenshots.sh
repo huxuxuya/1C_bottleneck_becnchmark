@@ -22,6 +22,15 @@ STOP_RUN=0
 # Сколько секунд ждать старта фонового прогона (рост строк регистра) перед
 # кликом «Стоп». Клик в ещё не стартовавший прогон не доказывает остановку.
 STOP_START_TIMEOUT_SEC="${STOP_START_TIMEOUT_SEC:-30}"
+# Миссия 2 (схема B): клик по единственному главному действию
+# «Открыть проверки узкого звена». Клик возможен только после --interactive:
+# кнопка появляется лишь при наличии сигнала хуже бюджета (гейт D2).
+PRIMARY_ACTION=0
+PRIMARY_ACTION_WAIT_SEC="${PRIMARY_ACTION_WAIT_SEC:-3}"
+# Координаты дефолт привязан к кадру 1440x900 (кнопка под подсказкой триажа);
+# при изменении компоновки сверить с эталонным кадром.
+PRIMARY_BTN_X="${PRIMARY_BTN_X:-157}"
+PRIMARY_BTN_Y="${PRIMARY_BTN_Y:-561}"
 # Все координаты кликов переопределяются переменными окружения; дефолты
 # привязаны к текущей компоновке шапки при 1440x900: DIAG_BTN_X/Y — кнопка
 # «Полная диагностика + индекс», ADDITIONAL_GROUP_X/Y — ссылка «Дополнительные
@@ -84,6 +93,14 @@ while [[ $# -gt 0 ]]; do
       STOP_RUN=1
       shift
       ;;
+    --primary-action)
+      PRIMARY_ACTION=1
+      shift
+      ;;
+    --primary-action-wait)
+      PRIMARY_ACTION_WAIT_SEC="${2:?Укажите таймаут ожидания клика по главному действию в секундах}"
+      shift 2
+      ;;
     --stop-start-timeout)
       STOP_START_TIMEOUT_SEC="${2:?Укажите таймаут ожидания старта прогона в секундах}"
       shift 2
@@ -106,6 +123,11 @@ fi
 
 if [[ "${VERIFY_CLASSIFICATION}" -eq 1 && ( "${RUN_BENCHMARK}" -eq 1 || "${INTERACTIVE}" -eq 1 ) ]]; then
   echo "Ошибка: --verify-classification нельзя совмещать с --run-benchmark или --interactive." >&2
+  exit 2
+fi
+
+if [[ "${PRIMARY_ACTION}" -eq 1 && "${INTERACTIVE}" -ne 1 ]]; then
+  echo "Ошибка: --primary-action требует --interactive (кнопка появляется после прогона с сигналом)." >&2
   exit 2
 fi
 
@@ -593,6 +615,17 @@ if [[ "${INTERACTIVE}" -eq 1 ]]; then
   if (( STABLE < 15 )); then
     echo "Ошибка: не дождались стабилизации результатов." >&2
     exit 1
+  fi
+  if [[ "${PRIMARY_ACTION}" -eq 1 ]]; then
+    # Миссия 2 (схема B): единственный главный шаг. Клик по «Открыть
+    # проверки узкого звена» после завершения прогона; кадр доказывает
+    # отсутствие модала и переключение на детали с фильтром худшего звена.
+    xdotool windowactivate --sync "${WIN_ID}"
+    xdotool mousemove --sync "${PRIMARY_BTN_X}" "${PRIMARY_BTN_Y}"
+    xdotool click 1
+    sleep "${PRIMARY_ACTION_WAIT_SEC}"
+    scrot -o "${SCREENSHOTS_DIR}/04-after-primary-action.png"
+    echo "Сохранён скриншот: ${SCREENSHOTS_DIR}/04-after-primary-action.png"
   fi
 fi
 

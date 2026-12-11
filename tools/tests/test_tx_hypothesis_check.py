@@ -274,7 +274,7 @@ class ComparisonComparabilityTests(unittest.TestCase):
         # Binding wording asserted by test_verdict_banner must survive the rewrite.
         self.assertIn("к бюджету", module)
         self.assertIn("100 = ровно в бюджете", module)
-        self.assertIn("К прошлому полному прогону: средняя", module)
+        self.assertIn("К прошлому полному прогону: средний индекс ", module)
         self.assertIn("ПредыдущаяСводка <> Неопределено", module)
         self.assertNotIn("из 100", module)
 
