@@ -27,6 +27,7 @@ class RunStorageContractTests(unittest.TestCase):
         self.assertIn("InformationRegister.ПопыткиПроб", objects)
         self.assertIn("InformationRegister.РядыИзмерений", objects)
         self.assertIn("InformationRegister.ПоказателиПопыток", objects)
+        self.assertIn("InformationRegister.ФлагиОстановкиПрогонов", objects)
         self.assertIn("CommonModule.БенчмаркХранилищеПрогонов", objects)
 
         seen: set[str] = set()
