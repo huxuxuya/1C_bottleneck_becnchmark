@@ -102,6 +102,48 @@
               </extInfo>
             </extendedTooltip>
           </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаЭкспортJSON</name>
+            <id>2362</id>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <type>UsualButton</type>
+            <defaultButton>false</defaultButton>
+            <commandName>Form.Command.ЭкспортироватьПрогонВJSON</commandName>
+            <extendedTooltip>
+              <name>КнопкаЭкспортJSONРасширеннаяПодсказка</name>
+              <id>2363</id>
+              <type>Label</type>
+              <title><key>ru</key><value>Сохранить результаты последнего прогона в JSON-файл на диске клиента — для переноса прогона на другой стенд.</value></title>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+          </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаИмпортJSON</name>
+            <id>2364</id>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <type>UsualButton</type>
+            <defaultButton>false</defaultButton>
+            <commandName>Form.Command.ИмпортироватьПрогонИзJSON</commandName>
+            <extendedTooltip>
+              <name>КнопкаИмпортJSONРасширеннаяПодсказка</name>
+              <id>2365</id>
+              <type>Label</type>
+              <title><key>ru</key><value>Загрузить результаты прогона из JSON-файла на диске клиента и показать их в таблице. Прогон с тем же идентификатором не перезаписывается.</value></title>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+          </items>
           <items xsi:type="form:FormGroup">
             <name>ГруппаДополнительныеЗамеры</name>
             <id>2329</id>
@@ -529,6 +571,27 @@
             <extInfo xsi:type="form:LabelDecorationExtInfo">
               <horizontalAlign>Left</horizontalAlign>
             </extInfo>
+          </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаОткрытьУзкоеЗвено</name>
+            <id>2369</id>
+            <visible>false</visible>
+            <enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <type>UsualButton</type>
+            <defaultButton>false</defaultButton>
+            <commandName>Form.Command.ОткрытьУзкоеЗвено</commandName>
+            <extendedTooltip>
+              <name>КнопкаОткрытьУзкоеЗвеноРасширеннаяПодсказка</name>
+              <id>2370</id>
+              <type>Label</type>
+              <title><key>ru</key><value>Открывает проверки худшего звена в таблице результатов: текущий прогон сохраняется, меняется только фильтр.</value></title>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
           </items>
           <items xsi:type="form:Decoration">
             <name>ПолеРезультатПроверкиГипотезы</name>
@@ -2215,6 +2278,14 @@
     <view><common>true</common></view>
     <edit><common>true</common></edit>
   </attributes>
+  <attributes>
+    <name>УзкоеЗвеноДействия</name>
+    <title><key>ru</key><value>Звено худшего сигнала (для главного действия)</value></title>
+    <id>16</id>
+    <valueType><types>String</types><stringQualifiers><length>100</length></stringQualifiers></valueType>
+    <view><common>true</common></view>
+    <edit><common>true</common></edit>
+  </attributes>
   <formCommands>
     <name>СброситьФильтрРезультатов</name>
     <title><key>ru</key><value>Сбросить</value></title>
@@ -2259,6 +2330,40 @@
     <action xsi:type="form:FormCommandHandlerContainer">
       <handler>
         <name>ОстановитьПрогон</name>
+      </handler>
+    </action>
+    <currentRowUse>Auto</currentRowUse>
+  </formCommands>
+  <formCommands>
+    <name>ЭкспортироватьПрогонВJSON</name>
+    <title>
+      <key>ru</key>
+      <value>Экспорт JSON</value>
+    </title>
+    <id>2366</id>
+    <use>
+      <common>true</common>
+    </use>
+    <action xsi:type="form:FormCommandHandlerContainer">
+      <handler>
+        <name>ЭкспортироватьПрогонВJSON</name>
+      </handler>
+    </action>
+    <currentRowUse>Auto</currentRowUse>
+  </formCommands>
+  <formCommands>
+    <name>ИмпортироватьПрогонИзJSON</name>
+    <title>
+      <key>ru</key>
+      <value>Импорт JSON</value>
+    </title>
+    <id>2367</id>
+    <use>
+      <common>true</common>
+    </use>
+    <action xsi:type="form:FormCommandHandlerContainer">
+      <handler>
+        <name>ИмпортироватьПрогонИзJSON</name>
       </handler>
     </action>
     <currentRowUse>Auto</currentRowUse>
@@ -2310,6 +2415,16 @@
     <use><common>true</common></use>
     <action xsi:type="form:FormCommandHandlerContainer">
       <handler><name>ВыполнитьНативныеДиагностикиCPU</name></handler>
+    </action>
+    <currentRowUse>Auto</currentRowUse>
+  </formCommands>
+  <formCommands>
+    <name>ОткрытьУзкоеЗвено</name>
+    <title><key>ru</key><value>Открыть проверки узкого звена →</value></title>
+    <id>2368</id>
+    <use><common>true</common></use>
+    <action xsi:type="form:FormCommandHandlerContainer">
+      <handler><name>ОткрытьУзкоеЗвено</name></handler>
     </action>
     <currentRowUse>Auto</currentRowUse>
   </formCommands>

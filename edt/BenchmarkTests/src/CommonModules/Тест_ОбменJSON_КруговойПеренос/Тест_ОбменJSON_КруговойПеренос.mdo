@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="02db49f4-5806-4df0-b172-c85f9da048ed">
+  <name>Тест_ОбменJSON_КруговойПеренос</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест ОбменJSON КруговойПеренос</value>
+  </synonym>
+  <comment>YAxUnit-проверка: круговой перенос прогона через JSON-обмен (итерация 2, фаза 4)</comment>
+  <server>true</server>
+</mdclass:CommonModule>

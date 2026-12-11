@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="aff23ec3-c9cb-4269-a003-da6f95847e9e">
+  <name>Тест_ОбменJSON_ВнешнийЭталон</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест ОбменJSON ВнешнийЭталон</value>
+  </synonym>
+  <comment>YAxUnit-проверка: импорт внешнего эталона прогона с захардкоженными ожиданиями вне раннера (итерация 2, фаза 4)</comment>
+  <server>true</server>
+</mdclass:CommonModule>

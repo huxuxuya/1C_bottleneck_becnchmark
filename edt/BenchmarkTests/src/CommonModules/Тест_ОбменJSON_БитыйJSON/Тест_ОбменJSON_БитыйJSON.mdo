@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="64b5baf2-2128-450f-a0ff-66ee93a6df80">
+  <name>Тест_ОбменJSON_БитыйJSON</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест ОбменJSON БитыйJSON</value>
+  </synonym>
+  <comment>YAxUnit-проверка: строгие отказы импорта битого JSON (итерация 2, фаза 4)</comment>
+  <server>true</server>
+</mdclass:CommonModule>

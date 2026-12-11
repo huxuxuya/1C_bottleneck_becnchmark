@@ -77,6 +77,9 @@ ui-screenshot-cluster:
 		-e STOP_START_TIMEOUT_SEC=$${STOP_START_TIMEOUT_SEC:-} \
 		-e STOP_BTN_X=$${STOP_BTN_X:-} \
 		-e STOP_BTN_Y=$${STOP_BTN_Y:-} \
+		-e PRIMARY_BTN_X=$${PRIMARY_BTN_X:-} \
+		-e PRIMARY_BTN_Y=$${PRIMARY_BTN_Y:-} \
+		-e PRIMARY_ACTION_WAIT_SEC=$${PRIMARY_ACTION_WAIT_SEC:-} \
 		-v "$(CURDIR)/docker/techlog/logcfg.xml:/opt/1cv8/conf/logcfg.xml:ro" \
 		$${ONEC_IBCMD_IMAGE:-onec-benchmark-ibcmd:latest} \
 		/workspace/tools/scripts/capture-ui-screenshots.sh --mode postgres --wait 25 $(SCREENSHOT_ARGS)
