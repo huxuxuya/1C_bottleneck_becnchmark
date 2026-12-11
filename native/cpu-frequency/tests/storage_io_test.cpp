@@ -2,7 +2,9 @@
 
 #include <chrono>
 #include <filesystem>
+#include <fstream>
 #include <iostream>
+#include <iterator>
 #include <stdexcept>
 #include <string>
 #include <thread>
@@ -19,6 +21,10 @@ void Require(bool condition, const std::string& message) {
 
 void RequireContains(const std::string& haystack, const std::string& needle, const std::string& message) {
     if (haystack.find(needle) == std::string::npos) throw std::runtime_error(message + ": " + haystack);
+}
+
+void RequireNotContains(const std::string& haystack, const std::string& needle, const std::string& message) {
+    if (haystack.find(needle) != std::string::npos) throw std::runtime_error(message + ": " + haystack);
 }
 
 fs::path TempDir(const std::string& name) {
@@ -124,9 +130,42 @@ void Test038(const fs::path& dir) {
     auto r = Run(38, dir, {}, 4096, 16, 1024 * 1024);
     RequireAvailable(r, 38);
     Require(r.primary_metric == "p50FlushUs", "038 primary metric");
+    Require(r.primary_value >= 0.0, "038 primary negative");
+    // Признак cold/warm присутствует в результате структуры и в JSON.
+    Require(r.cache_state == "cold+warm", "038 cache_state marker missing in result struct");
+    RequireContains(cpu_frequency::ToJson(r), "\"cacheState\":\"cold+warm\"", "038 cacheState missing in JSON");
+    // Схема вызова фиксируется метаданными: cold — свежий файл,
+    // warm — повторный проход по тому же файлу после холодного.
+    RequireContains(r.measurements_json, "\"freshFile\":true", "038 freshFile marker missing");
+    RequireContains(r.measurements_json, "\"warmRepeat\":true", "038 warmRepeat marker missing");
+    RequireContains(r.measurements_json, "\"coldMarker\":\"cold: свежий файл\"", "038 cold marker missing");
+    RequireContains(r.measurements_json, "\"warmMarker\":\"warm: повторный проход по тому же файлу\"",
+                    "038 warm marker missing");
+    // Плоские процентили (холодный проход) сохранены для совместимости.
     RequireContains(r.measurements_json, "\"p50WriteUs\":", "038 write missing");
     RequireContains(r.measurements_json, "\"p95FlushUs\":", "038 flush p95 missing");
     RequireContains(r.measurements_json, "\"p50CycleUs\":", "038 cycle missing");
+    // Тёплый проход доступен отдельным объектом со своими процентилелями.
+    RequireContains(r.measurements_json, "\"warmPass\":{", "038 warm pass missing");
+    RequireContains(r.measurements_json, "\"p99FlushUs\":", "038 flush p99 missing");
+}
+
+void Test038FreshFile(const fs::path& dir) {
+    // Холодный проход всегда использует свежий файл: если целевой путь —
+    // существующий файл, проба не усечениевает его, а создаёт свежий файл
+    // в том же каталоге (по образцу 046).
+    const auto user_file = dir / "user_data.bin";
+    {
+        std::ofstream out(user_file, std::ios::binary | std::ios::trunc);
+        out << "original-content";
+    }
+    auto r = Run(38, user_file, {}, 4096, 8, 1024 * 1024);
+    RequireAvailable(r, 38);
+    Require(r.cache_state == "cold+warm", "038 cache_state marker missing for existing target");
+    RequireContains(r.measurements_json, "\"freshFile\":true", "038 freshFile marker missing for existing target");
+    std::ifstream in(user_file, std::ios::binary);
+    const std::string content((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    Require(content == "original-content", "038 must not overwrite an existing user file");
 }
 
 void Test039(const fs::path& dir) {
@@ -221,6 +260,8 @@ void TestJsonContract(const fs::path& dir) {
     RequireContains(json, "\"primaryMetric\":\"readMiBps\"", "primaryMetric");
     RequireContains(json, "\"primaryUnit\":\"МиБ/с\"", "primaryUnit");
     RequireContains(json, "\"measurements\":{", "measurements object");
+    // Additive-семантика: у проб без разделения cold/warm поле не появляется.
+    RequireNotContains(json, "\"cacheState\"", "cacheState must be absent for probes without cold/warm split");
 }
 
 void TestFileCleanup(const fs::path& dir) {
@@ -247,7 +288,7 @@ int main() {
         TestInvalidConfig();
         { auto dir = TempDir("036"); Test036(dir); fs::remove_all(dir); }
         { auto dir = TempDir("037"); Test037(dir); fs::remove_all(dir); }
-        { auto dir = TempDir("038"); Test038(dir); fs::remove_all(dir); }
+        { auto dir = TempDir("038"); Test038(dir); Test038FreshFile(dir); fs::remove_all(dir); }
         { auto dir = TempDir("039"); Test039(dir); fs::remove_all(dir); }
         { auto dir = TempDir("040"); Test040(dir); Test040Direct(dir); fs::remove_all(dir); }
         { auto dir = TempDir("041"); Test041(dir); fs::remove_all(dir); }

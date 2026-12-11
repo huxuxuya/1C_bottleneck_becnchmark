@@ -613,6 +613,12 @@ StorageProbeResult Run037(const StorageProbeConfig& config) {
 }
 
 // --- 038: small sequential writes with explicit durable flush per cycle ---
+// Cold/warm separation: the cold pass always writes to a fresh file (cache
+// state is fixed by metadata, not by the OS cache state, which the probe
+// cannot control without root); the warm pass is a repeat pass over the same
+// file through the same open handle. The cold/warm marker is carried in the
+// result (cache_state) and in measurements_json; flat percentiles describe
+// the cold pass and remain backward compatible for JSON consumers.
 StorageProbeResult Run038(const StorageProbeConfig& config) {
     const std::uint64_t block = config.arg1 == 0 ? 8 * kKiB : config.arg1;
     const std::uint64_t ops = config.arg2 == 0 ? 64 : config.arg2;
@@ -623,7 +629,16 @@ StorageProbeResult Run038(const StorageProbeConfig& config) {
 
     bool created = false;
     auto path = ResolveTargetFile(config.target_path, "038", created);
-    TempFileGuard guard(path, created);
+    // 038 always creates a fresh file to fix the cold state by metadata
+    // (drop-cache without root is not reliably available); a user-provided
+    // existing file is never truncated, the probe uses a fresh sibling.
+    if (!created) {
+        std::error_code ec;
+        auto tmp = path.parent_path() / ("cpufreq-038-" + std::to_string(static_cast<unsigned long long>(NowNs())) + ".bin");
+        path = tmp;
+        created = true;
+    }
+    TempFileGuard guard(path, true);
     AlignedBuffer buf(static_cast<std::size_t>(block));
     if (!buf.ok()) return Unavailable(38, ProbeCode(38), ProbeName(38), "p50FlushUs", "мкс", "Не удалось выделить буфер");
     FillPattern(buf.ptr, static_cast<std::size_t>(block), 0x038);
@@ -632,43 +647,79 @@ StorageProbeResult Run038(const StorageProbeConfig& config) {
     if (!f.ok()) return Unavailable(38, ProbeCode(38), ProbeName(38), "p50FlushUs", "мкс", "Не удалось открыть файл для записи");
     if (!PreallocateFile(f, file_size)) return Unavailable(38, ProbeCode(38), ProbeName(38), "p50FlushUs", "мкс", "Не удалось выделить размер файла");
 
-    std::vector<std::uint64_t> write_us; write_us.reserve(static_cast<std::size_t>(ops));
-    std::vector<std::uint64_t> flush_us; flush_us.reserve(static_cast<std::size_t>(ops));
-    std::vector<std::uint64_t> cycle_us; cycle_us.reserve(static_cast<std::size_t>(ops));
-    std::uint64_t checksum = 0;
-    for (std::uint64_t i = 0; i < ops; ++i) {
-        const std::uint64_t off = (i * block) % (file_size - block + 1);
-        auto* p8 = static_cast<std::uint8_t*>(buf.ptr);
-        p8[0] = static_cast<std::uint8_t>(i & 0xff);
-        auto t0 = Clock::now();
-        if (!SeekFile(f, off) || !WriteAll(f, buf.ptr, static_cast<std::size_t>(block))) {
-            return Unavailable(38, ProbeCode(38), ProbeName(38), "p50FlushUs", "мкс", "Ошибка записи");
+    auto run_pass = [&](std::vector<std::uint64_t>& write_us,
+                        std::vector<std::uint64_t>& flush_us,
+                        std::vector<std::uint64_t>& cycle_us) -> bool {
+        write_us.reserve(static_cast<std::size_t>(ops));
+        flush_us.reserve(static_cast<std::size_t>(ops));
+        cycle_us.reserve(static_cast<std::size_t>(ops));
+        for (std::uint64_t i = 0; i < ops; ++i) {
+            const std::uint64_t off = (i * block) % (file_size - block + 1);
+            auto* p8 = static_cast<std::uint8_t*>(buf.ptr);
+            p8[0] = static_cast<std::uint8_t>(i & 0xff);
+            auto t0 = Clock::now();
+            if (!SeekFile(f, off) || !WriteAll(f, buf.ptr, static_cast<std::size_t>(block))) {
+                return false;
+            }
+            auto t1 = Clock::now();
+            if (!FlushData(f)) {
+                return false;
+            }
+            auto t2 = Clock::now();
+            write_us.push_back(ElapsedNs(t0, t1) / 1000ULL);
+            flush_us.push_back(ElapsedNs(t1, t2) / 1000ULL);
+            cycle_us.push_back(ElapsedNs(t0, t2) / 1000ULL);
         }
-        auto t1 = Clock::now();
-        if (!FlushData(f)) {
-            return Unavailable(38, ProbeCode(38), ProbeName(38), "p50FlushUs", "мкс", "Ошибка flush/fsync; путь не подтвердил долговечную запись");
-        }
-        auto t2 = Clock::now();
-        write_us.push_back(ElapsedNs(t0, t1) / 1000ULL);
-        flush_us.push_back(ElapsedNs(t1, t2) / 1000ULL);
-        cycle_us.push_back(ElapsedNs(t0, t2) / 1000ULL);
-        checksum += i + cycle_us.back();
+        return true;
+    };
+
+    std::vector<std::uint64_t> write_us, flush_us, cycle_us;
+    std::vector<std::uint64_t> warm_write_us, warm_flush_us, warm_cycle_us;
+    if (!run_pass(write_us, flush_us, cycle_us)) {
+        return Unavailable(38, ProbeCode(38), ProbeName(38), "p50FlushUs", "мкс",
+                           "Ошибка записи или flush/fsync на холодном проходе; путь не подтвердил долговечную запись");
     }
+    // Warm pass: repeat over the same file through the same handle.
+    if (!run_pass(warm_write_us, warm_flush_us, warm_cycle_us)) {
+        return Unavailable(38, ProbeCode(38), ProbeName(38), "p50FlushUs", "мкс",
+                           "Ошибка записи или flush/fsync на тёплом проходе по тому же файлу");
+    }
+
+    std::uint64_t checksum = 0;
+    for (std::size_t i = 0; i < cycle_us.size(); ++i) {
+        checksum += static_cast<std::uint64_t>(i) + cycle_us[i];
+    }
+    for (std::size_t i = 0; i < warm_cycle_us.size(); ++i) {
+        checksum += static_cast<std::uint64_t>(i) + warm_cycle_us[i];
+    }
+
     auto r = ResultBase(38);
+    r.cache_state = "cold+warm";
     r.primary_metric = "p50FlushUs";
     r.primary_value = static_cast<double>(Percentile(flush_us, 0.50));
     r.primary_unit = "мкс";
     r.checksum = checksum;
     std::ostringstream d;
-    d << "Последовательные малые записи с явным flush, block=" << block << "B, ops=" << ops;
+    d << "Последовательные малые записи с явным flush; cold: свежий файл; warm: повторный проход по тому же файлу; "
+      << "block=" << block << "B, ops=" << ops << " на проход, file=" << file_size << "B";
     r.details = d.str();
     std::ostringstream m;
     m << "{\"blockBytes\":" << block << ",\"operations\":" << ops << ",\"fileBytes\":" << file_size
+      << ",\"cacheState\":\"cold+warm\""
+      << ",\"freshFile\":true"
+      << ",\"warmRepeat\":true"
+      << ",\"coldMarker\":\"cold: свежий файл\""
+      << ",\"warmMarker\":\"warm: повторный проход по тому же файлу\""
       << ",\"p50WriteUs\":" << Percentile(write_us, 0.50) << ",\"p95WriteUs\":" << Percentile(write_us, 0.95)
       << ",\"p50FlushUs\":" << Percentile(flush_us, 0.50) << ",\"p95FlushUs\":" << Percentile(flush_us, 0.95)
       << ",\"p99FlushUs\":" << Percentile(flush_us, 0.99)
       << ",\"p50CycleUs\":" << Percentile(cycle_us, 0.50) << ",\"p95CycleUs\":" << Percentile(cycle_us, 0.95)
-      << "}";
+      << ",\"warmPass\":{"
+      << "\"p50WriteUs\":" << Percentile(warm_write_us, 0.50) << ",\"p95WriteUs\":" << Percentile(warm_write_us, 0.95)
+      << ",\"p50FlushUs\":" << Percentile(warm_flush_us, 0.50) << ",\"p95FlushUs\":" << Percentile(warm_flush_us, 0.95)
+      << ",\"p99FlushUs\":" << Percentile(warm_flush_us, 0.99)
+      << ",\"p50CycleUs\":" << Percentile(warm_cycle_us, 0.50) << ",\"p95CycleUs\":" << Percentile(warm_cycle_us, 0.95)
+      << "}}";
     r.measurements_json = m.str();
     return r;
 }
@@ -1163,6 +1214,7 @@ std::string ToJson(const StorageProbeResult& r) {
         << ",\"primaryMetric\":\"" << EscapeJson(r.primary_metric) << "\""
         << ",\"primaryValue\":" << r.primary_value
         << ",\"primaryUnit\":\"" << EscapeJson(r.primary_unit) << "\""
+        << (r.cache_state.empty() ? std::string() : ",\"cacheState\":\"" + EscapeJson(r.cache_state) + "\"")
         << ",\"checksum\":" << r.checksum
         << ",\"details\":\"" << EscapeJson(r.details) << "\""
         << ",\"measurements\":" << r.measurements_json << "}";
