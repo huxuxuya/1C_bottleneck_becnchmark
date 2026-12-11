@@ -73,6 +73,7 @@ ui-screenshot-cluster:
 		-e SCREEN_RES=$${SCREEN_RES:-1440x900x24} \
 		-e ONEC_SERVER_HOST=$${ONEC_SERVER_HOST:-cluster-lic-851-central-1} \
 		-e ONEC_IB_NAME=$${ONEC_IB_NAME:-Bench086} \
+		-e PROGRESS_SHOT_AFTER_CLICK_SEC=$${PROGRESS_SHOT_AFTER_CLICK_SEC:-} \
 		$${ONEC_IBCMD_IMAGE:-onec-benchmark-ibcmd:latest} \
 		/workspace/tools/scripts/capture-ui-screenshots.sh --mode postgres --wait 25 $(SCREENSHOT_ARGS)
 

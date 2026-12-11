@@ -172,6 +172,13 @@ class StopAndProgressContractTests(unittest.TestCase):
             self.module,
             r"// Фоновые задания недоступны",
         )
+        # Фолбэк не молчалив: причина отказа фона показывается пользователю.
+        self.assertRegex(
+            self.module,
+            r"Исключение\s*"
+            r"(?:[^\n]*\n)*?\s*"
+            r"Сообщить\(\"Фоновое задание недоступно",
+        )
 
     def test_runner_wrapper_finalizes_on_error(self):
         # Обёртка фонового задания всегда доводит статус документа
