@@ -95,6 +95,11 @@
     <type><types>String</types><stringQualifiers><length>500</length></stringQualifiers></type><minValue xsi:type="core:UndefinedValue"/><maxValue xsi:type="core:UndefinedValue"/>
     <fullTextSearch>Use</fullTextSearch><dataHistory>Use</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
   </attributes>
+  <attributes uuid="30000000-0000-4000-8000-00000000003f">
+    <name>НамеренноеИзменение</name><synonym><key>ru</key><value>Намеренное изменение</value></synonym>
+    <type><types>String</types><stringQualifiers><length>200</length></stringQualifiers></type><minValue xsi:type="core:UndefinedValue"/><maxValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch><dataHistory>Use</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
+  </attributes>
   <tabularSections uuid="30000000-0000-4000-8000-000000000030">
     <producedTypes>
       <objectType typeId="30000000-0000-4000-8000-000000000031" valueTypeId="30000000-0000-4000-8000-000000000032"/>
