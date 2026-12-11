@@ -456,6 +456,17 @@ if [[ "${INTERACTIVE}" -eq 1 ]]; then
   xdotool windowactivate --sync "${WIN_ID}"
   xdotool mousemove --sync "${DIAG_BTN_X:-87}" "${DIAG_BTN_Y:-184}"
   xdotool click 1
+  # Хук фазы 5: кадры во время прогона (прогресс «X из Y», активный «Стоп»).
+  # Снимаются до цикла стабилизации, иначе прогон успевает завершиться.
+  # Пачка 1..5 с: прогон на стенде быстрый, один кадр может попасть
+  # в момент до первого обновления UI.
+  if [[ -n "${PROGRESS_SHOT_AFTER_CLICK_SEC:-}" ]]; then
+    for ((shot=1; shot<=5; shot++)); do
+      sleep "${PROGRESS_SHOT_AFTER_CLICK_SEC}"
+      scrot -o "${SCREENSHOTS_DIR}/02b-progress-mid-${shot}.png"
+      echo "Сохранён скриншот: ${SCREENSHOTS_DIR}/02b-progress-mid-${shot}.png"
+    done
+  fi
   LAST_COUNT="${BASE_COUNT}"
   STABLE=0
   CHANGED=0
