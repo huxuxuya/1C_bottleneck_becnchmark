@@ -6,7 +6,7 @@
     <key>ru</key>
     <value>Сбор наблюдений смены рабочего процесса, проба 035</value>
   </synonym>
-  <comment>Клиентский цикл лёгких RPC и серверный GetProcessInfo; ротацию rphost выполняет администратор кластера отдельно</comment>
+  <comment>Клиентский цикл легких RPC и серверный GetProcessInfo; ротацию rphost выполняет администратор кластера отдельно</comment>
   <clientManagedApplication>true</clientManagedApplication>
   <clientOrdinaryApplication>false</clientOrdinaryApplication>
   <server>true</server>

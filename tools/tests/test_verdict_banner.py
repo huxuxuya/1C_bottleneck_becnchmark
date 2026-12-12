@@ -25,7 +25,8 @@ class VerdictBannerTests(unittest.TestCase):
 
     def test_summary_exposes_status_and_structured_bottleneck(self) -> None:
         source = RANNER_PATH.read_text(encoding="utf-8")
-        self.assertIn('"ОбщийБалл,КоличествоОцениваемыхПроб', source)
+        self.assertIn('Вставить("ОбщийБалл"', source)
+        self.assertIn('Вставить("КоличествоОцениваемыхПроб"', source)
         for field in (
             "МинимальныйИндекс",
             "ИндексУзкогоМеста",
@@ -39,7 +40,8 @@ class VerdictBannerTests(unittest.TestCase):
         # Аддитивность: НедостающиеКоды добавлены в конец списка полей структуры,
         # порядок существующих полей не изменён; коды собираются из уже
         # существующего набора ОбязательныеКоды, без дублирования списка.
-        self.assertRegex(source, r'СтатусСтенда"\s*\+\s*",НедостающиеКоды,НедостающиеПроверки"')
+        self.assertIn('Вставить("НедостающиеКоды"', source)
+        self.assertIn('Вставить("НедостающиеПроверки"', source)
         self.assertIn("НедостающиеКоды.Добавить(Код)", source)
 
         for status in (
