@@ -154,7 +154,7 @@ class JsonExchangeContractTests(unittest.TestCase):
             ))
             for module in yaxunit["filter"]["modules"]
         )
-        self.assertEqual(expected, 151)
+        self.assertEqual(expected, 159)
         script = BUILD_SCRIPT_PATH.read_text(encoding="utf-8")
         self.assertIn(f'"${{MIN_YAXUNIT_TESTS:-{expected}}}"', script)
 

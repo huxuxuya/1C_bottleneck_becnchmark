@@ -4,14 +4,11 @@ Each defect from the causal-caption audit of the first screen is pinned here as 
 static contract on the form module, so a future edit cannot silently regress the
 wording without failing this suite:
 
-- D1: link card color follows the MINIMUM direct index of the link, and the state
-  is duplicated in words (readable without color).
-- D2: triage hint forms only when there is a signal (index < 100 or status
-  Замедление/УзкоеМесто) and cites its source ("Сигнал: <probe> — индекс N% ...").
+- D1: link cards show measurement coverage without implying a performance verdict.
+- D2: triage only follows a valid direct deviation and cites its source.
 - D3: "нет данных" replaced by honest cause + next step, split between partial
   and missing-link cases; the partial flag is threaded from the summary.
-- D4: partial run names the missing probe codes from the runner contract
-  (Сводка.НедостающиеКоды), not just the "6 из 7" counter.
+- D4: partial run names missing checks and their recorded cause.
 - D5: run record count is named as what it is ("записей результата ... including
   contextual and errors"), single case, timestamp with hours.
 - D6: passport OS names whose OS it is and keeps the version (up to 3 tokens).
@@ -33,50 +30,50 @@ class CausalLabelTests(unittest.TestCase):
     def setUp(self) -> None:
         self.module = MODULE_PATH.read_text(encoding="utf-8")
 
-    def test_d1_link_card_color_follows_minimum_direct_index(self) -> None:
-        # The counting structure must carry the minimum direct index.
+    def test_d1_link_card_coverage_does_not_encode_performance(self) -> None:
+        # Coverage counts evidence categories only; performance belongs to verdict.
         self.assertIn(
-            'Новый Структура("Прямые,Контекст,Недоступно,Ошибки,МинИндекс",\n'
-            "\t\t\t\t0, 0, 0, 0, 101)",
+            'Новый Структура("Прямые,Контекст,Недоступно,Ошибки",\n'
+            "\t\t\t\t0, 0, 0, 0)",
             self.module,
         )
-        self.assertIn("Значения.МинИндекс = Результат.Индекс;", self.module)
-        # Color decision uses the index thresholds, not mere presence.
-        self.assertIn('ИначеЕсли Счетчики.МинИндекс < 50 Тогда\n\t\tСостояние = "Критично";', self.module)
-        self.assertIn('ИначеЕсли Счетчики.МинИндекс < 100 Тогда\n\t\tСостояние = "Внимание";', self.module)
-        # State is duplicated in words — readable without color.
-        self.assertIn('СловоСостояния = "критично";', self.module)
-        self.assertIn('СловоСостояния = "внимание";', self.module)
-        self.assertIn('СловоСостояния = "в бюджете";', self.module)
+        self.assertNotIn("МинИндекс", self.module)
+        card = re.search(r"Процедура ЗаполнитьКарточкуЗвена\(.*?КонецПроцедуры", self.module, re.S)
+        self.assertIsNotNone(card)
+        self.assertIn('ПрименитьПалитруКЭлементу(Элемент, "Нет данных");', card.group(0))
+        self.assertIn('ТекстЗвена = "Прямые измерения: "', card.group(0))
 
     def test_d1_link_card_text_is_explicit(self) -> None:
-        self.assertIn('"Прямых измерений: "', self.module)
-        self.assertIn('" проверок (покрытие "', self.module)
-        self.assertIn("%) — ", self.module)
+        self.assertIn('"Прямые измерения: "', self.module)
+        self.assertIn('" из "', self.module)
+        self.assertIn('" · покрытие "', self.module)
+        self.assertIn('ТекстЗвена = "Прямых измерений нет · контекст: "', self.module)
 
     def test_d2_hint_is_gated_on_signal_and_cites_source(self) -> None:
-        # Gate: hint forms only when a signal exists.
-        self.assertIn(
-            'ЕстьСигнал = (СтрокаРезультата.Индекс >= 0 И СтрокаРезультата.Индекс < 100)\n'
-            '\t\t\t\tИли СтатусВерхний = "ЗАМЕДЛЕНИЕ"\n'
-            '\t\t\t\tИли СтатусВерхний = "УЗКОЕМЕСТО";',
+        triage = re.search(
+            r"Функция СформироватьПодсказкуТриассаНаСервере\(\).*?КонецФункции",
             self.module,
+            re.S,
         )
-        self.assertIn("Если Не ЕстьСигнал Тогда\n\t\t\t\tПродолжить;\n\t\t\tКонецЕсли;", self.module)
+        self.assertIsNotNone(triage)
+        body = triage.group(0)
+        # Context and errors cannot trigger an action, even with stale numbers.
+        self.assertIn('Классификация.ТипСвидетельства <> "Прямое измерение"', body)
+        self.assertIn("СтрокаРезультата.Индекс <= 0", body)
+        self.assertIn("СтрокаРезультата.Индекс >= 100", body)
+        self.assertIn("СтрокаРезультата.ЗначениеМетрики <= 0", body)
+        self.assertIn('СтатусВерхний <> "ЗАМЕДЛЕНИЕ"', body)
+        self.assertIn('СтатусВерхний <> "УЗКОЕМЕСТО"', body)
         # Source citation: probe name + index + action.
-        self.assertIn('Сообщение = "Сигнал: " + ИмяПробы + " — индекс "', self.module)
-        self.assertIn('+ Формат(СтрокаРезультата.Индекс, "ЧДЦ=0") + "% к бюджету → "\n'
-                      '\t\t\t\t+ Правило.Сообщение;', self.module)
+        self.assertIn('Сообщение = "Сигнал: " + ИмяПробы + " — индекс "', body)
+        self.assertIn('+ Формат(СтрокаРезультата.Индекс, "ЧДЦ=0") + "% к бюджету → "', body)
         # When no hint exists, the fallback is honest navigation, not a hint.
-        self.assertIn(
-            '"Нажмите на звено в таблице справа, чтобы открыть его проверки."',
-            self.module,
-        )
+        self.assertIn('"Отклонений от бюджета нет. Детали доступны во вкладке «Детали проверок»."', self.module)
 
     def test_d3_no_data_texts_state_cause_and_next_step(self) -> None:
         self.assertIn('"Частичный прогон — звено не измерялось"', self.module)
         self.assertIn(
-            '"Проверок звена нет в этом прогоне — запустите «Полная диагностика + индекс»"',
+            '"Проверок звена нет в этом прогоне — нажмите «Запустить диагностику»"',
             self.module,
         )
         # The flag is threaded from the summary status to every card.
@@ -85,9 +82,11 @@ class CausalLabelTests(unittest.TestCase):
         self.assertIn('ОбновитьКарточкиЗвеньев(Сводка.СтатусСтенда = "Неполный прогон");', self.module)
 
     def test_d4_partial_run_lists_missing_codes(self) -> None:
-        # Codes come from the runner contract — no extension of the contract.
+        # Missing checks include a human-readable name and the recorded cause.
         self.assertIn("Сводка.НедостающиеКоды", self.module)
-        self.assertIn('" — не хватает: " + Сводка.НедостающиеКоды', self.module)
+        self.assertIn('"Не хватило «" + ИмяНедостающейПробы', self.module)
+        self.assertIn('ПричинаНедостающейПробы = СокрЛП(Строка(НедостающаяПроба.Статус))', self.module)
+        self.assertIn("НедостающаяПроба.Детали", self.module)
 
     def test_d5_record_count_is_named_and_single_case(self) -> None:
         self.assertIn('" · записей результата: "', self.module)
@@ -107,10 +106,10 @@ class CausalLabelTests(unittest.TestCase):
     def test_d7_multiplier_is_visible_and_method_is_named(self) -> None:
         # The bar duplicates the exact multiplier as text.
         self.assertIn('"[\" + Результат + \"] ×" + Формат(Множитель, "ЧДЦ=1") + " к бюджету"', self.module)
-        # The averaged metric names its method and baseline.
-        self.assertIn('"Средний индекс прямых проб: ×"', self.module)
-        self.assertIn('" к бюджету (геометрическое среднее "', self.module)
-        self.assertIn('" проб; 100 = в бюджете, выше — быстрее)"', self.module)
+        # The aggregate names its statistic and baseline.
+        self.assertIn('"Индекс набора: ×"', self.module)
+        self.assertIn('" к бюджету; геометрическое среднее "', self.module)
+        self.assertIn('" прямых проб; 100 = бюджет, выше — быстрее."', self.module)
         # The old "average speed" wording and the duplicate percent are gone.
         self.assertNotIn("Средняя скорость", self.module)
         self.assertNotIn('"ЧДЦ=0") + "% к бюджету"', self.module)

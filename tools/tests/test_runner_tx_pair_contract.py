@@ -169,6 +169,46 @@ class RunnerTxPairContractTests(unittest.TestCase):
         # Дефектный паттерн: сравнение вставки по исходному массиву Значения.
         self.assertNotIn("Значения[ПозицияВставки - 1]", source)
 
+    def test_address_pair_returns_its_own_run_not_latest_parallel_run(self) -> None:
+        # A concurrent check for the same source/probe may start later and still
+        # be incomplete when this call returns. The live response must therefore
+        # read the diagnostic run created by this invocation, while the public
+        # source-based reader remains available for restoring the latest history.
+        run = re.search(
+            r"Функция ВыполнитьАдреснуюПаруФиксации\(.*?\nКонецФункции",
+            self.runner,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(run, "address-pair runner must exist")
+        run_body = run.group(0)
+        self.assertRegex(
+            run_body,
+            r"Возврат СформироватьРезультатАдреснойПарыФиксацииПоИдентификатору\(\s*"
+            r"ИдентификаторИсходногоПрогона, Код, ИдентификаторДиагностическогоПрогона\);",
+        )
+        self.assertNotIn(
+            "Возврат ПолучитьАдреснуюПаруФиксации(ИдентификаторИсходногоПрогона, Код);",
+            run_body,
+        )
+
+        restore = re.search(
+            r"Функция ПолучитьАдреснуюПаруФиксации\(.*?\nКонецФункции",
+            self.runner,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(restore, "source-based history reader must exist")
+        self.assertIn("НайтиПоследнийIDАдреснойПарыФиксации(", restore.group(0))
+        self.assertIn("СформироватьРезультатАдреснойПарыФиксацииПоИдентификатору(", restore.group(0))
+
+        exact_reader = re.search(
+            r"Функция СформироватьРезультатАдреснойПарыФиксацииПоИдентификатору\(.*?\nКонецФункции",
+            self.runner,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(exact_reader, "exact-ID address-pair reader must exist")
+        self.assertIn("ПолучитьРезультатыПрогона(ИдентификаторДиагностическогоПрогона)", exact_reader.group(0))
+        self.assertNotIn("НайтиПоследнийIDАдреснойПарыФиксации(", exact_reader.group(0))
+
     def test_new_yaxunit_module_is_registered_and_counted(self) -> None:
         config = ET.parse(TEST_CONFIG_PATH).getroot()
         modules = {element.text for element in config if element.text}
@@ -196,7 +236,7 @@ class RunnerTxPairContractTests(unittest.TestCase):
             ))
             for module in yaxunit["filter"]["modules"]
         )
-        self.assertEqual(expected, 151)
+        self.assertEqual(expected, 159)
         self.assertIn(f'"${{MIN_YAXUNIT_TESTS:-{expected}}}"', script)
 
     def test_live_full_run_test_checks_tx_details(self) -> None:

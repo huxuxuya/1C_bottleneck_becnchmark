@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="82db2c27-d91b-4607-b75f-79895e44f14e">
+  <name>Тест_ФормаПодсказкаТриасса_КонтрактСлужебный</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест ФормаПодсказкаТриасса Контракт Служебный</value>
+  </synonym>
+  <comment>Серверный помощник клиентских YAxUnit-тестов контракта подсказки триасса: нейтрализация документов-сирот перед открытием формы</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>false</clientOrdinaryApplication>
+  <server>true</server>
+  <serverCall>true</serverCall>
+</mdclass:CommonModule>

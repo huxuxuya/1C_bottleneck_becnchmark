@@ -103,22 +103,24 @@ class VerdictBannerTests(unittest.TestCase):
         self.assertIn("<name>ВердиктДетали</name>", form)
         self.assertIn("<name>ГруппаПокрытиеПодробно</name>", form)
         self.assertIn("<behavior>Collapsible</behavior>", form)
-        self.assertIn("<collapsed>false</collapsed>", form)
+        self.assertIn("<collapsed>true</collapsed>", form)
         for arrow in ("Стрелка1", "Стрелка2", "Стрелка3"):
             self.assertIn(f"<name>{arrow}</name>", form)
 
         module = MODULE_PATH.read_text(encoding="utf-8")
         self.assertIn("Функция СформироватьПолосуОтношения(", module)
-        self.assertIn("Элементы.ВердиктДетали.Заголовок = СтрСоединить(СтрокиДеталей, Символы.ПС);", module)
+        self.assertIn("Элементы.ВердиктДетали.Заголовок = СтрСоединить(СтрокиГлавногоРезультата, Символы.ПС);", module)
         # D7: полоса дублирует точный множитель текстом поверх полос.
         self.assertIn('+ "] ×" + Формат(Множитель, "ЧДЦ=1") + " к бюджету"', module)
 
-    def test_header_status_line_is_shared_across_tabs(self) -> None:
+    def test_operation_status_line_does_not_duplicate_verdict(self) -> None:
         form = FORM_PATH.read_text(encoding="utf-8")
         self.assertIn("<name>СтатусШапки</name>", form)
 
         module = MODULE_PATH.read_text(encoding="utf-8")
-        self.assertIn('Элементы.СтатусШапки.Заголовок = "Статус: " + Сводка.СтатусСтенда;', module)
+        self.assertIn("Элементы.СтатусШапки.Заголовок = ТекстПрогресса;", module)
+        self.assertIn("Элементы.СтатусШапки.Видимость = Ложь;", module)
+        self.assertNotIn('Элементы.СтатусШапки.Заголовок = "Статус: " + Сводка.СтатусСтенда;', module)
 
     def test_bsl_and_042_commands_show_progress_and_block(self) -> None:
         module = MODULE_PATH.read_text(encoding="utf-8")
@@ -188,7 +190,7 @@ class VerdictBannerTests(unittest.TestCase):
     def test_comparison_with_last_full_run(self) -> None:
         module = MODULE_PATH.read_text(encoding="utf-8")
         self.assertIn("Функция ПолучитьСводкуПоследнегоПолногоПрогона(", module)
-        self.assertIn("К прошлому полному прогону: средний индекс ", module)
+        self.assertIn("Было → стало: ", module)
         self.assertIn("ПредыдущаяСводка <> Неопределено", module)
 
 

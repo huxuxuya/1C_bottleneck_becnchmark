@@ -27,6 +27,11 @@ STOP_START_TIMEOUT_SEC="${STOP_START_TIMEOUT_SEC:-30}"
 # кнопка появляется лишь при наличии сигнала хуже бюджета (гейт D2).
 PRIMARY_ACTION=0
 PRIMARY_ACTION_WAIT_SEC="${PRIMARY_ACTION_WAIT_SEC:-3}"
+# Дефект #2 (QA): кадры прогресса снимались с фиксированным интервалом и
+# оказывались посимвольно одинаковыми. Теперь кадр снимается при реальном
+# изменении регистра результатов (см. блок capture в INTERACTIVE-секции);
+# PROGRESS_SHOT_AFTER_CLICK_SEC — дедлайн ожидания изменений в секундах.
+PROGRESS_SHOT_MAX_FRAMES="${PROGRESS_SHOT_MAX_FRAMES:-8}"
 # Координаты дефолт привязан к кадру 1440x900 (кнопка под подсказкой триажа);
 # при изменении компоновки сверить с эталонным кадром.
 PRIMARY_BTN_X="${PRIMARY_BTN_X:-157}"
@@ -578,20 +583,48 @@ if [[ "${INTERACTIVE}" -eq 1 ]]; then
     exit 1
   fi
   BASE_COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов Bench086 (_inforg105)." >&2; exit 1; }
+  # Старые кадры прогона удаляем: иначе md5-отчёт засчитает их и завысит
+  # количество уникальных кадров относительно текущего прогона.
+  rm -f "${SCREENSHOTS_DIR}"/02b-progress-mid-*.png 2>/dev/null || true
   echo "Строк результатов до нажатия: ${BASE_COUNT}"
   xdotool windowactivate --sync "${WIN_ID}"
   xdotool mousemove --sync "${DIAG_BTN_X:-87}" "${DIAG_BTN_Y:-184}"
   xdotool click 1
   # Хук фазы 5: кадры во время прогона (прогресс «X из Y», активный «Стоп»).
   # Снимаются до цикла стабилизации, иначе прогон успевает завершиться.
-  # Пачка 1..5 с: прогон на стенде быстрый, один кадр может попасть
-  # в момент до первого обновления UI.
+  # Дефект #2 (QA): кадры снимались с фиксированным интервалом и оказывались
+  # посимвольно одинаковыми (одинаковый md5) — прогон статичен, время не
+  # различает кадры. Исправление: кадр снимается только при реальном изменении
+  # регистра результатов (реальный прогресс), между кадрами — короткий poll.
+  # Дедлайн и максимальное число кадров ограничивают ожидание; если прогон
+  # статичен весь дедлайн, снимается кадр и честно сообщается об этом.
   if [[ -n "${PROGRESS_SHOT_AFTER_CLICK_SEC:-}" ]]; then
-    for ((shot=1; shot<=5; shot++)); do
-      sleep "${PROGRESS_SHOT_AFTER_CLICK_SEC}"
-      scrot -o "${SCREENSHOTS_DIR}/02b-progress-mid-${shot}.png"
-      echo "Сохранён скриншот: ${SCREENSHOTS_DIR}/02b-progress-mid-${shot}.png"
+    PROGRESS_SHOT_DEADLINE=$((SECONDS + PROGRESS_SHOT_AFTER_CLICK_SEC))
+    PROGRESS_SHOT_MAX=${PROGRESS_SHOT_MAX_FRAMES:-8}
+    LAST_PROGRESS_COUNT="${BASE_COUNT}"
+    shot=0
+    while (( shot < PROGRESS_SHOT_MAX )) && (( SECONDS < PROGRESS_SHOT_DEADLINE )); do
+      sleep 1
+      COUNT="$(run_result_count)" || COUNT="${LAST_PROGRESS_COUNT}"
+      if (( COUNT != LAST_PROGRESS_COUNT )); then
+        shot=$((shot + 1))
+        scrot -o "${SCREENSHOTS_DIR}/02b-progress-mid-${shot}.png"
+        echo "Сохранён скриншот: ${SCREENSHOTS_DIR}/02b-progress-mid-${shot}.png (прогресс ${COUNT} строк, +$((COUNT - BASE_COUNT)) к базовой)"
+        LAST_PROGRESS_COUNT="${COUNT}"
+      fi
     done
+    if (( shot == 0 )); then
+      scrot -o "${SCREENSHOTS_DIR}/02b-progress-mid-1.png"
+      echo "Сохранён единственный кадр: ${SCREENSHOTS_DIR}/02b-progress-mid-1.png (прогресс не менялся весь дедлайн ${PROGRESS_SHOT_AFTER_CLICK_SEC} с)."
+    fi
+    # Доказательство разнообразия: md5 кадров прогона. Одинарные md5 — честный
+    # сигнал, что UI между кадрами не менялся (прогон уже завершён или прогресс
+    # не перерисовывался); дефект #2 в этом случае не воспроизводится, но и не
+    # опровергается — кадр нужно смотреть вместе с журналом.
+    if command -v md5sum >/dev/null 2>&1; then
+      UNIQUE_MD5="$(md5sum "${SCREENSHOTS_DIR}"/02b-progress-mid-*.png 2>/dev/null | awk '{print $1}' | sort -u | wc -l | tr -d ' ')"
+      echo "Уникальных md5 кадров прогона: ${UNIQUE_MD5} из ${shot:-1}."
+    fi
   fi
   LAST_COUNT="${BASE_COUNT}"
   STABLE=0
@@ -732,3 +765,26 @@ if [[ "${CAPTURE_TABS}" -eq 1 ]]; then
   scrot -o "${SCREENSHOTS_DIR}/05-files-native.png"
   echo "Сохранены снимки вкладок: 04-details.png, 05-files-native.png"
 fi
+
+# Манифест к кадрам: версия 1С и состояние экрана сопровождают снимки, чтобы
+# кадр всегда можно было соотнести с версией клиента и состоянием формы.
+CLIENT_VER="$(ls -d /opt/1cv8/*/8* 2>/dev/null | head -1 | xargs -n1 basename 2>/dev/null)"
+[[ -n "${CLIENT_VER}" ]] || CLIENT_VER="не определена"
+MANIFEST="${SCREENSHOTS_DIR}/MANIFEST-$(date -u +%Y%m%d).txt"
+{
+  echo "Версия клиента 1С: ${CLIENT_VER}"
+  echo "Разрешение экрана: ${SCREEN_RES}"
+  echo "Дата захвата (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  echo "Состояния кадров:"
+  echo "  01-initial.png — первый вход, форма открыта, модала отсутствует"
+  if compgen -G "${SCREENSHOTS_DIR}/02b-progress-mid-*.png" >/dev/null 2>&1; then
+    echo "  02b-progress-mid-*.png — кадры во время выполнения (реальный прогресс строк)"
+  fi
+  if [[ "${INTERACTIVE}" -eq 1 ]]; then
+    echo "  03-after-interact.png — состояние после клика по диагностике (вердикт, подсказка, покрытие)"
+  fi
+  if [[ "${PRIMARY_ACTION}" -eq 1 ]]; then
+    echo "  04-after-primary-action.png — состояние после клика по главному шагу (схема B: фильтр и детали)"
+  fi
+} > "${MANIFEST}"
+echo "Манифест записан: ${MANIFEST}"
