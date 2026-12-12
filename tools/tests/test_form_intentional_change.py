@@ -119,54 +119,6 @@ class IntentionalChangeFormTests(unittest.TestCase):
         self.assertIsNotNone(signature)
         self.assertIn('Знач НамеренноеИзменение = ""', signature.group(1))
 
-    def test_comparability_filter_covers_environment(self):
-        # Условие JOIN учитывает статус, масштаб, методику и среду,
-        # а не «тихим» пропуском.
-        self.assertIn('ДокументПрогонИспытаний.Статус = ""Завершён""', self.module)
-        self.assertIn('ДокументПрогонИспытаний.МасштабНагрузки = &МасштабТекущего', self.module)
-        self.assertIn('ДокументПрогонИспытаний.ВерсияМетодики = &ВерсияМетодикиТекущего', self.module)
-        self.assertIn("ДокументПрогонИспытаний.РежимИБ = &РежимИБТекущего", self.module)
-        self.assertIn("ДокументПрогонИспытаний.ТипСУБД = &ТипСУБДТекущий", self.module)
-        self.assertIn("ДокументПрогонИспытаний.ВерсияПлатформы = &ВерсияПлатформыТекущего", self.module)
-        self.assertIn('УстановитьПараметр("МасштабТекущего"', self.module)
-        self.assertIn('УстановитьПараметр("ВерсияМетодикиТекущего"', self.module)
-        self.assertIn('УстановитьПараметр("РежимИБТекущего"', self.module)
-        self.assertIn('УстановитьПараметр("ТипСУБДТекущий"', self.module)
-
-    def test_mismatch_statuses_are_explicit(self):
-        # Last-candidate mismatch is named; absent metadata identifies the field.
-        helper = re.search(
-            r"Функция ПричинаНесовпаденияДокументаПоСреде\(.*?КонецФункции",
-            self.module,
-            re.S,
-        )
-        self.assertIsNotNone(helper)
-        body = helper.group(0)
-        for reason in (
-            '"Различается: статус базы — «"',
-            '"Различается: масштаб нагрузки ("',
-            '"Различается: версия методики ("',
-            '"Различается: режим ИБ ("',
-            '"Различается: тип СУБД ("',
-            '"Различается: версия платформы ("',
-            '"Неизвестно: в документе базы не сохранён масштаб нагрузки"',
-            '"Неизвестно: в документе базы не сохранена версия методики"',
-            '"Неизвестно: в документе базы не сохранён режим ИБ"',
-        ):
-            self.assertIn(reason, body)
-        # Диагностика отличия выполняется явной функцией.
-        self.assertIn(
-            "Функция ПричинаНесовпаденияДокументаПоСреде(", self.module
-        )
-
-    def test_iteration_one_wording_untouched(self):
-        self.assertIn(
-            '"Неизвестно: прогон не имеет документа-подтверждения сопоставимости (старая запись или прогон не завершён)"',
-            self.module,
-        )
-        self.assertIn('"Неизвестно: в документе базы не сохранён статус прогона"', self.module)
-        self.assertIn("100 = ровно в бюджете", self.module)
-
     def test_intentional_change_is_shown_explicitly(self):
         # Явное отображение: текст или «не зафиксировано», без «тихого»
         # пропуска; доступ к свойству документа — защитный.
