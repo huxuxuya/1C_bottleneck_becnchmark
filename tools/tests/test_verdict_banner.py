@@ -39,7 +39,7 @@ class VerdictBannerTests(unittest.TestCase):
         # Аддитивность: НедостающиеКоды добавлены в конец списка полей структуры,
         # порядок существующих полей не изменён; коды собираются из уже
         # существующего набора ОбязательныеКоды, без дублирования списка.
-        self.assertRegex(source, r'СтатусСтенда"\s*\+\s*",НедостающиеКоды"')
+        self.assertRegex(source, r'СтатусСтенда"\s*\+\s*",НедостающиеКоды,НедостающиеПроверки"')
         self.assertIn("НедостающиеКоды.Добавить(Код)", source)
 
         for status in (
@@ -187,11 +187,15 @@ class VerdictBannerTests(unittest.TestCase):
         self.assertIsNotNone(block, "ЗавершитьСборНативныхДиагностикИПаспортаCPU not found")
         self.assertIn("ИдентификаторПрогона = ИдентификаторНативногоПрогонаCPU;", block.group(0))
 
-    def test_comparison_with_last_full_run(self) -> None:
+    def test_comparison_uses_explicit_saved_run_link(self) -> None:
         module = MODULE_PATH.read_text(encoding="utf-8")
-        self.assertIn("Функция ПолучитьСводкуПоследнегоПолногоПрогона(", module)
-        self.assertIn("Было → стало: ", module)
-        self.assertIn("ПредыдущаяСводка <> Неопределено", module)
+        form = FORM_PATH.read_text(encoding="utf-8")
+        self.assertIn("ИсходныйПрогонДляСравнения", module)
+        self.assertIn("КодОперацииДляСравнения", module)
+        self.assertIn("СформироватьСравнениеПрогонаПоID", module)
+        self.assertIn("ПросматриваемыйПрогонДляСравнения", form)
+        self.assertIn("Form.Command.ОткрытьСравнениеСохранённогоПрогона", form)
+        self.assertNotIn("База: последний сопоставимый полный прогон", module)
 
 
 if __name__ == "__main__":

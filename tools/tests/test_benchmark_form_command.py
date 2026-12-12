@@ -1,6 +1,7 @@
 """Static regression checks for the benchmark form's start command wiring."""
 
 from pathlib import Path
+import re
 import unittest
 import xml.etree.ElementTree as ET
 
@@ -291,6 +292,43 @@ class BenchmarkFormCommandTests(unittest.TestCase):
         self.assertIn('Новый ФиксированнаяСтруктура(ОтборСтрок)', module)
         self.assertIn('"Сервер 1С ↔ СУБД"', module)
         self.assertIn('"Запросы и чтение"', module)
+
+    def test_client_probe_precision_status_precedes_direct_measurement_fallback(self) -> None:
+        module = MODULE_PATH.read_text(encoding="utf-8")
+        classifier = re.search(
+            r"Функция КлассифицироватьРезультат\(.*?КонецФункции",
+            module,
+            re.S,
+        )
+        self.assertIsNotNone(classifier)
+        body = classifier.group(0)
+        current_precision = 'СтрНайти(СтатусВерхний, "НЕДОСТАТОЧНАЯ ТОЧНОСТЬ") > 0'
+        legacy_precision = 'СтрНайти(СтатусВерхний, "НЕДОСТАТОЧНОЙ ТОЧНОСТИ") > 0'
+        direct_fallback = 'Лев(Код, 4) = "078_"'
+        self.assertIn(current_precision, body)
+        self.assertIn(legacy_precision, body)
+        self.assertLess(body.index(current_precision), body.index(direct_fallback))
+
+    def test_client_result_marker_helpers_are_defined(self) -> None:
+        module = MODULE_PATH.read_text(encoding="utf-8")
+        helper_calls = set(
+            re.findall(
+                r"(?<![А-Яа-яЁёA-Za-z0-9_])(НайтиСтрокуРезультатаКлиент\w*)\s*\(",
+                module,
+            )
+        )
+        helper_definitions = set(
+            re.findall(
+                r"(?m)^\s*Функция\s+(НайтиСтрокуРезультатаКлиент\w*)\s*\(",
+                module,
+            )
+        )
+        self.assertTrue(helper_calls, "expected client result lookup helpers in the form")
+        self.assertEqual(
+            helper_calls,
+            helper_definitions,
+            "every client result helper call must resolve to a defined function",
+        )
 
     def test_scheme_b_primary_action_is_fully_wired(self) -> None:
         # Миссия 2, победившая схема B: единственный главный шаг («Открыть

@@ -77,16 +77,10 @@ if [[ ! -f "${XML_DIR}/cf/Configuration.xml" ]]; then
   exit 1
 fi
 
-# Защита от устаревшего экспорта: тесты читаются из build/xml, а не из edt/.
-# Если исходники edt/ новее экспорта, прогон молча прошёлся бы по старому коду
-# (подтверждённый инцидент: правки формы/раннера не попадали в прогон).
-# Громкая ошибка с подсказкой вместо тихого устаревания.
-if [[ -n "$(find "${WORKSPACE}/edt/benchmark/src" "${WORKSPACE}/edt/BenchmarkTests/src" \
-    -newer "${XML_DIR}/cf/Configuration.xml" -print -quit 2>/dev/null)" ]]; then
-  echo "Ошибка: build/xml устарел относительно edt/ — найдены исходники новее экспорта." >&2
-  echo "Выполните make export-xml (или make export-xml-docker) перед прогоном." >&2
-  exit 1
-fi
+# Проверяет свежесть конфигурации и тестового расширения отдельно: EDT экспортирует
+# cf и cfe по очереди, поэтому у них независимые отметки времени.
+WORKSPACE="${WORKSPACE}" XML_DIR="${XML_DIR}" \
+  "${WORKSPACE}/tools/scripts/check-edt-export-freshness.sh"
 
 mkdir -p "${REPORTS_DIR}"
 # Прежние артефакты не стираются, а сохраняются как *.prev: неудачный прогон
@@ -103,7 +97,9 @@ case "${MODE}" in
     mkdir -p "${IB_DIR}/server-data"
     DB_ARGS=(--db-path="${IB_DIR}" --data="${IB_DIR}/server-data")
     CREATE_EXTRA=()
-    CLIENT_CONN="/F${IB_DIR}"
+    # 8.5.1 macOS client treats bare /F<path> as an unresolved connection;
+    # the final backslash is required to identify the file infobase.
+    CLIENT_CONN="/F${IB_DIR}\\"
     ;;
   postgres)
     SERVER_DATA_DIR="${WORKSPACE}/build/ibcmd-server-data/postgres"
@@ -226,7 +222,7 @@ if [[ -f "${REPORTS_DIR}/exitcode.txt" ]]; then
     exit "${TEST_CODE:-1}"
   fi
 
-python3 - "${REPORTS_DIR}/junit.xml" "${REPORTS_DIR}/yaxunit.log" "${MIN_YAXUNIT_TESTS:-159}" <<'PY'
+python3 - "${REPORTS_DIR}/junit.xml" "${REPORTS_DIR}/yaxunit.log" "${MIN_YAXUNIT_TESTS:-186}" <<'PY'
 import sys
 import re
 import xml.etree.ElementTree as ET

@@ -97,28 +97,21 @@ class IntentionalChangeFormTests(unittest.TestCase):
             r"<value>одно изменение, которое вы применили</value>",
         )
 
-    def test_value_is_forwarded_to_runner_by_name(self):
-        # Значение поля форвардится в раннер именованным параметром
-        # (обратная совместимость сигнатуры_runner'а).
+    def test_value_is_forwarded_through_runner_change_wrapper(self):
+        # Форма использует единый wrapper раннера, чтобы не перепутать
+        # аргумент изменения с калибровкой в прямом BSL-вызове.
         self.assertRegex(
             self.module,
             r"НамеренноеИзменениеПрогона = СокрЛП\(НамеренноеИзменение\)",
         )
         self.assertRegex(
             self.module,
-            r"БенчмаркРаннер\.ВыполнитьПолныйПрогон\([^)]*"
-            r"НамеренноеИзменение = НамеренноеИзменениеПрогона\)",
-            "the form must pass НамеренноеИзменение to the runner by name",
-        )
-        # Защитный фолбэк на старую сигнатуру раннера (рассинхронизация
-        # доставки) — вызов без нового параметра присутствует.
-        self.assertRegex(
-            self.module,
-            r"Если СтрНайти\(ОписаниеОшибки\(\), \"НамеренноеИзменение\"\) > 0 Тогда\s*"
-            r"Итог = БенчмаркРаннер\.ВыполнитьПолныйПрогон\(ИдентификаторПрогона, МасштабЗапуска\);",
+            r"Итог = БенчмаркРаннер\.ВыполнитьПолныйПрогонСИзменением\(\s*"
+            r"ИдентификаторПрогона, МасштабЗапуска, НамеренноеИзменениеПрогона\);",
+            "the form must pass the change through the explicit runner wrapper",
         )
 
-    def test_runner_accepts_the_named_parameter(self):
+    def test_runner_accepts_the_optional_change_parameter_last(self):
         # Контракт раннера: необязательный параметр в конце сигнатуры.
         signature = re.search(
             r"Функция ВыполнитьПолныйПрогон\((.*?)\) Экспорт", self.runner, re.S

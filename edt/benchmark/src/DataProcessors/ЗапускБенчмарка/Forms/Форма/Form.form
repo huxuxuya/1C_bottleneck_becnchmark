@@ -126,6 +126,60 @@
               </extInfo>
             </extendedTooltip>
           </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаПроверитьСостояниеПрогона</name>
+            <id>2420</id>
+            <visible>false</visible>
+            <enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <type>UsualButton</type>
+            <defaultButton>false</defaultButton>
+            <buttonImportance>Main</buttonImportance>
+            <commandName>Form.Command.ПроверитьСостояниеПрогона</commandName>
+            <extendedTooltip>
+              <name>КнопкаПроверитьСостояниеПрогонаРасширеннаяПодсказка</name>
+              <id>2421</id>
+              <type>Label</type>
+              <title><key>ru</key><value>Заново проверить состояние только текущего ID прогона и UUID фонового задания. Новое задание не запускается.</value></title>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+          </items>
+          <items xsi:type="form:Decoration">
+            <name>ПолеСостояниеДополнительныхПроверок</name>
+            <id>9020</id>
+            <visible>false</visible>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value></value></title>
+            <type>Label</type>
+            <autoMaxWidth>false</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <horizontalStretch>true</horizontalStretch>
+            <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
+          </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаПовторитьОтсутствующиеКлиентскиеПроверки</name>
+            <id>9021</id>
+            <visible>false</visible>
+            <enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <type>UsualButton</type>
+            <defaultButton>false</defaultButton>
+            <buttonImportance>Normal</buttonImportance>
+            <commandName>Form.Command.ПовторитьОтсутствующиеКлиентскиеПроверки</commandName>
+            <extendedTooltip>
+              <name>КнопкаПовторитьОтсутствующиеКлиентскиеПроверкиПодсказка</name>
+              <id>9022</id>
+              <type>Label</type>
+              <title><key>ru</key><value>Повторяет только неполную или отсутствующую 027/078. Основной план не запускается повторно.</value></title>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
+            </extendedTooltip>
+          </items>
 
 
           <items xsi:type="form:FormGroup">
@@ -159,7 +213,7 @@
               <name>КнопкаДиагностикаBSLРасширеннаяПодсказка</name>
               <id>144</id>
               <type>Label</type>
-              <title><key>ru</key><value>Прогоняет диагностики 028–090 и показывает покрытие звеньев. Индекс стенда не пересчитывается.</value></title>
+              <title><key>ru</key><value>Прогоняет диагностики 028–090 и показывает состав сохранённых строк по звеньям. Индекс стенда не пересчитывается.</value></title>
               <autoMaxWidth>true</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
               <extInfo xsi:type="form:LabelDecorationExtInfo">
@@ -421,7 +475,7 @@
             <visible>false</visible>
             <enabled>true</enabled>
             <userVisible><common>true</common></userVisible>
-            <title><key>ru</key><value>Повторный замер</value></title>
+            <title><key>ru</key><value>Эксперимент до / после</value></title>
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
               <group>Vertical</group>
@@ -436,7 +490,7 @@
               <id>2391</id>
               <visible>true</visible>
               <userVisible><common>true</common></userVisible>
-              <title><key>ru</key><value>После одного изменения повторите диагностику. Сравнение учитывается только при совпадении условий и полного набора проб.</value></title>
+              <title><key>ru</key><value>Выберите операцию 059/060 из A, внесите одно изменение и запустите C. Сравнение останется привязанным к A даже после других прогонов.</value></title>
               <type>Label</type>
               <autoMaxWidth>false</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
@@ -444,6 +498,31 @@
               <extInfo xsi:type="form:LabelDecorationExtInfo">
                 <horizontalAlign>Left</horizontalAlign>
               </extInfo>
+            </items>
+            <items xsi:type="form:FormField">
+              <name>ПолеИсходныйПрогонДляСравнения</name>
+              <id>9002</id><visible>true</visible><enabled>true</enabled>
+              <userVisible><common>true</common></userVisible>
+              <title><key>ru</key><value>Исходный прогон A</value></title>
+              <dataPath xsi:type="form:DataPath"><segments>ИсходныйПрогонДляСравнения</segments></dataPath>
+              <type>InputField</type><editMode>Enter</editMode><showInHeader>false</showInHeader><showInFooter>false</showInFooter>
+              <extInfo xsi:type="form:InputFieldExtInfo"><width>40</width><autoMaxWidth>true</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><textEdit>true</textEdit></extInfo>
+            </items>
+            <items xsi:type="form:FormField">
+              <name>ПолеКодОперацииДляСравнения</name>
+              <id>9003</id><visible>true</visible><enabled>true</enabled>
+              <userVisible><common>true</common></userVisible>
+              <title><key>ru</key><value>Операция из A</value></title>
+              <dataPath xsi:type="form:DataPath"><segments>КодОперацииДляСравнения</segments></dataPath>
+              <type>InputField</type><editMode>Enter</editMode><showInHeader>false</showInHeader><showInFooter>false</showInFooter>
+              <extInfo xsi:type="form:InputFieldExtInfo"><width>32</width><autoMaxWidth>true</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><textEdit>true</textEdit></extInfo>
+            </items>
+            <items xsi:type="form:Decoration">
+              <name>ПолеСостояниеОперацииИзИсходногоПрогона</name>
+              <id>9030</id><visible>true</visible><userVisible><common>true</common></userVisible>
+              <title><key>ru</key><value>Выберите код прямого измерения TX_SPLIT_COMMIT или TX_BATCH_COMMIT, сохранённый в исходном прогоне A.</value></title>
+              <type>Label</type><autoMaxWidth>false</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
+              <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
             </items>
             <items xsi:type="form:FormField">
               <name>ПолеНамеренноеИзменение</name>
@@ -472,6 +551,38 @@
                 <width>50</width><autoMaxWidth>true</autoMaxWidth><autoMaxHeight>true</autoMaxHeight>
                 <wrap>true</wrap><inputHint><key>ru</key><value>одно изменение, которое вы применили</value></inputHint><textEdit>true</textEdit>
               </extInfo>
+            </items>
+          </items>
+          <items xsi:type="form:FormGroup">
+            <name>ГруппаОткрытияСохранённогоСравнения</name>
+            <id>9007</id><visible>false</visible><enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Открыть сохранённое сравнение</value></title>
+            <type>UsualGroup</type>
+            <extInfo xsi:type="form:UsualGroupExtInfo"><group>Vertical</group><showTitle>true</showTitle><showLeftMargin>false</showLeftMargin><united>true</united><throughAlign>Auto</throughAlign><currentRowUse>Auto</currentRowUse></extInfo>
+            <items xsi:type="form:FormGroup">
+              <name>ГруппаИдентификатораСравнения</name>
+              <id>9008</id><visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
+              <type>UsualGroup</type><extInfo xsi:type="form:UsualGroupExtInfo"><group>AlwaysHorizontal</group><showTitle>false</showTitle><showLeftMargin>false</showLeftMargin><united>true</united><throughAlign>Auto</throughAlign><currentRowUse>Auto</currentRowUse></extInfo>
+              <items xsi:type="form:FormField">
+                <name>ПолеПовторныйПрогонДляПросмотра</name>
+                <id>9004</id><visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
+                <title><key>ru</key><value>ID повторного прогона C</value></title>
+                <dataPath xsi:type="form:DataPath"><segments>ПросматриваемыйПрогонДляСравнения</segments></dataPath>
+                <type>InputField</type><editMode>Enter</editMode><showInHeader>false</showInHeader><showInFooter>false</showInFooter>
+                <extInfo xsi:type="form:InputFieldExtInfo"><width>40</width><autoMaxWidth>true</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><textEdit>true</textEdit></extInfo>
+              </items>
+              <items xsi:type="form:Button">
+                <name>КнопкаОткрытьСохранённоеСравнение</name>
+                <id>9005</id><visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible><type>UsualButton</type>
+                <commandName>Form.Command.ОткрытьСравнениеСохранённогоПрогона</commandName>
+              </items>
+            </items>
+            <items xsi:type="form:Decoration">
+              <name>ПолеСравнениеЭксперимента</name>
+              <id>9006</id><visible>false</visible><userVisible><common>true</common></userVisible>
+              <title><key>ru</key><value></value></title><type>Label</type><autoMaxWidth>false</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
+              <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
             </items>
           </items>
           <items xsi:type="form:FormGroup">
@@ -616,6 +727,28 @@
               </extInfo>
             </extendedTooltip>
           </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаПроверитьГипотезуФиксацииВторичная</name>
+            <id>2410</id>
+            <visible>false</visible>
+            <enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <type>UsualButton</type>
+            <defaultButton>false</defaultButton>
+            <buttonImportance>Normal</buttonImportance>
+            <commandName>Form.Command.ПроверитьГипотезуФиксации</commandName>
+            <extendedTooltip>
+              <name>КнопкаПроверитьГипотезуФиксацииВторичнаяРасширеннаяПодсказка</name>
+              <id>2411</id>
+              <type>Label</type>
+              <title><key>ru</key><value>Дополнительная адресная проверка отклонения 059/060. Основное действие относится к ведущей операции диагноза.</value></title>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+          </items>
           <items xsi:type="form:Decoration">
             <name>ПолеРезультатПроверкиГипотезы</name>
             <id>2342</id>
@@ -715,7 +848,7 @@
           <visible>true</visible>
           <enabled>true</enabled>
           <userVisible><common>true</common></userVisible>
-          <title><key>ru</key><value>Подробное покрытие по звеньям</value></title>
+          <title><key>ru</key><value>Состав сохранённых строк по звеньям</value></title>
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
@@ -775,7 +908,7 @@
           <items xsi:type="form:FormField">
             <name>ПокрытиеДоляПрямых</name><id>2399</id><visible>true</visible><enabled>true</enabled>
             <userVisible><common>true</common></userVisible>
-            <title><key>ru</key><value>Прямых, %</value></title>
+            <title><key>ru</key><value>Прямых строк, %</value></title>
             <dataPath xsi:type="form:DataPath"><segments>ПокрытиеПоЗвеньям.ДоляПрямых</segments></dataPath>
             <type>InputField</type><editMode>Enter</editMode>
             <showInHeader>true</showInHeader><headerHorizontalAlign>Right</headerHorizontalAlign>
@@ -805,6 +938,20 @@
             <userVisible><common>true</common></userVisible>
             <title><key>ru</key><value>Недоступно</value></title>
             <dataPath xsi:type="form:DataPath"><segments>ПокрытиеПоЗвеньям.НедоступныеПроверки</segments></dataPath>
+            <type>InputField</type><editMode>Enter</editMode>
+            <showInHeader>true</showInHeader><headerHorizontalAlign>Right</headerHorizontalAlign>
+            <showInFooter>false</showInFooter>
+            <extInfo xsi:type="form:InputFieldExtInfo">
+              <autoMaxWidth>true</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><wrap>true</wrap>
+              <chooseType>true</chooseType><typeDomainEnabled>true</typeDomainEnabled><textEdit>true</textEdit>
+              <horizontalAlign>Right</horizontalAlign>
+            </extInfo>
+          </items>
+          <items xsi:type="form:FormField">
+            <name>ПокрытиеНедостаточнаяТочность</name><id>2423</id><visible>true</visible><enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Недостаточная точность</value></title>
+            <dataPath xsi:type="form:DataPath"><segments>ПокрытиеПоЗвеньям.НедостаточнаяТочность</segments></dataPath>
             <type>InputField</type><editMode>Enter</editMode>
             <showInHeader>true</showInHeader><headerHorizontalAlign>Right</headerHorizontalAlign>
             <showInFooter>false</showInFooter>
@@ -848,7 +995,7 @@
           <id>2328</id>
           <visible>true</visible>
           <userVisible><common>true</common></userVisible>
-          <title><key>ru</key><value>Пустая ячейка = 0; жёлтая строка — текущая выделенная; «Прямых, %» — доля прямых измерений среди всех свидетельств звена.</value></title>
+            <title><key>ru</key><value>Числа показывают состав сохранённых строк звена, а не полноту плана или скорость системы. «Прямых строк, %» — доля прямых измерений среди сохранённых строк.</value></title>
           <type>Label</type>
           <autoMaxWidth>false</autoMaxWidth>
           <autoMaxHeight>true</autoMaxHeight>
@@ -2235,7 +2382,7 @@
       <valueType>
         <types>String</types>
         <stringQualifiers>
-          <length>20</length>
+          <length>50</length>
         </stringQualifiers>
       </valueType>
       <view>
@@ -2255,7 +2402,7 @@
       <valueType>
         <types>String</types>
         <stringQualifiers>
-          <length>500</length>
+          <length>1024</length>
         </stringQualifiers>
       </valueType>
       <view>
@@ -2280,15 +2427,16 @@
     <view><common>true</common></view><edit><common>true</common></edit>
   </attributes>
   <attributes>
-    <name>ПокрытиеПоЗвеньям</name><title><key>ru</key><value>Покрытие по звеньям</value></title><id>12</id>
+    <name>ПокрытиеПоЗвеньям</name><title><key>ru</key><value>Состав сохранённых измерений по звеньям</value></title><id>12</id>
     <valueType><types>ValueTable</types></valueType><view><common>true</common></view><edit><common>true</common></edit>
     <columns><name>Звено</name><title><key>ru</key><value>Звено</value></title><id>1</id><valueType><types>String</types><stringQualifiers><length>50</length></stringQualifiers></valueType><view><common>true</common></view><edit><common>true</common></edit></columns>
     <columns><name>ПрямыеИзмерения</name><title><key>ru</key><value>Прямые</value></title><id>2</id><valueType><types>Number</types><numberQualifiers><precision>5</precision><scale>0</scale></numberQualifiers></valueType><view><common>true</common></view><edit><common>true</common></edit></columns>
     <columns><name>КонтекстныеСигналы</name><title><key>ru</key><value>Контекст</value></title><id>3</id><valueType><types>Number</types><numberQualifiers><precision>5</precision><scale>0</scale></numberQualifiers></valueType><view><common>true</common></view><edit><common>true</common></edit></columns>
     <columns><name>НедоступныеПроверки</name><title><key>ru</key><value>Недоступно</value></title><id>4</id><valueType><types>Number</types><numberQualifiers><precision>5</precision><scale>0</scale></numberQualifiers></valueType><view><common>true</common></view><edit><common>true</common></edit></columns>
+    <columns><name>НедостаточнаяТочность</name><title><key>ru</key><value>Недостаточная точность</value></title><id>8</id><valueType><types>Number</types><numberQualifiers><precision>5</precision><scale>0</scale></numberQualifiers></valueType><view><common>true</common></view><edit><common>true</common></edit></columns>
     <columns><name>ОшибкиИзмерения</name><title><key>ru</key><value>Ошибки</value></title><id>5</id><valueType><types>Number</types><numberQualifiers><precision>5</precision><scale>0</scale></numberQualifiers></valueType><view><common>true</common></view><edit><common>true</common></edit></columns>
     <columns><name>БезКлассификации</name><title><key>ru</key><value>Без классификации</value></title><id>6</id><valueType><types>Number</types><numberQualifiers><precision>5</precision><scale>0</scale></numberQualifiers></valueType><view><common>true</common></view><edit><common>true</common></edit></columns>
-    <columns><name>ДоляПрямых</name><title><key>ru</key><value>Прямых, %</value></title><id>7</id><valueType><types>Number</types><numberQualifiers><precision>3</precision><scale>0</scale></numberQualifiers></valueType><view><common>true</common></view><edit><common>true</common></edit></columns>
+    <columns><name>ДоляПрямых</name><title><key>ru</key><value>Прямых строк, %</value></title><id>7</id><valueType><types>Number</types><numberQualifiers><precision>3</precision><scale>0</scale></numberQualifiers></valueType><view><common>true</common></view><edit><common>true</common></edit></columns>
   </attributes>
   <attributes>
     <name>ТочкиПроб042</name>
@@ -2387,6 +2535,36 @@
     <edit><common>true</common></edit>
   </attributes>
   <attributes>
+    <name>ИсходныйПрогонДляСравнения</name>
+    <title><key>ru</key><value>Явно выбранная база эксперимента A</value></title>
+    <id>17</id><valueType><types>String</types><stringQualifiers><length>50</length></stringQualifiers></valueType>
+    <view><common>true</common></view><edit><common>true</common></edit>
+  </attributes>
+  <attributes>
+    <name>КодОперацииДляСравнения</name>
+    <title><key>ru</key><value>Код операции для сравнения</value></title>
+    <id>18</id><valueType><types>String</types><stringQualifiers><length>50</length></stringQualifiers></valueType>
+    <view><common>true</common></view><edit><common>true</common></edit>
+  </attributes>
+  <attributes>
+    <name>ПросматриваемыйПрогонДляСравнения</name>
+    <title><key>ru</key><value>ID сохранённого повторного прогона C</value></title>
+    <id>19</id><valueType><types>String</types><stringQualifiers><length>50</length></stringQualifiers></valueType>
+    <view><common>true</common></view><edit><common>true</common></edit>
+  </attributes>
+  <attributes>
+    <name>ТекстСравненияЭксперимента</name>
+    <title><key>ru</key><value>Результат сравнения сохранённых прогонов</value></title>
+    <id>20</id><valueType><types>String</types><stringQualifiers><length>0</length></stringQualifiers></valueType>
+    <view><common>true</common></view><edit><common>true</common></edit>
+  </attributes>
+  <attributes>
+    <name>ЭкспериментДоПослеЗапрошен</name>
+    <title><key>ru</key><value>Запрошен эксперимент с явной базой</value></title>
+    <id>21</id><valueType><types>Boolean</types></valueType>
+    <view><common>true</common></view><edit><common>true</common></edit>
+  </attributes>
+  <attributes>
     <name>УзкоеЗвеноДействия</name>
     <title><key>ru</key><value>Звено худшего сигнала (для главного действия)</value></title>
     <id>16</id>
@@ -2443,6 +2621,30 @@
     <currentRowUse>Auto</currentRowUse>
   </formCommands>
   <formCommands>
+    <name>ПроверитьСостояниеПрогона</name>
+    <title>
+      <key>ru</key>
+      <value>Проверить состояние</value>
+    </title>
+    <id>9011</id>
+    <use>
+      <common>true</common>
+    </use>
+    <action xsi:type="form:FormCommandHandlerContainer">
+      <handler>
+        <name>ПроверитьСостояниеПрогона</name>
+      </handler>
+    </action>
+    <currentRowUse>Auto</currentRowUse>
+  </formCommands>
+  <formCommands>
+    <name>ПовторитьОтсутствующиеКлиентскиеПроверки</name>
+    <title><key>ru</key><value>Выполнить отсутствующие 027/078</value></title>
+    <id>9012</id><use><common>true</common></use>
+    <action xsi:type="form:FormCommandHandlerContainer"><handler><name>ПовторитьОтсутствующиеКлиентскиеПроверки</name></handler></action>
+    <currentRowUse>Auto</currentRowUse>
+  </formCommands>
+  <formCommands>
     <name>ЭкспортироватьПрогонВJSON</name>
     <title>
       <key>ru</key>
@@ -2494,6 +2696,13 @@
     <action xsi:type="form:FormCommandHandlerContainer">
       <handler><name>ПроверитьГипотезуФиксации</name></handler>
     </action>
+    <currentRowUse>Auto</currentRowUse>
+  </formCommands>
+  <formCommands>
+    <name>ОткрытьСравнениеСохранённогоПрогона</name>
+    <title><key>ru</key><value>Открыть сохранённое сравнение</value></title>
+    <id>9010</id><use><common>true</common></use>
+    <action xsi:type="form:FormCommandHandlerContainer"><handler><name>ОткрытьСравнениеСохранённогоПрогона</name></handler></action>
     <currentRowUse>Auto</currentRowUse>
   </formCommands>
   <formCommands>

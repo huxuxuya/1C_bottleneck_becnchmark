@@ -16,4 +16,4 @@ if [[ ! -f "${INFOBASE_DIR}/1Cv8.1CD" ]]; then
   exit 1
 fi
 
-exec "${CLIENT_BIN}" ENTERPRISE "/F${INFOBASE_DIR}" "$@"
+exec "${CLIENT_BIN}" ENTERPRISE "/F${INFOBASE_DIR}\\" "$@"

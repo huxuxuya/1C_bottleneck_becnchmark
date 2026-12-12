@@ -94,7 +94,7 @@ sed \
 echo "=== Focused YAxUnit от пользователя ${TEST_USER} (пароль пустой) ==="
 CLIENT_ARGS=(
   ENTERPRISE
-  "/F${IB_DIR}"
+  "/F${IB_DIR}\\"
   "/N${TEST_USER}"
   /DisableStartupDialogs
   /DisableStartupMessages

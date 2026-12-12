@@ -1,7 +1,7 @@
 {
   "$schema": "https://github.com/vanessa-opensource/vanessa-runner/releases/latest/download/vrunner-settings-schema.json",
   "vrunner": {
-    "ibconnection": "/F./build/ib",
+    "ibconnection": "/F./build/ib\\",
     "test": {
       "yaxunit": {
         "report-format": [

@@ -52,7 +52,7 @@ class PersistedTxTriageContractTests(unittest.TestCase):
         self.assertIn("Результат.ДиагностикаПоКомпонентуИсключена = Истина", body)
         self.assertIn("конкретный компонент внутри участка по этому замеру не диагностируется", body)
 
-    def test_first_iteration_uses_tx_pair_and_038_with_storage_binding(self) -> None:
+    def test_first_iteration_uses_tx_pair_and_038_as_contextual_proxy(self) -> None:
         self.assertIn(
             'Возврат "TX_SINGLE_COMMIT;TX_BATCH_COMMIT"',
             self.triage_function("КодДоступнойПроверкиДляУчастка"),
@@ -62,8 +62,9 @@ class PersistedTxTriageContractTests(unittest.TestCase):
             self.triage_function("КодДоступнойПроверкиДляУчастка"),
         )
         condition = self.triage_function("УсловиеПроведенияПроверки")
-        self.assertIn("targetPath", condition)
-        self.assertIn("корректной привязке к хранилищу", condition)
+        self.assertIn("контекстный BSL-замер временного файла", condition)
+        self.assertIn("targetPath → mount/device", condition)
+        self.assertIn("не подтверждает и не опровергает задержку WAL", condition)
         self.assertIn("один фактор за раз", condition)
 
     def test_triage_reuses_catalog_classifier_and_real_probe_entry_point(self) -> None:
@@ -83,7 +84,7 @@ class PersistedTxTriageContractTests(unittest.TestCase):
     def test_interpretation_of_outcomes_present(self) -> None:
         interpretation = self.triage_function("ИнтерпретацияИсходовПроверки")
         self.assertIn("эффект пакетирования подтверждён", interpretation)
-        self.assertIn("не является причиной", interpretation)
+        self.assertIn("не устанавливает причину отклонения 059", interpretation)
 
     def test_tx_pair_refutation_accounts_for_timer_resolution(self) -> None:
         refutation = self.triage_function("ОпровергающееНаблюдение")
@@ -91,20 +92,55 @@ class PersistedTxTriageContractTests(unittest.TestCase):
         self.assertIn("ДлительностьМс > 0", refutation)
         self.assertIn("ниже разрешения измерения", refutation)
         interpretation = self.triage_function("ИнтерпретацияИсходовПроверки")
-        self.assertIn("раннер численного сопоставления 059/060 не делает", interpretation)
+        self.assertIn("Форма рассчитывает числовую разницу по сохранённым повторам", interpretation)
+        self.assertNotIn("раннер численного сопоставления 059/060 не делает", interpretation)
         self.assertIn("1 мс", interpretation)
 
-    def test_038_condition_discloses_unenforced_path_binding_and_flush_limits(self) -> None:
+    def test_038_condition_discloses_proxy_workload_and_path_limits(self) -> None:
         condition = self.triage_function("УсловиеПроведенияПроверки")
-        self.assertIn("в раннере не проверяется", condition)
-        self.assertIn("временный файл на хосте сервера 1С", condition)
-        self.assertIn("не fsync", condition)
-        self.assertIn("storage-пробы не вызывает", condition)
+        self.assertIn("общее время открытия, записи 4 МиБ", condition)
+        self.assertIn("Путь и устройство не сопоставлены с ИБ или", condition)
+        self.assertIn("fsync и долговечность не подтверждены", condition)
+        self.assertIn("не подтверждает и не опровергает задержку WAL", condition)
+        self.assertIn("Нативную 038 рассматривайте только", condition)
+
+    def test_038_interpretation_cannot_localize_or_exclude_wal_latency(self) -> None:
+        interpretation = self.triage_function("ИнтерпретацияИсходовПроверки")
+        refutation = self.triage_function("ОпровергающееНаблюдение")
+        mechanism = self.triage_function("МеханизмУчастка")
+        self.assertIn("не имеет бюджета для WAL/журнала СУБД", interpretation)
+        self.assertIn("не подтверждает задержку WAL", interpretation)
+        self.assertIn("быстрый результат её не опровергает", interpretation)
+        self.assertIn("точный путь WAL, mount/device", interpretation)
+        self.assertIn("не опровергает гипотезу о задержке WAL", refutation)
+        self.assertIn("контекстное измерение общей операции с временным файлом", mechanism)
 
     def test_over_budget_sets_excess_percent(self) -> None:
         body = self.triage_function("СформироватьТриажПоОтклонению")
         self.assertIn("ПревышениеПроцентов", body)
         self.assertIn("ЗначениеМетрики / ЦелевоеЗначение - 1", body)
+
+    def test_exact_precision_status_is_not_scored_and_has_actionable_state(self) -> None:
+        summary_state = block(
+            self.runner,
+            "Функция СостояниеСтрокиНеполногоРезультата(",
+        )
+        self.assertIn('Статус = "НЕДОСТАТОЧНАЯ ТОЧНОСТЬ"', summary_state)
+        scored_statuses = block(
+            self.runner,
+            "Функция СтатусСтрокиЯвляетсяОцениваемым(",
+        )
+        self.assertNotIn("НЕДОСТАТОЧНАЯ ТОЧНОСТЬ", scored_statuses)
+
+        reason = block(self.runner, "Функция ПричинаСтрокиНеполногоРезультата(")
+        self.assertIn('Статус = "НЕДОСТАТОЧНАЯ ТОЧНОСТЬ"', reason)
+        self.assertIn("числовое значение не подтверждает производительность", reason)
+        next_step = block(self.runner, "Функция СледующийШагДляНеполногоРезультата(")
+        self.assertIn('Состояние = "Недостаточная точность"', next_step)
+        self.assertIn("Увеличьте объём измеряемой серии", next_step)
+
+        triage = self.triage_function("СформироватьТриажПоОтклонению")
+        self.assertIn('СтатусВерхний = "НЕДОСТАТОЧНАЯ ТОЧНОСТЬ"', triage)
 
     def test_api_validates_source_and_source_code_before_running(self) -> None:
         body = block(
@@ -145,9 +181,9 @@ class PersistedTxTriageContractTests(unittest.TestCase):
         self.assertIn("МенеджерЗаписи.Баллы = 0", save)
         self.assertIn("МенеджерЗаписи.Индекс = 0", save)
         self.assertIn("score_weight=0", self.runner)
-        self.assertIn("source_run_id=", save)
-        self.assertIn("source_probe_code=", save)
-        self.assertIn("diagnostic_run_id=", save)
+        self.assertNotIn("source_run_id=", save)
+        self.assertNotIn("source_probe_code=", save)
+        self.assertNotIn("diagnostic_run_id=", save)
         self.assertIn('";work_records=" + Строка(ЧислоЗаписей)', body)
         self.assertIn('";repeats=" + Строка(КоличествоПовторов)', body)
 
@@ -163,14 +199,17 @@ class PersistedTxTriageContractTests(unittest.TestCase):
         self.assertIn("Формат(ЗначениеРазницы,", body)
         self.assertNotRegex(self.runner, r"\b(?:Абс|Модуль)\s*\(")
 
-    def test_reader_keys_by_source_run_and_probe_code_and_excludes_profile_from_default(self) -> None:
+    def test_reader_matches_source_independently_of_profile_field_order(self) -> None:
         self.assertRegex(
             self.runner,
             r'Функция ПолучитьАдреснуюПаруФиксации\(Знач ИдентификаторИсходногоПрогона,\s*'
             r'Знач КодИсходнойПробы = ""\) Экспорт',
         )
         reader = block(self.runner, "Функция НайтиПоследнийIDАдреснойПарыФиксации(")
-        self.assertIn('"%profile=tx-triage;source_run_id="', reader)
+        self.assertIn("Прогон.СнимокПлана ПОДОБНО &МаскаПрофиля", reader)
+        self.assertIn("Прогон.СнимокПлана ПОДОБНО &МаскаИсточника", reader)
+        self.assertIn('"%profile=tx-triage;%"', reader)
+        self.assertIn('"%source_run_id="', reader)
         self.assertIn("+ КодИсходнойПробы + \"%\"", reader)
         self.assertIn('"TX_SPLIT_COMMIT"', reader)
         self.assertIn('"TX_BATCH_COMMIT"', reader)
@@ -331,7 +370,9 @@ class PersistedTxTriageContractTests(unittest.TestCase):
         )
 
         worker = block(self.runner, "Процедура ВыполнитьПрогонВФоне(", ending="КонецПроцедуры")
-        self.assertIn("ВыполнитьПолныйПрогон(ИдентификаторПрогона, Масштаб,", worker)
+        self.assertIn("ВыполнитьПолныйПрогонСИзменением(ИдентификаторПрогона, Масштаб,", worker)
+        change_wrapper = block(self.runner, "Функция ВыполнитьПолныйПрогонСИзменением(")
+        self.assertIn('250, "Не определён", НамеренноеИзменение)', change_wrapper)
         full = block(self.runner, "Функция ВыполнитьПолныйПрогон(")
         self.assertRegex(
             full,
@@ -365,10 +406,10 @@ class PersistedTxTriageContractTests(unittest.TestCase):
         self.assertIn('"UT_RUN_DOES_NOT_EXIST", "TX_SPLIT_COMMIT"', self.yaxunit)
         self.assertIn('ИдентификаторИсточника, "DB_POINT_QUERY"', self.yaxunit)
         self.assertIn('ИдентификаторИсточника, "TX_BATCH_COMMIT"', self.yaxunit)
-        self.assertIn('source_run_id=" + ИдентификаторИсточника', self.yaxunit)
-        self.assertIn('source_probe_code=TX_SPLIT_COMMIT', self.yaxunit)
-        self.assertIn('"плановых повторов: 3"', self.yaxunit)
-        self.assertIn('"вес индекса: 0"', self.yaxunit)
+        self.assertIn("ДокументДиагностическогоПрогона.СнимокПлана)", self.yaxunit)
+        self.assertIn('"source_run_id=" + ИдентификаторИсточника', self.yaxunit)
+        self.assertIn('"source_probe_code=TX_SPLIT_COMMIT"', self.yaxunit)
+        self.assertIn('"planned_repeats=3"', self.yaxunit)
         self.assertIn("ОчиститьТестовыеРезультатыАдреснойПары", self.yaxunit)
         self.assertIn(
             '.ДобавитьСерверныйТест("Тест_ПрогрессФоновогоЗадания_LegacyНеПодтверждён")',
@@ -376,7 +417,8 @@ class PersistedTxTriageContractTests(unittest.TestCase):
         )
         self.assertIn('Прогресс.Статус).Равно("Не подтверждено")', self.yaxunit)
         self.assertIn('СохранённыйДокумент.Статус).Равно("Выполняется")', self.yaxunit)
-        self.assertIn("ПометитьТестовыйПрогонУдалённым(СсылкаНаПрогон);", self.yaxunit)
+        self.assertIn("ЗавершитьТестовыйПрогон(СсылкаНаПрогон);", self.yaxunit)
+        self.assertIn("БенчмаркХранилищеПрогонов.ЗавершитьПрогон(", self.yaxunit)
 
 
 if __name__ == "__main__":
