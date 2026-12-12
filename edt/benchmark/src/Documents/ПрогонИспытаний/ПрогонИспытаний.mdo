@@ -100,6 +100,16 @@
     <type><types>String</types><stringQualifiers><length>200</length></stringQualifiers></type><minValue xsi:type="core:UndefinedValue"/><maxValue xsi:type="core:UndefinedValue"/>
     <fullTextSearch>DontUse</fullTextSearch><dataHistory>Use</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
   </attributes>
+  <attributes uuid="30000000-0000-4000-8000-000000000042">
+    <name>ИсходныйПрогонДляСравнения</name><synonym><key>ru</key><value>Явно выбранный исходный прогон сравнения</value></synonym>
+    <type><types>String</types><stringQualifiers><length>50</length></stringQualifiers></type><minValue xsi:type="core:UndefinedValue"/><maxValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch><dataHistory>Use</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
+  </attributes>
+  <attributes uuid="30000000-0000-4000-8000-000000000043">
+    <name>КодОперацииДляСравнения</name><synonym><key>ru</key><value>Явно выбранная операция сравнения</value></synonym>
+    <type><types>String</types><stringQualifiers><length>50</length></stringQualifiers></type><minValue xsi:type="core:UndefinedValue"/><maxValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch><dataHistory>Use</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
+  </attributes>
   <attributes uuid="30000000-0000-4000-8000-000000000040">
     <name>ИдентификаторФоновогоЗадания</name><synonym><key>ru</key><value>UUID фонового задания</value></synonym>
     <type><types>String</types><stringQualifiers><length>36</length></stringQualifiers></type><minValue xsi:type="core:UndefinedValue"/><maxValue xsi:type="core:UndefinedValue"/>

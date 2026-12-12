@@ -107,14 +107,11 @@ class StopAndProgressContractTests(unittest.TestCase):
             "<commandName>Form.Command.ВыполнитьПрогон</commandName>", rerun
         )
         self.assertIn(
-            "ЕстьСледующееДействие = Элементы.КнопкаОткрытьУзкоеЗвено.Видимость",
+            "ЕстьСледующееДействие = Элементы.КнопкаОткрытьУзкоеЗвеноОсновная.Видимость",
             self.module,
         )
-        self.assertIn(
-            "КнопкаОткрытьУзкоеЗвеноОсновная.Видимость =\n"
-            "\t\tЭлементы.КнопкаОткрытьУзкоеЗвено.Видимость И Не Элементы.КнопкаПроверитьГипотезуФиксации.Видимость",
-            self.module,
-        )
+        self.assertIn("Или Элементы.КнопкаПроверитьГипотезуФиксации.Видимость", self.module)
+        self.assertIn("Или Элементы.КнопкаПроверитьГипотезуФиксацииВторичная.Видимость", self.module)
         self.assertIn(
             "Элементы.КнопкаВыполнитьПрогон.Видимость = Не ЕстьСледующееДействие;",
             self.module,
@@ -258,6 +255,37 @@ class StopAndProgressContractTests(unittest.TestCase):
             r"Сообщить\(\"Опрос прогресса фонового прогона недоступен",
         )
 
+    def test_unknown_job_check_does_not_read_server_context_uuid_on_client(self):
+        # Regression for a real 1C client failure before YAxUnit startup:
+        # an unqualified form variable is server-owned, and client handlers
+        # must receive the UUID through an explicit server result/hint.
+        client_check = re.search(
+            r"&НаКлиенте\s*Процедура ПроверитьСостояниеПрогона\(Команда\).*?КонецПроцедуры",
+            self.module,
+            re.S,
+        )
+        self.assertIsNotNone(client_check)
+        body = client_check.group(0)
+        self.assertNotIn("ИдентификаторФоновогоЗаданияПрогона", body)
+        self.assertRegex(
+            body,
+            r"ПолучитьПрогрессПрогонаНаСервере\(\s*"
+            r"ИдентификаторПрогона, UUIDПодсказка, Не ПрогонНайденПовторно\)",
+        )
+
+        server_lookup = re.search(
+            r"&НаСервере\s*Функция ПолучитьПрогрессПрогонаНаСервере\(.*?КонецФункции",
+            self.module,
+            re.S,
+        )
+        self.assertIsNotNone(server_lookup)
+        server_body = server_lookup.group(0)
+        self.assertIn("Знач ИдентификаторПрогона", server_body)
+        self.assertIn("Знач UUIDПодсказка", server_body)
+        self.assertIn("ИдентификаторФоновогоЗаданияПрогона", server_body)
+        self.assertIn("ПолучитьПрогрессПрогона(", server_body)
+        self.assertIn("ПроверенныйUUID", server_body)
+
     def test_synchronous_fallback_kept_for_tests(self):
         # Синхронный путь остаётся только для программного вызова тестов,
         # который не выполнял Execute; после dispatch-ошибки он опасен.
@@ -280,6 +308,41 @@ class StopAndProgressContractTests(unittest.TestCase):
             "КонецЕсли;", 1
         )[0]
         self.assertIn("ВыполнитьПрогонСинхронно();", no_start)
+
+    def test_client_tail_gate_requires_exact_unique_baseline_codes(self):
+        plan = re.search(
+            r"Функция БазовыйПланПрогонаСохранён\(.*?КонецФункции",
+            self.runner,
+            re.S,
+        )
+        self.assertIsNotNone(plan)
+        plan_body = plan.group(0)
+        self.assertIn('"profile") <> "baseline"', plan_body)
+        self.assertIn('ОжидаемыеКоды.Количество() <> 18', plan_body)
+        self.assertIn('ПолучитьРезультатыПрогона(ИдентификаторПрогона)', plan_body)
+        self.assertIn('НайденныеКоды.Получить(СтрокаРезультата.КодПробы) = Истина', plan_body)
+        self.assertIn('Возврат Ложь;', plan_body)
+        self.assertIn('НайденныеКоды.Получить(КодПробы) <> Истина', plan_body)
+
+        gate = re.search(
+            r"Функция РазрешеныКлиентскиеПроверки\(.*?КонецФункции",
+            self.runner,
+            re.S,
+        )
+        self.assertIsNotNone(gate)
+        gate_body = gate.group(0)
+        self.assertIn('СтатусПрогона = "Завершён"', gate_body)
+        self.assertIn('СтатусПрогона = "Частично завершён"', gate_body)
+        self.assertIn('Не ПустаяСтрока(СокрЛП(ПричинаЗавершения))', gate_body)
+        self.assertIn('ТипЗнч(СтатусПрогона)', gate_body)
+
+        start = re.search(
+            r"Процедура ВыполнитьПрогон\(Команда\).*?КонецПроцедуры",
+            self.module,
+            re.S,
+        )
+        self.assertIsNotNone(start)
+        body = start.group(0)
         self.assertIn("ПолучитьПрогрессПрогонаНаСервере(", body)
         self.assertIn("ПрогрессТребуетНеопределенногоСостояния(ПервыйПрогресс)", body)
         self.assertIn("ПоказатьНеподтвержденноеСостояниеПрогона(", body)
@@ -345,11 +408,15 @@ class StopAndProgressContractTests(unittest.TestCase):
         self.assertIsNotNone(completion, "background completion handler must exist")
         body = completion.group(0)
         client_tail = re.search(
-            r'Если СтатусЗавершения = "Завершён" Тогда(.*?)^\t\tКонецЕсли;',
+            r"Если КлиентскиеПроверкиРазрешены Тогда(.*?)^\t\tКонецЕсли;",
             body,
             re.S | re.M,
         )
-        self.assertIsNotNone(client_tail, "client tail must run only after normal completion")
+        self.assertIsNotNone(
+            client_tail,
+            "client tail must run only after the terminal full-plan gate",
+        )
+        self.assertIn("КлиентскиеПроверкиРазрешеныНаСервере(", body)
         self.assertIn("ИзмеритьБазовуюЦенуСерверногоВызова()", client_tail.group(1))
         self.assertIn("ИзмеритьСериюСерверныхВызовов()", client_tail.group(1))
         self.assertEqual(body.count("ИзмеритьБазовуюЦенуСерверногоВызова()"), 1)
@@ -381,7 +448,7 @@ class StopAndProgressContractTests(unittest.TestCase):
         self.assertIn(reload_saved, reopen_body)
         self.assertIn("СформироватьСводкуКлиентскихПроб()", reopen_body)
 
-    def test_partially_finished_background_run_skips_client_tail_and_explains_reason(self):
+    def test_background_client_tail_requires_safe_terminal_full_plan(self):
         completion = re.search(
             r"Процедура ЗавершитьПрогонПослеФона\(.*?КонецПроцедуры",
             self.module,
@@ -391,13 +458,15 @@ class StopAndProgressContractTests(unittest.TestCase):
         body = completion.group(0)
 
         client_tail = re.search(
-            r'Если СтатусЗавершения = "Завершён" Тогда(.*?)^\t\tКонецЕсли;',
+            r"Если КлиентскиеПроверкиРазрешены Тогда(.*?)^\t\tКонецЕсли;",
             body,
             re.S | re.M,
         )
-        self.assertIsNotNone(client_tail)
+        self.assertIsNotNone(client_tail, "background tail must use the exact persisted-plan gate")
+        self.assertIn("КлиентскиеПроверкиРазрешеныНаСервере(", body)
         self.assertIn("ИзмеритьБазовуюЦенуСерверногоВызова()", client_tail.group(1))
         self.assertIn("ИзмеритьСериюСерверныхВызовов()", client_tail.group(1))
+        self.assertIn("КлиентскиеПроверкиРазрешены", body)
         self.assertIn(
             'ИначеЕсли СтатусЗавершения = "Частично завершён" Тогда', body
         )
@@ -406,7 +475,7 @@ class StopAndProgressContractTests(unittest.TestCase):
             "ЗагрузитьРезультатыПрогонаНаСервере(ИдентификаторПрогона);", body
         )
         self.assertIn('"Частичный прогон · результат неполный"', self.module)
-        self.assertIn('"Причина: " + ПричинаКоротко', self.module)
+        self.assertIn('"Причина завершения прогона: " + ПричинаКоротко', self.module)
         self.assertIn("ПричинаКоротко = Лев(ПричинаЗавершения, 180);", self.module)
         self.assertIn(
             "СформироватьСводкуКлиентскихПроб()", self.module
@@ -417,11 +486,75 @@ class StopAndProgressContractTests(unittest.TestCase):
             re.S,
         )
         self.assertIsNotNone(client_summary)
+        summary_body = client_summary.group(0)
         for code in ("027_HANDLER", "027_RTT", "078_BATCH", "078_SERIAL", "078_SPEEDUP"):
-            self.assertIn(f'СтрокаРезультата.КодПробы = "{code}"', client_summary.group(0))
-        self.assertIn("строк сохранено:", client_summary.group(0))
-        self.assertIn("выполнение не подтверждено", client_summary.group(0))
+            self.assertIn(f'"{code}"', summary_body)
+
+        # Show measured operation size and volume from saved 027/078 details,
+        # rather than counting their rows as part of the core plan.
+        summary_state = re.search(
+            r"Функция ПолучитьСводкуКлиентскихПроб\(\).*?КонецФункции",
+            self.module,
+            re.S,
+        )
+        self.assertIsNotNone(summary_state)
+        summary_state_body = summary_state.group(0)
+        self.assertIn(
+            'Количество027 = ?(СтрокаRTT <> Неопределено, 1, 0)',
+            summary_state_body,
+        )
+        self.assertIn(
+            '?(СтрокаОбработчика <> Неопределено, 1, 0)',
+            summary_state_body,
+        )
+        self.assertIn(
+            'Количество078 = ?(СтрокаПакета <> Неопределено, 1, 0)',
+            summary_state_body,
+        )
+        for row in ("СтрокаПоследовательных", "СтрокаОтношения"):
+            self.assertIn(f"?({row} <> Неопределено, 1, 0)", summary_state_body)
+        self.assertIn(
+            "Количество027,Количество078,НужноВыполнить027,НужноВыполнить078",
+            summary_state_body,
+        )
+        for marker in (
+            "calls_per_series=",
+            "series=",
+            "elements_per_batch=",
+            "repetitions_per_series=",
+            "batch_calls=",
+            "serial_calls=",
+            "valid_ratio_series=",
+        ):
+            self.assertIn(f'"{marker}"', summary_body)
+        self.assertIn("Вызовов027 * Серий027", summary_body)
+        self.assertIn("ПакетныхВызовов078 * ЧислоСерий078", summary_body)
+        self.assertIn("ПоследовательныхВызовов078 * ЧислоСерий078", summary_body)
+        self.assertIn("чистая сеть отдельно не измерялась", summary_body)
+        self.assertNotIn("/2 строк результата", summary_body)
+        self.assertNotIn("/3 строк результата", summary_body)
+        self.assertNotIn("TX_SPLIT_COMMIT", summary_body)
+        self.assertNotIn("TX_BATCH_COMMIT", summary_body)
+        self.assertNotIn("ИсходныйПрогонДляСравнения", summary_body)
+        self.assertNotIn("КодОперацииДляСравнения", summary_body)
+        self.assertNotRegex(summary_body, r"(?i)бюджет|индекс|балл")
         self.assertNotIn("Не запускались: клиентские проверки 027 и 078.", self.module)
+
+        summary_state = re.search(
+            r"Процедура ОбновитьСостояниеДополнительныхПроверок\(.*?КонецПроцедуры",
+            self.module,
+            re.S,
+        )
+        self.assertIsNotNone(summary_state)
+        self.assertIn("КлиентскиеПроверкиРазрешеныНаСервере(", summary_state.group(0))
+        retry = re.search(
+            r"Процедура ПовторитьОтсутствующиеКлиентскиеПроверки\(.*?КонецПроцедуры",
+            self.module,
+            re.S,
+        )
+        self.assertIsNotNone(retry)
+        self.assertIn("КлиентскиеПроверкиРазрешеныНаСервере(", retry.group(0))
+        self.assertNotIn('СвежийПрогресс.Статус <> "Завершён"', retry.group(0))
 
         # The same partial-result explanation is restored when the user
         # reopens the form after an interrupted worker has been reconciled.
@@ -432,6 +565,53 @@ class StopAndProgressContractTests(unittest.TestCase):
         self.assertIn('Прогресс.Статус = "Частично завершён"', reopen.group(0))
         self.assertIn("ПоказатьНеполныйПрогон(ПричинаЗавершения);", reopen.group(0))
 
+    def test_experiment_keeps_selected_tx_operation_bound_to_source_a(self):
+        start = re.search(
+            r"Процедура ВыполнитьПрогон\(Команда\).*?КонецПроцедуры",
+            self.module,
+            re.S,
+        )
+        self.assertIsNotNone(start)
+        start_body = start.group(0)
+        operation_check = "ПроверитьОперациюЭкспериментаНаСервере("
+        self.assertIn(operation_check, start_body)
+        self.assertIn("ИсходныйПрогонДляСравнения, КодОперацииДляСравнения)", start_body)
+        self.assertIn("Если Не СостояниеОперации.Доступна Тогда", start_body)
+        self.assertLess(
+            start_body.find(operation_check),
+            start_body.find("ИдентификаторПрогона = Строка(Новый УникальныйИдентификатор);"),
+            "validate the selected A/code before preparing a new run C",
+        )
+
+        validate = re.search(
+            r"Функция ПроверитьОперациюЭкспериментаНаСервере\(.*?КонецФункции",
+            self.module,
+            re.S,
+        )
+        self.assertIsNotNone(validate)
+        validate_body = validate.group(0)
+        self.assertIn("ПолучитьРезультатыПрогона(ИсходныйПрогон)", validate_body)
+        self.assertIn("НайтиУникальнуюСтрокуРезультата(", validate_body)
+        self.assertIn("КоличествоСовпадений <> 1", validate_body)
+        self.assertIn('Классификация.ТипСвидетельства = "Прямое измерение"', validate_body)
+        self.assertIn("СтрокаРезультата.Индекс > 0 И СтрокаРезультата.Индекс < 100", validate_body)
+        self.assertIn("СтрокаРезультата.ЗначениеМетрики > 0", validate_body)
+        self.assertIn("Код не изменён автоматически", validate_body)
+        self.assertNotIn("КодОперацииДляСравнения =", validate_body)
+
+    def test_client_server_summary_rows_have_no_budget_score_or_index(self):
+        row_writer = re.search(
+            r"Процедура ЗаписатьПредставлениеКлиентСервернойПробы\(.*?КонецПроцедуры",
+            self.module,
+            re.S,
+        )
+        self.assertIsNotNone(row_writer)
+        body = row_writer.group(0)
+        self.assertIn("Менеджер.ЦелевоеЗначение = 0;", body)
+        self.assertIn("Менеджер.Баллы = 0;", body)
+        self.assertIn("Менеджер.Индекс = 0;", body)
+        self.assertNotIn("ОценитьПоказатель(", body)
+
     def test_synchronous_client_tail_runs_only_after_normal_completion(self):
         sync = re.search(
             r"Процедура ВыполнитьПрогонСинхронно\(\).*?КонецПроцедуры",
@@ -441,16 +621,19 @@ class StopAndProgressContractTests(unittest.TestCase):
         self.assertIsNotNone(sync)
         body = sync.group(0)
         self.assertIn("ПолучитьПрогрессПрогонаНаСервере(", body)
+        self.assertIn("КлиентскиеПроверкиРазрешеныНаСервере(", body)
         client_tail = re.search(
-            r'Если СтатусСинхронногоПрогона = "Завершён" Тогда(.*?)^\t\tКонецЕсли;',
+            r"Если КлиентскиеПроверкиРазрешены Тогда(.*?)^\t\tКонецЕсли;",
             body,
             re.S | re.M,
         )
-        self.assertIsNotNone(client_tail, "sync tail must be gated on actual persisted status")
+        self.assertIsNotNone(client_tail, "sync tail must be gated on terminal status and complete baseline evidence")
         self.assertIn("ИзмеритьБазовуюЦенуСерверногоВызова()", client_tail.group(1))
         self.assertIn("ИзмеритьСериюСерверныхВызовов()", client_tail.group(1))
         self.assertEqual(body.count("ИзмеритьБазовуюЦенуСерверногоВызова()"), 1)
         self.assertEqual(body.count("ИзмеритьСериюСерверныхВызовов()"), 1)
+        self.assertIn("БазовыйПланПрогонаСохранёнНаСервере(", self.module)
+        self.assertIn("Функция РазрешеныКлиентскиеПроверкиНаСервере(", self.module)
         self.assertIn('СтатусСинхронногоПрогона = "Частично завершён"', body)
         self.assertIn("ПоказатьНеполныйПрогон(ПричинаСинхронногоПрогона);", body)
 
@@ -505,13 +688,22 @@ class StopAndProgressContractTests(unittest.TestCase):
         self.assertIn("РезультатыПрогонов.ИдентификаторПрогона = &ИдентификаторПрогона", counters.group(0))
         self.assertIn("МАКСИМУМ(РезультатыПрогонов.ДатаПрогона)", counters.group(0))
         self.assertNotIn("ИдентификаторПрогонаПогонов", self.runner)
-        self.assertIn("РазмерПолногоПрогона = ДокументПрогона.ТочкиПлана.Количество();", progress_body)
+        self.assertIn(
+            "КодыРезультатовПрогресса = КодыРезультатовПрогрессаПоПрофилю(",
+            progress_body,
+        )
+        self.assertIn("РазмерПолногоПрогона = КодыРезультатовПрогресса.Количество();", progress_body)
+        self.assertNotIn("ДокументПрогона.ТочкиПлана.Количество()", progress_body)
+        self.assertIn(
+            "РезультатыПрогонов.КодПробы В (&КодыРезультатовПрогресса)",
+            counters.group(0),
+        )
         self.assertIn("СсылкаНаПрогон.ПолучитьОбъект()", progress_body)
         self.assertIn('Результат.Вставить("ДатаПоследнейЗаписи", ДатаПоследнейЗаписи);', progress_body)
         self.assertIn('Результат.Вставить("ПодтвержденностьЗадания", ПодтвержденностьЗадания);', progress_body)
         self.assertIn("записей результата сохранено", self.module)
         self.assertIn('" из " + Строка(Прогресс.РазмерПолногоПрогона)', self.module)
-        self.assertIn('" проб…"', self.module)
+        self.assertIn('" основных проверок…"', self.module)
 
     def test_idle_poll_has_timeout_guard(self):
         # Страховка от вечного ожидания, если задание не стартовало.

@@ -4,7 +4,8 @@ Each defect from the causal-caption audit of the first screen is pinned here as 
 static contract on the form module, so a future edit cannot silently regress the
 wording without failing this suite:
 
-- D1: link cards show measurement coverage without implying a performance verdict.
+- D1: link cards describe saved evidence rows without implying plan completeness
+  or a performance verdict, and count timer-accuracy rows separately.
 - D2: triage only follows a valid direct deviation and cites its source.
 - D3: "нет данных" replaced by honest cause + next step, split between partial
   and missing-link cases; the partial flag is threaded from the summary.
@@ -32,10 +33,10 @@ class CausalLabelTests(unittest.TestCase):
 
     def test_d1_link_card_coverage_does_not_encode_performance(self) -> None:
         # Coverage counts evidence categories only; performance belongs to verdict.
-        self.assertIn(
-            'Новый Структура("Прямые,Контекст,Недоступно,Ошибки",\n'
-            "\t\t\t\t0, 0, 0, 0)",
+        self.assertRegex(
             self.module,
+            r'Новый Структура\(\s*"Прямые,Контекст,Недоступно,Точность,Ошибки,БезКлассификации",'
+            r'\s*0,\s*0,\s*0,\s*0,\s*0,\s*0\)',
         )
         self.assertNotIn("МинИндекс", self.module)
         card = re.search(r"Процедура ЗаполнитьКарточкуЗвена\(.*?КонецПроцедуры", self.module, re.S)
@@ -46,7 +47,11 @@ class CausalLabelTests(unittest.TestCase):
     def test_d1_link_card_text_is_explicit(self) -> None:
         self.assertIn('"Прямые измерения: "', self.module)
         self.assertIn('" из "', self.module)
-        self.assertIn('" · покрытие "', self.module)
+        self.assertIn('" сохранённых строк ("', self.module)
+        self.assertIn('"% прямых строк)"', self.module)
+        self.assertIn('" · недостаточная точность: "', self.module)
+        self.assertIn("состав уже сохранённых строк", self.module)
+        self.assertNotIn("· покрытие", self.module)
         self.assertIn('ТекстЗвена = "Прямых измерений нет · контекст: "', self.module)
 
     def test_d2_hint_is_gated_on_signal_and_cites_source(self) -> None:
@@ -67,6 +72,13 @@ class CausalLabelTests(unittest.TestCase):
         # Source citation: probe name + index + action.
         self.assertIn('Сообщение = "Сигнал: " + ИмяПробы + " — индекс "', body)
         self.assertIn('+ Формат(СтрокаРезультата.Индекс, "ЧДЦ=0") + "% к бюджету → "', body)
+        # Guard (страховка): при незаполненном/<=0 индексе — честное «не
+        # рассчитан» вместо пустой интерполяции. Истинный Null недостижим ни из
+        # регистра (типизированное МенеджерЗаписи свойство приводит к 0), ни из
+        # JSON-импорта (валидация отклоняет null), поэтому ветка пинится здесь
+        # статик-тестом — guard не должен исчезнуть молча.
+        self.assertIn("ЗначениеЗаполнено(СтрокаРезультата.Индекс)", body)
+        self.assertIn('"Сигнал: " + ИмяПробы + " — индекс не рассчитан → "', body)
         # When no hint exists, the fallback is honest navigation, not a hint.
         self.assertIn('"Отклонений от бюджета нет. Детали доступны во вкладке «Детали проверок»."', self.module)
 
@@ -82,11 +94,14 @@ class CausalLabelTests(unittest.TestCase):
         self.assertIn('ОбновитьКарточкиЗвеньев(Сводка.СтатусСтенда = "Неполный прогон");', self.module)
 
     def test_d4_partial_run_lists_missing_codes(self) -> None:
-        # Missing checks include a human-readable name and the recorded cause.
-        self.assertIn("Сводка.НедостающиеКоды", self.module)
-        self.assertIn('"Не хватило «" + ИмяНедостающейПробы', self.module)
-        self.assertIn('ПричинаНедостающейПробы = СокрЛП(Строка(НедостающаяПроба.Статус))', self.module)
-        self.assertIn("НедостающаяПроба.Детали", self.module)
+        # Structured per-probe states avoid choosing an arbitrary duplicate row.
+        self.assertIn("Сводка.НедостающиеПроверки", self.module)
+        self.assertIn('НедостающаяПроверка.Состояние', self.module)
+        self.assertIn('НедостающаяПроверка.Причина', self.module)
+        self.assertIn('НедостающаяПроверка.СледующийШаг', self.module)
+        self.assertIn('"Проверка не запускалась"', self.module)
+        self.assertIn('"Проверка «" + ИмяНедостающейПробы + "» не запускалась."', self.module)
+        self.assertIn('"Измерение без бюджета"', self.module)
 
     def test_d5_record_count_is_named_and_single_case(self) -> None:
         self.assertIn('" · записей результата: "', self.module)

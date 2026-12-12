@@ -334,7 +334,7 @@ rm -f "${SCREENSHOTS_DIR}/client.log"
 
 case "${MODE}" in
   ibcmd)
-    CLIENT_CONN="/F${IB_DIR}"
+    CLIENT_CONN="/F${IB_DIR}\\"
     if [[ "${SKIP_BUILD}" -eq 0 ]]; then
       IBCMD_BIN="$(find_1c_bin ibcmd || true)"
       if [[ -z "${IBCMD_BIN}" ]]; then

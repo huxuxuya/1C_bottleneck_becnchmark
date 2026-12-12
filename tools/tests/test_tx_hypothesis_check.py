@@ -113,13 +113,24 @@ class TxHypothesisCheckButtonTests(unittest.TestCase):
         )
         self.assertIsNotNone(helper, "TX deviation selector not found")
         body = helper.group(1)
-        self.assertIn('СтрокаРезультата.КодПробы = "TX_SPLIT_COMMIT"', body)
-        self.assertIn('СтрокаРезультата.КодПробы = "TX_BATCH_COMMIT"', body)
-        self.assertIn('СтрокаРезультата.Статус = "Замедление"', body)
-        self.assertIn('СтрокаРезультата.Статус = "УзкоеМесто"', body)
-        self.assertIn("СтрокаРезультата.Индекс > 0", body)
+        self.assertIn('КодыФиксации.Добавить("TX_SPLIT_COMMIT")', body)
+        self.assertIn('КодыФиксации.Добавить("TX_BATCH_COMMIT")', body)
+        self.assertIn("БенчмаркРаннер.НайтиУникальнуюСтрокуРезультата(", body)
+        self.assertIn('Классификация.ТипСвидетельства <> "Прямое измерение"', body)
+        self.assertIn('СтатусВерхний <> "ЗАМЕДЛЕНИЕ"', body)
+        self.assertIn('СтатусВерхний <> "УЗКОЕМЕСТО"', body)
+        self.assertIn("СтрокаРезультата.Индекс <= 0", body)
+        self.assertIn("СтрокаРезультата.Индекс >= 100", body)
         self.assertIn("СтрокаРезультата.Индекс < ХудшийИндекс", body)
-        self.assertIn("СтрокаРезультата.ЗначениеМетрики > 0", body)
+        self.assertIn("КодПробы < КодОтклонения", body)
+        ambiguity = re.search(
+            r"Функция ЕстьНеоднозначныеСтрокиФиксации\(\)(.*?)КонецФункции",
+            module,
+            re.S,
+        )
+        self.assertIsNotNone(ambiguity)
+        self.assertIn("НайтиУникальнуюСтрокуРезультата(", ambiguity.group(1))
+        self.assertIn("КоличествоСовпадений > 1", ambiguity.group(1))
 
     def test_address_pair_uses_persisted_runner_and_keeps_exact_source_id(self) -> None:
         module = MODULE_PATH.read_text(encoding="utf-8")
@@ -212,10 +223,10 @@ class TxHypothesisCheckButtonTests(unittest.TestCase):
         self.assertIn("КоличествоПовторов", body)
         self.assertIn("чередующихся повторов", body)
         self.assertIn("Статистика", body)
-        self.assertIn("Разница: одиночная − пакетная фиксация:", body)
+        self.assertIn("Парные разницы (пакетная − одиночная):", body)
         # A diagnostic pair is evidence for follow-up, not a causal verdict or
         # a change to the original score.
-        self.assertIn("сам по себе не доказывает первопричину", body)
+        self.assertIn("причина задержки отдельных фиксаций пока не установлена", body)
         self.assertIn("Исходный прогон и его индекс сохранены без изменений.", body)
         runner = (ROOT / "edt/benchmark/src/CommonModules/БенчмаркРаннер/Module.bsl").read_text(encoding="utf-8")
         self.assertIn("source_run_id=", runner)
@@ -250,7 +261,7 @@ class TxHypothesisCheckButtonTests(unittest.TestCase):
             '"Разница не рассчитана: ни одна сторона не дала пригодного значения."',
             body,
         )
-        self.assertIn('"Предварительная разница (не все повторы успешны): одиночная − пакетная фиксация: "', body)
+        self.assertIn('"Предварительная разница (повторы не полностью сопоставимы): "', body)
         self.assertIn('"Разница не рассчитана: единицы измерения сторон различаются."', body)
         self.assertIn('"Проверка не выполнена: " + РезультатПроверки.Причина', body)
         self.assertIn('ИдентификаторДиагностическогоПрогона', body)
@@ -321,31 +332,16 @@ class ComparisonComparabilityTests(unittest.TestCase):
 
     def test_comparability_status_is_explicit_never_silent(self) -> None:
         module = MODULE_PATH.read_text(encoding="utf-8")
-        self.assertIn('"Совпало"', module)
-        self.assertIn(
-            "Неизвестно: прогон не имеет документа-подтверждения сопоставимости "
-            "(старая запись или прогон не завершён)",
-            module,
-        )
-        self.assertIn("Различается:", module)
-        # No silent skip: the first screen states why no usable baseline exists.
-        self.assertIn(
-            "Сравнение недоступно: нет другого полного прогона в истории.",
-            module,
-        )
-        # The base (ID/date/age) or an explicit reason is shown.
-        self.assertIn("ОписатьБазуСравнения", module)
-        self.assertIn("ПричинаПервогоОтказа", module)
-        self.assertIn("Сравнение недоступно: " + '" + ПредыдущаяСводка.Причина', module)
-        # A successful comparison exposes the concrete compatibility basis.
-        self.assertIn(
-            "Основание: совпали масштаб, объём/план, методика, платформа, режим ИБ и СУБД; оценены 7/7 проб.",
-            module,
-        )
-        self.assertIn(
-            "База: последний сопоставимый полный прогон · ",
-            module,
-        )
+        render = re.search(r"Процедура ОтобразитьВердикт\(\).*?КонецПроцедуры", module, re.S)
+        self.assertIsNotNone(render)
+        body = render.group(0)
+        # A result is compared only through the saved C → A link. It must not
+        # silently substitute another user's latest compatible run.
+        self.assertIn("ОбновитьВыборЭкспериментаНаСервере(Сводка)", body)
+        self.assertNotIn("ПолучитьСводкуПоследнегоПолногоПрогона(ИдентификаторПрогона)", body)
+        self.assertNotIn("База: последний сопоставимый полный прогон", body)
+        self.assertIn("ПросматриваемыйПрогонДляСравнения", module)
+        self.assertIn("СформироватьСравнениеПрогонаПоID", module)
 
     def test_platform_version_is_a_comparability_condition(self) -> None:
         module = MODULE_PATH.read_text(encoding="utf-8")
@@ -392,13 +388,12 @@ class ComparisonComparabilityTests(unittest.TestCase):
 
     def test_verdict_wording_is_preserved(self) -> None:
         module = MODULE_PATH.read_text(encoding="utf-8")
-        # The current summary keeps the source-unit comparison distinct from
-        # the aggregate budget index.
-        self.assertIn("Было → стало: ", module)
-        self.assertIn('" (Δ "', module)
-        self.assertIn("Основание: совпали масштаб, объём/план, методика", module)
+        # Experiment results are rendered from the saved comparison projection.
+        self.assertIn("ТекстПользователю", module)
+        self.assertIn("СформироватьСравнениеПрогонаПоID", module)
+        self.assertIn("ИсходныйПрогонДляСравнения", module)
+        self.assertIn("КодОперацииДляСравнения", module)
         self.assertIn("Индекс набора: ×", module)
-        self.assertIn("ПредыдущаяСводка <> Неопределено", module)
         self.assertNotIn("из 100", module)
 
 

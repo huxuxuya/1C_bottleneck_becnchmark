@@ -71,9 +71,10 @@ class RunnerTxPairContractTests(unittest.TestCase):
         self.assertRegex(
             self.runner,
             r"СоздатьПрогон\(\s*ИдентификаторПрогона, Масштаб, ТипКлиента,\s*"
-            r"НамеренноеИзменение = НамеренноеИзменение\)",
-            "the runner must forward НамеренноеИзменение to СоздатьПрогон by name",
+            r'"baseline",\s*Неопределено, НамеренноеИзменение\)',
+            "the runner must preserve baseline profile and pass the change in the final position",
         )
+        self.assertNotIn("НамеренноеИзменение = НамеренноеИзменение)", self.runner)
         store = STORE_PATH.read_text(encoding="utf-8")
         self.assertIsNotNone(
             re.search(
@@ -127,14 +128,12 @@ class RunnerTxPairContractTests(unittest.TestCase):
             ),
             "СводкаПовторовTX must be exported with the planned repeat count",
         )
-        self.assertIn(
-            "КодПробы, НаименованиеПробы, МедианаИзмерений(ПоложительныеЗамеры)",
-            self.runner,
-            "the probe metric must be the median, not a single measurement",
-        )
-        self.assertIn("сырые значения (мс): ", self.runner)
-        self.assertIn("разброс: мин ", self.runner)
-        self.assertIn("основная метрика: медиана", self.runner)
+        self.assertIn("ЗначениеМетрики = МедианаИзмерений(ПоложительныеЗамеры);", self.runner)
+        self.assertIn("tx_repeat_data=", self.runner)
+        self.assertIn("range_min_ms=", self.runner)
+        self.assertIn("timer_resolution_ms=1", self.runner)
+        self.assertIn("Замер.ДлительностьМс > 1", self.runner)
+        self.assertIn('"Недостаточно повторов"', self.runner)
         # Одиночные прямые вызовы пробы из раннера заменены аккумулятором повторов.
         self.assertNotIn("РезРаздельно", self.runner)
         self.assertNotIn("РезПакет", self.runner)
@@ -220,7 +219,7 @@ class RunnerTxPairContractTests(unittest.TestCase):
 
         source = TEST_MODULE_PATH.read_text(encoding="utf-8")
         registered = re.findall(r"ДобавитьСерверныйТест\(\"([^\"]+)\"\)", source)
-        self.assertEqual(len(registered), 3)
+        self.assertEqual(len(registered), 11)
         for name in registered:
             self.assertIn(f"Процедура {name}() Экспорт", source)
 
@@ -236,16 +235,15 @@ class RunnerTxPairContractTests(unittest.TestCase):
             ))
             for module in yaxunit["filter"]["modules"]
         )
-        self.assertEqual(expected, 159)
+        self.assertEqual(expected, 186)
         self.assertIn(f'"${{MIN_YAXUNIT_TESTS:-{expected}}}"', script)
 
     def test_live_full_run_test_checks_tx_details(self) -> None:
         source = LIVE_RUN_TEST_PATH.read_text(encoding="utf-8")
         self.assertIn("TX_SPLIT_COMMIT,TX_BATCH_COMMIT", source)
-        self.assertIn("плановых повторов: 3", source)
-        self.assertIn("сырые значения (мс):", source)
-        self.assertIn("разброс: мин", source)
-        self.assertIn("основная метрика: медиана", source)
+        self.assertIn("planned_repeats=3", source)
+        self.assertIn("range_min_ms=", source)
+        self.assertIn("tx_repeat_data=", source)
 
 
 if __name__ == "__main__":

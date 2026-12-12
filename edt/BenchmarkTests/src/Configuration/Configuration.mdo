@@ -97,6 +97,7 @@
   <commonModules>CommonModule.Тест_ДиагностикиBSL_ПсевдонимTXSplitCommit</commonModules>
   <commonModules>CommonModule.Тест_ХранилищеПрогонов_Контракт</commonModules>
   <commonModules>CommonModule.Тест_АдреснаяПараФиксации</commonModules>
+  <commonModules>CommonModule.Тест_СравнениеСохранённыхПрогонов</commonModules>
   <commonModules>CommonModule.Тест_ФормаПодсказкаТриасса_Контракт</commonModules>
   <commonModules>CommonModule.Тест_ФормаПодсказкаТриасса_КонтрактСлужебный</commonModules>
   <commonModules>CommonModule.Тест_Проба034_ОчередьФоновыхЗаданий</commonModules>
