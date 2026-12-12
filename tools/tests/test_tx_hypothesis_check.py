@@ -1,5 +1,5 @@
-"""Static regression checks for the TX hypothesis-check entry point and the
-comparability-protected comparison with the last full run (iteration 1).
+"""Static regression checks for the persisted TX hypothesis check and the
+comparability-protected comparison with a prior full run.
 
 Scope is deliberately narrow: Form.form, the form Module.bsl, and static
 assertions only. Live 1C behaviour (probe execution, query results, colors)
@@ -95,36 +95,104 @@ class TxHypothesisCheckButtonTests(unittest.TestCase):
         # The result label must exist and start hidden (shown only after a check).
         self.assertIn("<name>ПолеРезультатПроверкиГипотезы</name>", FORM_PATH.read_text(encoding="utf-8"))
 
-    def test_server_point_exists_without_context(self) -> None:
+    def test_server_point_exists_without_context_and_accepts_exact_source(self) -> None:
         module = MODULE_PATH.read_text(encoding="utf-8")
         self.assertRegex(
             module,
-            r"&НаСервереБезКонтекста\s*\n\s*Функция ПроверитьГипотезуФиксацииНаСервере\(\)",
+            r"&НаСервереБезКонтекста\s*\n\s*Функция ПроверитьГипотезуФиксацииНаСервере\("
+            r"Знач ИдентификаторИсходногоПрогона,\s*Знач КодИсходнойПробы\)",
             "the hypothesis check needs a server point without context",
         )
 
-    def test_server_point_calls_catalog_codes_directly(self) -> None:
+    def test_cta_requires_direct_scored_tx_deviation(self) -> None:
         module = MODULE_PATH.read_text(encoding="utf-8")
+        helper = re.search(
+            r"Функция НайтиКодОтклоненияФиксации\(\)(.*?)КонецФункции",
+            module,
+            re.S,
+        )
+        self.assertIsNotNone(helper, "TX deviation selector not found")
+        body = helper.group(1)
+        self.assertIn('СтрокаРезультата.КодПробы = "TX_SPLIT_COMMIT"', body)
+        self.assertIn('СтрокаРезультата.КодПробы = "TX_BATCH_COMMIT"', body)
+        self.assertIn('СтрокаРезультата.Статус = "Замедление"', body)
+        self.assertIn('СтрокаРезультата.Статус = "УзкоеМесто"', body)
+        self.assertIn("СтрокаРезультата.Индекс > 0", body)
+        self.assertIn("СтрокаРезультата.Индекс < ХудшийИндекс", body)
+        self.assertIn("СтрокаРезультата.ЗначениеМетрики > 0", body)
+
+    def test_address_pair_uses_persisted_runner_and_keeps_exact_source_id(self) -> None:
+        module = MODULE_PATH.read_text(encoding="utf-8")
+        client = re.search(
+            r"Процедура ПроверитьГипотезуФиксации\(Команда\) Экспорт(.*?)КонецПроцедуры",
+            module,
+            re.S,
+        )
+        self.assertIsNotNone(client, "client entry point not found")
+        client_body = client.group(1)
+        self.assertIn("КодИсходнойПробы = НайтиКодОтклоненияФиксации()", client_body)
+        self.assertRegex(
+            client_body,
+            r"ПроверитьГипотезуФиксацииНаСервере\(\s*"
+            r"ИдентификаторПрогона, КодИсходнойПробы\)",
+            "the exact selected run and deviation code must be sent to the server",
+        )
+
         block = re.search(
-            r"Функция ПроверитьГипотезуФиксацииНаСервере\(\)(.*?)КонецФункции",
+            r"Функция ПроверитьГипотезуФиксацииНаСервере\(Знач ИдентификаторИсходногоПрогона,\s*"
+            r"Знач КодИсходнойПробы\)(.*?)КонецФункции",
             module,
             re.S,
         )
         self.assertIsNotNone(block, "server point not found")
         body = block.group(1)
         self.assertIn(
-            'БенчмаркДиагностикиBSL.ВыполнитьПоКоду("TX_SINGLE_COMMIT")', body
+            "БенчмаркРаннер.ВыполнитьАдреснуюПаруФиксации(\n"
+            "\t\tИдентификаторИсходногоПрогона, КодИсходнойПробы)",
+            body,
         )
+        self.assertNotIn("ВыполнитьПоКоду", body)
+
+        reader = re.search(
+            r"Функция ПолучитьАдреснуюПаруНаСервере\(Знач ИдентификаторИсходногоПрогона,\s*"
+            r"Знач КодИсходнойПробы\)(.*?)КонецФункции",
+            module,
+            re.S,
+        )
+        self.assertIsNotNone(reader, "persisted-pair reader not found")
         self.assertIn(
-            'БенчмаркДиагностикиBSL.ВыполнитьПоКоду("TX_BATCH_COMMIT")', body
+            "БенчмаркРаннер.ПолучитьАдреснуюПаруФиксации(\n"
+            "\t\tИдентификаторИсходногоПрогона, КодИсходнойПробы)",
+            reader.group(1),
         )
-        # No TX_SPLIT_COMMIT mapping in the form: the probes module handles
-        # that defensively; the form calls catalog codes directly.
-        self.assertNotIn("TX_SPLIT_COMMIT", body)
-        # «Неизвестный код» from ВыполнитьПоКоду is caught as an input error,
-        # not surfaced as a crash.
-        self.assertIn("ОшибкаВвода", body)
-        self.assertIn("ОписаниеОшибки()", body)
+        runner = (ROOT / "edt/benchmark/src/CommonModules/БенчмаркРаннер/Module.bsl").read_text(encoding="utf-8")
+        plan = re.search(
+            r"Функция ПланАдреснойПарыФиксации\(.*?КонецФункции",
+            runner,
+            re.S,
+        )
+        self.assertIsNotNone(plan, "persisted pair plan not found")
+        self.assertIn('"source_run_id=" + ИдентификаторИсходногоПрогона', plan.group(0))
+        self.assertIn('";source_probe_code=" + КодИсходнойПробы', plan.group(0))
+        restore = re.search(
+            r"Процедура ВосстановитьАдреснуюПаруФиксации\(\)(.*?)КонецПроцедуры",
+            module,
+            re.S,
+        )
+        self.assertIsNotNone(restore)
+        self.assertRegex(
+            restore.group(1),
+            r"ПолучитьАдреснуюПаруНаСервере\(\s*ИдентификаторПрогона, КодИсходнойПробы\)",
+        )
+
+        display = re.search(
+            r"Процедура ОтобразитьРезультатПроверкиГипотезы\(.*?КонецПроцедуры",
+            module,
+            re.S,
+        )
+        self.assertIsNotNone(display)
+        self.assertIn('" · исходный прогон: " + РезультатПроверки.ИдентификаторИсходногоПрогона', display.group(0))
+        self.assertIn('" / " + РезультатПроверки.КодИсходнойПробы', display.group(0))
 
     def test_constraint_texts_are_present(self) -> None:
         module = MODULE_PATH.read_text(encoding="utf-8")
@@ -135,33 +203,76 @@ class TxHypothesisCheckButtonTests(unittest.TestCase):
         )
         self.assertIsNotNone(block, "result display procedure not found")
         body = block.group(0)
-        # (а) the pair measures 10 records; the run line uses 15 at scale 1.0.
-        self.assertIn("10 записей", body)
-        self.assertIn("не переносится на ран-строку напрямую", body)
-        # (б) hypothesis check in one session, not a system change; the user
-        # applies the change and does a comparable repeat run themselves.
-        self.assertIn("а не изменение системы", body)
-        self.assertIn("сопоставимый повторный замер", body)
-        # (в) fixed measurement order can confound; confirm independently.
-        self.assertIn("порядок замеров фиксирован", body)
-        self.assertIn("независимым повтором", body)
+        # The persisted diagnostic is visibly tied to its source row and shows
+        # equivalent workload, units, repeat count, and summary statistic.
+        self.assertIn('"Сохранённая проверка отклонения «"', body)
+        self.assertIn('РезультатПроверки.КодИсходнойПробы', body)
+        self.assertIn("ОбъемРаботы", body)
+        self.assertIn("ЕдиницаОбъема", body)
+        self.assertIn("КоличествоПовторов", body)
+        self.assertIn("чередующихся повторов", body)
+        self.assertIn("Статистика", body)
+        self.assertIn("Разница: одиночная − пакетная фиксация:", body)
+        # A diagnostic pair is evidence for follow-up, not a causal verdict or
+        # a change to the original score.
+        self.assertIn("сам по себе не доказывает первопричину", body)
+        self.assertIn("Исходный прогон и его индекс сохранены без изменений.", body)
+        runner = (ROOT / "edt/benchmark/src/CommonModules/БенчмаркРаннер/Module.bsl").read_text(encoding="utf-8")
+        self.assertIn("source_run_id=", runner)
 
     def test_states_value_unavailable_and_error(self) -> None:
         module = MODULE_PATH.read_text(encoding="utf-8")
-        # Normal state: value + unit from the probe (ЕдиницаИзмерения), not a bare number.
-        self.assertIn("РезультатПробы.ЕдиницаИзмерения", module)
-        # «НЕДОСТУПНО» must carry the text from Детали, never «0».
-        unavailable_block = re.search(
-            r"Функция ОписатьПробуАдреснойПары\(.*?КонецФункции", module, re.S
+        # Unavailable and error states do not masquerade as zero-valued data.
+        display_value = re.search(
+            r"Функция ОписатьРезультатПары\(.*?КонецФункции", module, re.S
         )
-        self.assertIsNotNone(unavailable_block)
-        body = unavailable_block.group(0)
-        self.assertIn('"НЕДОСТУПНО: " + РезультатПробы.Текст', body)
+        self.assertIsNotNone(display_value)
+        body = display_value.group(0)
+        self.assertIn('Если Значение = Неопределено Тогда', body)
+        self.assertIn('Возврат Статус + " · значение недоступно"', body)
         self.assertNotIn('Возврат "0"', body)
-        # Error state: ОписаниеОшибки + retry suggestion, not counted as confirmation.
-        self.assertIn("Ошибка: ", body)
-        self.assertIn("повторите запуск", body)
-        self.assertIn("не засчитана в подтверждение гипотезы", body)
+        self.assertNotIn('Возврат Формат(0,', body)
+
+        result_display = re.search(
+            r"Процедура ОтобразитьРезультатПроверкиГипотезы\(.*?КонецПроцедуры",
+            module,
+            re.S,
+        )
+        self.assertIsNotNone(result_display)
+        body = result_display.group(0)
+        self.assertIn('Если РезультатПроверки.ЗначениеSingle <> Неопределено', body)
+        self.assertIn('И РезультатПроверки.ЗначениеBatch <> Неопределено', body)
+        self.assertIn(
+            'И РезультатПроверки.ЕдиницаSingle = РезультатПроверки.ЕдиницаBatch Тогда',
+            body,
+        )
+        self.assertIn(
+            '"Разница не рассчитана: ни одна сторона не дала пригодного значения."',
+            body,
+        )
+        self.assertIn('"Предварительная разница (не все повторы успешны): одиночная − пакетная фиксация: "', body)
+        self.assertIn('"Разница не рассчитана: единицы измерения сторон различаются."', body)
+        self.assertIn('"Проверка не выполнена: " + РезультатПроверки.Причина', body)
+        self.assertIn('ИдентификаторДиагностическогоПрогона', body)
+
+        runner = (ROOT / "edt/benchmark/src/CommonModules/БенчмаркРаннер/Module.bsl").read_text(encoding="utf-8")
+        restore_side = re.search(
+            r"Процедура ЗаполнитьСторонуАдреснойПарыФиксации\(.*?КонецПроцедуры",
+            runner,
+            re.S,
+        )
+        self.assertIsNotNone(restore_side)
+        self.assertIn('СтрокаРезультата.Статус = "Измерено"', restore_side.group(0))
+        self.assertIn('СтрокаРезультата.Статус = "Частично измерено"', restore_side.group(0))
+        pair_summary = re.search(
+            r"Процедура СформироватьВыводАдреснойПарыФиксации\(.*?КонецПроцедуры",
+            runner,
+            re.S,
+        )
+        self.assertIsNotNone(pair_summary)
+        self.assertIn('Результат.СтатусSingle = "Ошибка"', pair_summary.group(0))
+        self.assertIn('нулевое значение не подставляется', pair_summary.group(0))
+        self.assertIn('Сравнение не подтверждено: требуется успешный повтор обеих сторон', pair_summary.group(0))
 
     def test_pair_has_no_budget_bar(self) -> None:
         module = MODULE_PATH.read_text(encoding="utf-8")
@@ -217,14 +328,24 @@ class ComparisonComparabilityTests(unittest.TestCase):
             module,
         )
         self.assertIn("Различается:", module)
-        # No silent skip: when there are no candidates at all the form says so.
+        # No silent skip: the first screen states why no usable baseline exists.
         self.assertIn(
-            "Сравнение с прошлым прогоном недоступно: в регистре нет других прогонов",
+            "Сравнение недоступно: нет другого полного прогона в истории.",
             module,
         )
         # The base (ID/date/age) or an explicit reason is shown.
         self.assertIn("ОписатьБазуСравнения", module)
         self.assertIn("ПричинаПервогоОтказа", module)
+        self.assertIn("Сравнение недоступно: " + '" + ПредыдущаяСводка.Причина', module)
+        # A successful comparison exposes the concrete compatibility basis.
+        self.assertIn(
+            "Основание: совпали масштаб, объём/план, методика, платформа, режим ИБ и СУБД; оценены 7/7 проб.",
+            module,
+        )
+        self.assertIn(
+            "База: последний сопоставимый полный прогон · ",
+            module,
+        )
 
     def test_platform_version_is_a_comparability_condition(self) -> None:
         module = MODULE_PATH.read_text(encoding="utf-8")
@@ -271,10 +392,12 @@ class ComparisonComparabilityTests(unittest.TestCase):
 
     def test_verdict_wording_is_preserved(self) -> None:
         module = MODULE_PATH.read_text(encoding="utf-8")
-        # Binding wording asserted by test_verdict_banner must survive the rewrite.
-        self.assertIn("к бюджету", module)
-        self.assertIn("100 = ровно в бюджете", module)
-        self.assertIn("К прошлому полному прогону: средний индекс ", module)
+        # The current summary keeps the source-unit comparison distinct from
+        # the aggregate budget index.
+        self.assertIn("Было → стало: ", module)
+        self.assertIn('" (Δ "', module)
+        self.assertIn("Основание: совпали масштаб, объём/план, методика", module)
+        self.assertIn("Индекс набора: ×", module)
         self.assertIn("ПредыдущаяСводка <> Неопределено", module)
         self.assertNotIn("из 100", module)
 

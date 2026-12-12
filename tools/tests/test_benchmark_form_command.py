@@ -163,7 +163,7 @@ class BenchmarkFormCommandTests(unittest.TestCase):
     def test_renamed_commands_have_fresh_labels_and_tooltips(self) -> None:
         root = ET.parse(FORM_PATH).getroot()
         expected_titles = {
-            "ВыполнитьПрогон": "Полная диагностика + индекс",
+            "ВыполнитьПрогон": "Запустить диагностику",
             "ВыполнитьВсеДиагностикиBSL": "Диагностика звеньев (028–090, без индекса)",
             "ВыполнитьНативнуюПробуCPU": "Замер частоты CPU / vCPU",
             "ВыполнитьНативныеДиагностикиCPU": "Расширенный нативный замер CPU",
@@ -331,10 +331,10 @@ class BenchmarkFormCommandTests(unittest.TestCase):
             "the primary-action handler must be client-side and exported like other command handlers",
         )
         self.assertIn("ФильтрЗвена = УзкоеЗвеноДействия;", module)
-        self.assertRegex(
-            module,
-            r"&НаСервере\s+Функция\s+НайтиЗвеноХудшегоСигнала\(\)",
-        )
+        # The link is derived from the exact selected worst-result row while
+        # the verdict is built; there is no second divergent signal selector.
+        self.assertIn("УзкоеЗвеноДействия = Строка(ГлавнаяПроба.Звено);", module)
+        self.assertNotIn("НайтиЗвеноХудшегоСигнала", module)
         # Текущий прогон сохраняется при переходе к деталям: обработчик
         # меняет только фильтр и не очищает Результаты.
         handler_body = module.split("Процедура ОткрытьУзкоеЗвено(Команда)", 1)[1]
@@ -345,7 +345,6 @@ class BenchmarkFormCommandTests(unittest.TestCase):
             "Элементы.КнопкаОткрытьУзкоеЗвено.Видимость = Не ПустаяСтрока(УзкоеЗвеноДействия);",
             module,
         )
-        self.assertIn("УзкоеЗвеноДействия = НайтиЗвеноХудшегоСигнала();", module)
 
 
 if __name__ == "__main__":

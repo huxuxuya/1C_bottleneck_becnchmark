@@ -68,12 +68,35 @@
             </userVisible>
             <type>UsualButton</type>
             <defaultButton>true</defaultButton>
+            <buttonImportance>Main</buttonImportance>
             <commandName>Form.Command.ВыполнитьПрогон</commandName>
             <extendedTooltip>
               <name>КнопкаВыполнитьПрогонРасширеннаяПодсказка</name>
               <id>7</id>
               <type>Label</type>
-              <title><key>ru</key><value>Запускает все BSL-проверки звеньев, считает индекс стенда и вердикт. Результат сохраняется в историю прогона.</value></title>
+              <title><key>ru</key><value>Проверит основные операции и покажет, что вышло за бюджет и где искать следующий сигнал.</value></title>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+          </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаПовторитьДиагностику</name>
+            <id>2400</id>
+            <visible>false</visible>
+            <enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <type>UsualButton</type>
+            <defaultButton>false</defaultButton>
+            <buttonImportance>Normal</buttonImportance>
+            <commandName>Form.Command.ВыполнитьПрогон</commandName>
+            <extendedTooltip>
+              <name>КнопкаПовторитьДиагностикуРасширеннаяПодсказка</name>
+              <id>2401</id>
+              <type>Label</type>
+              <title><key>ru</key><value>Запустить сопоставимый повтор; при найденном следующем шаге команда запуска остаётся вторичной.</value></title>
               <autoMaxWidth>true</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
               <extInfo xsi:type="form:LabelDecorationExtInfo">
@@ -89,6 +112,7 @@
             <userVisible><common>true</common></userVisible>
             <type>UsualButton</type>
             <defaultButton>false</defaultButton>
+            <buttonImportance>Main</buttonImportance>
             <commandName>Form.Command.ОстановитьПрогон</commandName>
             <extendedTooltip>
               <name>КнопкаОстановитьПрогонРасширеннаяПодсказка</name>
@@ -102,55 +126,15 @@
               </extInfo>
             </extendedTooltip>
           </items>
-          <items xsi:type="form:Button">
-            <name>КнопкаЭкспортJSON</name>
-            <id>2362</id>
-            <visible>true</visible>
-            <enabled>true</enabled>
-            <userVisible><common>true</common></userVisible>
-            <type>UsualButton</type>
-            <defaultButton>false</defaultButton>
-            <commandName>Form.Command.ЭкспортироватьПрогонВJSON</commandName>
-            <extendedTooltip>
-              <name>КнопкаЭкспортJSONРасширеннаяПодсказка</name>
-              <id>2363</id>
-              <type>Label</type>
-              <title><key>ru</key><value>Сохранить результаты последнего прогона в JSON-файл на диске клиента — для переноса прогона на другой стенд.</value></title>
-              <autoMaxWidth>true</autoMaxWidth>
-              <autoMaxHeight>true</autoMaxHeight>
-              <extInfo xsi:type="form:LabelDecorationExtInfo">
-                <horizontalAlign>Left</horizontalAlign>
-              </extInfo>
-            </extendedTooltip>
-          </items>
-          <items xsi:type="form:Button">
-            <name>КнопкаИмпортJSON</name>
-            <id>2364</id>
-            <visible>true</visible>
-            <enabled>true</enabled>
-            <userVisible><common>true</common></userVisible>
-            <type>UsualButton</type>
-            <defaultButton>false</defaultButton>
-            <commandName>Form.Command.ИмпортироватьПрогонИзJSON</commandName>
-            <extendedTooltip>
-              <name>КнопкаИмпортJSONРасширеннаяПодсказка</name>
-              <id>2365</id>
-              <type>Label</type>
-              <title><key>ru</key><value>Загрузить результаты прогона из JSON-файла на диске клиента и показать их в таблице. Прогон с тем же идентификатором не перезаписывается.</value></title>
-              <autoMaxWidth>true</autoMaxWidth>
-              <autoMaxHeight>true</autoMaxHeight>
-              <extInfo xsi:type="form:LabelDecorationExtInfo">
-                <horizontalAlign>Left</horizontalAlign>
-              </extInfo>
-            </extendedTooltip>
-          </items>
+
+
           <items xsi:type="form:FormGroup">
             <name>ГруппаДополнительныеЗамеры</name>
             <id>2329</id>
             <visible>true</visible>
             <enabled>true</enabled>
             <userVisible><common>true</common></userVisible>
-            <title><key>ru</key><value>Дополнительные замеры</value></title>
+            <title><key>ru</key><value>Дополнительные проверки и обмен</value></title>
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
               <group>AlwaysHorizontal</group>
@@ -183,27 +167,7 @@
               </extInfo>
             </extendedTooltip>
           </items>
-          <items xsi:type="form:Button">
-            <name>КнопкаПроверитьГипотезуФиксации</name>
-            <id>2340</id>
-            <visible>true</visible>
-            <enabled>true</enabled>
-            <userVisible><common>true</common></userVisible>
-            <type>UsualButton</type>
-            <defaultButton>false</defaultButton>
-            <commandName>Form.Command.ПроверитьГипотезуФиксации</commandName>
-            <extendedTooltip>
-              <name>КнопкаПроверитьГипотезуФиксацииРасширеннаяПодсказка</name>
-              <id>2341</id>
-              <type>Label</type>
-              <title><key>ru</key><value>Адресная A/B-проверка гипотезы фиксации транзакции: одним нажатием выполняет TX_SINGLE_COMMIT и TX_BATCH_COMMIT и показывает разницу между вариантами. Это проверка гипотезы, а не изменение системы: изменённый фактор не фиксируется — применяйте изменение сами и делайте сопоставимый повторный замер.</value></title>
-              <autoMaxWidth>true</autoMaxWidth>
-              <autoMaxHeight>true</autoMaxHeight>
-              <extInfo xsi:type="form:LabelDecorationExtInfo">
-                <horizontalAlign>Left</horizontalAlign>
-              </extInfo>
-            </extendedTooltip>
-          </items>
+
           <items xsi:type="form:Button">
             <name>КнопкаНативнаяПробаCPU</name>
             <id>145</id>
@@ -246,7 +210,47 @@
               </extInfo>
             </extendedTooltip>
           </items>
-          </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаЭкспортJSON</name>
+            <id>2362</id>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <type>UsualButton</type>
+            <defaultButton>false</defaultButton>
+            <commandName>Form.Command.ЭкспортироватьПрогонВJSON</commandName>
+            <extendedTooltip>
+              <name>КнопкаЭкспортJSONРасширеннаяПодсказка</name>
+              <id>2363</id>
+              <type>Label</type>
+              <title><key>ru</key><value>Сохранить результаты последнего прогона в JSON-файл на диске клиента — для переноса прогона на другой стенд.</value></title>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+          </items><items xsi:type="form:Button">
+            <name>КнопкаИмпортJSON</name>
+            <id>2364</id>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <type>UsualButton</type>
+            <defaultButton>false</defaultButton>
+            <commandName>Form.Command.ИмпортироватьПрогонИзJSON</commandName>
+            <extendedTooltip>
+              <name>КнопкаИмпортJSONРасширеннаяПодсказка</name>
+              <id>2365</id>
+              <type>Label</type>
+              <title><key>ru</key><value>Загрузить результаты прогона из JSON-файла на диске клиента и показать их в таблице. Прогон с тем же идентификатором не перезаписывается.</value></title>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+          </items></items>
         </items>
         <items xsi:type="form:FormField">
           <name>ПолеМасштабНагрузки</name>
@@ -289,47 +293,6 @@
           <textEdit>true</textEdit>
         </extInfo>
       </items>
-      <items xsi:type="form:FormField">
-        <name>ПолеНамеренноеИзменение</name>
-        <id>2350</id>
-        <visible>true</visible>
-        <enabled>true</enabled>
-        <userVisible>
-          <common>true</common>
-        </userVisible>
-        <dataPath xsi:type="form:DataPath">
-          <segments>НамеренноеИзменение</segments>
-        </dataPath>
-        <extendedTooltip>
-          <name>ПолеНамеренноеИзменениеРасширеннаяПодсказка</name>
-          <id>2351</id>
-          <type>Label</type>
-          <title><key>ru</key><value>Свободный текст: что вы намеренно изменили перед этим прогоном (настройка, код, данные). Запись фиксируется в документе прогона и явно показывается в вердикте; если поле пусто — «не зафиксировано».</value></title>
-          <autoMaxWidth>true</autoMaxWidth>
-          <autoMaxHeight>true</autoMaxHeight>
-          <extInfo xsi:type="form:LabelDecorationExtInfo">
-            <horizontalAlign>Left</horizontalAlign>
-          </extInfo>
-        </extendedTooltip>
-        <contextMenu>
-          <name>ПолеНамеренноеИзменениеКонтекстноеМеню</name>
-          <id>2352</id>
-          <autoFill>true</autoFill>
-        </contextMenu>
-        <type>InputField</type>
-        <editMode>Enter</editMode>
-        <showInHeader>true</showInHeader>
-        <headerHorizontalAlign>Left</headerHorizontalAlign>
-        <showInFooter>true</showInFooter>
-        <extInfo xsi:type="form:InputFieldExtInfo">
-          <width>50</width>
-          <autoMaxWidth>true</autoMaxWidth>
-          <autoMaxHeight>true</autoMaxHeight>
-          <wrap>true</wrap>
-          <inputHint><key>ru</key><value>что вы намеренно изменили перед этим прогоном</value></inputHint>
-          <textEdit>true</textEdit>
-        </extInfo>
-      </items>
     </items>
     <items xsi:type="form:Decoration">
       <name>ПаспортСреды</name>
@@ -351,7 +314,7 @@
       <visible>true</visible>
       <userVisible><common>true</common></userVisible>
       <titleLocation>None</titleLocation>
-      <title><key>ru</key><value>Статус: проверок ещё не было — запустите «Полная диагностика + индекс».</value></title>
+      <title><key>ru</key><value>Статус диагностики</value></title>
       <type>Label</type>
       <autoMaxWidth>false</autoMaxWidth>
       <autoMaxHeight>true</autoMaxHeight>
@@ -429,7 +392,7 @@
             <id>2310</id>
             <visible>true</visible>
             <userVisible><common>true</common></userVisible>
-            <title><key>ru</key><value>Проверок ещё не было. Нажмите «Полная диагностика + индекс» — через минуту здесь появится вердикт и индекс стенда.</value></title>
+            <title><key>ru</key><value>Запустите диагностику, чтобы увидеть операцию, участок и следующий шаг.</value></title>
             <type>Label</type>
             <autoMaxWidth>false</autoMaxWidth>
             <autoMaxHeight>true</autoMaxHeight>
@@ -451,6 +414,65 @@
             <extInfo xsi:type="form:LabelDecorationExtInfo">
               <horizontalAlign>Left</horizontalAlign>
             </extInfo>
+          </items>
+          <items xsi:type="form:FormGroup">
+            <name>ГруппаПовторногоЗамера</name>
+            <id>2390</id>
+            <visible>false</visible>
+            <enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Повторный замер</value></title>
+            <type>UsualGroup</type>
+            <extInfo xsi:type="form:UsualGroupExtInfo">
+              <group>Vertical</group>
+              <showTitle>true</showTitle>
+              <showLeftMargin>false</showLeftMargin>
+              <united>true</united>
+              <throughAlign>Auto</throughAlign>
+              <currentRowUse>Auto</currentRowUse>
+            </extInfo>
+            <items xsi:type="form:Decoration">
+              <name>ПодсказкаПовторногоЗамера</name>
+              <id>2391</id>
+              <visible>true</visible>
+              <userVisible><common>true</common></userVisible>
+              <title><key>ru</key><value>После одного изменения повторите диагностику. Сравнение учитывается только при совпадении условий и полного набора проб.</value></title>
+              <type>Label</type>
+              <autoMaxWidth>false</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <horizontalStretch>true</horizontalStretch>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </items>
+            <items xsi:type="form:FormField">
+              <name>ПолеНамеренноеИзменение</name>
+              <id>2350</id>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible><common>true</common></userVisible>
+              <title><key>ru</key><value>Что изменили?</value></title>
+              <dataPath xsi:type="form:DataPath"><segments>НамеренноеИзменение</segments></dataPath>
+              <extendedTooltip>
+                <name>ПолеНамеренноеИзменениеРасширеннаяПодсказка</name>
+                <id>2351</id>
+                <type>Label</type>
+                <title><key>ru</key><value>Запишите одно изменение, применённое после базового прогона. Текст сохранится с повторным замером; пустое поле будет отмечено как «не зафиксировано».</value></title>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
+              </extendedTooltip>
+              <contextMenu><name>ПолеНамеренноеИзменениеКонтекстноеМеню</name><id>2352</id><autoFill>true</autoFill></contextMenu>
+              <type>InputField</type>
+              <editMode>Enter</editMode>
+              <showInHeader>true</showInHeader>
+              <headerHorizontalAlign>Left</headerHorizontalAlign>
+              <showInFooter>false</showInFooter>
+              <extInfo xsi:type="form:InputFieldExtInfo">
+                <width>50</width><autoMaxWidth>true</autoMaxWidth><autoMaxHeight>true</autoMaxHeight>
+                <wrap>true</wrap><inputHint><key>ru</key><value>одно изменение, которое вы применили</value></inputHint><textEdit>true</textEdit>
+              </extInfo>
+            </items>
           </items>
           <items xsi:type="form:FormGroup">
             <name>ГруппаЗвеньев</name>
@@ -564,7 +586,7 @@
             <id>2311</id>
             <visible>true</visible>
             <userVisible><common>true</common></userVisible>
-            <title><key>ru</key><value>Нажмите на звено в таблице справа, чтобы открыть его проверки.</value></title>
+            <title><key>ru</key><value>Результат диагностики появится здесь.</value></title>
             <type>Label</type>
             <autoMaxWidth>false</autoMaxWidth>
             <autoMaxHeight>true</autoMaxHeight>
@@ -573,19 +595,20 @@
             </extInfo>
           </items>
           <items xsi:type="form:Button">
-            <name>КнопкаОткрытьУзкоеЗвено</name>
-            <id>2369</id>
+            <name>КнопкаПроверитьГипотезуФиксации</name>
+            <id>2340</id>
             <visible>false</visible>
             <enabled>true</enabled>
             <userVisible><common>true</common></userVisible>
             <type>UsualButton</type>
             <defaultButton>false</defaultButton>
-            <commandName>Form.Command.ОткрытьУзкоеЗвено</commandName>
+            <buttonImportance>Main</buttonImportance>
+            <commandName>Form.Command.ПроверитьГипотезуФиксации</commandName>
             <extendedTooltip>
-              <name>КнопкаОткрытьУзкоеЗвеноРасширеннаяПодсказка</name>
-              <id>2370</id>
+              <name>КнопкаПроверитьГипотезуФиксацииРасширеннаяПодсказка</name>
+              <id>2341</id>
               <type>Label</type>
-              <title><key>ru</key><value>Открывает проверки худшего звена в таблице результатов: текущий прогон сохраняется, меняется только фильтр.</value></title>
+              <title><key>ru</key><value>Запускает отдельную сохранённую пару одиночной и пакетной фиксации, связанную с этим прогоном и отклонённой пробой 059/060. Не меняет индекс исходного прогона. Парная разница сама по себе не доказывает первопричину.</value></title>
               <autoMaxWidth>true</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
               <extInfo xsi:type="form:LabelDecorationExtInfo">
@@ -606,6 +629,53 @@
               <horizontalAlign>Left</horizontalAlign>
             </extInfo>
           </items>
+
+          <items xsi:type="form:Button">
+            <name>КнопкаОткрытьУзкоеЗвено</name>
+            <id>2369</id>
+            <visible>false</visible>
+            <enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <type>UsualButton</type>
+            <defaultButton>false</defaultButton>
+            <buttonImportance>Normal</buttonImportance>
+            <commandName>Form.Command.ОткрытьУзкоеЗвено</commandName>
+            <extendedTooltip>
+              <name>КнопкаОткрытьУзкоеЗвеноРасширеннаяПодсказка</name>
+              <id>2370</id>
+              <type>Label</type>
+              <title><key>ru</key><value>Открывает проверки худшего звена в таблице результатов: текущий прогон сохраняется, меняется только фильтр.</value></title>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+          </items>
+
+          <items xsi:type="form:Button">
+            <name>КнопкаОткрытьУзкоеЗвеноОсновная</name>
+            <id>2402</id>
+            <visible>false</visible>
+            <enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <type>UsualButton</type>
+            <defaultButton>false</defaultButton>
+            <buttonImportance>Main</buttonImportance>
+            <commandName>Form.Command.ОткрытьУзкоеЗвено</commandName>
+            <extendedTooltip>
+              <name>КнопкаОткрытьУзкоеЗвеноОсновнаяРасширеннаяПодсказка</name>
+              <id>2403</id>
+              <type>Label</type>
+              <title><key>ru</key><value>Открывает результат главной операции и фильтр связанного участка. На экране остаётся одна основная команда.</value></title>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+          </items>
+
           <items xsi:type="form:FormGroup">
             <name>ГруппаПаспортСистемы</name>
             <id>2331</id>
@@ -650,7 +720,7 @@
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
             <behavior>Collapsible</behavior>
-            <collapsed>false</collapsed>
+            <collapsed>true</collapsed>
             <showTitle>true</showTitle>
             <showLeftMargin>false</showLeftMargin>
             <united>true</united>
@@ -789,7 +859,41 @@
         </items>
         </items>
       </items>
-    </items>
+          <items xsi:type="form:FormGroup">
+        <name>ГруппаИнженерныеДетали</name>
+        <id>2392</id>
+        <visible>false</visible>
+        <enabled>true</enabled>
+        <userVisible><common>true</common></userVisible>
+        <title><key>ru</key><value>Сравнение и методика</value></title>
+        <type>UsualGroup</type>
+        <extInfo xsi:type="form:UsualGroupExtInfo">
+          <group>Vertical</group><behavior>Collapsible</behavior><collapsed>true</collapsed>
+          <showTitle>true</showTitle><showLeftMargin>false</showLeftMargin><united>true</united>
+          <throughAlign>Auto</throughAlign><currentRowUse>Auto</currentRowUse>
+        </extInfo>
+        <items xsi:type="form:Decoration">
+          <name>ПолеСлужебныеДетали</name>
+          <id>2393</id>
+          <visible>true</visible>
+          <userVisible><common>true</common></userVisible>
+          <title><key>ru</key><value></value></title>
+          <type>Label</type><autoMaxWidth>false</autoMaxWidth><autoMaxHeight>true</autoMaxHeight>
+          <horizontalStretch>true</horizontalStretch>
+          <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
+        </items>
+        <items xsi:type="form:Decoration">
+          <name>ПолеДеталиАдреснойПары</name>
+          <id>2394</id>
+          <visible>false</visible>
+          <userVisible><common>true</common></userVisible>
+          <title><key>ru</key><value></value></title>
+          <type>Label</type><autoMaxWidth>false</autoMaxWidth><autoMaxHeight>true</autoMaxHeight>
+          <horizontalStretch>true</horizontalStretch>
+          <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
+        </items>
+      </items>
+</items>
     <items xsi:type="form:FormGroup">
       <name>СтраницаПроверки</name>
       <id>2002</id>
@@ -1868,6 +1972,10 @@
     <event>OnCreateAtServer</event>
     <name>ПриСозданииНаСервере</name>
   </handlers>
+  <handlers>
+    <event>OnOpen</event>
+    <name>ПриОткрытии</name>
+  </handlers>
   <saveWindowSettings>true</saveWindowSettings>
   <autoTitle>true</autoTitle>
   <autoUrl>true</autoUrl>
@@ -2304,7 +2412,7 @@
     <name>ВыполнитьПрогон</name>
     <title>
       <key>ru</key>
-      <value>Полная диагностика + индекс</value>
+      <value>Запустить диагностику</value>
     </title>
     <id>1</id>
     <use>

@@ -32,6 +32,11 @@ class YAxUnitSafeFilterTests(unittest.TestCase):
         setup_module = TEST_MODULES / "ТестовыеУтилитыНативнойКомпоненты"
         self.assertTrue(excluded)
         self.assertTrue(selected.isdisjoint(excluded))
+        self.assertIn("Тест_АдреснаяПараФиксации", selected)
+        triage_test = (TEST_MODULES / "Тест_АдреснаяПараФиксации" / "Module.bsl").read_text(encoding="utf-8")
+        self.assertIn('.ДобавитьСерверныйТест("Тест_АдреснаяПараФиксации_СвязьИВалидация")', triage_test)
+        self.assertNotIn("ДобавитьКлиентскийТест(", triage_test)
+        self.assertNotIn("УстановитьВнешнююКомпоненту(", triage_test)
 
         registered = set()
         install_callers = set()
