@@ -1,4 +1,5 @@
 #include "cpu_frequency/network_loaded_rtt.hpp"
+#include "cpu_frequency/json_util.hpp"
 
 #include <algorithm>
 #include <array>
@@ -140,30 +141,6 @@ std::string SocketErrorText(const int error) {
 #else
     return std::strerror(error);
 #endif
-}
-
-std::string EscapeJson(const std::string& value) {
-    std::ostringstream out;
-    for (const char raw : value) {
-        const auto character = static_cast<unsigned char>(raw);
-        switch (character) {
-        case '"': out << "\\\""; break;
-        case '\\': out << "\\\\"; break;
-        case '\b': out << "\\b"; break;
-        case '\f': out << "\\f"; break;
-        case '\n': out << "\\n"; break;
-        case '\r': out << "\\r"; break;
-        case '\t': out << "\\t"; break;
-        default:
-            if (character < 0x20U) {
-                out << "\\u00" << std::hex << std::setw(2) << std::setfill('0')
-                    << static_cast<unsigned int>(character) << std::dec;
-            } else {
-                out << static_cast<char>(character);
-            }
-        }
-    }
-    return out.str();
 }
 
 void ValidateConfig(const LoadedRttConfig& config) {
@@ -701,7 +678,7 @@ std::string ToJson(const LoadedRttResult& result) {
     out.imbue(std::locale::classic());
     out << "{\"schemaVersion\":1"
         << ",\"probeCode\":\"NET_LOADED_RTT\""
-        << ",\"hostname\":\"" << EscapeJson(result.hostname) << '"'
+        << ",\"hostname\":\"" << detail::EscapeJson(result.hostname) << '"'
         << ",\"port\":" << result.port
         << ",\"baselineSamplesRequested\":" << result.baseline_samples_requested
         << ",\"baselineSampleCount\":" << result.baseline_sample_count
@@ -723,7 +700,7 @@ std::string ToJson(const LoadedRttResult& result) {
         << ",\"errors\":[";
     for (std::size_t index = 0; index < result.errors.size(); ++index) {
         if (index != 0U) out << ',';
-        out << '"' << EscapeJson(result.errors[index]) << '"';
+        out << '"' << detail::EscapeJson(result.errors[index]) << '"';
     }
     out << "]"
         << ",\"interpretation\":\"TCP echo RTT before and during a bounded concurrent upload to the configured controlled endpoint\"} ";

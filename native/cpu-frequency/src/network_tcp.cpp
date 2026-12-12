@@ -1,4 +1,5 @@
 #include "cpu_frequency/network_tcp.hpp"
+#include "cpu_frequency/json_util.hpp"
 
 #include <algorithm>
 #include <array>
@@ -146,30 +147,6 @@ std::string SocketErrorText(const int error) {
 #else
     return std::string(std::strerror(error));
 #endif
-}
-
-std::string EscapeJson(const std::string& value) {
-    std::ostringstream out;
-    for (const char raw : value) {
-        const auto character = static_cast<unsigned char>(raw);
-        switch (character) {
-        case '"': out << "\\\""; break;
-        case '\\': out << "\\\\"; break;
-        case '\b': out << "\\b"; break;
-        case '\f': out << "\\f"; break;
-        case '\n': out << "\\n"; break;
-        case '\r': out << "\\r"; break;
-        case '\t': out << "\\t"; break;
-        default:
-            if (character < 0x20U) {
-                out << "\\u00" << std::hex << std::setw(2) << std::setfill('0')
-                    << static_cast<unsigned int>(character) << std::dec;
-            } else {
-                out << static_cast<char>(character);
-            }
-        }
-    }
-    return out.str();
 }
 
 void ValidateConfig(const TcpThroughputConfig& config) {
@@ -588,7 +565,7 @@ std::string ToJson(const TcpThroughputResult& result) {
     out << std::setprecision(12)
         << "{\"schemaVersion\":1"
         << ",\"probeCode\":\"NET_TCP_FLOW_LIMIT\""
-        << ",\"hostname\":\"" << EscapeJson(result.hostname) << '"'
+        << ",\"hostname\":\"" << detail::EscapeJson(result.hostname) << '"'
         << ",\"port\":" << result.port
         << ",\"streams\":" << result.streams
         << ",\"bytesPerStream\":" << result.bytes_per_stream

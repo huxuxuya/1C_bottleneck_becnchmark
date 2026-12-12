@@ -319,7 +319,9 @@ class StopAndProgressContractTests(unittest.TestCase):
         plan_body = plan.group(0)
         self.assertIn('"profile") <> "baseline"', plan_body)
         self.assertIn('ОжидаемыеКоды.Количество() <> 18', plan_body)
-        self.assertIn('ПолучитьРезультатыПрогона(ИдентификаторПрогона)', plan_body)
+        # Гейт читает только коды проекцией, а не полную таблицу с Деталями.
+        self.assertIn('ЗапросКодОв.Выполнить().Выгрузить()', plan_body)
+        self.assertNotIn('.ПолучитьОбъект()', plan_body)
         self.assertIn('НайденныеКоды.Получить(СтрокаРезультата.КодПробы) = Истина', plan_body)
         self.assertIn('Возврат Ложь;', plan_body)
         self.assertIn('НайденныеКоды.Получить(КодПробы) <> Истина', plan_body)

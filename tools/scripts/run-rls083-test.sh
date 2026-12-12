@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib-1c-bin.sh"
+
 # Runs only the 083 admin bootstrap and the focused RLS test in a disposable
 # file infobase. The restricted test account has an empty password.
 
@@ -29,21 +31,6 @@ cleanup() {
 }
 trap cleanup EXIT
 
-find_1c_bin() {
-  local name="$1"
-  local found
-  found="$(command -v "${name}" 2>/dev/null || true)"
-  if [[ -n "${found}" ]]; then
-    echo "${found}"
-    return 0
-  fi
-  found="$(find /opt/1cv8 -type f -name "${name}" 2>/dev/null | sort | tail -n 1 || true)"
-  if [[ -n "${found}" ]]; then
-    echo "${found}"
-    return 0
-  fi
-  return 1
-}
 
 if [[ ! -f "${XML_DIR}/cf/Configuration.xml" || ! -f "${XML_DIR}/cfe/BenchmarkTests/Configuration.xml" ]]; then
   echo "=== Экспорт EDT в отдельное XML-представление ==="

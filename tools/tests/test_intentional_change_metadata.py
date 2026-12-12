@@ -16,12 +16,14 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 MDO = REPO / "edt/benchmark/src/Documents/ПрогонИспытаний/ПрогонИспытаний.mdo"
 STORAGE = REPO / "edt/benchmark/src/CommonModules/БенчмаркХранилищеПрогонов/Module.bsl"
+CORE = REPO / "edt/benchmark/src/CommonModules/БенчмаркЯдро/Module.bsl"
 
 
 class IntentionalChangeMetadataTests(unittest.TestCase):
     def setUp(self):
         self.mdo_text = MDO.read_text(encoding="utf-8")
         self.storage_text = STORAGE.read_text(encoding="utf-8")
+        self.core_text = CORE.read_text(encoding="utf-8")
 
     def test_attribute_exists_with_unique_uuid(self):
         self.assertIn("<name>НамеренноеИзменение</name>", self.mdo_text)
@@ -43,10 +45,12 @@ class IntentionalChangeMetadataTests(unittest.TestCase):
     def test_storage_writes_value_and_detects_real_environment(self):
         self.assertIn("ДокументПрогона.НамеренноеИзменение = НамеренноеИзменение;",
                       self.storage_text)
-        # фактическая детекция, а не только заглушка
-        self.assertIn("СтрокаСоединенияИнформационнойБазы()", self.storage_text)
-        self.assertIn('"FILE="', self.storage_text)
-        self.assertIn('"SRVR="', self.storage_text)
+        # фактическая детекция, а не только заглушка: режим определяет
+        # общее ядро, хранилище делегирует ему и читает DBMS само
+        self.assertIn("БенчмаркЯдро.ОпределитьРежимИБ()", self.storage_text)
+        self.assertIn("СтрокаСоединенияИнформационнойБазы()", self.core_text)
+        self.assertIn('"FILE="', self.core_text)
+        self.assertIn('"SRVR="', self.core_text)
         self.assertIn('"DBMS="', self.storage_text)
 
     def test_stub_kept_only_as_fallback(self):

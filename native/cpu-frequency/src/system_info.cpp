@@ -1,4 +1,5 @@
 #include "cpu_frequency/system_info.hpp"
+#include "cpu_frequency/json_util.hpp"
 
 #include "cpu_frequency/benchmark.hpp"
 
@@ -52,32 +53,8 @@ namespace {
 #define CPU_FREQUENCY_VERSION "0.5.0"
 #endif
 
-std::string EscapeJson(const std::string& value) {
-    std::ostringstream out;
-    for (const char raw : value) {
-        const auto ch = static_cast<unsigned char>(raw);
-        switch (ch) {
-        case '"': out << "\\\""; break;
-        case '\\': out << "\\\\"; break;
-        case '\b': out << "\\b"; break;
-        case '\f': out << "\\f"; break;
-        case '\n': out << "\\n"; break;
-        case '\r': out << "\\r"; break;
-        case '\t': out << "\\t"; break;
-        default:
-            if (ch < 0x20U) {
-                out << "\\u00" << std::hex << std::setw(2) << std::setfill('0')
-                    << static_cast<unsigned int>(ch) << std::dec;
-            } else {
-                out << static_cast<char>(ch);
-            }
-        }
-    }
-    return out.str();
-}
-
 std::string JsonString(const std::string& value) {
-    return value.empty() ? "null" : "\"" + EscapeJson(value) + "\"";
+    return value.empty() ? "null" : detail::QuoteJsonString(value);
 }
 
 template <typename Number>
@@ -277,11 +254,27 @@ std::string DecodeMountPath(std::string value) {
 
 std::optional<std::filesystem::path> FindCgroupDirectory(const bool version_two,
                                                          const std::string& controller) {
-    std::ifstream groups("/proc/self/cgroup");
+    // Файлы cgroup/mountinfo читаются один раз на процесс и переиспользуются
+    // для memory/cpu: паспорт собирается за один вызов, снапшот последователен.
+    static const std::vector<std::string> group_lines = [] {
+        std::vector<std::string> lines;
+        std::ifstream groups("/proc/self/cgroup");
+        std::string entry;
+        while (std::getline(groups, entry)) lines.push_back(entry);
+        return lines;
+    }();
+    static const std::vector<std::string> mount_lines = [] {
+        std::vector<std::string> lines;
+        std::ifstream mounts("/proc/self/mountinfo");
+        std::string entry;
+        while (std::getline(mounts, entry)) lines.push_back(entry);
+        return lines;
+    }();
     std::string current_path;
     std::string controllers;
     std::string line;
-    while (std::getline(groups, line)) {
+    for (const auto& group_line : group_lines) {
+        line = group_line;
         const auto first = line.find(':');
         const auto second = line.find(':', first == std::string::npos ? first : first + 1U);
         if (first == std::string::npos || second == std::string::npos) continue;
@@ -298,8 +291,8 @@ std::optional<std::filesystem::path> FindCgroupDirectory(const bool version_two,
     }
     if (current_path.empty()) return std::nullopt;
 
-    std::ifstream mounts("/proc/self/mountinfo");
-    while (std::getline(mounts, line)) {
+    for (const auto& mount_line : mount_lines) {
+        line = mount_line;
         const auto separator = line.find(" - ");
         if (separator == std::string::npos) continue;
         const auto left = SplitWhitespace(line.substr(0, separator));

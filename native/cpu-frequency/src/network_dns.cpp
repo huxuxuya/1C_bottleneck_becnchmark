@@ -1,4 +1,5 @@
 #include "cpu_frequency/network_dns.hpp"
+#include "cpu_frequency/json_util.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -60,30 +61,6 @@ public:
 private:
     addrinfo* value_;
 };
-
-std::string EscapeJson(const std::string& value) {
-    std::ostringstream out;
-    for (const char raw : value) {
-        const auto ch = static_cast<unsigned char>(raw);
-        switch (ch) {
-        case '"': out << "\\\""; break;
-        case '\\': out << "\\\\"; break;
-        case '\b': out << "\\b"; break;
-        case '\f': out << "\\f"; break;
-        case '\n': out << "\\n"; break;
-        case '\r': out << "\\r"; break;
-        case '\t': out << "\\t"; break;
-        default:
-            if (ch < 0x20U) {
-                out << "\\u00" << std::hex << std::setw(2) << std::setfill('0')
-                    << static_cast<unsigned int>(ch) << std::dec;
-            } else {
-                out << static_cast<char>(ch);
-            }
-        }
-    }
-    return out.str();
-}
 
 std::string AddrInfoError(const int code) {
 #if defined(_WIN32)
@@ -196,7 +173,7 @@ std::string ToJson(const DnsResolveResult& result) {
     std::ostringstream out;
     out.imbue(std::locale::classic());
     out << "{\"schemaVersion\":1"
-        << ",\"hostname\":\"" << EscapeJson(result.hostname) << '"'
+        << ",\"hostname\":\"" << detail::EscapeJson(result.hostname) << '"'
         << ",\"measuredPhase\":\"getaddrinfo_end_to_end\""
         << ",\"initialLookupNs\":" << result.initial_lookup_ns
         << ",\"repeatLookupNs\":[";
@@ -210,8 +187,8 @@ std::string ToJson(const DnsResolveResult& result) {
     for (std::size_t i = 0; i < result.addresses.size(); ++i) {
         if (i != 0U) out << ',';
         const auto& address = result.addresses[i];
-        out << "{\"address\":\"" << EscapeJson(address.address)
-            << "\",\"family\":\"" << EscapeJson(address.family) << "\"}";
+        out << "{\"address\":\"" << detail::EscapeJson(address.address)
+            << "\",\"family\":\"" << detail::EscapeJson(address.family) << "\"}";
     }
     out << "]"
         << ",\"addressCount\":" << result.addresses.size()

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib-1c-bin.sh"
+
 # Focused 1C runtime integration for Native API storage probes 036-041,043,044,046.
 # Uses a disposable file infobase and a disposable temp directory on the test host.
 
@@ -26,21 +28,6 @@ if [[ ! -f "${YAXUNIT_CFE}" ]]; then
   "${WORKSPACE}/tools/scripts/download-yaxunit.sh"
 fi
 
-find_1c_bin() {
-  local name="$1"
-  local found
-  found="$(command -v "${name}" 2>/dev/null || true)"
-  if [[ -n "${found}" ]]; then
-    echo "${found}"
-    return 0
-  fi
-  found="$(find /opt/1cv8 -type f -name "${name}" 2>/dev/null | sort | tail -n 1 || true)"
-  if [[ -n "${found}" ]]; then
-    echo "${found}"
-    return 0
-  fi
-  return 1
-}
 
 CLIENT_BIN="${CLIENT_BIN:-$(find_1c_bin 1cv8 || find_1c_bin 1cv8c || true)}"
 if [[ -z "${CLIENT_BIN}" ]]; then
