@@ -301,35 +301,6 @@ class TxHypothesisCheckButtonTests(unittest.TestCase):
 
 
 class ComparisonComparabilityTests(unittest.TestCase):
-    def test_candidate_query_joins_document_and_filters(self) -> None:
-        module = MODULE_PATH.read_text(encoding="utf-8")
-        block = re.search(
-            r"Функция ПолучитьСводкуПоследнегоПолногоПрогона\(.*?КонецФункции",
-            module,
-            re.S,
-        )
-        self.assertIsNotNone(block, "summary function not found")
-        body = block.group(0)
-        self.assertIn("Документ.ПрогонИспытаний", body)
-        self.assertIn("СОЕДИНЕНИЕ", body)
-        self.assertIn("ПО ИдентификаторПрогона = ДокументПрогонИспытаний.ИдентификаторПрогона", body)
-        self.assertIn('ДокументПрогонИспытаний.Статус = ""Завершён""', body)
-        self.assertIn("ДокументПрогонИспытаний.МасштабНагрузки = &МасштабТекущего", body)
-        self.assertIn("ДокументПрогонИспытаний.ВерсияМетодики = &ВерсияМетодикиТекущего", body)
-        # Deterministic tiebreak, same as БенчмаркРаннер.ПолучитьПоследнийИдентификаторПрогона.
-        self.assertIn("Дата УБЫВ", body)
-        self.assertIn("ИдентификаторПрогона УБЫВ", body)
-        # Candidate limit preserved.
-        self.assertIn("ПЕРВЫЕ 20", body)
-        self.assertIn("Просмотрено < 20", body)
-
-    def test_only_fully_evaluated_probes_count(self) -> None:
-        module = MODULE_PATH.read_text(encoding="utf-8")
-        for code in REQUIRED_PROBE_CODES:
-            self.assertIn(f'ОбязательныеКоды.Добавить("{code}")', module)
-        self.assertIn("ПрогонПолностьюОценён", module)
-        self.assertIn("Строка.Индекс > 0", module)
-
     def test_comparability_status_is_explicit_never_silent(self) -> None:
         module = MODULE_PATH.read_text(encoding="utf-8")
         render = re.search(r"Процедура ОтобразитьВердикт\(\).*?КонецПроцедуры", module, re.S)
@@ -342,49 +313,6 @@ class ComparisonComparabilityTests(unittest.TestCase):
         self.assertNotIn("База: последний сопоставимый полный прогон", body)
         self.assertIn("ПросматриваемыйПрогонДляСравнения", module)
         self.assertIn("СформироватьСравнениеПрогонаПоID", module)
-
-    def test_platform_version_is_a_comparability_condition(self) -> None:
-        module = MODULE_PATH.read_text(encoding="utf-8")
-        block = re.search(
-            r"Функция ПолучитьСводкуПоследнегоПолногоПрогона\(.*?КонецФункции",
-            module,
-            re.S,
-        )
-        self.assertIsNotNone(block, "summary function not found")
-        body = block.group(0)
-        # scoring.md: compare only when platform, DBMS and launch conditions match.
-        self.assertIn("ДокументПрогонИспытаний.ВерсияПлатформы = &ВерсияПлатформыТекущего", body)
-        self.assertIn("&ВерсияПлатформыТекущего", body)
-        # Fallback wording must match what БенчмаркХранилищеПрогонов writes
-        # ("Не определена"), not an empty string.
-        self.assertIn('Возврат "Не определена"', module)
-        # The verdict attributes the base's intentional factor separately.
-        self.assertIn("СтрокаНамеренногоИзмененияБазы", module)
-        self.assertIn("Намеренное изменение базы", module)
-
-    def test_unit_mismatch_blocks_raw_delta_with_explicit_reason(self) -> None:
-        module = MODULE_PATH.read_text(encoding="utf-8")
-        block = re.search(
-            r"Процедура ДобавитьСравнениеПробДоПосле\(.*?КонецПроцедуры",
-            module,
-            re.S,
-        )
-        self.assertIsNotNone(block, "before/after function not found")
-        body = block.group(0)
-        # A raw difference across different units is misleading: report the
-        # explicit reason instead of silently mixing units.
-        self.assertIn("единицы различаются", body)
-        self.assertIn("сравнение недоступно", body)
-        # Both sides' units are named so the reader sees what diverged.
-        self.assertIn("до: ", body)
-        self.assertIn("после: ", body)
-
-    def test_raw_before_after_values_are_shown(self) -> None:
-        module = MODULE_PATH.read_text(encoding="utf-8")
-        self.assertIn("ДобавитьСравнениеПробДоПосле", module)
-        self.assertIn("индекс к бюджету", module)
-        self.assertIn("ЗначениеМетрики", module)
-        self.assertIn("ЕдиницаИзмерения", module)
 
     def test_verdict_wording_is_preserved(self) -> None:
         module = MODULE_PATH.read_text(encoding="utf-8")

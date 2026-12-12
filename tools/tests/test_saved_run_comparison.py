@@ -78,6 +78,8 @@ def known(value):
         "неизвестен средствами bsl",
         "не определён средствами bsl",
         "не определен средствами bsl",
+        "не определён",
+        "не определен",
         "не зафиксирована",
         "не зафиксировано",
         "unknown",
@@ -136,7 +138,9 @@ def compare_saved_runs(source, repeat, source_plan, repeat_plan, before, after, 
     for side in (before, after):
         if side.get("ProbeCode") != code:
             reasons.append("result code differs from selected operation")
-        if side.get("Status") not in {"ОК", "Замедление", "УзкоеМесто", "успешно", "Измерено"}:
+        if str(side.get("Status", "")).strip().casefold() not in {
+            "ок", "замедление", "узкоеместо", "узкое место", "успешно", "измерено"
+        }:
             reasons.append("result is not a successful measurement")
         if not isinstance(side.get("Value"), (int, float)) or side["Value"] <= 0:
             reasons.append("measurement is missing or non-positive")

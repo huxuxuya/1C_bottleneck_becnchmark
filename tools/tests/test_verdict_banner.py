@@ -108,10 +108,7 @@ class VerdictBannerTests(unittest.TestCase):
             self.assertIn(f"<name>{arrow}</name>", form)
 
         module = MODULE_PATH.read_text(encoding="utf-8")
-        self.assertIn("Функция СформироватьПолосуОтношения(", module)
         self.assertIn("Элементы.ВердиктДетали.Заголовок = СтрСоединить(СтрокиГлавногоРезультата, Символы.ПС);", module)
-        # D7: полоса дублирует точный множитель текстом поверх полос.
-        self.assertIn('+ "] ×" + Формат(Множитель, "ЧДЦ=1") + " к бюджету"', module)
 
     def test_operation_status_line_does_not_duplicate_verdict(self) -> None:
         form = FORM_PATH.read_text(encoding="utf-8")

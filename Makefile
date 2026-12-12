@@ -124,4 +124,4 @@ down:
 	$(COMPOSE) --profile edt-export --profile ibcmd --profile postgres down
 
 clean:
-	rm -rf build/ib build/xml build/edt-workspace build/reports build/techlog
+	rm -rf build/ib build/xml build/edt-workspace build/edt-workspace-* build/reports build/techlog

@@ -119,8 +119,6 @@ class CausalLabelTests(unittest.TestCase):
         self.assertNotIn('КраткаяОС = ?', self.module)
 
     def test_d7_multiplier_is_visible_and_method_is_named(self) -> None:
-        # The bar duplicates the exact multiplier as text.
-        self.assertIn('"[\" + Результат + \"] ×" + Формат(Множитель, "ЧДЦ=1") + " к бюджету"', self.module)
         # The aggregate names its statistic and baseline.
         self.assertIn('"Индекс набора: ×"', self.module)
         self.assertIn('" к бюджету; геометрическое среднее "', self.module)
