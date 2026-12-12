@@ -25,6 +25,7 @@ MODULE_PATH = (
 )
 STORAGE_PATH = REPO / "edt/benchmark/src/CommonModules/БенчмаркХранилищеПрогонов/Module.bsl"
 RANNER_PATH = REPO / "edt/benchmark/src/CommonModules/БенчмаркРаннер/Module.bsl"
+CORE_PATH = REPO / "edt/benchmark/src/CommonModules/БенчмаркЯдро/Module.bsl"
 
 
 def local_name(tag: str) -> str:
@@ -36,6 +37,7 @@ class IntentionalChangeFormTests(unittest.TestCase):
         self.module = MODULE_PATH.read_text(encoding="utf-8")
         self.storage = STORAGE_PATH.read_text(encoding="utf-8")
         self.runner = RANNER_PATH.read_text(encoding="utf-8")
+        self.core = CORE_PATH.read_text(encoding="utf-8")
         root = ET.parse(FORM_PATH).getroot()
         self.root = root
         self.form_text = FORM_PATH.read_text(encoding="utf-8")
@@ -149,8 +151,11 @@ class IntentionalChangeFormTests(unittest.TestCase):
         # сопоставимости всегда был бы ложен.
         self.assertIn('"Файловый"', self.module)
         self.assertIn('"Клиент-серверный"', self.module)
-        self.assertIn('"Файловый"', self.storage)
-        self.assertIn('"Клиент-серверный"', self.storage)
+        # Хранилище делегирует определение режима общему ядру; литералы
+        # нормализации живут там один раз и совпадают с формой.
+        self.assertIn('БенчмаркЯдро.ОпределитьРежимИБ()', self.storage)
+        self.assertIn('"Файловый"', self.core)
+        self.assertIn('"Клиент-серверный"', self.core)
         self.assertIn('"Не определён средствами BSL"', self.module)
         self.assertIn('"Не определён средствами BSL"', self.storage)
         # Старая рассинхронизованная формулировка панели не осталась.

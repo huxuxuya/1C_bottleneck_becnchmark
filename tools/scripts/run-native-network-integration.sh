@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib-1c-bin.sh"
+
 # Focused 1C runtime integration for Native API probes 071/072. Uses only a
 # disposable file infobase and loopback endpoints; does not touch build/ib or
 # any registered user infobase.
@@ -9,8 +11,8 @@ WORKSPACE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 XML_DIR="${XML_DIR:-${WORKSPACE}/build/xml}"
 YAXUNIT_CFE="${YAXUNIT_CFE:-${WORKSPACE}/build/deps/YAxUnit.cfe}"
 MODULE_NAME="Тест_Проба071072_НативнаяСеть"
-TCP_PORT=8765
-LOADED_RTT_PORT=8766
+TCP_PORT="${TCP_PORT:-8765}"
+LOADED_RTT_PORT="${LOADED_RTT_PORT:-8766}"
 
 if ! command -v xvfb-run >/dev/null 2>&1 && [[ "${ALLOW_VISIBLE_UI:-0}" != "1" ]]; then
   echo "Ошибка: тесты Native API могут вызвать диалог подключения компоненты." >&2
@@ -29,21 +31,6 @@ if [[ ! -f "${YAXUNIT_CFE}" ]]; then
   "${WORKSPACE}/tools/scripts/download-yaxunit.sh"
 fi
 
-find_1c_bin() {
-  local name="$1"
-  local found
-  found="$(command -v "${name}" 2>/dev/null || true)"
-  if [[ -n "${found}" ]]; then
-    echo "${found}"
-    return 0
-  fi
-  found="$(find /opt/1cv8 -type f -name "${name}" 2>/dev/null | sort | tail -n 1 || true)"
-  if [[ -n "${found}" ]]; then
-    echo "${found}"
-    return 0
-  fi
-  return 1
-}
 
 CLIENT_BIN="${CLIENT_BIN:-$(find_1c_bin 1cv8 || find_1c_bin 1cv8c || true)}"
 if [[ -z "${CLIENT_BIN}" ]]; then
@@ -137,7 +124,7 @@ REPORTS_DIR="${REPORTS_DIR}" \
 YAXUNIT_CFG="${WORKSPACE}/tools/yaxunit-native-network.json" \
 YAXUNIT_CFE="${YAXUNIT_CFE}" \
 CLIENT_BIN="${CLIENT_BIN}" \
-MIN_YAXUNIT_TESTS=2 \
+MIN_YAXUNIT_TESTS="${MIN_YAXUNIT_TESTS:-2}" \
 "${WORKSPACE}/tools/scripts/build-and-test.sh" --mode ibcmd
 
 echo "Focused Native API reports: ${REPORTS_DIR}"

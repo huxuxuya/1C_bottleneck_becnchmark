@@ -1,4 +1,5 @@
 #include "cpu_frequency/diagnostics.hpp"
+#include "cpu_frequency/json_util.hpp"
 
 #include <algorithm>
 #include <array>
@@ -60,30 +61,6 @@ constexpr std::uint32_t kMaxWorkers = 32;
 
 thread_local volatile std::uint64_t g_work_sink = 0;
 
-std::string EscapeJson(const std::string& value) {
-    std::ostringstream out;
-    for (const char raw : value) {
-        const auto ch = static_cast<unsigned char>(raw);
-        switch (ch) {
-        case '"': out << "\\\""; break;
-        case '\\': out << "\\\\"; break;
-        case '\b': out << "\\b"; break;
-        case '\f': out << "\\f"; break;
-        case '\n': out << "\\n"; break;
-        case '\r': out << "\\r"; break;
-        case '\t': out << "\\t"; break;
-        default:
-            if (ch < 0x20U) {
-                out << "\\u00" << std::hex << std::setw(2) << std::setfill('0')
-                    << static_cast<unsigned int>(ch) << std::dec;
-            } else {
-                out << static_cast<char>(ch);
-            }
-        }
-    }
-    return out.str();
-}
-
 std::uint64_t Median(std::vector<std::uint64_t> values) {
     if (values.empty()) return 0;
     std::sort(values.begin(), values.end());
@@ -92,11 +69,24 @@ std::uint64_t Median(std::vector<std::uint64_t> values) {
     return values[middle - 1U] + (values[middle] - values[middle - 1U]) / 2U;
 }
 
+// Точное значение из уже отсортированного вектора (nearest-rank);
+// Percentile сортирует копию один раз, группы вызовов сортируют один раз
+// на вектор и зовут FromSorted для каждого перцентиля.
+std::uint64_t PercentileFromSorted(const std::vector<std::uint64_t>& sorted_values,
+                                   const double percentile) {
+    if (sorted_values.empty()) return 0;
+    const auto rank = static_cast<std::size_t>(std::ceil(percentile * static_cast<double>(sorted_values.size())));
+    return sorted_values[std::max<std::size_t>(1U, rank) - 1U];
+}
+
 std::uint64_t Percentile(std::vector<std::uint64_t> values, const double percentile) {
-    if (values.empty()) return 0;
     std::sort(values.begin(), values.end());
-    const auto rank = static_cast<std::size_t>(std::ceil(percentile * static_cast<double>(values.size())));
-    return values[std::max<std::size_t>(1U, rank) - 1U];
+    return PercentileFromSorted(values, percentile);
+}
+
+std::vector<std::uint64_t> SortedCopy(std::vector<std::uint64_t> values) {
+    std::sort(values.begin(), values.end());
+    return values;
 }
 
 std::string ArrayJson(const std::vector<std::uint64_t>& values) {
@@ -234,9 +224,10 @@ DiagnosticResult WakeLatency(const DiagnosticConfig& config) {
         }
     });
     worker.join();
-    const auto p50 = Percentile(lateness, 0.50);
-    const auto p95 = Percentile(lateness, 0.95);
-    const auto p99 = Percentile(lateness, 0.99);
+    const auto lateness_sorted = SortedCopy(lateness);
+    const auto p50 = PercentileFromSorted(lateness_sorted, 0.50);
+    const auto p95 = PercentileFromSorted(lateness_sorted, 0.95);
+    const auto p99 = PercentileFromSorted(lateness_sorted, 0.99);
     std::ostringstream metrics;
     metrics << "{\"samples\":" << samples << ",\"intervalMs\":" << interval_ms
             << ",\"p50WakeLatenessNs\":" << p50
@@ -293,8 +284,12 @@ DiagnosticResult ReadyQueue(const DiagnosticConfig& config) {
     }
     stop.store(true, std::memory_order_relaxed);
     for (auto& thread : load_threads) thread.join();
-    const auto p95_late = Percentile(wake_lateness, 0.95);
-    const auto p95_work = Percentile(control_work_ns, 0.95);
+    const auto wake_sorted = SortedCopy(wake_lateness);
+    const auto work_sorted = SortedCopy(control_work_ns);
+    const auto p95_late = PercentileFromSorted(wake_sorted, 0.95);
+    const auto p95_work = PercentileFromSorted(work_sorted, 0.95);
+    const auto p99_late = PercentileFromSorted(wake_sorted, 0.99);
+    const auto p99_work = PercentileFromSorted(work_sorted, 0.99);
     const auto p95 = p95_late + p95_work;
     std::ostringstream metrics;
     metrics << "{\"competingWorkers\":" << workers
@@ -303,7 +298,7 @@ DiagnosticResult ReadyQueue(const DiagnosticConfig& config) {
             << ",\"p95ScheduledStartLatenessNs\":" << p95_late
             << ",\"p95ControlWorkNs\":" << p95_work
             << ",\"p95ControlResponseNs\":" << p95
-            << ",\"p99ControlResponseNs\":" << Percentile(wake_lateness, 0.99) + Percentile(control_work_ns, 0.99)
+            << ",\"p99ControlResponseNs\":" << p99_late + p99_work
             << '}';
     return MakeResult("CPU_004_READY_QUEUE", "004. Очередь готовых потоков",
                       "p95ControlResponseNs", "нс", static_cast<double>(p95),
@@ -537,33 +532,45 @@ std::optional<std::array<CpuTarget, 3>> FindCpuTargets() {
     for (int cpu = 0; cpu < CPU_SETSIZE; ++cpu) {
         if (CPU_ISSET(static_cast<std::size_t>(cpu), &allowed)) cpus.push_back(cpu);
     }
-    std::optional<std::array<CpuTarget, 3>> targets;
+    // Топология каждого CPU читается один раз до поиска пары: раньше
+    // package/core переоткрывались для каждого кандидата во внутреннем цикле.
+    struct CpuTopologyInfo {
+        int cpu = -1;
+        std::vector<int> siblings;
+        bool siblings_read = false;
+        int package = -1;
+        int core = -1;
+    };
+    std::vector<CpuTopologyInfo> topology;
+    topology.reserve(cpus.size());
     for (const auto cpu : cpus) {
+        CpuTopologyInfo info;
+        info.cpu = cpu;
         std::ifstream siblings_file("/sys/devices/system/cpu/cpu" + std::to_string(cpu) +
                                     "/topology/thread_siblings_list");
         std::string siblings_text;
-        std::vector<int> siblings;
-        if (!siblings_file || !std::getline(siblings_file, siblings_text) || !ParseCpuList(siblings_text, siblings)) continue;
+        info.siblings_read = static_cast<bool>(siblings_file) &&
+            static_cast<bool>(std::getline(siblings_file, siblings_text)) &&
+            ParseCpuList(siblings_text, info.siblings);
+        std::ifstream package_file("/sys/devices/system/cpu/cpu" + std::to_string(cpu) + "/topology/physical_package_id");
+        std::ifstream core_file("/sys/devices/system/cpu/cpu" + std::to_string(cpu) + "/topology/core_id");
+        package_file >> info.package;
+        core_file >> info.core;
+        topology.push_back(std::move(info));
+    }
+
+    std::optional<std::array<CpuTarget, 3>> targets;
+    for (const auto& info : topology) {
+        const auto cpu = info.cpu;
+        if (!info.siblings_read) continue;
         int sibling = -1;
-        for (const auto item : siblings) {
+        for (const auto item : info.siblings) {
             if (item != cpu && CPU_ISSET(static_cast<std::size_t>(item), &allowed)) { sibling = item; break; }
         }
         if (sibling < 0) continue;
-        std::ifstream package_a_file("/sys/devices/system/cpu/cpu" + std::to_string(cpu) + "/topology/physical_package_id");
-        std::ifstream core_a_file("/sys/devices/system/cpu/cpu" + std::to_string(cpu) + "/topology/core_id");
-        int package_a = -1;
-        int core_a = -1;
-        package_a_file >> package_a;
-        core_a_file >> core_a;
         int separate = -1;
-        for (const auto candidate : cpus) {
-            std::ifstream package_file("/sys/devices/system/cpu/cpu" + std::to_string(candidate) + "/topology/physical_package_id");
-            std::ifstream core_file("/sys/devices/system/cpu/cpu" + std::to_string(candidate) + "/topology/core_id");
-            int package = -1;
-            int core = -1;
-            package_file >> package;
-            core_file >> core;
-            if (package != package_a || core != core_a) { separate = candidate; break; }
+        for (const auto& candidate : topology) {
+            if (candidate.package != info.package || candidate.core != info.core) { separate = candidate.cpu; break; }
         }
         if (separate >= 0) {
             targets = std::array<CpuTarget, 3>{{{static_cast<std::uint32_t>(cpu)},
@@ -1045,10 +1052,11 @@ DiagnosticResult InterruptJitter(const DiagnosticConfig& config) {
         ? counters_after->involuntary - counters_before->involuntary : 0U;
     const auto minimum_ns = *std::min_element(block_duration_ns.begin(), block_duration_ns.end());
     const auto maximum_ns = *std::max_element(block_duration_ns.begin(), block_duration_ns.end());
-    const auto p50_ns = Percentile(block_duration_ns, 0.50);
-    const auto p95_ns = Percentile(block_duration_ns, 0.95);
-    const auto p99_ns = Percentile(block_duration_ns, 0.99);
-    const auto p999_ns = Percentile(block_duration_ns, 0.999);
+    const auto block_sorted = SortedCopy(block_duration_ns);
+    const auto p50_ns = PercentileFromSorted(block_sorted, 0.50);
+    const auto p95_ns = PercentileFromSorted(block_sorted, 0.95);
+    const auto p99_ns = PercentileFromSorted(block_sorted, 0.99);
+    const auto p999_ns = PercentileFromSorted(block_sorted, 0.999);
 
     std::ostringstream metrics;
     metrics << "{\"sampleCount\":" << sample_count
@@ -1135,9 +1143,10 @@ DiagnosticResult VcpuWait(const DiagnosticConfig& config) {
                            "Окно измерения слишком короткое для часов текущего потока");
     }
 
-    const auto p50_gap_ns = Percentile(scheduling_gaps_ns, 0.50);
-    const auto p95_gap_ns = Percentile(scheduling_gaps_ns, 0.95);
-    const auto p99_gap_ns = Percentile(scheduling_gaps_ns, 0.99);
+    const auto gaps_sorted = SortedCopy(scheduling_gaps_ns);
+    const auto p50_gap_ns = PercentileFromSorted(gaps_sorted, 0.50);
+    const auto p95_gap_ns = PercentileFromSorted(gaps_sorted, 0.95);
+    const auto p99_gap_ns = PercentileFromSorted(gaps_sorted, 0.99);
     const auto max_gap_ns = *std::max_element(scheduling_gaps_ns.begin(), scheduling_gaps_ns.end());
     const auto pause_threshold_ns = std::max<std::uint64_t>(target_cpu_chunk_ns * 4U, 1'000'000U);
     const auto pause_count = static_cast<std::uint64_t>(std::count_if(
@@ -1940,15 +1949,15 @@ std::string ToJson(const DiagnosticResult& result) {
     json << std::setprecision(12)
          << "{\"schemaVersion\":1"
          << ",\"componentVersion\":\"" << CPU_FREQUENCY_VERSION << "\""
-         << ",\"probeCode\":\"" << EscapeJson(result.probe_code) << "\""
-         << ",\"probeName\":\"" << EscapeJson(result.probe_name) << "\""
+         << ",\"probeCode\":\"" << detail::EscapeJson(result.probe_code) << "\""
+         << ",\"probeName\":\"" << detail::EscapeJson(result.probe_name) << "\""
          << ",\"available\":" << (result.available ? "true" : "false")
          << ",\"status\":\"" << (result.available ? "Косвенный сигнал" : "Недоступно") << "\""
-         << ",\"primaryMetric\":\"" << EscapeJson(result.primary_metric) << "\""
+         << ",\"primaryMetric\":\"" << detail::EscapeJson(result.primary_metric) << "\""
          << ",\"primaryValue\":" << result.primary_value
-         << ",\"primaryUnit\":\"" << EscapeJson(result.primary_unit) << "\""
+         << ",\"primaryUnit\":\"" << detail::EscapeJson(result.primary_unit) << "\""
          << ",\"checksum\":" << result.checksum
-         << ",\"details\":\"" << EscapeJson(result.details) << "\""
+         << ",\"details\":\"" << detail::EscapeJson(result.details) << "\""
          << ",\"measurements\":" << result.measurements_json << '}';
     return json.str();
 }

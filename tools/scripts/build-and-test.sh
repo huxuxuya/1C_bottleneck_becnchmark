@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib-1c-bin.sh"
+
 # Единый скрипт сборки ИБ из XML-исходников и запуска тестов YAxUnit.
 # Поддерживает два режима:
 #   --mode ibcmd     (файловая ИБ через ibcmd, режим по умолчанию)
@@ -35,30 +37,6 @@ PG_PASSWORD="${PG_PASSWORD:-postgres}"
 ONEC_SERVER_HOST="${ONEC_SERVER_HOST:-1c-server}"
 ONEC_IB_NAME="${ONEC_IB_NAME:-benchmark_ib}"
 
-find_1c_bin() {
-  local name="$1"
-  local found
-  # 1) Явный выбор пользователя: <NAME>_BIN из окружения (например, IBCMD_BIN=/opt/1cv8/8.5.1.1621/ibcmd).
-  found="$(eval "echo \"\${${name}_BIN:-}\"" 2>/dev/null || true)"
-  if [[ -n "${found}" && -x "${found}" ]]; then
-    echo "${found}"
-    return 0
-  fi
-  # 2) PATH.
-  found="$(command -v "${name}" 2>/dev/null || true)"
-  if [[ -n "${found}" ]]; then
-    echo "${found}"
-    return 0
-  fi
-  # 3) /opt/1cv8: наивысшая версия (путь вида /opt/1cv8/<версия>/…/<name>);
-  # выбор «первого попавшегося» брал платформу 8.3.x, не понимающую экспорт EDT 2026.2.2.
-  found="$(find /opt/1cv8 -type f -name "${name}" 2>/dev/null | sort -V -r | head -n 1 || true)"
-  if [[ -n "${found}" ]]; then
-    echo "${found}"
-    return 0
-  fi
-  return 1
-}
 
 IBCMD_BIN="$(find_1c_bin ibcmd || true)"
 if [[ -z "${IBCMD_BIN}" ]]; then

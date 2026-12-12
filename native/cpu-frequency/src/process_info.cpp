@@ -1,4 +1,5 @@
 #include "cpu_frequency/process_info.hpp"
+#include "cpu_frequency/json_util.hpp"
 
 #include <chrono>
 #include <ctime>
@@ -41,29 +42,7 @@ inline void Available(ProcessInfoSnapshot& snapshot, const char* field) {
 }
 
 inline std::string JsonString(const std::string& value) {
-    std::ostringstream out;
-    out << '"';
-    for (const char raw : value) {
-        const auto ch = static_cast<unsigned char>(raw);
-        switch (ch) {
-        case '"': out << "\\\""; break;
-        case '\\': out << "\\\\"; break;
-        case '\b': out << "\\b"; break;
-        case '\f': out << "\\f"; break;
-        case '\n': out << "\\n"; break;
-        case '\r': out << "\\r"; break;
-        case '\t': out << "\\t"; break;
-        default:
-            if (ch < 0x20U) {
-                out << "\\u00" << std::hex << std::setw(2) << std::setfill('0')
-                    << static_cast<unsigned int>(ch) << std::dec;
-            } else {
-                out << static_cast<char>(ch);
-            }
-        }
-    }
-    out << '"';
-    return out.str();
+    return detail::QuoteJsonString(value);
 }
 
 inline std::string JsonUnsigned(const std::optional<std::uint64_t>& value) {

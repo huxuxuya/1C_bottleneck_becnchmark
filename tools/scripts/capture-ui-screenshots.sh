@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib-1c-bin.sh"
+
 # Запуск клиента 1С в виртуальном экране (Xvfb + openbox) внутри Docker
 # и снятие скриншотов формы обработки для визуального контроля UI.
 
@@ -300,21 +302,6 @@ PYEOF
 ONEC_SERVER_HOST="${ONEC_SERVER_HOST:-1c-server}"
 ONEC_IB_NAME="${ONEC_IB_NAME:-benchmark_ib}"
 
-find_1c_bin() {
-  local name="$1"
-  local found
-  found="$(command -v "${name}" 2>/dev/null || true)"
-  if [[ -n "${found}" ]]; then
-    echo "${found}"
-    return 0
-  fi
-  found="$(find /opt/1cv8 -type f -name "${name}" 2>/dev/null | head -n 1 || true)"
-  if [[ -n "${found}" ]]; then
-    echo "${found}"
-    return 0
-  fi
-  return 1
-}
 
 CLIENT_BIN="${CLIENT_BIN:-$(find_1c_bin 1cv8c || find_1c_bin 1cv8 || true)}"
 if [[ -z "${CLIENT_BIN}" ]]; then

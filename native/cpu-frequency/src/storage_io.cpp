@@ -1,4 +1,5 @@
 #include "cpu_frequency/storage_io.hpp"
+#include "cpu_frequency/json_util.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -60,31 +61,7 @@ constexpr std::uint64_t kKiB = 1024ULL;
 constexpr std::uint64_t kMiB = 1024ULL * kKiB;
 constexpr std::uint64_t kGiB = 1024ULL * kMiB;
 
-std::string EscapeJson(const std::string& value) {
-    std::ostringstream out;
-    for (const char raw : value) {
-        const auto ch = static_cast<unsigned char>(raw);
-        switch (ch) {
-        case '"': out << "\\\""; break;
-        case '\\': out << "\\\\"; break;
-        case '\b': out << "\\b"; break;
-        case '\f': out << "\\f"; break;
-        case '\n': out << "\\n"; break;
-        case '\r': out << "\\r"; break;
-        case '\t': out << "\\t"; break;
-        default:
-            if (ch < 0x20U) {
-                out << "\\u00" << std::hex << std::setw(2) << std::setfill('0')
-                    << static_cast<unsigned int>(ch) << std::dec;
-            } else {
-                out << static_cast<char>(ch);
-            }
-        }
-    }
-    return out.str();
-}
-
-std::string JsonString(const std::string& value) { return '"' + EscapeJson(value) + '"'; }
+std::string JsonString(const std::string& value) { return detail::QuoteJsonString(value); }
 
 std::string JsonBool(bool value) { return value ? "true" : "false"; }
 
@@ -98,18 +75,30 @@ std::uint64_t ElapsedNs(Clock::time_point start, Clock::time_point end) {
     return ns > 0 ? static_cast<std::uint64_t>(ns) : 0ULL;
 }
 
-std::uint64_t Percentile(std::vector<std::uint64_t> values, double percentile) {
-    if (values.empty()) return 0;
-    std::sort(values.begin(), values.end());
-    if (percentile <= 0.0) return values.front();
-    if (percentile >= 1.0) return values.back();
-    const double rank = percentile * static_cast<double>(values.size() - 1U);
+// Точное значение из уже отсортированного вектора (линейная интерполяция,
+// как в исходном Percentile); группы вызовов сортируют один раз на вектор.
+std::uint64_t PercentileFromSorted(const std::vector<std::uint64_t>& sorted_values,
+                                   const double percentile) {
+    if (sorted_values.empty()) return 0;
+    if (percentile <= 0.0) return sorted_values.front();
+    if (percentile >= 1.0) return sorted_values.back();
+    const double rank = percentile * static_cast<double>(sorted_values.size() - 1U);
     const auto lo = static_cast<std::size_t>(std::floor(rank));
     const auto hi = static_cast<std::size_t>(std::ceil(rank));
-    if (lo == hi) return values[lo];
+    if (lo == hi) return sorted_values[lo];
     const double frac = rank - static_cast<double>(lo);
-    const auto delta = values[hi] - values[lo];
-    return values[lo] + static_cast<std::uint64_t>(static_cast<double>(delta) * frac);
+    const auto delta = sorted_values[hi] - sorted_values[lo];
+    return sorted_values[lo] + static_cast<std::uint64_t>(static_cast<double>(delta) * frac);
+}
+
+std::uint64_t Percentile(std::vector<std::uint64_t> values, double percentile) {
+    std::sort(values.begin(), values.end());
+    return PercentileFromSorted(values, percentile);
+}
+
+std::vector<std::uint64_t> SortedCopy(std::vector<std::uint64_t> values) {
+    std::sort(values.begin(), values.end());
+    return values;
 }
 
 std::uint64_t Median(std::vector<std::uint64_t> values) { return Percentile(std::move(values), 0.5); }
@@ -534,9 +523,10 @@ StorageProbeResult Run036(const StorageProbeConfig& config) {
         samples.push_back(ElapsedNs(t0, t1) / 1000ULL);
         checksum ^= ChecksumBuffer(buf.ptr, static_cast<std::size_t>(block)) + i;
     }
-    auto p50 = Percentile(samples, 0.50);
-    auto p95 = Percentile(samples, 0.95);
-    auto p99 = Percentile(samples, 0.99);
+    const auto samples_sorted = SortedCopy(samples);
+    auto p50 = PercentileFromSorted(samples_sorted, 0.50);
+    auto p95 = PercentileFromSorted(samples_sorted, 0.95);
+    auto p99 = PercentileFromSorted(samples_sorted, 0.99);
     auto r = ResultBase(36);
     r.primary_metric = "p50ReadUs";
     r.primary_value = static_cast<double>(p50);
@@ -593,9 +583,10 @@ StorageProbeResult Run037(const StorageProbeConfig& config) {
         samples.push_back(ElapsedNs(t0, t1) / 1000ULL);
         checksum += i + p8[0];
     }
-    auto p50 = Percentile(samples, 0.50);
-    auto p95 = Percentile(samples, 0.95);
-    auto p99 = Percentile(samples, 0.99);
+    const auto samples_sorted = SortedCopy(samples);
+    auto p50 = PercentileFromSorted(samples_sorted, 0.50);
+    auto p95 = PercentileFromSorted(samples_sorted, 0.95);
+    auto p99 = PercentileFromSorted(samples_sorted, 0.99);
     auto r = ResultBase(37);
     r.primary_metric = "p50WriteUs";
     r.primary_value = static_cast<double>(p50);
@@ -693,10 +684,18 @@ StorageProbeResult Run038(const StorageProbeConfig& config) {
         checksum += static_cast<std::uint64_t>(i) + warm_cycle_us[i];
     }
 
+    const auto write_sorted = SortedCopy(write_us);
+    const auto flush_sorted = SortedCopy(flush_us);
+    const auto cycle_sorted = SortedCopy(cycle_us);
+    const auto warm_write_sorted = SortedCopy(warm_write_us);
+    const auto warm_flush_sorted = SortedCopy(warm_flush_us);
+    const auto warm_cycle_sorted = SortedCopy(warm_cycle_us);
+    const auto flush_p50 = PercentileFromSorted(flush_sorted, 0.50);
+
     auto r = ResultBase(38);
     r.cache_state = "cold+warm";
     r.primary_metric = "p50FlushUs";
-    r.primary_value = static_cast<double>(Percentile(flush_us, 0.50));
+    r.primary_value = static_cast<double>(flush_p50);
     r.primary_unit = "мкс";
     r.checksum = checksum;
     std::ostringstream d;
@@ -710,15 +709,15 @@ StorageProbeResult Run038(const StorageProbeConfig& config) {
       << ",\"warmRepeat\":true"
       << ",\"coldMarker\":\"cold: свежий файл\""
       << ",\"warmMarker\":\"warm: повторный проход по тому же файлу\""
-      << ",\"p50WriteUs\":" << Percentile(write_us, 0.50) << ",\"p95WriteUs\":" << Percentile(write_us, 0.95)
-      << ",\"p50FlushUs\":" << Percentile(flush_us, 0.50) << ",\"p95FlushUs\":" << Percentile(flush_us, 0.95)
-      << ",\"p99FlushUs\":" << Percentile(flush_us, 0.99)
-      << ",\"p50CycleUs\":" << Percentile(cycle_us, 0.50) << ",\"p95CycleUs\":" << Percentile(cycle_us, 0.95)
+      << ",\"p50WriteUs\":" << PercentileFromSorted(write_sorted, 0.50) << ",\"p95WriteUs\":" << PercentileFromSorted(write_sorted, 0.95)
+      << ",\"p50FlushUs\":" << PercentileFromSorted(flush_sorted, 0.50) << ",\"p95FlushUs\":" << PercentileFromSorted(flush_sorted, 0.95)
+      << ",\"p99FlushUs\":" << PercentileFromSorted(flush_sorted, 0.99)
+      << ",\"p50CycleUs\":" << PercentileFromSorted(cycle_sorted, 0.50) << ",\"p95CycleUs\":" << PercentileFromSorted(cycle_sorted, 0.95)
       << ",\"warmPass\":{"
-      << "\"p50WriteUs\":" << Percentile(warm_write_us, 0.50) << ",\"p95WriteUs\":" << Percentile(warm_write_us, 0.95)
-      << ",\"p50FlushUs\":" << Percentile(warm_flush_us, 0.50) << ",\"p95FlushUs\":" << Percentile(warm_flush_us, 0.95)
-      << ",\"p99FlushUs\":" << Percentile(warm_flush_us, 0.99)
-      << ",\"p50CycleUs\":" << Percentile(warm_cycle_us, 0.50) << ",\"p95CycleUs\":" << Percentile(warm_cycle_us, 0.95)
+      << "\"p50WriteUs\":" << PercentileFromSorted(warm_write_sorted, 0.50) << ",\"p95WriteUs\":" << PercentileFromSorted(warm_write_sorted, 0.95)
+      << ",\"p50FlushUs\":" << PercentileFromSorted(warm_flush_sorted, 0.50) << ",\"p95FlushUs\":" << PercentileFromSorted(warm_flush_sorted, 0.95)
+      << ",\"p99FlushUs\":" << PercentileFromSorted(warm_flush_sorted, 0.99)
+      << ",\"p50CycleUs\":" << PercentileFromSorted(warm_cycle_sorted, 0.50) << ",\"p95CycleUs\":" << PercentileFromSorted(warm_cycle_sorted, 0.95)
       << "}}";
     r.measurements_json = m.str();
     return r;
@@ -1159,10 +1158,11 @@ StorageProbeResult Run046(const StorageProbeConfig& config) {
         checksum += us + i;
     }
 
-    auto p50 = Percentile(append_us, 0.50);
-    auto p95 = Percentile(append_us, 0.95);
-    auto p99 = Percentile(append_us, 0.99);
-    auto mx = Percentile(append_us, 1.0);
+    const auto append_sorted = SortedCopy(append_us);
+    auto p50 = PercentileFromSorted(append_sorted, 0.50);
+    auto p95 = PercentileFromSorted(append_sorted, 0.95);
+    auto p99 = PercentileFromSorted(append_sorted, 0.99);
+    auto mx = PercentileFromSorted(append_sorted, 1.0);
     auto r = ResultBase(46);
     r.primary_metric = "p99AppendUs";
     r.primary_value = static_cast<double>(p99);
@@ -1207,16 +1207,16 @@ std::string ToJson(const StorageProbeResult& r) {
     out << std::setprecision(12)
         << "{\"schemaVersion\":1"
         << ",\"probeNumber\":" << r.probe_number
-        << ",\"probeCode\":\"" << EscapeJson(r.probe_code) << "\""
-        << ",\"probeName\":\"" << EscapeJson(r.probe_name) << "\""
+        << ",\"probeCode\":\"" << detail::EscapeJson(r.probe_code) << "\""
+        << ",\"probeName\":\"" << detail::EscapeJson(r.probe_name) << "\""
         << ",\"available\":" << (r.available ? "true" : "false")
-        << ",\"status\":\"" << EscapeJson(r.status) << "\""
-        << ",\"primaryMetric\":\"" << EscapeJson(r.primary_metric) << "\""
+        << ",\"status\":\"" << detail::EscapeJson(r.status) << "\""
+        << ",\"primaryMetric\":\"" << detail::EscapeJson(r.primary_metric) << "\""
         << ",\"primaryValue\":" << r.primary_value
-        << ",\"primaryUnit\":\"" << EscapeJson(r.primary_unit) << "\""
-        << (r.cache_state.empty() ? std::string() : ",\"cacheState\":\"" + EscapeJson(r.cache_state) + "\"")
+        << ",\"primaryUnit\":\"" << detail::EscapeJson(r.primary_unit) << "\""
+        << (r.cache_state.empty() ? std::string() : ",\"cacheState\":\"" + detail::EscapeJson(r.cache_state) + "\"")
         << ",\"checksum\":" << r.checksum
-        << ",\"details\":\"" << EscapeJson(r.details) << "\""
+        << ",\"details\":\"" << detail::EscapeJson(r.details) << "\""
         << ",\"measurements\":" << r.measurements_json << "}";
     return out.str();
 }

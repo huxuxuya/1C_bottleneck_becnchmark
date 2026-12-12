@@ -244,7 +244,7 @@ class PersistedTxTriageContractTests(unittest.TestCase):
         self.assertNotIn("МаскаBaseline", active)
         self.assertIn('Прогон.Статус = &СтатусВыполняется', active)
         self.assertIn("ЗначениеПараметраСнимкаПлана(", active)
-        self.assertIn('ДокументКандидата.СнимокПлана, "profile") = "tx-triage"', active)
+        self.assertIn('Выборка.СнимокПлана, "profile") = "tx-triage"', active)
         self.assertIn('"profile") <> "baseline"', progress)
         self.assertIn('Legacy-прогон не содержит явного профиля baseline', progress)
         for field in (
