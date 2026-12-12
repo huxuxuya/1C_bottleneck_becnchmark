@@ -305,9 +305,15 @@ class StopAndProgressContractTests(unittest.TestCase):
         # подтверждённого отказа до Execute; неизвестный dispatch блокируется.
         self.assertEqual(body.count("ВыполнитьПрогонСинхронно();"), 2)
         no_start = body.split('Если РезультатЗапуска.Состояние = "НеЗапущено" Тогда', 1)[1].split(
-            "КонецЕсли;", 1
+            "\n\tКонецЕсли;", 1
         )[0]
-        self.assertIn("ВыполнитьПрогонСинхронно();", no_start)
+        self.assertIn('ЭкспериментДоПослеЗапрошен = Команда.Имя = "ЗамерПослеИзменения";', body)
+        self.assertNotIn("ЭкспериментДоПослеЗапрошен = Элементы.Группа", body)
+        experiment, ordinary = no_start.split("КонецЕсли;", 1)
+        self.assertIn("Если ЭкспериментДоПослеЗапрошен Тогда", experiment)
+        self.assertIn("ИдентификаторПрогона = ИсходныйПрогонДляСравнения;", experiment)
+        self.assertIn("Возврат;", experiment)
+        self.assertIn("ВыполнитьПрогонСинхронно();", ordinary)
 
     def test_client_tail_gate_requires_exact_unique_baseline_codes(self):
         plan = re.search(
@@ -515,10 +521,16 @@ class StopAndProgressContractTests(unittest.TestCase):
         )
         for row in ("СтрокаПоследовательных", "СтрокаОтношения"):
             self.assertIn(f"?({row} <> Неопределено, 1, 0)", summary_state_body)
-        self.assertIn(
-            "Количество027,Количество078,НужноВыполнить027,НужноВыполнить078",
-            summary_state_body,
-        )
+        for field in (
+            "Количество027",
+            "Количество078",
+            "НужноВыполнить027",
+            "НужноВыполнить078",
+        ):
+            self.assertIn(
+                f'Вставить("{field}"',
+                summary_state_body,
+            )
         for marker in (
             "calls_per_series=",
             "series=",
@@ -664,10 +676,11 @@ class StopAndProgressContractTests(unittest.TestCase):
             r"Функция ПолучитьПрогрессПрогона\(Знач ИдентификаторПрогона,\s*"
             r"Знач ИдентификаторФоновогоЗаданияПодсказка = \"\"\) Экспорт",
         )
-        self.assertIn(
-            '"Статус,КоличествоЗаписано,РазмерПолногоПрогона"',
-            self.runner,
-        )
+        for field in ("Статус", "КоличествоЗаписано", "РазмерПолногоПрогона"):
+            self.assertIn(
+                f'Вставить("{field}"',
+                self.runner,
+            )
         self.assertRegex(
             self.module,
             r"БенчмаркРаннер\.ПолучитьПрогрессПрогона\(\s*"

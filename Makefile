@@ -1,4 +1,4 @@
-.PHONY: help download-yaxunit export-xml export-xml-docker build-edt build-ibcmd test-ibcmd test-local build-postgres up-postgres test-postgres ui-screenshot ui-screenshot-run ui-screenshot-cluster native-core native-test native-linux-i386 native-linux-x86_64 native-linux-arm64 native-windows-i386 native-windows-x86_64 native-macos-x86_64 native-macos-arm64 native-package down clean
+.PHONY: help download-yaxunit export-xml validate-edt export-xml-docker build-edt build-ibcmd test-ibcmd test-local build-postgres up-postgres test-postgres ui-screenshot ui-screenshot-run ui-screenshot-cluster native-core native-test native-linux-i386 native-linux-x86_64 native-linux-arm64 native-windows-i386 native-windows-x86_64 native-macos-x86_64 native-macos-arm64 native-package down clean
 
 COMPOSE := docker compose -f docker/docker-compose.yml
 
@@ -7,6 +7,7 @@ help:
 	@echo "  make download-yaxunit   - Скачать YAxUnit.cfe в build/deps/"
 	@echo "  make export-xml         - Экспортировать edt/ -> build/xml/ локальной 1cedtcli/ring"
 	@echo "  make export-xml-docker  - Экспортировать edt/ -> build/xml/ в Docker-контейнере EDT"
+	@echo "  make validate-edt       - Прогнать EDT validate по edt/ в свежий workspace, TSV в build/"
 	@echo "  make build-edt          - Собрать Docker-образ 1C:EDT CLI"
 	@echo "  make build-ibcmd        - Собрать Docker-образ для профиля ibcmd"
 	@echo "  make test-ibcmd         - Создать файловую ИБ через ibcmd и прогнать тесты YAxUnit"
@@ -32,6 +33,9 @@ download-yaxunit:
 
 export-xml:
 	@./tools/scripts/export-edt-to-xml.sh
+
+validate-edt:
+	@./tools/scripts/validate-edt.sh
 
 build-edt:
 	$(COMPOSE) --profile edt-export build

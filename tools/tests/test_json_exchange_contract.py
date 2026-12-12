@@ -95,11 +95,17 @@ class JsonExchangeContractTests(unittest.TestCase):
         )
         self.assertIsNotNone(signature, "ЗагрузитьПрогонИзJSON must exist")
         body = signature.group(1)
-        self.assertIn(
-            'Новый Структура("Успешно,Ошибка,ИдентификаторПрогона,КоличествоЗаписано"',
-            body,
-            "import must return the fixed four-property structure",
-        )
+        for inserted in (
+            'Результат.Вставить("Успешно", Ложь)',
+            'Результат.Вставить("Ошибка", "")',
+            'Результат.Вставить("ИдентификаторПрогона", "")',
+            'Результат.Вставить("КоличествоЗаписано", 0)',
+        ):
+            self.assertIn(
+                inserted,
+                body,
+                "import must return the fixed four-property structure",
+            )
         self.assertIn("JSON прогона обмена повреждён", body)
         self.assertIn("Неподдерживаемая версия схемы обмена прогона", body)
         self.assertIn("нет идентификатора прогона", body)
