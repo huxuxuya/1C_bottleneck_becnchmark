@@ -717,8 +717,14 @@ class StopAndProgressContractTests(unittest.TestCase):
         self.assertIn('Результат.Вставить("ДатаПоследнейЗаписи", ДатаПоследнейЗаписи);', progress_body)
         self.assertIn('Результат.Вставить("ПодтвержденностьЗадания", ПодтвержденностьЗадания);', progress_body)
         self.assertIn("записей результата сохранено", self.module)
-        self.assertIn('" из " + Строка(Прогресс.РазмерПолногоПрогона)', self.module)
-        self.assertIn('" основных проверок…"', self.module)
+        self.assertGreaterEqual(len(re.findall(
+            r"ТекстПрогрессаОсновногоПлана\(Прогресс\.КоличествоЗаписано,\s*Прогресс\.РазмерПолногоПрогона\)",
+            self.module,
+        )), 2)
+        formatter = self.module.split("Функция ТекстПрогрессаОсновногоПлана(", 1)[1].split("КонецФункции", 1)[0]
+        self.assertIn('Строка(КоличествоЗаписано) + " из " + Строка(РазмерПлана)', formatter)
+        self.assertIn("серверных шагов", formatter)
+        self.assertIn("размер основного плана неизвестен", formatter)
 
     def test_reopened_result_focuses_diagnosis_with_readable_labels(self):
         import xml.etree.ElementTree as ET
