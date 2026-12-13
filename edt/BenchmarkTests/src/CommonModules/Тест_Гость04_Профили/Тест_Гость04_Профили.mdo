@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="60000001-0000-4000-8000-000000000106">
+  <name>Тест_Гость04_Профили</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест Гость 04 Профили</value>
+  </synonym>
+  <comment>YAxUnit-проверка задачи 04: профили и пределы эксперимента (guest-profiles/2) — быстрый одиночный без параллели, отклонение повторов 0 и тяжёлого без подтверждения, снимок posting при масштабе 2 и fail-closed без фактического объёма TX</comment>
+  <server>true</server>
+</mdclass:CommonModule>

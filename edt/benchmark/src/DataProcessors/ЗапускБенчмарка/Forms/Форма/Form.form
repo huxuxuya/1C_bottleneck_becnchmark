@@ -272,6 +272,45 @@
             </extendedTooltip>
           </items></items>
         </items>
+        <items xsi:type="form:FormGroup">
+          <name>ГруппаГостьПрофильВыбора</name>
+          <id>9126</id>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible><common>true</common></userVisible>
+          <type>UsualGroup</type>
+          <extInfo xsi:type="form:UsualGroupExtInfo">
+            <group>AlwaysHorizontal</group><showTitle>false</showTitle><showLeftMargin>true</showLeftMargin><united>true</united><throughAlign>Auto</throughAlign><currentRowUse>Auto</currentRowUse>
+          </extInfo>
+          <items xsi:type="form:FormField">
+            <name>ПолеГостьКодПрофиля</name>
+            <id>9127</id><visible>true</visible><enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Профиль гостевой диагностики</value></title>
+            <dataPath xsi:type="form:DataPath"><segments>ГостьКодПрофиля</segments></dataPath>
+            <type>InputField</type><editMode>Enter</editMode><showInHeader>true</showInHeader><showInFooter>false</showInFooter>
+            <handlers>
+              <event>OnChange</event>
+              <name>ПолеГостьКодПрофиляПриИзменении</name>
+            </handlers>
+            <extInfo xsi:type="form:InputFieldExtInfo"><width>24</width><autoMaxWidth>true</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><wrap>true</wrap><textEdit>true</textEdit></extInfo>
+          </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаГостьПодтвердитьТяжёлыйПрофиль</name>
+            <id>9128</id><visible>false</visible><enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <type>UsualButton</type><defaultButton>false</defaultButton><buttonImportance>Normal</buttonImportance>
+            <commandName>Form.Command.ПодтвердитьГостевойТяжёлыйПрофиль</commandName>
+          </items>
+          <items xsi:type="form:Decoration">
+            <name>ПолеГостьПрофильКратко</name>
+            <id>9129</id><visible>true</visible>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Профиль: быстрый по умолчанию.</value></title>
+            <type>Label</type><autoMaxWidth>false</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
+            <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
+          </items>
+        </items>
         <items xsi:type="form:FormField">
           <name>ПолеМасштабНагрузки</name>
         <id>3</id>
@@ -377,6 +416,249 @@
         <group>Vertical</group>
         <showTitle>true</showTitle>
       </extInfo>
+      <items xsi:type="form:FormGroup">
+        <name>ГруппаГость</name>
+        <id>9100</id>
+        <visible>false</visible>
+        <enabled>true</enabled>
+        <userVisible><common>true</common></userVisible>
+        <title><key>ru</key><value>Гостевая диагностика: что измерили и что делать дальше</value></title>
+        <type>UsualGroup</type>
+        <extInfo xsi:type="form:UsualGroupExtInfo">
+          <group>Vertical</group><showTitle>true</showTitle><showLeftMargin>false</showLeftMargin><united>true</united><throughAlign>Auto</throughAlign><currentRowUse>Auto</currentRowUse>
+        </extInfo>
+        <items xsi:type="form:FormGroup">
+          <name>ГруппаГостьПервыйЭкран</name>
+          <id>9101</id><visible>true</visible><enabled>true</enabled>
+          <userVisible><common>true</common></userVisible>
+          <type>UsualGroup</type>
+          <extInfo xsi:type="form:UsualGroupExtInfo">
+            <group>Vertical</group><showTitle>false</showTitle><showLeftMargin>false</showLeftMargin><united>true</united><throughAlign>Auto</throughAlign><currentRowUse>Auto</currentRowUse>
+          </extInfo>
+          <items xsi:type="form:Decoration">
+            <name>ПолеГостьОбщийСтатус</name>
+            <id>9102</id><visible>true</visible>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Статус гостевой диагностики: ещё не определён — запустите обычную диагностику.</value></title>
+            <type>Label</type><autoMaxWidth>false</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
+            <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
+          </items>
+          <items xsi:type="form:Decoration">
+            <name>ПолеГостьИдентификаторПрогона</name>
+            <id>9130</id><visible>true</visible>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Прогон: —</value></title>
+            <type>Label</type><autoMaxWidth>false</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
+            <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
+          </items>
+          <items xsi:type="form:Decoration">
+            <name>ПолеГостьКраткийОтвет</name>
+            <id>9103</id><visible>true</visible>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Краткий ответ гостевой модели появится после запуска.</value></title>
+            <type>Label</type><autoMaxWidth>false</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
+            <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
+          </items>
+          <items xsi:type="form:Decoration">
+            <name>ПолеГостьОперацияФактБюджет</name>
+            <id>9104</id><visible>true</visible>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Операция, факт и бюджет появятся после запуска.</value></title>
+            <type>Label</type><autoMaxWidth>false</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
+            <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
+          </items>
+          <items xsi:type="form:Decoration">
+            <name>ПолеГостьПодтверждение</name>
+            <id>9105</id><visible>true</visible>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Участок и степень подтверждения появятся после запуска.</value></title>
+            <type>Label</type><autoMaxWidth>false</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
+            <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
+          </items>
+          <items xsi:type="form:Decoration">
+            <name>ПолеГостьСледующееДействие</name>
+            <id>9106</id><visible>true</visible>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Одно следующее действие появится после запуска.</value></title>
+            <type>Label</type><autoMaxWidth>false</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
+            <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
+          </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаГостьОткрытьДетали</name>
+            <id>9107</id><visible>false</visible><enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <type>UsualButton</type><defaultButton>false</defaultButton><buttonImportance>Normal</buttonImportance>
+            <commandName>Form.Command.ОткрытьГостевыеДетали</commandName>
+            <extendedTooltip>
+              <name>КнопкаГостьОткрытьДеталиРасширеннаяПодсказка</name>
+              <id>9131</id><type>Label</type>
+              <title><key>ru</key><value>Открывает детали проверок этого же прогона (текущий прогон не очищается и не меняется) и ставит фильтр по участку из гостевой модели, если такой фильтр есть.</value></title>
+              <autoMaxWidth>true</autoMaxWidth><autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
+            </extendedTooltip>
+          </items>
+        </items>
+        <items xsi:type="form:FormGroup">
+          <name>ГруппаГостьХодПлана</name>
+          <id>9108</id><visible>true</visible><enabled>true</enabled>
+          <userVisible><common>true</common></userVisible>
+          <title><key>ru</key><value>Ход плана: различающие шаги</value></title>
+          <type>UsualGroup</type>
+          <extInfo xsi:type="form:UsualGroupExtInfo">
+            <group>Vertical</group><showTitle>true</showTitle><showLeftMargin>false</showLeftMargin><united>true</united><throughAlign>Auto</throughAlign><currentRowUse>Auto</currentRowUse>
+          </extInfo>
+          <items xsi:type="form:Decoration">
+            <name>ПолеГостьПрогрессВыполнения</name>
+            <id>9132</id><visible>true</visible>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Выполнение: прогресс появится во время запуска.</value></title>
+            <type>Label</type><autoMaxWidth>false</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
+            <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
+          </items>
+          <items xsi:type="form:Decoration">
+            <name>ПолеГостьХодПлана</name>
+            <id>9109</id><visible>true</visible>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Шаги плана появятся после запуска.</value></title>
+            <type>Label</type><autoMaxWidth>false</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
+            <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
+          </items>
+          <items xsi:type="form:Decoration">
+            <name>ПолеГостьСрезыПлана</name>
+            <id>9110</id><visible>true</visible>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Срезанные шаги: нет данных.</value></title>
+            <type>Label</type><autoMaxWidth>false</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
+            <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
+          </items>
+        </items>
+        <items xsi:type="form:FormGroup">
+          <name>ГруппаГостьПокрытие</name>
+          <id>9111</id><visible>true</visible><enabled>true</enabled>
+          <userVisible><common>true</common></userVisible>
+          <title><key>ru</key><value>Покрытие: семь показателей</value></title>
+          <type>UsualGroup</type>
+          <extInfo xsi:type="form:UsualGroupExtInfo">
+            <group>Vertical</group><showTitle>true</showTitle><showLeftMargin>false</showLeftMargin><united>true</united><throughAlign>Auto</throughAlign><currentRowUse>Auto</currentRowUse>
+          </extInfo>
+          <items xsi:type="form:Decoration">
+            <name>ПолеГостьПокрытие</name>
+            <id>9112</id><visible>true</visible>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Покрытие появится после запуска.</value></title>
+            <type>Label</type><autoMaxWidth>false</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
+            <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
+          </items>
+        </items>
+        <items xsi:type="form:FormGroup">
+          <name>ГруппаГостьПрофильПределМатрица</name>
+          <id>9113</id><visible>true</visible><enabled>true</enabled>
+          <userVisible><common>true</common></userVisible>
+          <title><key>ru</key><value>Профиль, предел нагрузки, матрица и клиентский контроль</value></title>
+          <type>UsualGroup</type>
+          <extInfo xsi:type="form:UsualGroupExtInfo">
+            <group>Vertical</group><behavior>Collapsible</behavior><collapsed>true</collapsed><showTitle>true</showTitle><showLeftMargin>false</showLeftMargin><united>true</united><throughAlign>Auto</throughAlign><currentRowUse>Auto</currentRowUse>
+          </extInfo>
+          <items xsi:type="form:Decoration">
+            <name>ПолеГостьПрофиль</name>
+            <id>9114</id><visible>true</visible>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Профиль: быстрый по умолчанию.</value></title>
+            <type>Label</type><autoMaxWidth>false</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
+            <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
+          </items>
+          <items xsi:type="form:Decoration">
+            <name>ПолеГостьПределНагрузки</name>
+            <id>9115</id><visible>true</visible>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Предел нагрузки: нет данных.</value></title>
+            <type>Label</type><autoMaxWidth>false</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
+            <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
+          </items>
+          <items xsi:type="form:Decoration">
+            <name>ПолеГостьМатрица</name>
+            <id>9116</id><visible>true</visible>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Матрица взаимного влияния: нет данных.</value></title>
+            <type>Label</type><autoMaxWidth>false</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
+            <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
+          </items>
+          <items xsi:type="form:Decoration">
+            <name>ПолеГостьКлиентскийКонтроль</name>
+            <id>9117</id><visible>true</visible>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Клиентский контроль: нет данных.</value></title>
+            <type>Label</type><autoMaxWidth>false</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
+            <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
+          </items>
+          <items xsi:type="form:Decoration">
+            <name>ПолеГостьПаспорт</name>
+            <id>9118</id><visible>true</visible>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Паспорт гостевой модели: нет данных.</value></title>
+            <type>Label</type><autoMaxWidth>false</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
+            <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
+          </items>
+        </items>
+        <items xsi:type="form:FormGroup">
+          <name>ГруппаГостьСравнениеЗаявкаЭкспорт</name>
+          <id>9119</id><visible>true</visible><enabled>true</enabled>
+          <userVisible><common>true</common></userVisible>
+          <title><key>ru</key><value>Сравнение, границы применимости, заявка и экспорт</value></title>
+          <type>UsualGroup</type>
+          <extInfo xsi:type="form:UsualGroupExtInfo">
+            <group>Vertical</group><behavior>Collapsible</behavior><collapsed>true</collapsed><showTitle>true</showTitle><showLeftMargin>false</showLeftMargin><united>true</united><throughAlign>Auto</throughAlign><currentRowUse>Auto</currentRowUse>
+          </extInfo>
+          <items xsi:type="form:Decoration">
+            <name>ПолеГостьСравнение</name>
+            <id>9120</id><visible>true</visible>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Сравнение: нет данных.</value></title>
+            <type>Label</type><autoMaxWidth>false</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
+            <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
+          </items>
+          <items xsi:type="form:Decoration">
+            <name>ПолеГостьГраницы</name>
+            <id>9121</id><visible>true</visible>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Границы применимости: нет данных.</value></title>
+            <type>Label</type><autoMaxWidth>false</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
+            <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
+          </items>
+          <items xsi:type="form:Decoration">
+            <name>ПолеГостьЗаявка</name>
+            <id>9122</id><visible>true</visible>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Заявка специалисту: нет данных.</value></title>
+            <type>Label</type><autoMaxWidth>false</autoMaxWidth><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
+            <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
+          </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаГостьПредпросмотрЭкспорта</name>
+            <id>9123</id><visible>true</visible><enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <type>UsualButton</type><defaultButton>false</defaultButton><buttonImportance>Normal</buttonImportance>
+            <commandName>Form.Command.ПоказатьПредпросмотрЭкспортаГостя</commandName>
+          </items>
+          <items xsi:type="form:FormField">
+            <name>ПолеГостьПредпросмотрЭкспорта</name>
+            <id>9124</id><visible>false</visible><enabled>true</enabled><readOnly>true</readOnly>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Предпросмотр после санитизации</value></title>
+            <dataPath xsi:type="form:DataPath"><segments>ГостьПредпросмотрЭкспорта</segments></dataPath>
+            <titleLocation>Top</titleLocation>
+            <type>InputField</type><editMode>Enter</editMode>
+            <extInfo xsi:type="form:InputFieldExtInfo"><height>8</height><autoMaxHeight>false</autoMaxHeight><multiLine>true</multiLine><wrap>true</wrap><textEdit>true</textEdit></extInfo>
+          </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаГостьЗаписатьЭкспорт</name>
+            <id>9125</id><visible>false</visible><enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <type>UsualButton</type><defaultButton>false</defaultButton><buttonImportance>Normal</buttonImportance>
+            <commandName>Form.Command.ЗаписатьЭкспортГостя</commandName>
+          </items>
+        </items>
+      </items>
       <items xsi:type="form:FormGroup">
         <name>ГруппаВердиктРядомТаблицаПокрытия</name>
         <id>2313</id>
@@ -2592,6 +2874,48 @@
     <view><common>true</common></view>
     <edit><common>true</common></edit>
   </attributes>
+  <attributes>
+    <name>ГостьКодПрофиля</name>
+    <title><key>ru</key><value>Код профиля гостевой диагностики</value></title>
+    <id>22</id><valueType><types>String</types><stringQualifiers><length>50</length></stringQualifiers></valueType>
+    <view><common>true</common></view><edit><common>true</common></edit>
+  </attributes>
+  <attributes>
+    <name>ГостьПодтвержденаИзолированнаяИБ</name>
+    <title><key>ru</key><value>Подтверждена изолированная тестовая ИБ (для тяжёлого профиля)</value></title>
+    <id>23</id><valueType><types>Boolean</types></valueType>
+    <view><common>true</common></view><edit><common>true</common></edit>
+  </attributes>
+  <attributes>
+    <name>ГостьКодПрофиляЗапрошенный</name>
+    <title><key>ru</key><value>Запрошенный тяжёлый профиль до подтверждения</value></title>
+    <id>24</id><valueType><types>String</types><stringQualifiers><length>50</length></stringQualifiers></valueType>
+    <view><common>true</common></view><edit><common>true</common></edit>
+  </attributes>
+  <attributes>
+    <name>ГостьОперацияДействия</name>
+    <title><key>ru</key><value>Операция главного действия гостевой модели</value></title>
+    <id>25</id><valueType><types>String</types><stringQualifiers><length>0</length></stringQualifiers></valueType>
+    <view><common>true</common></view><edit><common>true</common></edit>
+  </attributes>
+  <attributes>
+    <name>ГостьУчастокДействия</name>
+    <title><key>ru</key><value>Участок главного действия гостевой модели</value></title>
+    <id>26</id><valueType><types>String</types><stringQualifiers><length>0</length></stringQualifiers></valueType>
+    <view><common>true</common></view><edit><common>true</common></edit>
+  </attributes>
+  <attributes>
+    <name>ГостьПредпросмотрЭкспорта</name>
+    <title><key>ru</key><value>Предпросмотр заявки после санитизации</value></title>
+    <id>27</id><valueType><types>String</types><stringQualifiers><length>0</length></stringQualifiers></valueType>
+    <view><common>true</common></view><edit><common>true</common></edit>
+  </attributes>
+  <attributes>
+    <name>ГостьПодтверждённыйКодПрофиля</name>
+    <title><key>ru</key><value>Код тяжёлого профиля, для которого подтверждена изолированная тестовая ИБ</value></title>
+    <id>28</id><valueType><types>String</types><stringQualifiers><length>50</length></stringQualifiers></valueType>
+    <view><common>true</common></view><edit><common>true</common></edit>
+  </attributes>
   <formCommands>
     <name>ЗамерПослеИзменения</name>
     <title><key>ru</key><value>Запустить замер после изменения</value></title>
@@ -2770,6 +3094,34 @@
     <action xsi:type="form:FormCommandHandlerContainer">
       <handler><name>ОткрытьУзкоеЗвено</name></handler>
     </action>
+    <currentRowUse>Auto</currentRowUse>
+  </formCommands>
+  <formCommands>
+    <name>ОткрытьГостевыеДетали</name>
+    <title><key>ru</key><value>Открыть детали этого прогона</value></title>
+    <id>9150</id><use><common>true</common></use>
+    <action xsi:type="form:FormCommandHandlerContainer"><handler><name>ОткрытьГостевыеДетали</name></handler></action>
+    <currentRowUse>Auto</currentRowUse>
+  </formCommands>
+  <formCommands>
+    <name>ПоказатьПредпросмотрЭкспортаГостя</name>
+    <title><key>ru</key><value>Предпросмотр заявки после санитизации</value></title>
+    <id>9151</id><use><common>true</common></use>
+    <action xsi:type="form:FormCommandHandlerContainer"><handler><name>ПоказатьПредпросмотрЭкспортаГостя</name></handler></action>
+    <currentRowUse>Auto</currentRowUse>
+  </formCommands>
+  <formCommands>
+    <name>ЗаписатьЭкспортГостя</name>
+    <title><key>ru</key><value>Записать заявку в файл</value></title>
+    <id>9152</id><use><common>true</common></use>
+    <action xsi:type="form:FormCommandHandlerContainer"><handler><name>ЗаписатьЭкспортГостя</name></handler></action>
+    <currentRowUse>Auto</currentRowUse>
+  </formCommands>
+  <formCommands>
+    <name>ПодтвердитьГостевойТяжёлыйПрофиль</name>
+    <title><key>ru</key><value>Подтвердить тяжёлый профиль</value></title>
+    <id>9153</id><use><common>true</common></use>
+    <action xsi:type="form:FormCommandHandlerContainer"><handler><name>ПодтвердитьГостевойТяжёлыйПрофиль</name></handler></action>
     <currentRowUse>Auto</currentRowUse>
   </formCommands>
 </form:Form>

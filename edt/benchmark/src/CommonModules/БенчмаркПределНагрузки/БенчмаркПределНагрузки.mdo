@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="60000000-0000-4000-8000-000000000608">
+  <name>БенчмаркПределНагрузки</name>
+  <synonym><key>ru</key><value>Предел нагрузки</value></synonym>
+  <comment>Граница допустимой нагрузки (задача 07): последняя подтверждённая и первая нарушенная ступень профиля; экстраполяции за испытанный профиль нет.</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+</mdclass:CommonModule>

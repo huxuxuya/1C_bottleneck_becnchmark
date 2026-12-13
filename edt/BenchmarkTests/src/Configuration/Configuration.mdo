@@ -128,4 +128,15 @@
   <commonModules>CommonModule.Тест_Проба071072_НативнаяСеть</commonModules>
   <commonModules>CommonModule.Тест_Проба089_ПутьВебПубликации</commonModules>
   <commonModules>CommonModule.ТестовыеУтилитыНативнойКомпоненты</commonModules>
+  <commonModules>CommonModule.Тест_Гость01_ПаспортСреды</commonModules>
+  <commonModules>CommonModule.Тест_Гость02_Статистика</commonModules>
+  <commonModules>CommonModule.Тест_Гость03_Правила</commonModules>
+  <commonModules>CommonModule.Тест_Гость04_Профили</commonModules>
+  <commonModules>CommonModule.Тест_Гость05_История</commonModules>
+  <commonModules>CommonModule.Тест_Гость06_Исполнитель</commonModules>
+  <commonModules>CommonModule.Тест_Гость07_Предел</commonModules>
+  <commonModules>CommonModule.Тест_Гость08_Матрица</commonModules>
+  <commonModules>CommonModule.Тест_Гость09_План</commonModules>
+  <commonModules>CommonModule.Тест_Гость10_Заключение</commonModules>
+  <commonModules>CommonModule.Тест_Гость13_Проводка</commonModules>
 </mdclass:Configuration>
