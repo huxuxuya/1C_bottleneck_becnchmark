@@ -296,10 +296,22 @@ class TestGuest03ModuleStatic(unittest.TestCase):
 
     def test_repeats_only_by_keys_and_independence_definition(self):
         self.assertNotIn("МаксимумПовторовВНаблюдении", self.code)
-        self.assertIn('ВРег(СокрЛП(Строка(ПолучитьПоле(Наблюдение, "ИсточникТаймера", ""))))', self.code)
+        self.assertIn('ВРег(СокрЛП(Строка(БенчмаркЯдро.ЗначениеПоляСтруктуры(Наблюдение, "ИсточникТаймера", ""))))', self.code)
         self.assertIn("повторы не создаются декларацией", self.code)
         self.assertIn("Декларация = Истина", self.code)
         self.assertIn("КлючиОтклонений.Найти(КлючКонтроля)", self.code)
+
+    def test_field_reads_delegated_to_core(self):
+        # simplify-миграция: локальный ПолучитьПоле удалён, все прежние места
+        # чтения полей (90 вызовов до миграции, вкл. тела обёрток) идут в Ядро
+        # с явным умолчанием у каждого вызова; обёртки сохранены.
+        self.assertNotIn("Функция ПолучитьПоле", self.code)
+        self.assertNotIn("ПолучитьПоле(", self.code)
+        self.assertEqual(self.code.count("БенчмаркЯдро.ЗначениеПоляСтруктуры("), 90)
+        self.assertIn("Функция ПолучитьМассивПоля(", self.code)
+        self.assertIn("Функция ЧислоПоля(", self.code)
+        self.assertEqual(
+            self.code.count("Значение = БенчмаркЯдро.ЗначениеПоляСтруктуры(Источник, Имя, Неопределено);"), 2)
 
     def test_gates_present(self):
         for needle in ("Объём пары не равен", "ПерекрытиеПодтверждено = Ложь",

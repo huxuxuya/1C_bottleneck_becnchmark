@@ -493,8 +493,21 @@ class Guest01StaticTests(unittest.TestCase):
         self.assertIn("запрета фоновых заданий в коде НЕТ", self.source)
         self.assertIn("Это НЕ готовый продовый паспорт", self.source)
         # Симметричный fallback снимка: режим и СУБД из снимка, если вход пуст.
-        self.assertIn("НормализоватьРежимИБ(Снимок.db_mode)", self.source)
+        self.assertIn("БенчмаркЯдро.НормализоватьРежимИБ(Снимок.db_mode)", self.source)
         self.assertIn("Не ЭтоНеизвестнаяСУБД(Снимок.dbms)", self.source)
+
+    def test_normalize_mode_delegates_to_core_no_local_copy(self) -> None:
+        # Simplify-миграция: канон НормализоватьРежимИБ живёт в БенчмаркЯдро;
+        # локальной копии/определения в 01 быть не должно, все 4 вызова —
+        # квалифицированные. ОпределитьРежимИБ в Ядре этим не переписывается:
+        # живой путь 01 по-прежнему зовёт её напрямую ровно один раз.
+        self.assertNotIn("Функция НормализоватьРежимИБ", self.source)
+        self.assertEqual(
+            self.source.count("БенчмаркЯдро.НормализоватьРежимИБ("), 4)
+        self.assertEqual(
+            re.findall(r"(?<![\w.])НормализоватьРежимИБ\s*\(", self.source), [])
+        self.assertEqual(
+            self.source.count("БенчмаркЯдро.ОпределитьРежимИБ("), 1)
 
     def test_d6_negation_cut_before_same_node_branch(self) -> None:
         self.assertLess(self.source.index('"НЕ ТОТ ЖЕ"'),

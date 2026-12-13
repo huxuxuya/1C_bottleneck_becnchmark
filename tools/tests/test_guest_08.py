@@ -935,8 +935,8 @@ class Guest08StaticTests(unittest.TestCase):
         self.assertIn("Функция МаршрутСодержитТокенSRVR", self.text)
         self.assertIn('"CLIENT_CALL"', self.code)
         # D8: хелпер insufficient ищет в Вывод+Причина, используется >=2 раз
-        self.assertIn('ПолеСтруктуры(Сравнение, "Вывод")', self.code)
-        self.assertIn('ПолеСтруктуры(Сравнение, "Причина")', self.code)
+        self.assertIn('БенчмаркЯдро.ЗначениеПоляСтруктуры(Сравнение, "Вывод")', self.code)
+        self.assertIn('БенчмаркЯдро.ЗначениеПоляСтруктуры(Сравнение, "Причина")', self.code)
         self.assertGreaterEqual(self.code.count("СравнениеНедостаточноДанных(Сравнение)"), 2)
         self.assertIn("Известная граница", self.text)
 
@@ -949,10 +949,28 @@ class Guest08StaticTests(unittest.TestCase):
         bare = re.findall(r"(?<![\w])ВидНагрузка(?![\w])", self.text)
         self.assertEqual(bare, [])
         # присваивание и чтение — одно имя (строки СформироватьМатрицыВлияния)
-        self.assertIn('ВидНагрузки = ПолеСтруктуры(Вход, "ВидНагрузки")',
+        self.assertIn('ВидНагрузки = БенчмаркЯдро.ЗначениеПоляСтруктуры(Вход, "ВидНагрузки")',
                       self.code)
         self.assertIn('(ВидНагрузки = Неопределено, "", Строка(ВидНагрузки))',
                       self.code)
+
+    def test_field_and_number_helpers_delegate_to_core_no_local_copies(self):
+        # Simplify-миграция: ПолеСтруктуры -> БенчмаркЯдро.ЗначениеПоляСтруктуры,
+        # ЭтоЧисло -> БенчмаркЯдро.ЭтоЧисло; локальных определений не осталось,
+        # все вызовы квалифицированы (66 + 11 по инвентарю). МаршрутSRVR —
+        # исключение: остаётся локальным экспортом, его зовёт форма.
+        self.assertNotIn("Функция ПолеСтруктуры", self.text)
+        self.assertNotIn("Функция ЭтоЧисло", self.text)
+        self.assertEqual(
+            self.code.count("БенчмаркЯдро.ЗначениеПоляСтруктуры("), 66)
+        self.assertEqual(self.code.count("БенчмаркЯдро.ЭтоЧисло("), 11)
+        self.assertEqual(
+            re.findall(r"(?<![\w.])ПолеСтруктуры\s*\(", self.code), [])
+        self.assertEqual(
+            re.findall(r"(?<![\w.])ЭтоЧисло\s*\(", self.code), [])
+        self.assertIn(
+            "Функция МаршрутСодержитТокенSRVR(Знач МаршрутВРег) Экспорт",
+            self.text)
 
     def test_no_array_constructor_with_elements(self):
         for line in self.code.splitlines():
