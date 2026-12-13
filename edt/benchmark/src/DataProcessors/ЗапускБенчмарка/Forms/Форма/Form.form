@@ -411,6 +411,7 @@
             <name>ПлашкаВердикт</name>
             <id>2310</id>
             <visible>true</visible>
+            <enabled>true</enabled>
             <userVisible><common>true</common></userVisible>
             <title><key>ru</key><value>Запустите диагностику, чтобы увидеть операцию, участок и следующий шаг.</value></title>
             <type>Label</type>
@@ -425,6 +426,7 @@
             <name>ВердиктДетали</name>
             <id>2323</id>
             <visible>true</visible>
+            <enabled>true</enabled>
             <userVisible><common>true</common></userVisible>
             <title><key>ru</key><value></value></title>
             <type>Label</type>
@@ -439,6 +441,7 @@
             <name>ПодсказкаВердикт</name>
             <id>2311</id>
             <visible>true</visible>
+            <enabled>true</enabled>
             <userVisible><common>true</common></userVisible>
             <title><key>ru</key><value>Результат диагностики появится здесь.</value></title>
             <type>Label</type>

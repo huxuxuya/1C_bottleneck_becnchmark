@@ -720,6 +720,29 @@ class StopAndProgressContractTests(unittest.TestCase):
         self.assertIn('" из " + Строка(Прогресс.РазмерПолногоПрогона)', self.module)
         self.assertIn('" основных проверок…"', self.module)
 
+    def test_reopened_result_focuses_diagnosis_with_readable_labels(self):
+        import xml.etree.ElementTree as ET
+
+        form = ET.fromstring(self.form_text)
+        for label in ("ПлашкаВердикт", "ВердиктДетали", "ПодсказкаВердикт"):
+            item = form.find(f".//items[name='{label}']")
+            self.assertIsNotNone(item, label)
+            self.assertEqual(item.findtext("enabled"), "true", label)
+        opening = self.module.split("Процедура ПриОткрытии(", 1)[1].split("КонецПроцедуры", 1)[0]
+        self.assertIn("ВкладкиПульта.ТекущаяСтраница = Элементы.СтраницаДиагноз;", opening)
+        for button in ("КнопкаОткрытьУзкоеЗвеноОсновная", "КнопкаПроверитьГипотезуФиксации"):
+            self.assertIn(f"ТекущийЭлемент = Элементы.{button};", opening)
+
+    def test_active_run_guards_import_and_probe_042(self):
+        toggle = self.module.split("Процедура УстановитьКнопкиПрогонаДоступны(", 1)[1].split("КонецПроцедуры", 1)[0]
+        for button in ("КнопкаИмпортJSON", "КнопкаВыполнитьПробу042"):
+            self.assertIn(f"Элементы.{button}.Доступность = Доступны;", toggle)
+
+    def test_history_preview_preserves_experiment_draft(self):
+        for name in ("ОткрытьСравнениеСохранённогоПрогона", "ЗаполнитьКарточкуСравненияЭксперимента"):
+            body = self.module.split(f"Процедура {name}(", 1)[1].split("КонецПроцедуры", 1)[0]
+            self.assertNotRegex(body, r"(?m)^\s*(ИсходныйПрогонДляСравнения|КодОперацииДляСравнения|НамеренноеИзменение)\s*=")
+
     def test_idle_poll_has_timeout_guard(self):
         # Страховка от вечного ожидания, если задание не стартовало.
         self.assertRegex(
