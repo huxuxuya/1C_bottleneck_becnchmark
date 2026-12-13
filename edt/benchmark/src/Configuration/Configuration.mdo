@@ -105,7 +105,9 @@
   <commonModules>CommonModule.БенчмаркДиагностикиBSL</commonModules>
   <commonModules>CommonModule.БенчмаркПроба035СменаРабочегоПроцесса</commonModules>
   <commonModules>CommonModule.БенчмаркПроба035СборСменыРабочегоПроцесса</commonModules>
+  <commonModules>CommonModule.БенчмаркПроба035Сервер</commonModules>
   <commonModules>CommonModule.БенчмаркПроба089ПутьВебПубликации</commonModules>
+  <commonModules>CommonModule.БенчмаркПроба089Сервер</commonModules>
   <eventSubscriptions>EventSubscription.БенчмаркПроба084ОбработчикРасширения</eventSubscriptions>
   <commonTemplates>CommonTemplate.CpuFrequencyProbe</commonTemplates>
   <roles>Role.Проба083ОграниченноеЧтение</roles>
