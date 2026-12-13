@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="b419d4ef-dfa1-4e62-a3df-6806c64bd47d">
+  <name>БенчмаркПроба035Сервер</name>
+  <synonym>
+    <key>ru</key>
+    <value>Проба 035. Идентичность рабочего процесса</value>
+  </synonym>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>false</clientOrdinaryApplication>
+  <server>true</server>
+  <serverCall>true</serverCall>
+</mdclass:CommonModule>
