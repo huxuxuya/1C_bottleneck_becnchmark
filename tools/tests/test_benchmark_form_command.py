@@ -336,11 +336,13 @@ class BenchmarkFormCommandTests(unittest.TestCase):
         # клиентский обработчик → серверный гейт D2 → видимость в вердикте.
         root = ET.parse(FORM_PATH).getroot()
 
+        # af9baf5 merged the Normal details button into the Main primary
+        # action: the scheme-B button is КнопкаОткрытьУзкоеЗвеноОсновная.
         buttons = [
             element
             for element in root.iter()
             if element.tag.rsplit("}", 1)[-1] == "items"
-            and child_text(element, "name") == "КнопкаОткрытьУзкоеЗвено"
+            and child_text(element, "name") == "КнопкаОткрытьУзкоеЗвеноОсновная"
         ]
         self.assertEqual(len(buttons), 1, "the form must have exactly one primary-action button")
         self.assertEqual(
@@ -351,6 +353,11 @@ class BenchmarkFormCommandTests(unittest.TestCase):
             child_text(buttons[0], "visible"),
             "false",
             "the button must be hidden until a signal exists",
+        )
+        self.assertEqual(
+            child_text(buttons[0], "buttonImportance"),
+            "Main",
+            "the scheme-B primary action must be the Main button, not the Normal duplicate",
         )
 
         commands = [
@@ -380,8 +387,13 @@ class BenchmarkFormCommandTests(unittest.TestCase):
         self.assertNotIn("Очистить", handler_body)
         # Видимость кнопки привязана к наличию сигнала (гейт D2), а не всегда.
         self.assertIn(
-            "Элементы.КнопкаОткрытьУзкоеЗвено.Видимость = Не ПустаяСтрока(УзкоеЗвеноДействия);",
+            "Элементы.КнопкаОткрытьУзкоеЗвеноОсновная.Видимость = Не ПустаяСтрока(УзкоеЗвеноДействия);",
             module,
+        )
+        self.assertNotIn(
+            "Элементы.КнопкаОткрытьУзкоеЗвено.Видимость = Истина",
+            module,
+            "the Normal duplicate must never be shown; scheme B has one primary action",
         )
 
 

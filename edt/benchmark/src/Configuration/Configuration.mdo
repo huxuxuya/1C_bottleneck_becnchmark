@@ -108,6 +108,17 @@
   <commonModules>CommonModule.БенчмаркПроба035Сервер</commonModules>
   <commonModules>CommonModule.БенчмаркПроба089ПутьВебПубликации</commonModules>
   <commonModules>CommonModule.БенчмаркПроба089Сервер</commonModules>
+  <commonModules>CommonModule.БенчмаркВозможностиСреды</commonModules>
+  <commonModules>CommonModule.БенчмаркСтатистикаНагрузки</commonModules>
+  <commonModules>CommonModule.БенчмаркПравилаДиагностики</commonModules>
+  <commonModules>CommonModule.БенчмаркПрофилиНагрузки</commonModules>
+  <commonModules>CommonModule.БенчмаркИсполнительНагрузки</commonModules>
+  <commonModules>CommonModule.БенчмаркРаботникНагрузки</commonModules>
+  <commonModules>CommonModule.БенчмаркИсторияНагрузки</commonModules>
+  <commonModules>CommonModule.БенчмаркПределНагрузки</commonModules>
+  <commonModules>CommonModule.БенчмаркВлияниеНагрузок</commonModules>
+  <commonModules>CommonModule.БенчмаркПланДиагностики</commonModules>
+  <commonModules>CommonModule.БенчмаркЗаключение</commonModules>
   <eventSubscriptions>EventSubscription.БенчмаркПроба084ОбработчикРасширения</eventSubscriptions>
   <commonTemplates>CommonTemplate.CpuFrequencyProbe</commonTemplates>
   <roles>Role.Проба083ОграниченноеЧтение</roles>

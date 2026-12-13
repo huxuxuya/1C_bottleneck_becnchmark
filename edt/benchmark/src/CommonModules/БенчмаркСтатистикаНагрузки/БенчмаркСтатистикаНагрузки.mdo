@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="60000000-0000-4000-8000-000000000602">
+  <name>БенчмаркСтатистикаНагрузки</name>
+  <synonym><key>ru</key><value>Статистика нагрузки</value></synonym>
+  <comment>Статистика и критерии пригодности ступеней (задача 02): прогрев, окно, минимум выборки, P50/P95/P99 успешных операций, ошибки и тайм-ауты отдельно.</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+</mdclass:CommonModule>

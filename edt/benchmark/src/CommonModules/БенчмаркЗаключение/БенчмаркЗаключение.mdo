@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="60000000-0000-4000-8000-000000000611">
+  <name>БенчмаркЗаключение</name>
+  <synonym><key>ru</key><value>Заключение</value></synonym>
+  <comment>Заключение и передача администратору (задача 10): одна модель для формы и экспорта; неполный прогон не получает зелёного общего статуса; отправки наружу нет.</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+</mdclass:CommonModule>

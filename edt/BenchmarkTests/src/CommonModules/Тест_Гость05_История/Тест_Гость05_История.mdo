@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="60000001-0000-4000-8000-000000000104">
+  <name>Тест_Гость05_История</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест Гость 05 История</value>
+  </synonym>
+  <comment>YAxUnit-проверка задачи 05: хранение и сравнение результатов (явная пара A→C, валидация ступени D1, roundtrip блока гостя)</comment>
+  <server>true</server>
+</mdclass:CommonModule>

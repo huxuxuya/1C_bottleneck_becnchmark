@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="60000000-0000-4000-8000-000000000604">
+  <name>БенчмаркПрофилиНагрузки</name>
+  <synonym><key>ru</key><value>Профили нагрузки</value></synonym>
+  <comment>Профили и пределы эксперимента (задача 04): быстрый одиночный профиль, смесь операций, данные и ключи, бюджеты, пределы времени и числа заданий.</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+</mdclass:CommonModule>
