@@ -1,5 +1,7 @@
 # 1C Bottleneck Benchmark
 
+[План диагностики из виртуальной машины и 14 заданий для агентов](docs/guest-diagnostics/README.md)
+
 **90 диагностических проб для клиент-серверной 1С.** Каталог помогает обследовать установку до появления жалоб. Каждая проба меняет одно условие и показывает, где возникает задержка, при какой нагрузке она растёт и чем проверить её причину.
 
 [Каталог проб](docs/tests/README.md) · [Протокол измерений](docs/tests/protocol.md) · [Нативные диагностики](docs/native-cpu-probe.md) · [Пакет Native API 0.9.0](releases/CpuFrequencyProbe-0.9.0.zip) · [Архитектура](docs/architecture.md) · [Сборка и запуск](docs/development.md) · [Практический runbook](docs/runbook.md) · [Последний альфа-релиз конфигурации 0.0.12](releases/1C-Bottleneck-Benchmark-0.0.12-alpha.cf) · [Манифест 0.0.12](releases/0.0.12-alpha.json)
