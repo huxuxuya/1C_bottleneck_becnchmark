@@ -723,6 +723,25 @@ class BslStaticTests(unittest.TestCase):
         self.assertIn("МаксимальнаяДлинаJSONБлока\", 1048576", self.history)
         self.assertIn("ВЫБРАТЬ ПЕРВЫЕ ", self.history)
 
+    def test_field_helper_delegates_to_core_no_local_copy(self):
+        # Simplify-миграция: локальная ПолеСтруктуры (48 вызовов + 1
+        # определение, все с двумя аргументами — умолчание Неопределено)
+        # -> БенчмаркЯдро.ЗначениеПоляСтруктуры с параметром Умолчание
+        # по умолчанию Неопределено; семантика отсутствует/не-структура
+        # -> Неопределено сохранена ядром дословно. Сериализатор и
+        # валидаторы Истории simplify-миграцией не затронуты.
+        self.assertNotIn("Функция ПолеСтруктуры", self.history)
+        self.assertEqual(
+            self.history.count("БенчмаркЯдро.ЗначениеПоляСтруктуры("), 48)
+        self.assertEqual(self.history.count("ЗначениеПоляСтруктуры("), 48)
+        self.assertEqual(
+            re.findall(r"(?<![\w.])ПолеСтруктуры\s*\(", self.history), [])
+        # Сигнатуры без третьего аргумента: умолчание Неопределено, как раньше.
+        self.assertIsNone(re.search(
+            r"БенчмаркЯдро\.ЗначениеПоляСтруктуры\([^()]*,[^()]*,[^()]*\)",
+            self.history))
+        self.assertIn("Функция СериализоватьЗначениеВJSON", self.history)
+
     def test_no_last_run_fallback_anywhere_in_new_code(self):
         joined = self.history + self.compare
         self.assertNotIn("ПолучитьСводкуПоследнегоПолногоПрогона", joined)

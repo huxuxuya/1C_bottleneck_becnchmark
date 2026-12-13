@@ -1060,15 +1060,28 @@ class Guest07StaticBslTests(unittest.TestCase):
         self.assertIsNone(re.search(r"По\s+1\s+Шаг\b", self.src))
         self.assertEqual(self.src.count("Пока ИндексВнутр > 1 Цикл"), 2)
 
-    def test_join_strings_helper_defined_for_every_call(self):
-        # EDT: «ОбъединитьСтроки не определена» — в платформе такой глобальной
-        # функции нет; модуль обязан нести локальный хелпер (образец: 06).
-        seg = segment(self.src, "Функция ОбъединитьСтроки",
-                      "Функция ЭтоЧисло")
-        self.assertIn("Строка(Элемент)", seg)
-        self.assertIn("КонецФункции", seg)
+    def test_core_helpers_delegated_no_local_copies(self):
+        # simplify-миграция: тела ПолеСтруктуры/ЭтоЧисло/ЭтоЦелоеЧисло/
+        # ОбъединитьСтроки живут только в БенчмаркЯдро (экспорты Значение-
+        # ПоляСтруктуры/ЭтоЧисло/ЭтоЦелоеЧисло/ОбъединитьСтроки); локальных
+        # определений и голых вызовов быть не должно, каждый прежний вызов
+        # обязан делегировать в Ядро. ЭтоЦелоеЧисло модуля было с обратными
+        # операндами («Значение = Цел(Значение)») — принята каноническая
+        # форма Ядра («Цел(Значение) = Значение»), семантически тождественна.
+        for marker in ("Функция ПолеСтруктуры(", "Функция ОбъединитьСтроки(",
+                       "Функция ЭтоЧисло(", "Функция ЭтоЦелоеЧисло(",
+                       "Локальный хелпер"):
+            self.assertNotIn(marker, self.src, marker)
+        for fn, expected in (("ЗначениеПоляСтруктуры", 41), ("ЭтоЧисло", 9),
+                             ("ЭтоЦелоеЧисло", 23), ("ОбъединитьСтроки", 10)):
+            self.assertEqual(
+                self.src.count(f"БенчмаркЯдро.{fn}("), expected, fn)
+        for bare in ("ПолеСтруктуры", "ЭтоЧисло", "ЭтоЦелоеЧисло",
+                     "ОбъединитьСтроки"):
+            self.assertIsNone(
+                re.search(r"(?<![\w.])" + bare + r"\s*\(", self.src), bare)
         calls = [ln for ln in self.src.splitlines()
-                 if "ОбъединитьСтроки(" in ln and "Функция ОбъединитьСтроки" not in ln]
+                 if "БенчмаркЯдро.ОбъединитьСтроки(" in ln]
         self.assertEqual(len(calls), 10)
         for ln in calls:
             self.assertIn('"; "', ln)

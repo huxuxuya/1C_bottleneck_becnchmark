@@ -13,6 +13,7 @@ Python-эталон спецификации docs/guest-statistics.md (guest-sta
 
 import json
 import math
+import re
 import unittest
 from pathlib import Path
 
@@ -661,6 +662,36 @@ class Guest02StaticContractTests(unittest.TestCase):
             self.assertIn(marker, doc)
         # Поля 03 модуль 02 сам не отдаёт (адаптер интегратора, не переименование):
         self.assertNotIn('Вставить("ПризнакРазличимостиTX"', BSL_PATH.read_text(encoding="utf-8"))
+
+    def test_bsl_delegates_helpers_to_core_without_local_copies(self):
+        # Simplify-миграция на БенчмаркЯдро: локальных копий хелперов нет,
+        # каждый вызов бывшего локального помощника идёт через Ядро.
+        # До миграции: ПолеСтруктуры — 47 вызовов + 1 определение,
+        # СоединитьСтроки — 2 вызова + 1 определение; ЭтоЧисло/
+        # ЭтоЦелоеЧисло/ОбъединитьСтроки/НормализоватьРежимИБ по именам в
+        # модуле отсутствовали (0 вызовов, 0 определений).
+        # СоединитьСтроки (разделитель между элементами безусловно) заменён
+        # на платформенный СтрСоединить — семантика безусловного разделителя
+        # сохранена дословно (не ОбъединитьСтроки ядра: там разделитель
+        # только после непустого накопленного — другое семейство).
+        src = BSL_PATH.read_text(encoding="utf-8")
+        self.assertEqual(src.count("БенчмаркЯдро.ЗначениеПоляСтруктуры("), 47)
+        self.assertEqual(src.count("ЗначениеПоляСтруктуры("), 47)  # все — через Ядро
+        self.assertEqual(src.count("СтрСоединить(Причины"), 1)
+        self.assertEqual(src.count("СтрСоединить(Ограничения"), 1)
+        self.assertNotIn("ОбъединитьСтроки(", src)
+        for local_def in ("Функция ПолеСтруктуры", "Функция СоединитьСтроки",
+                          "Функция ЭтоЧисло", "Функция ЭтоЦелоеЧисло",
+                          "Функция ОбъединитьСтроки", "Функция ЗначениеПоляСтруктуры",
+                          "Функция НормализоватьРежимИБ"):
+            self.assertNotIn(local_def, src)
+        for bare in ("ПолеСтруктуры", "СоединитьСтроки"):
+            self.assertIsNone(
+                re.search(rf"(?<![\w.]){bare}\s*\(", src),
+                f"остался неквалифицированный вызов {bare}(")
+        # Сигнатуры без третьего аргумента: умолчание Неопределено, как раньше.
+        self.assertIsNone(re.search(
+            r"БенчмаркЯдро\.ЗначениеПоляСтруктуры\([^()]*,[^()]*,[^()]*\)", src))
 
     def test_compact_reference_fits_details_limit(self):
         s = calculate_step(ok_obs([10] * 100), requested=1, actual=1, window=10,

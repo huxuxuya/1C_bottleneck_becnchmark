@@ -773,6 +773,27 @@ class Guest04StaticContractTests(unittest.TestCase):
         self.assertNotIn("ФоновыеЗадания", src)
         self.assertNotIn("БенчмаркИсполнительНагрузки", src)
 
+    def test_core_helpers_delegated_no_local_copies(self):
+        # simplify-миграция: тела ПолеСтруктуры/ЭтоЧисло/ЭтоЦелоеЧисло живут
+        # только в БенчмаркЯдро (экспорты ЗначениеПоляСтруктуры/ЭтоЧисло/
+        # ЭтоЦелоеЧисло); локальных определений и голых вызовов быть не
+        # должно, каждый прежний вызов обязан делегировать в Ядро.
+        # СоединитьСтроки НЕ мигрирует: это локальная платформенная тема
+        # (СтрСоединить), определение и вызовы остаются как были.
+        src = BSL_PATH.read_text(encoding="utf-8")
+        for marker in ("Функция ПолеСтруктуры(", "Функция ЭтоЧисло(",
+                       "Функция ЭтоЦелоеЧисло("):
+            self.assertNotIn(marker, src, marker)
+        for fn, expected in (("ЗначениеПоляСтруктуры", 74), ("ЭтоЧисло", 14),
+                             ("ЭтоЦелоеЧисло", 3)):
+            self.assertEqual(
+                src.count(f"БенчмаркЯдро.{fn}("), expected, fn)
+        for bare in ("ПолеСтруктуры", "ЭтоЧисло", "ЭтоЦелоеЧисло"):
+            self.assertIsNone(
+                re.search(r"(?<![\w.])" + bare + r"\s*\(", src), bare)
+        self.assertIn("Функция СоединитьСтроки(", src)
+        self.assertNotIn("БенчмаркЯдро.СоединитьСтроки(", src)
+
     def test_no_abs_call_validate_clean_idiom(self):
         # Регрессия validate-11qa (б): «Абс» побайтно было корректным
         # кириллическим U+0410 U+0431 U+0441, но EDT этой сборки функцию
