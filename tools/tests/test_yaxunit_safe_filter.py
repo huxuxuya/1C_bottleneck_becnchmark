@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import re
 import unittest
+from unicodedata import normalize
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,9 +16,9 @@ BUILD_SCRIPT = ROOT / "tools/scripts/build-and-test.sh"
 class YAxUnitSafeFilterTests(unittest.TestCase):
     def test_default_filter_excludes_native_install_scenarios(self) -> None:
         config = json.loads(YAXUNIT_CONFIG.read_text(encoding="utf-8"))
-        selected = set(config["filter"]["modules"])
+        selected = {normalize("NFC", name) for name in config["filter"]["modules"]}
 
-        excluded = {path.name for path in TEST_MODULES.glob("Тест_CPU_*")}
+        excluded = {normalize("NFC", path.name) for path in TEST_MODULES.glob("Тест_CPU_*")}
         excluded.add("Тест_ФормаЗапускБенчмарка_ОткрытиеИЗапуск")
         focused_only = {
             "Тест_Проба083_RLS",
@@ -41,11 +42,13 @@ class YAxUnitSafeFilterTests(unittest.TestCase):
         registered = set()
         install_callers = set()
         for module_file in TEST_MODULES.glob("*/Module.bsl"):
+            # macOS can return decomposed names after unpacking a Git archive.
+            module_name = normalize("NFC", module_file.parent.name)
             source = module_file.read_text(encoding="utf-8")
             if re.search(r"Добавить(?:Серверный|Клиентский)Тест\(", source):
-                registered.add(module_file.parent.name)
+                registered.add(module_name)
             if "УстановитьВнешнююКомпоненту(" in source:
-                install_callers.add(module_file.parent.name)
+                install_callers.add(module_name)
         self.assertEqual(install_callers, {setup_module.name})
         setup_source = (setup_module / "Module.bsl").read_text(encoding="utf-8")
         self.assertEqual(setup_source.count("УстановитьВнешнююКомпоненту("), 1)
