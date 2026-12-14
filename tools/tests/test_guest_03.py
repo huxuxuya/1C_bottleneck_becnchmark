@@ -94,7 +94,7 @@ class TestGuest03Fixtures(unittest.TestCase):
         for row, case in all_cases():
             out = case["ОжидаемыйВывод"]
             self.assertTrue(out["Доступно"], case["ИдентификаторПримера"])
-            self.assertEqual(out["ВерсияПравил"], "03-2.1")
+            self.assertEqual(out["ВерсияПравил"], "03-2.2")
             self.assertEqual(case["Вход"]["ВерсияКонтракта"], "guest/1")
             self.assertEqual(case["Вход"]["ИдентификаторПрогона"], "run-03")
             if case["ИдентификаторПримера"] not in RUN_ID_EXEMPT:
@@ -257,6 +257,28 @@ class TestGuest03Fixtures(unittest.TestCase):
                 self.assertNotIn("ПризнакРазличимостиTX", s)
                 self.assertNotIn("Пригодность", {k for k in s if k != "ПризнакПригодности"})
 
+    def test_tx_triage_mapping(self):
+        pos = primary(case_by_id("R4-triage-positive"), "R4")
+        self.assertEqual(pos["Вердикт"], "Подтверждено")
+        self.assertEqual(pos["УверенностьЛокализации"], "Высокая")
+        self.assertIn("060 быстрее 059 по ролям A=059, B=060", pos["Гипотеза"])
+        self.assertEqual(pos["ИнтервалНачалоUtc"], "2026-12-13T10:00:00")
+        self.assertEqual(pos["ИнтервалКонецUtc"], "2026-12-13T10:06:00")
+        self.assertEqual(len(pos["СсылкиНаФакты"]), 9)
+        self.assertTrue(any("Ключи данных TX_TRIAGE адаптером не переданы" in x for x in pos["Противоречия"]))
+        self.assertIn("прямых наблюдений в группе: 6", pos["Наблюдение"])
+        inc = primary(case_by_id("R4-triage-incomplete"), "R4")
+        self.assertEqual(inc["Вердикт"], "Не определено")
+        self.assertEqual(inc["УверенностьЛокализации"], "Низкая")
+        mm = primary(case_by_id("R4-triage-volume-mismatch"), "R4")
+        self.assertEqual(mm["Вердикт"], "Не определено")
+        self.assertEqual(mm["УверенностьЛокализации"], "Низкая")
+        self.assertTrue(any("Объём пары не равен" in x for x in mm["Противоречия"]))
+        # вход triage: КодМетодики 000, ключей нет — маппинг по точному коду пробы
+        for o in case_by_id("R4-triage-positive")["Вход"]["Наблюдения"]:
+            self.assertEqual(o["КодМетодики"], "000")
+            self.assertNotIn("КлючДанных", o)
+
     def test_038_structure_and_sync(self):
         no = primary(case_by_id("S7-038-no-binding"), "R4")
         self.assertNotIn("FILE_FLUSH_ACK", no["КодДоступнойПроверки"])
@@ -287,7 +309,7 @@ class TestGuest03ModuleStatic(unittest.TestCase):
             self.assertNotIn("Новый Массив(", line)
 
     def test_versions_exports_and_stats_contract(self):
-        for needle in ('Возврат "guest/1"', '"03-2.1"', "Функция СформироватьВыводПоФактам",
+        for needle in ('Возврат "guest/1"', '"03-2.2"', "Функция СформироватьВыводПоФактам",
                        "Функция ПолучитьПравилаГипотез", "ПризнакПригодности",
                        "СравненияСтупеней", "РольA", "РазницаМедианМс",
                        "НедостаточноДанных", "guest-stats/2"):
@@ -344,7 +366,7 @@ class TestGuest03ModuleStatic(unittest.TestCase):
         doc = DOC.read_text(encoding="utf-8")
         stats = STATS_DOC.read_text(encoding="utf-8")
         self.assertIn("guest-stats/2", stats)
-        for needle in ("03-2.1", "ПризнакПригодности", "Ограниченно пригодна",
+        for needle in ("03-2.2", "ПризнакПригодности", "Ограниченно пригодна",
                        "СравнитьСтупени", "НедостаточноДанных", "targetPath",
                        "Привязка038", "ДлительностьМс > 1"):
             self.assertIn(needle, doc)

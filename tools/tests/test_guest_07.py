@@ -414,7 +414,8 @@ def _recovery(after, snap, params):
         return {"Статус": "Непроверено", "Ступень": None}
     cls = classify_repeat(after, snap, params)
     if not cls["Доступно"] or cls["НарушениеP95"] is None \
-            or cls["НарушениеОшибок"] is None or not cls["ПригоднаПо02"]:
+            or cls["НарушениеОшибок"] is None or not cls["ПригоднаПо02"] \
+            or not cls["ГоденДляГраницы"]:
         return {"Статус": "Непроверено", "Ступень": cls}
     if cls["Нарушение"] is True:
         return {"Статус": "НеВБюджете", "Ступень": cls}
@@ -853,6 +854,39 @@ class Guest07ReviewRegressionTests(unittest.TestCase):
                 self.assertEqual(got["ПоследняяПодтверждённаяСтупень"]["ЗапрошеноРаботников"], 4)
                 self.assertEqual(got["ПерваяНарушеннаяСтупень"]["ЗапрошеноРаботников"], 5)
 
+    # D6: восстановление засчитывается только по ГОДНОЙ после-ступени
+    # (пригодность 02 + подтверждённый параллелизм + измеримые критерии).
+    # Очередь после снятия (Одновременно=Неопределено) при P95 в бюджете
+    # раньше давала «ВБюджете» и подтверждённую границу — теперь «Непроверено».
+    def test_d6_recovery_requires_boundary_grade_after_rung(self):
+        fx = load_fixture("limit-stable-growth.json")
+        queue_after = rep(1, 20, sim=None)  # ОдновременноРаботало = Неопределено
+        cls_q = classify_repeat(queue_after, fx["Профиль"],
+                                fx["ПараметрыАнализа"])
+        self.assertTrue(cls_q["Очередь"])
+        self.assertTrue(cls_q["ПригоднаПо02"])
+        self.assertFalse(cls_q["ПараллелизмПодтверждён"])
+        self.assertFalse(cls_q["ГоденДляГраницы"])
+        self.assertIs(cls_q["Нарушение"], False)  # в бюджете, но не годна
+        for label, after, status, boundary in (
+                ("after_queue_not_graded", queue_after, "Непроверено", False),
+                ("after_good_control", rep(1, 20), "ВБюджете", True),
+                ("after_good_but_violating", rep(1, 150), "НеВБюджете", False)):
+            with self.subTest(label=label):
+                got = find_boundary(fx["Профиль"], fx["РядСтупеней"], after,
+                                    fx["ПараметрыАнализа"])
+                self.assertEqual(got["Восстановление"]["Статус"], status)
+                self.assertEqual(got["ГраницаПодтверждена"], boundary)
+                # скобка стабильной серии остаётся фактом во всех ветках
+                self.assertEqual(
+                    got["ПоследняяПодтверждённаяСтупень"]["ЗапрошеноРаботников"], 4)
+                self.assertEqual(
+                    got["ПерваяНарушеннаяСтупень"]["ЗапрошеноРаботников"], 5)
+        got = find_boundary(fx["Профиль"], fx["РядСтупеней"], queue_after,
+                            fx["ПараметрыАнализа"])
+        self.assertFalse(got["Восстановление"]["Ступень"]["ГоденДляГраницы"])
+        self.assertIn("Восстановление не проверено", " ".join(got["Ограничения"]))
+
     # D2/D3-2d: по 1 годному повтору — насыщения нет.
     def test_d2_saturation_2d_single_usable_repeats_no_saturation(self):
         series = _ops_series({1: [10], 2: [19], 4: [20]})
@@ -1046,6 +1080,7 @@ class Guest07StaticBslTests(unittest.TestCase):
         self.assertIn("0.10", self.src)
         # D1/D4/D6 статика: строгий гейт восстановления и флага P95
         self.assertIn('Восстановление.Статус = "ВБюджете"', self.src)
+        self.assertIn("Не Классификация.ГоденДляГраницы", self.src)
         self.assertIn("ФлагP95 = Истина", self.src)
         self.assertIn("МинимумПовторовНасыщения", self.src)
         self.assertIn('Вставить("ОдновременноФактПоПовторам"', self.src)

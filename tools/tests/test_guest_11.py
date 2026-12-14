@@ -321,6 +321,38 @@ class GuestForm11Tests(unittest.TestCase):
         self.assertNotIn("ПодготовитьЭкспортЗаключения", write_body)
         self.assertEqual(self.guest.count(".Записать("), 1)
 
+    def test_preview_handler_writes_reason_into_field_on_all_failures(
+        self,
+    ) -> None:
+        body = procedure_body(self.guest, "ПоказатьПредпросмотрЭкспортаГостя")
+        # Успех: ровно ТекстПредпросмотра модели 10 в поле, поле видимо.
+        self.assertIn("ТекстПредпросмотра = Строка(Подготовка.ТекстПредпросмотра)",
+                      body)
+        self.assertIn("ГостьПредпросмотрЭкспорта = ТекстПредпросмотра;", body)
+        # Исключение серверного вызова не глотается молча: причина пишется
+        # в реквизит поля и поле показывается, запись файла недоступна.
+        exc_at = body.index("Исключение")
+        exc_segment = body[exc_at:body.index("КонецПопытки", exc_at)]
+        self.assertIn("ГостьПредпросмотрЭкспорта = ТекстОтказа;", exc_segment)
+        self.assertIn("ПолеГостьПредпросмотрЭкспорта.Видимость = Истина",
+                      exc_segment)
+        self.assertIn("КнопкаГостьЗаписатьЭкспорт.Видимость = Ложь",
+                      exc_segment)
+        # Недоступность подготовки и пустой текст успеха — тоже в поле.
+        self.assertIn('"Предпросмотр недоступен: "', body)
+        self.assertIn('"Предпросмотр не подготовлен: "', body)
+        self.assertIn('"подготовка вернула доступный результат с пустым текстом."',
+                      body)
+        self.assertGreaterEqual(
+            body.count("ГостьПредпросмотрЭкспорта ="), 4)
+
+    def test_record_guard_rejects_reason_text(self) -> None:
+        body = procedure_body(self.guest, "ЗаписатьЭкспортГостя")
+        self.assertIn('Лев(ТекстЗаписи, 25) = "Предпросмотр недоступен: "',
+                      body)
+        self.assertIn('Лев(ТекстЗаписи, 29) = "Предпросмотр не подготовлен: "',
+                      body)
+
     def test_real_progress_is_mirrored_additively(self) -> None:
         progress_body = procedure_body(
             self.module, "ОбновитьПрогрессПрогонаНадписи")

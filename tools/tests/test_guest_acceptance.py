@@ -16,11 +16,17 @@
   статически на согласованность с таблицей: участок совпадает, уверенность
   и статус внешней гипотезы НЕ сильнее ожидаемых. Исполнение BSL здесь
   не доказывается — это живой слой окна 13.
-- Единственный оставшийся skip — отчёт об утечках заданий при прерывании
-  с ``leaked > 0``: такой фикстуры нет, живая часть окна 13.
+- Утечки заданий при прерывании (``leaked > 0``) покрыты синтетической
+  фикстурой контракта результата 06 (``load-leaked-jobs.json``) на
+  достижимой актуальным путём семантике (живая очистка доступна,
+  удаление не удалось). Предикат — в две части: (а) активные задания
+  сами по себе блокируют «Выполнену»; (б) остаток — только через
+  связку работника Осталось>0 ⇒ Ошибка≠"" ⇒ ТекстОчисткиСерии≠"".
+  Универсального «Осталось>0 ⇒ не Выполнена» нет (M2 — недостижимый
+  контрпример входной связки). Живой leaked на CS здесь не заявляется.
 
 Версии методик, на которые опирается статика: ``guest-stats/2`` (02),
-``03-2.1`` (03), ``guest-profiles/2`` (04), ``guest-limit/1`` (07),
+``03-2.2`` (03), ``guest-profiles/2`` (04), ``guest-limit/1`` (07),
 ``guest-influence/1`` (08), ``guest-plan/1`` (09), ``10-1.0`` (10).
 
 Честная граница этого файла:
@@ -474,7 +480,7 @@ FIXTURE_AREA_FILES = {
     "mixed": ("report-two-deviations.json", "rules-special.json"),
     "healthy": ("full.json",),
     "unavailable": ("unavailable.json",),
-    "interruption": ("interrupted.json",),
+    "interruption": ("interrupted.json", "load-leaked-jobs.json"),
     "lost_timeouts": ("statistics-timeouts.json",),
     "incomplete": ("report-incomplete.json", "interrupted.json"),
 }
@@ -755,7 +761,7 @@ class ContractFixtureActivationTests(unittest.TestCase):
                         case, f"в {binding['file']} нет случая {binding['case']}",
                     )
                     out = case["ОжидаемыйВывод"]
-                    self.assertEqual(out.get("ВерсияПравил"), "03-2.1")
+                    self.assertEqual(out.get("ВерсияПравил"), "03-2.2")
                     selected = [
                         c for c in out.get("Выводы", [])
                         if c.get("КодПравила") == binding["rule"]
@@ -860,18 +866,181 @@ class ContractFixtureActivationTests(unittest.TestCase):
                     self.fail(f"неизвестный kind привязки {kind!r}")
 
     def test_interruption_leaked_jobs_reporting_live_window_13(self) -> None:
-        """Утечки заданий при прерывании (leaked > 0) — нет фикстуры, живая часть окна 13.
+        """Leaked jobs: предикат в двух частях, зеркало 06 сверено с оговорками.
 
-        ``interrupted.json`` статически покрывает неопределённость и
-        ограничения прерванного прогона (см. привязку выше), но ни одна
-        фикстура не отчитывается об оставшихся после остановки заданиях
-        с leaked > 0 (load-фикстуры 06 показывают 0 активных после
-        лимита). Отчёт об утечках на живом стенде — окно 13.
+        Точный предикат по фактическим полям актуального диска
+        (``БенчмаркРаботникНагрузки`` — живой DB_POINT-путь Товары,
+        ``БенчмаркИсполнительНагрузки``, ``БенчмаркСтатистикаНагрузки``):
+
+        (а) ``АктивныхПослеЛимита>0 ⇒ Статус≠"Выполнена" ∧
+        Доступно=Ложь`` — самодостаточно, без живой очистки: ветка
+        ``НеОстановленыПослеЛимита`` в каскаде координатора стоит
+        раньше ``ОшибкаОчистки``.
+        (б) Остаток работает ТОЛЬКО через связку работника:
+        ``ОсталосьСобственныхКлючей>0 ⇒ Очистка.Ошибка≠"" ⇒
+        ТекстОчисткиСерии≠"" ⇒ ОшибкаОчисткиСерии (02)``. Универсального
+        координаторного закона «Осталось>0 ⇒ не Выполнена» нет:
+        мутация M2 (Активных=0, ЖиваяОчисткаДоступна=Истина,
+        Очистка.Ошибка="", Осталось=3) координатором/зеркалом проходит
+        в «Выполнена» — это контрпример входной связки. M2 недостижима
+        через работника: каждый неснятый ключ добавляет запись
+        ОшибкиУдаления («Ключ <Имя>: удаление собственной записи не
+        удалось: …»), поэтому Осталось>0 влечёт Ошибка≠"".
+        Живой leaked на CS этим не доказывается и не заявляется.
         """
-        self.skipTest(
-            "нет фикстуры, живая часть окна 13: отчёт об утечках заданий "
-            "(leaked > 0) при прерывании не покрыт ни одной фикстурой"
+        import copy
+        import importlib.util
+
+        fixture_text = (FIXTURE_DIR / "load-leaked-jobs.json").read_text(
+            encoding="utf-8"
         )
+        # D1: старая семантика недоступного регистра в фикстуре запрещена.
+        self.assertNotIn("Живая очистка ИБ недоступна", fixture_text)
+        self.assertNotIn("не зарегистрирован", fixture_text)
+
+        payload = load_fixture("load-leaked-jobs.json")
+        scenario = BY_ID["interruption_leaked_jobs"]
+        step = payload["РезультатСтупени"]
+        expectation = payload["Ожидание"]
+        workers = payload["Работники"]
+        run_id = payload["ИдентификаторПрогона"]
+
+        # Часть (а): активные после лимита — самодостаточно.
+        active = [w for w in workers if w["СостояниеЗадания"] == "Активно"]
+        self.assertEqual(len(active), 2)
+        self.assertEqual(len(active), scenario["facts"]["leaked_jobs"])
+        self.assertEqual(payload["СостоянияПослеЛимита"].count("Активно"), 2)
+        self.assertEqual(step["РаботающихЗаданийПослеЛимита"], 2)
+        self.assertEqual(expectation["АктивныхПослеЛимита"], 2)
+        self.assertEqual(step["Статус"], "НеОстановленыПослеЛимита")
+        self.assertNotEqual(step["Статус"], "Выполнена")
+        self.assertIs(step["Выполнена"], False)
+        self.assertIs(step["Доступно"], False)
+        self.assertIs(expectation["СтупеньУспешна"], False)
+
+        # Часть (б): связка работника Осталось>0 ⇒ Ошибка≠"" достижима
+        # новым путём (живая очистка доступна, удаление не удалось).
+        for worker in workers:
+            cleanup = worker["Очистка"]
+            wid = worker["ИдентификаторРаботника"]
+            prefix = f"BENCH06-{run_id}-{wid}-"
+            with self.subTest(worker=wid):
+                self.assertIs(cleanup["ЖиваяОчисткаДоступна"], True)
+                self.assertEqual(
+                    cleanup["ОсталосьСобственныхКлючей"],
+                    len(cleanup["ОсталосьКлючей"]),
+                )
+                self.assertEqual(
+                    cleanup["ОсталосьСобственныхКлючей"],
+                    worker["ОсталосьСобственныхКлючейВПространствеИмён"],
+                )
+                for key in cleanup["ОсталосьКлючей"]:
+                    self.assertTrue(
+                        key.startswith(prefix),
+                        f"ключ {key!r} не по префиксу работника {prefix!r}",
+                    )
+                    self.assertIn(key, worker["КлючиДанныхСобственные"])
+                    self.assertIn(
+                        f"Ключ {key}: удаление собственной записи не удалось:",
+                        cleanup["Ошибка"],
+                    )
+                if cleanup["ОсталосьСобственныхКлючей"] > 0:
+                    self.assertTrue(cleanup["Ошибка"].strip())
+                    self.assertTrue(cleanup["Причина"].strip())
+                else:
+                    self.assertEqual(cleanup["Ошибка"], "")
+                    self.assertEqual(cleanup["Причина"], "")
+        total_left = sum(
+            w["Очистка"]["ОсталосьСобственныхКлючей"] for w in workers
+        )
+        self.assertEqual(total_left, 3)
+        self.assertEqual(step["ОсталосьСобственныхКлючейПослеОчистки"], 3)
+        self.assertEqual(
+            [k for w in workers for k in w["Очистка"]["ОсталосьКлючей"]],
+            expectation["ОставшиесяКлючи"],
+        )
+        # Координатор: непустая Очистка.Ошибка → ТекстОчисткиСерии дословно.
+        built_text = "; ".join(
+            f"работник {w['НомерРаботника']}: {w['Очистка']['Ошибка']}"
+            for w in workers if w["Очистка"]["Ошибка"]
+        )
+        self.assertEqual(step["ТекстОчисткиСерии"], built_text)
+        self.assertEqual(
+            step["Ступень"]["ОшибкаОчисткиСерии"], step["ТекстОчисткиСерии"],
+        )
+        self.assertEqual(step["Ступень"]["ПризнакПригодности"], "Непригодна")
+
+        # Приоритет — по телу каскада координатора, не по первым вхождениям.
+        coordinator = (
+            COMMON_MODULES / "БенчмаркИсполнительНагрузки" / "Module.bsl"
+        ).read_text(encoding="utf-8")
+        cascade_start = coordinator.index('СтатусСтупени = "Выполнена";')
+        cascade_end = coordinator.index(
+            'Результат.Вставить("Статус", СтатусСтупени);', cascade_start,
+        )
+        cascade = coordinator[cascade_start:cascade_end]
+        self.assertLess(
+            cascade.index("ЧислоАктивныхПосле > 0"),
+            cascade.index("Не ПустаяСтрока(ТекстОчисткиСерии)"),
+            "ветка активных заданий в каскаде раньше ветки очистки",
+        )
+        self.assertLess(
+            cascade.index('"НеОстановленыПослеЛимита"'),
+            cascade.index('"ОшибкаОчистки"'),
+        )
+        self.assertIn(
+            'Результат.Вставить("Доступно", СтатусСтупени = "Выполнена")',
+            coordinator,
+        )
+        self.assertIn("ОшибкаОчисткиРаботника", coordinator)
+        statistics = (
+            COMMON_MODULES / "БенчмаркСтатистикаНагрузки" / "Module.bsl"
+        ).read_text(encoding="utf-8")
+        self.assertIn("Серия непригодна для сильного вердикта", statistics)
+        worker_bsl = (
+            COMMON_MODULES / "БенчмаркРаботникНагрузки" / "Module.bsl"
+        ).read_text(encoding="utf-8")
+        self.assertIn("удаление собственной записи не удалось: ", worker_bsl)
+        self.assertIn('Очистка.Вставить("Ошибка",', worker_bsl)
+
+        # Зеркало 06 (importlib по паттерну test_guest_05): сходится по
+        # Активных/Статусу/успеху, перекрытию и ТекстОчисткиСерии —
+        # зеркало моделирует обе ветки координатора (D8 и Очистка.Ошибка,
+        # Исполнитель:983-1020). Неприменимость остаётся одна: зеркало не
+        # читает ОсталосьИзИБ (остаток — namespace-фильтр), поэтому его
+        # Остаток=0 на этой фикстуре ожидаем и зафиксирован.
+        spec = importlib.util.spec_from_file_location(
+            "test_guest_06_for_acceptance", ROOT / "tools" / "tests" / "test_guest_06.py",
+        )
+        mirror = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mirror)
+        got = mirror.coordinator_finish(payload)
+        self.assertEqual(got["АктивныхПослеЛимита"], 2)
+        self.assertEqual(got["СтатусСтупени"], "НеОстановленыПослеЛимита")
+        self.assertIs(got["СтупеньУспешна"], False)
+        self.assertEqual(got["ОшибкиРаботников"], expectation["ОшибкиРаботников"])
+        self.assertEqual(
+            got["Перекрытие"]["ОдновременноРаботало"],
+            expectation["ОдновременноРаботало"],
+        )
+        self.assertEqual(got["ОстатокСобственныхКлючей"], 0)
+        self.assertEqual(got["ТекстОчисткиСерии"], built_text)
+
+        # Мутация M2 — контрпример входной связки, НЕ координаторный закон:
+        # без связки Осталось>0⇒Ошибка≠"" зеркало даёт «Выполнена».
+        mutated = copy.deepcopy(payload)
+        mutated["СостоянияПослеЛимита"] = ["Завершено"] * len(workers)
+        for w in mutated["Работники"]:
+            w["СостояниеЗадания"] = "Завершено"
+            w["Очистка"]["Ошибка"] = ""
+            w["Очистка"]["ЖиваяОчисткаДоступна"] = True
+        self.assertEqual(
+            sum(w["Очистка"]["ОсталосьСобственныхКлючей"] for w in mutated["Работники"]),
+            3,
+        )
+        mutated_got = mirror.coordinator_finish(mutated)
+        self.assertEqual(mutated_got["АктивныхПослеЛимита"], 0)
+        self.assertEqual(mutated_got["СтатусСтупени"], "Выполнена")
 
 
 class MethodologyVersionTests(unittest.TestCase):
@@ -879,10 +1048,10 @@ class MethodologyVersionTests(unittest.TestCase):
 
     def test_methodology_versions_match_documents_and_bsl(self) -> None:
         checks = [
-            (RULES_DOC, ("03-2.1", "guest-stats/2")),
+            (RULES_DOC, ("03-2.2", "guest-stats/2")),
             (STATS_DOC, ("guest-stats/2",)),
-            (PLAN_DOC, ("guest-plan/1", "guest-profiles/2", "03-2.1")),
-            (REPORT_DOC, ("10-1.0", "03-2.1")),
+            (PLAN_DOC, ("guest-plan/1", "guest-profiles/2", "03-2.2")),
+            (REPORT_DOC, ("10-1.0", "03-2.2")),
         ]
         for path, tokens in checks:
             with self.subTest(doc=str(path.relative_to(ROOT))):
@@ -891,7 +1060,7 @@ class MethodologyVersionTests(unittest.TestCase):
                 for token in tokens:
                     self.assertIn(token, text)
         bsl_versions = {
-            "БенчмаркПравилаДиагностики": "03-2.1",
+            "БенчмаркПравилаДиагностики": "03-2.2",
             "БенчмаркСтатистикаНагрузки": "guest-stats/2",
             "БенчмаркПрофилиНагрузки": "guest-profiles/2",
             "БенчмаркПределНагрузки": "guest-limit/1",
@@ -934,7 +1103,7 @@ class ProtocolDocumentTests(unittest.TestCase):
         # Протокол обязан фиксировать фактические версии методик и границу
         # статика/живой слой окна 13, а не заявлять синтетику как живую.
         for token in (
-            "guest-stats/2", "03-2.1", "guest-profiles/2", "guest-limit/1",
+            "guest-stats/2", "03-2.2", "guest-profiles/2", "guest-limit/1",
             "guest-influence/1", "guest-plan/1", "10-1.0",
             "окна 13", "50/100",
         ):
