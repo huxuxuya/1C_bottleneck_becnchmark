@@ -22,6 +22,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libxrender1 \
     locales \
     openbox \
+    python3 \
     procps \
     scrot \
     xauth \

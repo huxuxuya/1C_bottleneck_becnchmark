@@ -36,6 +36,8 @@ services:
       - WORKSPACE=/workspace
       - XML_DIR=/workspace/build/xml
       - MODE=ibcmd
+      - YAXUNIT_STARTUP_TIMEOUT=${YAXUNIT_STARTUP_TIMEOUT:-120}
+      - YAXUNIT_IDLE_TIMEOUT=${YAXUNIT_IDLE_TIMEOUT:-0}
     command: ["/workspace/tools/scripts/build-and-test.sh", "--mode", "ibcmd"]
 
   # ============================================================================
@@ -98,6 +100,8 @@ services:
       - WORKSPACE=/workspace
       - XML_DIR=/workspace/build/xml
       - MODE=postgres
+      - YAXUNIT_STARTUP_TIMEOUT=${YAXUNIT_STARTUP_TIMEOUT:-120}
+      - YAXUNIT_IDLE_TIMEOUT=${YAXUNIT_IDLE_TIMEOUT:-0}
       - PG_HOST=postgres
       - PG_PORT=${PG_PORT:-5432}
       - PG_DB=${PG_DB:-benchmark_ib}

@@ -1152,6 +1152,57 @@ class ReviewRegressionTests(unittest.TestCase):
         self.assertEqual(form_report(filled)["ОбщийСтатус"], "Неполный")
 
 
+class RealBlockRegressionTests(unittest.TestCase):
+    """Краш живого UI-прогона c2b8cdd6: БенчмаркЗаключение.Модуль(486)
+    «Получение элемента по индексу для значения не определено».
+
+    Причина: в BSL обход структуры возвращает пару (Ключ/Значение), а код
+    делал Идентификаторы[Ключ] объектом итерации. Фикстурам не хватало
+    непустой структуры Идентификаторы — цикл в BSL не выполнялся даже
+    статически не ловился. Фрагмент — обрезанный реальный блок
+    (build/cs-guest06/block-c2b8cdd6.json в репозиторий не копируется)."""
+
+    def test_real_block_fragment_with_nonempty_identifiers(self):
+        fixture = load("report-real-block-c2b8.json")
+        block = fixture["Блок"]
+        identifiers = fixture["ИдентификаторыФормы"]
+        self.assertTrue(identifiers)  # непустая структура — условие краша
+        self.assertIsNone(block["Наблюдения"][0]["ДлительностьМс"])  # JSON null
+        self.assertEqual(block["Ступени"], [])
+        self.assertEqual(block["Контроли"], [])
+        self.assertNotIn("БазаСравнения", block["Сравнение"])
+        model = form_report_from_block(block, deepcopy(identifiers))
+        self.assertTrue(model["Доступно"], model.get("Причина"))
+        self.assertTrue(model["СвидетельстваДоступны"])
+        self.assertEqual(model["ИдентификаторПрогона"], identifiers["ИдентификаторПрогона"])
+        self.assertEqual(len(model["ВыводыПоУчасткам"]), 1)
+        self.assertEqual(model["ВыводыПоУчасткам"][0]["Вердикт"], "Не определено")
+        self.assertFalse(model["Сравнение"]["ЕстьСравнение"])
+        joined = "\n".join(model["ГраницыПрименимости"])
+        self.assertIn("Причина несопоставимости сравнения 05:", joined)
+        self.assertIn("Недоступная часть: ФоновыеЗадания", joined)
+        exp = prepare_export(model)
+        self.assertTrue(exp["Доступно"])
+        self.assertIn("Краткий ответ", exp["ТекстПредпросмотра"])
+        # Тот же вход целиком документом с ДиагностикаГостя.
+        via_doc = form_report({"ДиагностикаГостя": block, "Идентификаторы": deepcopy(identifiers)})
+        self.assertEqual(via_doc["ИдентификаторПрогона"], identifiers["ИдентификаторПрогона"])
+
+    def test_bsl_no_index_access_on_unchecked_bases(self):
+        code = strip_comments(MODULE.read_text(encoding="utf-8"))
+        self.assertNotIn("Идентификаторы[Ключ]", code)
+        self.assertNotIn("ИсточникПаспортов[КлючИсточника]", code)
+        self.assertIn("ПараИдентификатора.Ключ", code)
+        self.assertIn("ПараИдентификатора.Значение", code)
+        self.assertIn("ПараИсточника.Значение", code)
+        # Аудит: единственные индексирования в коде — защищённые Части[0]/[1]
+        # (Количество()=2 выше) и скобки внутри строковых литералов-разделителей.
+        allowed = ("Части[0]", "Части[1]", "()[]{}")
+        offenders = [line.strip() for line in code.splitlines()
+                     if "[" in line and not any(a in line for a in allowed)]
+        self.assertEqual(offenders, [])
+
+
 class BslStaticTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

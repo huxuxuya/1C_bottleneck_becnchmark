@@ -84,6 +84,10 @@ while [[ $# -gt 0 ]]; do
       CAPTURE_TABS=1
       shift
       ;;
+    --below-fold)
+      BELOW_FOLD=1
+      shift
+      ;;
     --verify-classification)
       VERIFY_CLASSIFICATION=1
       shift
@@ -173,7 +177,7 @@ PG_DB_NAME="${PG_DB_NAME:-bench086}"
 run_result_count() {
   [[ -n "${PG_DB_NAME}" ]] || return 1
   command -v python3 >/dev/null 2>&1 || return 1
-  python3 - "${PG_HOST}" "${PG_PORT}" "${PG_USER}" "${PG_PASSWORD}" "${PG_DB_NAME}" "${1:-_inforg105}" <<'PYEOF' 2>/dev/null
+  python3 - "${PG_HOST}" "${PG_PORT}" "${PG_USER}" "${PG_PASSWORD}" "${PG_DB_NAME}" "${1:-${RESULT_TABLE:-_inforg105}}" <<'PYEOF' 2>/dev/null
 import base64, hashlib, hmac, os, socket, struct, sys
 
 host, port, user, password, dbname = sys.argv[1:6]
@@ -470,9 +474,65 @@ fi
 # Даём форме время на полную отрисовку
 sleep 3
 
+# Форма при сигнале ставит фокус на кнопку вердикта и открывается
+# проскролленной: первый кадр обязан показывать шапку и начало первого
+# экрана, поэтому перед снимком прокручиваем вверх колесом мыши.
+if [[ -n "${WIN_ID}" ]]; then
+  xdotool windowactivate --sync "${WIN_ID}" 2>/dev/null || true
+  xdotool mousemove --sync $(( ${SCREEN_W:-1440} / 2 )) $(( ${SCREEN_H:-900} / 2 ))
+  # Заполненный гостевой блок длинный: прокрутка к фокусу вердикта может
+  # уводить начало экрана далеко вверх; лишние щелчки безопасны (упор).
+  if (( ${SCREEN_H:-900} > 720 )); then WHEEL_CLICKS=12; else WHEEL_CLICKS=30; fi
+  for ((wheel_i=1; wheel_i<=WHEEL_CLICKS; wheel_i++)); do xdotool click 4; done
+  # Клик по полосе прокрутки выше ползунка — постранично вверх к началу.
+  xdotool mousemove --sync $(( ${SCREEN_W:-1440} - 12 )) 120
+  xdotool click 1
+  sleep 1
+fi
+
 echo "=== [3/3] Снятие скриншотов в ${SCREENSHOTS_DIR} ==="
 scrot -o "${SCREENSHOTS_DIR}/01-initial.png"
 echo "Сохранён скриншот: ${SCREENSHOTS_DIR}/01-initial.png"
+
+if [[ "${BELOW_FOLD:-0}" -eq 1 ]]; then
+  # Досъёмка ниже сгиба без запуска бенчмарка: поэтапная прокрутка вниз
+  # колесом с кадром после каждого этапа. Клики по заголовкам групп и
+  # кнопке предпросмотра — только по env-координатам, снятым оператором
+  # с предыдущего кадра (GROUP_LIMIT_X/Y, GROUP_COMPARE_X/Y,
+  # EXPORT_PREVIEW_X/Y); unset — клик пропускается, кадр всё равно есть.
+  scroll_down_clicks() {
+    local clicks="${1:-0}"
+    xdotool mousemove --sync $(( ${SCREEN_W:-1440} / 2 )) $(( ${SCREEN_H:-900} / 2 ))
+    local ci
+    for ((ci=1; ci<=clicks; ci++)); do xdotool click 5; done
+    sleep 1
+  }
+  click_if_set() {
+    if [[ -n "${2:-}" && -n "${3:-}" ]]; then
+      xdotool mousemove --sync "$2" "$3"
+      xdotool click 1
+      sleep 1
+      echo "ЭТАП below-fold: клик $1 по ($2,$3)."
+    else
+      echo "ЭТАП below-fold: клик $1 пропущен (координаты не заданы)."
+    fi
+  }
+  scroll_down_clicks "${BELOW_WHEEL1:-15}"
+  scrot -o "${SCREENSHOTS_DIR}/below-01-plan-coverage.png"
+  echo "ЭТАП below-fold: кадр хода плана/покрытия ${SCREENSHOTS_DIR}/below-01-plan-coverage.png."
+  click_if_set "GROUP_LIMIT" "${GROUP_LIMIT_X:-}" "${GROUP_LIMIT_Y:-}"
+  scrot -o "${SCREENSHOTS_DIR}/below-02-limit.png"
+  echo "ЭТАП below-fold: кадр группы предел/матрица ${SCREENSHOTS_DIR}/below-02-limit.png."
+  scroll_down_clicks "${BELOW_WHEEL2:-5}"
+  click_if_set "GROUP_COMPARE" "${GROUP_COMPARE_X:-}" "${GROUP_COMPARE_Y:-}"
+  scrot -o "${SCREENSHOTS_DIR}/below-03-compare.png"
+  echo "ЭТАП below-fold: кадр группы сравнение/заявка ${SCREENSHOTS_DIR}/below-03-compare.png."
+  scroll_down_clicks "${BELOW_WHEEL3:-15}"
+  click_if_set "EXPORT_PREVIEW" "${EXPORT_PREVIEW_X:-}" "${EXPORT_PREVIEW_Y:-}"
+  sleep 2
+  scrot -o "${SCREENSHOTS_DIR}/below-04-export-preview.png"
+  echo "ЭТАП below-fold: кадр предпросмотра экспорта ${SCREENSHOTS_DIR}/below-04-export-preview.png."
+fi
 
 if [[ "${STOP_RUN}" -eq 1 ]]; then
   # Фаза 5, итерация 2: runtime-доказательство клика по «Стоп».
@@ -486,7 +546,7 @@ if [[ "${STOP_RUN}" -eq 1 ]]; then
   BASE_COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов Bench086 (_inforg105)." >&2; exit 1; }
   echo "Строк результатов до запуска: ${BASE_COUNT}"
   xdotool windowactivate --sync "${WIN_ID}"
-  xdotool mousemove --sync "${DIAG_BTN_X:-87}" "${DIAG_BTN_Y:-184}"
+  xdotool mousemove --sync "${DIAG_BTN_X:-109}" "${DIAG_BTN_Y:-253}"
   xdotool click 1
   # Ждём старта фонового прогона: строки регистра должны начать расти.
   # Клик «Стоп» в ещё не стартовавший прогон не доказывает остановку.
@@ -575,8 +635,34 @@ if [[ "${INTERACTIVE}" -eq 1 ]]; then
   rm -f "${SCREENSHOTS_DIR}"/02b-progress-mid-*.png 2>/dev/null || true
   echo "Строк результатов до нажатия: ${BASE_COUNT}"
   xdotool windowactivate --sync "${WIN_ID}"
-  xdotool mousemove --sync "${DIAG_BTN_X:-87}" "${DIAG_BTN_Y:-184}"
+  # Этап «форма открыта»: форма может открыться проскролленной к кнопке
+  # вердикта (фокус при сигнале). Колесо мыши вверх возвращает вид к
+  # шапке; кадр 02a фиксирует фактическое положение перед кликом.
+  xdotool mousemove --sync 720 450
+  for ((wheel_i=1; wheel_i<=12; wheel_i++)); do xdotool click 4; done
+  sleep 1
+  scrot -o "${SCREENSHOTS_DIR}/02a-pre-click.png"
+  echo "ЭТАП «форма открыта»: кадр перед кликом ${SCREENSHOTS_DIR}/02a-pre-click.png (координаты кнопки DIAG_BTN_X/Y=${DIAG_BTN_X:-109}/${DIAG_BTN_Y:-253})."
+  xdotool mousemove --sync "${DIAG_BTN_X:-109}" "${DIAG_BTN_Y:-253}"
   xdotool click 1
+  sleep 2
+  scrot -o "${SCREENSHOTS_DIR}/02c-after-click.png"
+  echo "ЭТАП «клик выполнен»: кадр через 2 с ${SCREENSHOTS_DIR}/02c-after-click.png."
+  # Этап «запуск подтверждён»: новый run ID/рост строк в течение
+  # START_CONFIRM_SEC, иначе FAIL с кадрами и логом (не длинное ожидание).
+  START_CONFIRM_SEC="${START_CONFIRM_SEC:-30}"
+  STARTED_OK=0
+  for ((s=1; s<=START_CONFIRM_SEC; s++)); do
+    sleep 1
+    COUNT_NOW="$(run_result_count)" || COUNT_NOW="${BASE_COUNT}"
+    if [[ "${COUNT_NOW}" -gt "${BASE_COUNT}" ]]; then STARTED_OK=1; break; fi
+  done
+  if (( STARTED_OK == 0 )); then
+    scrot -o "${SCREENSHOTS_DIR}/02d-start-not-confirmed.png"
+    echo "Ошибка ЭТАПА «запуск подтверждён»: за ${START_CONFIRM_SEC} с нет новых строк результатов (${BASE_COUNT}); клик не запустил прогон. Кадры 02a/02c/02d. FAIL." >&2
+    exit 1
+  fi
+  echo "ЭТАП «запуск подтверждён» за ${s} с: строк ${BASE_COUNT} → ${COUNT_NOW}."
   # Хук фазы 5: кадры во время прогона (прогресс «X из Y», активный «Стоп»).
   # Снимаются до цикла стабилизации, иначе прогон успевает завершиться.
   # Дефект #2 (QA): кадры снимались с фиксированным интервалом и оказывались
@@ -616,13 +702,14 @@ if [[ "${INTERACTIVE}" -eq 1 ]]; then
   LAST_COUNT="${BASE_COUNT}"
   STABLE=0
   CHANGED=0
+  STABLE_SEC="${STABLE_SEC:-15}"
   for ((s=1; s<=INTERACT_WAIT_SEC; s++)); do
     sleep 1
     COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов." >&2; exit 1; }
     if (( COUNT > BASE_COUNT )); then CHANGED=1; fi
     if (( CHANGED == 1 && COUNT == LAST_COUNT )); then STABLE=$((STABLE + 1)); else STABLE=0; fi
     LAST_COUNT="${COUNT}"
-    if (( STABLE >= 15 )); then break; fi
+    if (( STABLE >= STABLE_SEC )); then break; fi
   done
   scrot -o "${SCREENSHOTS_DIR}/03-after-interact.png"
   echo "Сохранён скриншот: ${SCREENSHOTS_DIR}/03-after-interact.png"
@@ -631,8 +718,8 @@ if [[ "${INTERACTIVE}" -eq 1 ]]; then
     exit 1
   fi
   echo "Сохранены новые строки результатов: ${BASE_COUNT} → ${LAST_COUNT}."
-  echo "Стабильность числа строк 15 секунд не доказывает завершение всех клиентских операций; проверьте кадр и журнал."
-  if (( STABLE < 15 )); then
+  echo "Стабильность числа строк ${STABLE_SEC} секунд не доказывает завершение всех клиентских операций; проверьте кадр и журнал."
+  if (( STABLE < STABLE_SEC )); then
     echo "Ошибка: не дождались стабилизации результатов." >&2
     exit 1
   fi
@@ -662,7 +749,7 @@ if [[ "${VERIFY_CLASSIFICATION}" -eq 1 ]]; then
   echo "Строк результатов до проверки: ${BASE_COUNT}"
   xdotool windowactivate --sync "${WIN_ID}"
   # Кнопка «Полная диагностика + индекс» по умолчанию — те же координаты, что в интерактивном режиме.
-  xdotool mousemove --sync "${DIAG_BTN_X:-87}" "${DIAG_BTN_Y:-184}"
+  xdotool mousemove --sync "${DIAG_BTN_X:-109}" "${DIAG_BTN_Y:-253}"
   xdotool click 1
   LAST_COUNT="${BASE_COUNT}"
   STABLE=0
@@ -764,6 +851,9 @@ MANIFEST="${SCREENSHOTS_DIR}/MANIFEST-$(date -u +%Y%m%d).txt"
   echo "Дата захвата (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "Состояния кадров:"
   echo "  01-initial.png — первый вход, форма открыта, модала отсутствует"
+  if compgen -G "${SCREENSHOTS_DIR}/below-*.png" >/dev/null 2>&1; then
+    echo "  below-*.png — досъёмка ниже сгиба (ход плана/покрытие, предел/матрица, сравнение/заявка, предпросмотр)"
+  fi
   if compgen -G "${SCREENSHOTS_DIR}/02b-progress-mid-*.png" >/dev/null 2>&1; then
     echo "  02b-progress-mid-*.png — кадры во время выполнения (реальный прогресс строк)"
   fi

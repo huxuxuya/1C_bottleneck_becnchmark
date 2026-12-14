@@ -8,10 +8,12 @@ Python зеркалит ЧИСТУЮ логику модулей Бенчмар�
 
 ЧЕСТНО: живой запуск НЕ выполнялся и тестом НЕ заявляется. В среде нет
 подтверждённой изолированной клиент-серверной тестовой ИБ (docker
-недоступен); платформа 1С/YAxUnit здесь отсутствует. Доказано статически
-по BSL (фазы, барьер, вызовы, честные заглушки) и зеркалом на фикстурах
-состояний. Сценарии 1/2/4 работников, очередь, потеря координатора на
-живом сервере — «требует стенда».
+недоступен); платформа 1С/YAxUnit здесь автором не запускалась (живая
+проверка Гость06 на файловой ИБ и волна CS — у интегратора). Доказано
+статически по BSL (фазы, барьер, вызовы, ветки операций 026/DB_POINT,
+явный отказ TX, живая очистка только своих записей Товары) и зеркалом
+чистой логики и формулы контрольной суммы на синтетике. Сценарии 1/2/4
+работников, очередь, потеря координатора на живом сервере — «требует стенда».
 
 Входной контракт снимка (факт на диске после приёмки 04):
 guest-profiles/2 модуля 04; ПлановоеЧислоНаблюдений шага и Доступно=Истина
@@ -41,6 +43,11 @@ EXPECTED_FIXTURES = {
     "load-cancel.json",
     "load-error-before-barrier.json",
     "load-cleanup-unavailable.json",
+    # Добавлена параллельной P0-работой приёмки (fixtures на диске);
+    # специализированная проверка сценария — в test_guest_acceptance.
+    "load-leaked-jobs.json",
+    # Немаскированная ветка Очистка.Ошибка (зеркало Исполнитель:1011-1020).
+    "load-cleanup-error.json",
 }
 SUCCESS_STATUSES = {"ОК", "OK", "УСПЕШНО"}
 
@@ -316,6 +323,79 @@ def should_stop(now_ms, deadline_ms, flag=None):
     return False, ""
 
 
+def keys_count(volume, repeats):
+    """Зеркало ЧислоКлючейПоПараметрам (та же формула, что подготовка):
+    ОбъёмДанныхЗаписей > 0, иначе ЧислоПовторов; некорректный объём — 0."""
+    if is_number(volume) and volume > 0:
+        return int(volume)
+    if is_int(repeats) and repeats >= 1:
+        return int(repeats)
+    return 0
+
+
+def operation_026_iterations(n_keys):
+    """Зеркало объёма повтора 026: Макс(300000, Мин(ЧислоКлючей*2000, 5000000))."""
+    return max(300000, min(n_keys * 2000, 5000000))
+
+
+def _roll131(text, acc=0):
+    for ch in text:
+        acc = (acc * 131 + ord(ch)) % 1000003
+    return acc
+
+
+def operation_026_checksum(run_id, worker_id, repeat_no, n_keys):
+    """Зеркало контрольной суммы 026: сид по «прогон|работник|повтор» и
+    собственным ключам (СидПоКлючам), затем зависимая цепочка
+    (state*1103515 + i*31 + повтор) % 1000003 — один детерминированный
+    расчёт (без пересчётов на разрешение таймера, которых зеркало не знает)."""
+    repeat_int = int(repeat_no) if is_int(repeat_no) else 0
+    seed_text = f"{run_id or ''}|{worker_id or ''}|{repeat_no}"
+    seed = _roll131(seed_text)
+    prefix = data_prefix(run_id, worker_id)
+    for n in range(1, n_keys + 1):
+        seed = _roll131(f"{prefix}-{n:03d}", seed)
+    state = (seed % 1000003) + 1
+    for i in range(1, operation_026_iterations(n_keys) + 1):
+        state = (state * 1103515 + i * 31 + repeat_int) % 1000003
+    return state
+
+
+def live_cleanup(records, keys, prefix):
+    """Зеркало УдалитьСобственныеЗаписиИзИБ по записям Товары.
+
+    records: {фактическое Наименование: число записей с этим именем}.
+    Запрос BSL мог вернуть совпадение без учёта регистра, поэтому зеркало
+    находит кандидатов без учёта регистра, а удаляет только точное
+    равенство имени ключу и только ключи собственного префикса.
+    Отсутствующая запись = уже очищено (не ошибка). Возвращает counts,
+    список оставшихся своих ключей, текст ошибки и новый records."""
+    remaining_records = dict(records)
+    own_keys = [k for k in (keys or []) if is_own(k, prefix)]
+    deleted = 0
+    errors = []
+    remained = []
+    for key in own_keys:
+        not_deleted = 0
+        for name in [n for n in list(remaining_records)
+                     if n.upper() == key.upper()]:
+            if name == key:
+                deleted += remaining_records.pop(name)
+            else:
+                not_deleted += 1
+                errors.append(
+                    f"Ключ {key}: запись {name} не равна собственному ключу точно")
+        if not_deleted:
+            remained.append(key)
+    return {
+        "ЧислоПопыткаУдалить": len(own_keys),
+        "ЧислоУдалено": deleted,
+        "Осталось": remained,
+        "Ошибка": "; ".join(errors),
+        "ЗаписиПосле": remaining_records,
+    }
+
+
 def _obs_is_success(obs):
     status = str(obs.get("Статус") or "").strip().upper()
     return status in SUCCESS_STATUSES or status.startswith("ЗАВЕРШЕН")
@@ -361,18 +441,28 @@ def coordinator_finish(fx):
                 and w.get("СостояниеЗадания") == "Ошибка"
                 and w.get("НачалоИзмеренияUtcМс") is None
                 for w in fx["Работники"])
-    # D8: живая очистка недоступна при попытке с ключами → ошибка очистки
-    # серии (непустой текст), статус не «Выполнена».
+    # D8 и ветка Очистка.Ошибка координатора (Исполнитель:983-1020):
+    # склейка ТекстОчисткиСерии дословно по BSL — внутри цикла по
+    # работникам сначала ветка ЖиваяОчисткаДоступна=Ложь при попытке
+    # с ключами (с Причиной), затем непустая Очистка.Ошибка (СокрЛП);
+    # части соединяются "; " перед каждой следующей, статус при этом
+    # не «Выполнена» (приоритет активных — раньше в каскаде ниже).
     cleanup_text_parts = []
     for w in fx["Работники"]:
         cleanup = w.get("Очистка") or {}
+        worker_no = w.get("НомерРаботника", w["ИдентификаторРаботника"])
         keys_attempt = cleanup.get("ЧислоКлючейПопыткиОчистки")
         if keys_attempt is None:
             keys_attempt = len(w.get("КлючиДанных") or [])
         if cleanup.get("ЖиваяОчисткаДоступна") is False and keys_attempt > 0:
             cleanup_text_parts.append(
-                f"работник {w['ИдентификаторРаботника']}: живая очистка"
-                f" недоступна при попытке очистить {keys_attempt} ключ(ей)")
+                f"работник {worker_no}: живая очистка недоступна при"
+                f" попытке очистить {keys_attempt} ключ(ей): "
+                f"{str(cleanup.get('Причина') or '')}")
+        cleanup_error = str(cleanup.get("Ошибка") or "").strip()
+        if cleanup_error:
+            cleanup_text_parts.append(
+                f"работник {worker_no}: {cleanup_error}")
     cleanup_text = "; ".join(cleanup_text_parts)
     # D2: Выполнена только при тройном условии пересечения.
     overlap_confirmed = (overlap["Доступно"]
@@ -909,6 +999,39 @@ class Guest06FixtureTests(unittest.TestCase):
         self.assertEqual(got0["ТекстОчисткиСерии"], "")
         self.assertEqual(got0["СтатусСтупени"], "Выполнена")
 
+    def test_fixture_cleanup_error_unmasked_step_fails(self):
+        # Немаскированная ветка Очистка.Ошибка (Исполнитель:1011-1020):
+        # активных после лимита нет, живая очистка доступна, но у W1
+        # Очистка.Ошибка непуста и Осталось=1. Зеркало обязано дать
+        # ОшибкаОчистки с дословной склейкой BSL — не ложную «Выполнена».
+        fx = load_fixture("load-cleanup-error.json")
+        w1 = fx["Работники"][0]
+        self.assertEqual(w1["ИдентификаторРаботника"], "W1")
+        self.assertIs(w1["Очистка"]["ЖиваяОчисткаДоступна"], True)
+        self.assertNotEqual(w1["Очистка"]["Ошибка"], "")
+        self.assertEqual(w1["Очистка"]["ОсталосьСобственныхКлючей"], 1)
+        got = self._check_overlap_expectation(fx)
+        self.assertEqual(got["АктивныхПослеЛимита"], 0)
+        self.assertEqual(got["ОшибкиРаботников"], [])
+        self.assertEqual(got["СтатусСтупени"], "ОшибкаОчистки")
+        self.assertFalse(got["СтупеньУспешна"])
+        self.assertEqual(
+            got["ТекстОчисткиСерии"],
+            f"работник {w1['НомерРаботника']}: {w1['Очистка']['Ошибка']}")
+        # Приоритет активных сохранён: та же фикстура с активными после
+        # лимита даёт НеОстановленыПослеЛимита раньше ветки очистки
+        # (каскад Исполнителя; leaked-фикстура приёмки — тот же приоритет).
+        import copy as _copy2
+        fx_active = _copy2.deepcopy(fx)
+        fx_active["СостоянияПослеЛимита"] = ["Активно"] + [
+            "Завершено"] * (len(fx_active["Работники"]) - 1)
+        got_active = coordinator_finish(fx_active)
+        self.assertEqual(got_active["СтатусСтупени"],
+                         "НеОстановленыПослеЛимита")
+        self.assertFalse(got_active["СтупеньУспешна"])
+        self.assertEqual(got_active["ТекстОчисткиСерии"],
+                         got["ТекстОчисткиСерии"])
+
     def test_fixture_cancel_no_active_left_and_cleanup_idempotent(self):
         fx = load_fixture("load-cancel.json")
         got = self._check_overlap_expectation(fx)
@@ -948,7 +1071,7 @@ class Guest06FixtureTests(unittest.TestCase):
 
 
 # --------------------------------------------------------------------------
-# Статика BSL: барьер/окна/постановка/допуск/честные заглушки
+# Статика BSL: барьер/окна/постановка/допуск/операции и живая очистка
 # --------------------------------------------------------------------------
 
 class Guest06StaticBslTests(unittest.TestCase):
@@ -997,8 +1120,12 @@ class Guest06StaticBslTests(unittest.TestCase):
         coord_counts = (("ЗначениеПоляСтруктуры", 65), ("ЭтоЧисло", 10),
                         ("ЭтоЦелоеЧисло", 12), ("НормализоватьРежимИБ", 2),
                         ("ОбъединитьСтроки", 7))
-        worker_counts = (("ЗначениеПоляСтруктуры", 37), ("ЭтоЧисло", 13),
-                         ("ЭтоЦелоеЧисло", 3), ("ОбъединитьСтроки", 3))
+        # 2026-12-14 (операции 06): +11 ЗначениеПоляСтруктуры (идентификаторы/
+        # объём в повторе, объём в помощнике, контрольная сумма в наблюдении,
+        # поля живой очистки), +1 ЭтоЧисло (объём), +3 ЭтоЦелоеЧисло (повторы/
+        # объём), +1 ОбъединитьСтроки (ошибки живого удаления).
+        worker_counts = (("ЗначениеПоляСтруктуры", 48), ("ЭтоЧисло", 14),
+                         ("ЭтоЦелоеЧисло", 6), ("ОбъединитьСтроки", 4))
         for src, counts in ((self.coord, coord_counts),
                             (self.worker, worker_counts)):
             for marker in ("Функция ПолеСтруктуры(", "Функция ЭтоЧисло(",
@@ -1173,7 +1300,7 @@ class Guest06StaticBslTests(unittest.TestCase):
         self.assertIn("Результат.Таймаут ИЛИ Результат.РанняяОшибкаДоБарьера",
                       wait)
 
-    def test_worker_deadline_flag_and_honest_operation_stub(self):
+    def test_worker_deadline_flag_and_supported_operations_execute(self):
         main = segment(self.worker, "Функция ВыполнитьРаботуНагрузки",
                        "Процедура ВыполнитьФоновуюРаботу")
         self.assertIn("ДедлайнUtcМс работника не задан", main)
@@ -1181,23 +1308,166 @@ class Guest06StaticBslTests(unittest.TestCase):
         self.assertIn("ФлагиОстановкиПрогонов", self.worker)
         self.assertIn("ПроверитьФлагОстановки(", main)
         self.assertIn("СледуетОстановиться(", main)
-        stub = segment(self.worker, "Функция ВыполнитьПовторИзмерения",
-                       "Функция ВыполнитьРаботуНагрузки")
-        self.assertIn("Исполнитель операции шага не подключён", stub)
-        self.assertIn('Вставить("Статус", "Ошибка")', stub)
-        self.assertIn('Вставить("ДлительностьМс", Неопределено)', stub)
-        # заглушка не фабрикует успех ни в одной ветке
-        self.assertNotIn('"ОК"', stub)
+        repeat = segment(self.worker, "Функция ВыполнитьПовторИзмерения",
+                         "Функция ВыполнитьРаботуНагрузки")
+        # Заглушки больше нет ни в одной ветке модуля (приёмка 14.12):
+        # поддерживаемая операция реально исполняется и возвращает
+        # измеренную длительность с контрольной суммой.
+        self.assertNotIn("Исполнитель операции шага не подключён", self.worker)
+        self.assertNotIn("черновик 06 оставляет здесь честный отказ",
+                         self.worker)
+        for marker in ('"026"', '"DB_POINT"', '"TX_SPLIT_COMMIT"',
+                       '"TX_BATCH_COMMIT"',
+                       "до доказательства очистки на живом хранилище",
+                       "Неподдерживаемый код операции",
+                       'Вставить("Статус", "ОК")',
+                       'Вставить("КонтрольнаяСумма", КонтрольнаяСумма)',
+                       'Вставить("ДлительностьМс", ДлительностьМс)',
+                       # неуспех/неизвестный код — без длительности и суммы
+                       'Вставить("ДлительностьМс", Неопределено)',
+                       'Вставить("КонтрольнаяСумма", Неопределено)'):
+            self.assertIn(marker, repeat, marker)
+        # 026: объём из фактических полей той же формулой, что подготовка;
+        # таймер только вокруг вычисления цепочки.
+        self.assertIn("ЧислоКлючейПоПараметрам(ПараметрыРаботы)", repeat)
+        self.assertIn("СидПоКлючам(", repeat)
+        i_begin = repeat.index(
+            "НачалоВычисленияМс = ТекущаяУниверсальнаяДатаВМиллисекундах()")
+        i_loop = repeat.index("Для ИндексИтерации = 1 По ЧислоИтераций Цикл")
+        i_dur = repeat.index("- НачалоВычисленияМс;")
+        self.assertLess(i_begin, i_loop)
+        self.assertLess(i_loop, i_dur)
+        vol = segment(self.worker, "Функция ЧислоКлючейПоПараметрам",
+                      "Функция СидПоКлючам")
+        self.assertIn('"ОбъёмДанныхЗаписей"', vol)
+        self.assertIn('"ЧислоПовторов"', vol)
+        seed = segment(self.worker, "Функция СидПоКлючам",
+                       "Функция СоздатьСобственныеЗаписиDB_POINT")
+        self.assertIn("СформироватьКлючДанных(", seed)
+        # DB_POINT: таймер открывается до точечного чтения собственной записи
+        i_read = repeat.index("НачалоЧтенияМс = ТекущаяУниверсальнаяДатаВМиллисекундах()")
+        i_point = repeat.index("Справочники.Товары.НайтиПоНаименованию(")
+        i_read_end = repeat.index("КонецЧтенияМс = ТекущаяУниверсальнаяДатаВМиллисекундах()")
+        self.assertLess(i_read, i_point)
+        self.assertLess(i_point, i_read_end)
+        self.assertIn("НаименованиеПрочтено <> КлючДанных", repeat)
+        # Python-зеркало: формула объёма 026 и детерминизм контрольной суммы.
+        self.assertEqual(keys_count(0, 7), 7)
+        self.assertEqual(keys_count(50, 7), 50)
+        self.assertEqual(keys_count(None, 3), 3)
+        self.assertEqual(keys_count(0, 0), 0)
+        self.assertEqual(operation_026_iterations(7), 300000)
+        self.assertEqual(operation_026_iterations(500), 1000000)
+        self.assertEqual(operation_026_iterations(100000), 5000000)
+        sum1 = operation_026_checksum("RUN06-LIVE026", "W1", 1, 7)
+        sum1_again = operation_026_checksum("RUN06-LIVE026", "W1", 1, 7)
+        sum2 = operation_026_checksum("RUN06-LIVE026", "W1", 2, 7)
+        self.assertEqual(sum1, sum1_again)
+        self.assertNotEqual(sum1, sum2)
+        self.assertGreater(sum1, 0)
+
+    def test_worker_dbpoint_preparation_and_live_cleanup_only_own(self):
+        main = segment(self.worker, "Функция ВыполнитьРаботуНагрузки",
+                       "Процедура ВыполнитьФоновуюРаботу")
+        # Подготовка DB_POINT — внутри фазы подготовки (после ключей,
+        # до конца подготовки и барьера), т.е. вне измерения.
+        i_keys = main.index('Вставить("КлючиДанныхСобственные"')
+        i_create = main.index("СоздатьСобственныеЗаписиDB_POINT(")
+        i_prep_end = main.index('Вставить("КонецПодготовкиUtcМс"', i_create)
+        i_barrier = main.index("ОжиданиеБарьера(")
+        self.assertLess(i_keys, i_create)
+        self.assertLess(i_create, i_prep_end)
+        self.assertLess(i_prep_end, i_barrier)
+        # Создание: Товары по точному Наименованию-ключу, идемпотентно,
+        # без усечения > 100 и без присвоения Кода ключом.
+        create = segment(self.worker,
+                         "Функция СоздатьСобственныеЗаписиDB_POINT",
+                         "#КонецОбласти")
+        for marker in ("Справочники.Товары.НайтиПоНаименованию(КлючДанных)",
+                       "Справочники.Товары.СоздатьЭлемент()",
+                       "ОбъектЗаписи.Наименование = КлючДанных;",
+                       "СтрДлина(КлючДанных) > 100",
+                       "ЧислоУжеБыло"):
+            self.assertIn(marker, create, marker)
+        self.assertNotIn("ОбъектЗаписи.Код = ", create)
+        # Живое удаление: поиск по точному наименованию, повторная точная
+        # проверка, префикс-фильтр, счётчики и остаток.
+        dele = segment(self.worker, "Функция УдалитьСобственныеЗаписиИзИБ",
+                       "Функция ЧислоКлючейПоПараметрам")
+        for marker in ("Справочник.Товары КАК Спр",
+                       "Спр.Наименование В (&Наименования)",
+                       "ИмяЗаписи = Строка(ОбъектЗаписи.Наименование);",
+                       "СвоиКлючи.Найти(ИмяЗаписи) <> Неопределено",
+                       "ОбъектЗаписи.Удалить();",
+                       "ЭтоСобственныеДанные(КлючКандидат, ПрефиксПроверки)",
+                       'Вставить("ЧислоУдалено", ЧислоУдалено)',
+                       'Вставить("ЧислоПопыткаУдалить", СвоиКлючи.Количество())',
+                       'Вставить("Осталось", ОсталосьКлючей.Количество())',
+                       'Вставить("ОсталосьКлючей", ОсталосьКлючей)'):
+            self.assertIn(marker, dele, marker)
+        # Старая честная недоступность не должна вернуться ни текстом,
+        # ни возвращаемым Доступно=Ложь из живого удаления.
+        self.assertNotIn("Живая очистка ИБ недоступна", self.worker)
+        self.assertNotIn(
+            "регистр тестовых данных нагрузки не зарегистрирован", self.worker)
+        self.assertIn('Вставить("Доступно", Истина)', dele)
+        # Очистка результата: префикс проброшен, живая доступность и ошибка
+        # удаления честно попадают в результат очистки (D8-стык координатора).
+        helper = segment(self.worker, "Процедура ВыполнитьОчисткуРезультата",
+                         "Функция УдалитьСобственныеЗаписиИзИБ")
+        for marker in ("УдалитьСобственныеЗаписиИзИБ(Фильтр.Удалено, Фильтр.Префикс)",
+                       'Вставить("ЖиваяОчисткаДоступна", ЖиваяОчистка.Доступно)',
+                       'Вставить("Ошибка",',
+                       '"ЧислоУдаленоЗаписейИзИБ"',
+                       '"ОсталосьСобственныхКлючей"'):
+            self.assertIn(marker, helper, marker)
+        # Python-зеркало живого удаления: свои (включая дубли) удалены,
+        # чужие (пользовательская запись и другой работник W12) целы,
+        # повторная очистка отсутствующих идемпотентна, совпадение без
+        # учёта регистра без точного равенства не удаляется.
+        prefix = data_prefix("RUN06X", "W1")
+        own1, own2 = prefix + "-001", prefix + "-002"
+        foreign = data_prefix("RUN06X", "W12") + "-001"
+        records = {own1: 1, own2: 2, "USER-DOC-001": 1, foreign: 1}
+        live = live_cleanup(records, [own1, own2, "USER-DOC-001", foreign],
+                            prefix)
+        self.assertEqual(live["ЧислоПопыткаУдалить"], 2)
+        self.assertEqual(live["ЧислоУдалено"], 3)
+        self.assertEqual(live["Осталось"], [])
+        self.assertEqual(live["Ошибка"], "")
+        self.assertEqual(live["ЗаписиПосле"],
+                         {"USER-DOC-001": 1, foreign: 1})
+        again = live_cleanup(live["ЗаписиПосле"], [own1, own2], prefix)
+        self.assertEqual(again["ЧислоУдалено"], 0)
+        self.assertEqual(again["Осталось"], [])
+        self.assertEqual(again["Ошибка"], "")
+        case_only = live_cleanup({own1.lower(): 1}, [own1], prefix)
+        self.assertEqual(case_only["ЧислоУдалено"], 0)
+        self.assertEqual(case_only["Осталось"], [own1])
+        self.assertNotEqual(case_only["Ошибка"], "")
 
     def test_no_user_documents_and_only_own_prefix_discipline(self):
         for src in (self.coord, self.worker):
             self.assertNotIn("Документы.", src)
-            self.assertNotIn("Справочники.", src)
             self.assertIn("ЭтоСобственныеДанные(", src)
-        # Simplify: литерал префикса живёт только в координаторе (канон);
-        # работник делегирует ему (зеркало убрано).
+        # Координатор справочники не трогает вообще. Работник — только
+        # Товары и только тремя точками механизма DB_POINT/очистки
+        # (подготовка, точечное чтение, живое удаление): каждое
+        # «Справочники.» обязано быть «Справочники.Товары.».
+        self.assertNotIn("Справочники.", self.coord)
+        self.assertEqual(self.worker.count("Справочники."),
+                         self.worker.count("Справочники.Товары."))
+        self.assertGreater(self.worker.count("Справочники.Товары."), 0)
+        # Simplify: канонический литерал префикса — в координаторе;
+        # работник делегирует ему. Единственное исключение — структурная
+        # запасная проверка «BENCH06-» внутри живого удаления без явного
+        # префикса (основной путь всегда получает Фильтр.Префикс).
         self.assertIn('"BENCH06-"', self.coord)
         self.assertIn("БенчмаркИсполнительНагрузки.ПрефиксДанныхПрогона(", self.worker)
+        self.assertEqual(self.worker.count('"BENCH06-"'), 1)
+        dele = segment(self.worker, "Функция УдалитьСобственныеЗаписиИзИБ",
+                       "Функция ЧислоКлючейПоПараметрам")
+        self.assertEqual(dele.count('"BENCH06-"'), 1)
 
     def test_no_bare_ZapisZadanie_token(self):
         # Регрессия validate-11qa (а): голый токен ЗаписьЗадание (без «я»)

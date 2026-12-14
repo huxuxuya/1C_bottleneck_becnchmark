@@ -672,7 +672,7 @@ class TestGuest09Fixtures(unittest.TestCase):
         self.assertEqual(result["Шаги"][0]["ИдентификаторПрогонаИсходный"], "run-from-conclusion")
 
     def test_d6_r1_condition_sanitized(self):
-        result = plan(case_by_id("plan-03-2.1-real-r1")["Вход"])
+        result = plan(case_by_id("plan-03-2.2-real-r1")["Вход"])
         condition = result["Шаги"][0]["УсловиеПроведения"]
         self.assertNotIn("в покое и под нагрузкой", condition)
         self.assertIn("не исполняемый шаг плана", condition)
@@ -711,10 +711,10 @@ class TestGuest09Fixtures(unittest.TestCase):
         self.assertEqual([c["КодПравила"] for c in result["СрезанныеШаги"]], ["R1"])
         self.assertEqual(result["Шаги"], [])
 
-    def test_d9_real_0321_fields_carried_not_upgraded(self):
-        result = plan(case_by_id("plan-03-2.1-real-r1")["Вход"])
+    def test_d9_real_0322_fields_carried_not_upgraded(self):
+        result = plan(case_by_id("plan-03-2.2-real-r1")["Вход"])
         step = result["Шаги"][0]
-        self.assertEqual(step["ИдентификаторПрогонаИсходный"], "run-03-2.1")
+        self.assertEqual(step["ИдентификаторПрогонаИсходный"], "run-03-2.2")
         self.assertEqual(step["ИнтервалНачалоUtc"], "2026-12-13T10:00:00")
         self.assertEqual(step["ИнтервалКонецUtc"], "2026-12-13T10:03:00")
         self.assertEqual(step["СмещениеЧасовогоПояса"], "+03:00")
@@ -934,15 +934,15 @@ class TestGuest09BslStatic(unittest.TestCase):
         main = _fn_body(self.code, "СформироватьПланДиагностики")
         self.assertIn("НоваяСреза(", main)
 
-    def test_version_0321_in_bsl_doc_fixtures(self):
-        self.assertIn("03-2.1", self.raw)
-        self.assertNotIn("03-2.0", self.raw)
+    def test_version_0322_in_bsl_doc_fixtures(self):
+        # План потребляет актуальные правила 03-2.2; 03-2.1/03-2.0
+        # в BSL, доке и фикстурах не остаются.
         doc = DOC.read_text(encoding="utf-8")
-        self.assertIn("03-2.1", doc)
-        self.assertNotIn("03-2.0", doc)
         raw_fixtures = (FIXTURES / "plan-cases.json").read_text(encoding="utf-8")
-        self.assertIn("03-2.1", raw_fixtures)
-        self.assertNotIn("03-2.0", raw_fixtures)
+        for text in (self.raw, doc, raw_fixtures):
+            self.assertIn("03-2.2", text)
+            self.assertNotIn("03-2.1", text)
+            self.assertNotIn("03-2.0", text)
 
     def test_doc_contract_present(self):
         doc = DOC.read_text(encoding="utf-8")

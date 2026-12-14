@@ -182,11 +182,13 @@ CLIENT_ARGS=(
   "/CRunUnitTests=${YAXUNIT_RUN_CFG}"
 )
 
+LAUNCH=()
 if command -v xvfb-run >/dev/null 2>&1; then
-  xvfb-run -a -s "-screen 0 1024x768x24" "${CLIENT_BIN}" "${CLIENT_ARGS[@]}"
-else
-  "${CLIENT_BIN}" "${CLIENT_ARGS[@]}"
+  LAUNCH=(xvfb-run -a -s "-screen 0 1024x768x24")
 fi
+"${LAUNCH[@]}" python3 "${WORKSPACE}/tools/scripts/watch_1c.py" \
+  "${REPORTS_DIR}/yaxunit.log" "${REPORTS_DIR}/platform.log" \
+  "${CLIENT_BIN}" "${CLIENT_ARGS[@]}"
 
 echo "=== Результаты тестирования ==="
 if [[ -f "${REPORTS_DIR}/junit.xml" ]]; then
@@ -200,7 +202,7 @@ if [[ -f "${REPORTS_DIR}/exitcode.txt" ]]; then
     exit "${TEST_CODE:-1}"
   fi
 
-python3 - "${REPORTS_DIR}/junit.xml" "${REPORTS_DIR}/yaxunit.log" "${MIN_YAXUNIT_TESTS:-216}" <<'PY'
+python3 - "${REPORTS_DIR}/junit.xml" "${REPORTS_DIR}/yaxunit.log" "${MIN_YAXUNIT_TESTS:-221}" <<'PY'
 import sys
 import re
 import xml.etree.ElementTree as ET

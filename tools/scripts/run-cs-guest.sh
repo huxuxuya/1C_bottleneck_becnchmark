@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Host launcher for an already provisioned guest database.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+profile=${1:-check}
+case "$profile" in
+  check|guest06|guest13) idle=60 ;;
+  safe) idle=0 ;;
+  *) echo "Usage: $0 check|guest06|guest13|safe [benchmark_ib_guest2|benchmark_ib_guest]" >&2; exit 2 ;;
+esac
+ib=${2:-benchmark_ib_guest2}
+case "$ib" in benchmark_ib_guest|benchmark_ib_guest2) ;; *) echo "Unknown guest DB" >&2; exit 2 ;; esac
+image=pg-amd64-client:8.5.1.1529-watch
+if ! docker image inspect "$image" >/dev/null 2>&1; then
+  docker build --platform linux/amd64 -t "$image" docker/cs-watch
+fi
+mkdir -p build
+out=$(mktemp -d "$PWD/build/cs-$profile.XXXXXXXX")
+echo "CS $profile central/$ib idle=$idle reports=$out"
+docker run --rm -i --platform linux/amd64 --network cluster-lic-851-net \
+  -v "$PWD/tools:/tools:ro" -v "$out:/reports" \
+  -e YAXUNIT_IDLE_TIMEOUT="$idle" -e YAXUNIT_STARTUP_TIMEOUT=120 \
+  "$image" -seu -- "$profile" "$ib" <<'CLIENT'
+set -o pipefail
+bin=/opt/1cv8/x86_64/8.5.1.1529/1cv8c
+test -x "$bin"
+getent hosts central
+python3 --version
+export LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libstdc++.so.6
+if [[ $1 == check ]]; then
+  xvfb-run -a python3 /tools/scripts/watch_1c.py /reports/yaxunit.log /reports/platform.log /bin/true
+  echo "CS preflight OK"
+  exit 0
+fi
+cd /reports
+python3 - "$1" <<'PY'
+import json, sys
+from pathlib import Path
+cfg = json.loads(Path('/tools/yaxunit.json').read_text().replace('/workspace/build/reports', '/reports'))
+if sys.argv[1] != 'safe':
+    module = {'guest06':'Тест_Гость06_Исполнитель','guest13':'Тест_Гость13_Проводка'}[sys.argv[1]]
+    cfg['filter']['modules'] = [module]
+Path('run.json').write_text(json.dumps(cfg, ensure_ascii=False, indent=2))
+PY
+timeout -k 10 1800 xvfb-run -a -s '-screen 0 1280x800x24' \
+  python3 /tools/scripts/watch_1c.py /reports/yaxunit.log /reports/platform.log \
+  "$bin" ENTERPRISE "/Scentral\\$2" /Out /reports/platform.log -NoTruncate \
+  /DisableStartupDialogs /DisableStartupMessages /CRunUnitTests=/reports/run.json
+python3 - "$1" <<'PY'
+import json, sys, re
+from pathlib import Path
+from xml.etree import ElementTree as ET
+profile = sys.argv[1]
+code = Path('exitcode.txt').read_text(encoding='utf-8-sig').strip()
+root = ET.parse('junit.xml')
+suites = list(root.iter('testsuite'))
+cases = list(root.iter('testcase'))
+bad = sum(int(s.get(k, 0)) for s in suites for k in ('failures','errors','skipped'))
+minimum = {'guest06':7, 'guest13':3, 'safe':221}[profile]
+progress = re.findall(r'\((\d+)/(\d+)\) Завершен тест', Path('yaxunit.log').read_text(errors='replace'))
+print(f'YAxUnit exit={code}, cases={len(cases)}, failures+errors+skipped={bad}, progress={progress[-1:]}')
+if code != '0' or bad or len(cases) < minimum or any(root.find('.//'+tag) is not None for tag in ('failure','error','skipped')):
+    sys.exit(1)
+if not progress or tuple(map(int,progress[-1])) != (len(cases),len(cases)):
+    sys.exit('Incomplete test progress')
+if profile != 'safe':
+    module = json.loads(Path('run.json').read_text())['filter']['modules'][0]
+    if len(cases) != minimum or any(not c.get('classname','').startswith(module+'.') for c in cases):
+        sys.exit('Unexpected testcase for selected module')
+PY
+if [[ $1 == guest13 ]]; then python3 /tools/scripts/check_guest13_junit.py junit.xml; fi
+CLIENT

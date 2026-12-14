@@ -1,0 +1,131 @@
+<div id="onec-branches" lang="ru">
+<style>
+#onec-branches {overflow-wrap:anywhere}
+#onec-branches .tree,#onec-branches .twig {padding:0;margin:0 0 0 9px;list-style:none}
+#onec-branches li {position:relative;padding:6px 0 6px 22px}
+#onec-branches li:before,#onec-branches li:after{content:"";position:absolute;left:0;border-left:1px solid var(--border)}
+#onec-branches li:before{top:0;height:18px;width:16px;border-bottom:1px solid var(--border);border-bottom-left-radius:6px}
+#onec-branches li:not(:last-child):after{top:18px;bottom:0}
+#onec-branches summary{padding:3px 0;font-weight:500;min-height:32px}
+#onec-branches summary::marker{color:var(--muted-foreground)}
+#onec-branches details[open]>summary::marker{color:var(--viz-series-1)}
+#onec-branches .stage{display:inline-block;font-weight:500;margin-right:6px}
+#onec-branches .branch{padding:5px 0 2px}
+#onec-branches .root{font-weight:500;padding:6px 0}
+#onec-branches .answer{display:block;color:var(--muted-foreground);margin-top:3px}
+#onec-branches .hint{padding:4px 0 8px}
+#onec-branches .step{margin:0 6px 0 0;display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--viz-series-1)}
+#onec-branches .more{background:var(--viz-series-2)}
+#onec-branches .out{background:var(--viz-series-3)}
+@media(pointer:coarse){#onec-branches summary{min-height:44px}}
+@media(max-width:460px){#onec-branches li{padding-left:15px}#onec-branches li:before{width:11px}#onec-branches .twig{margin-left:4px}}
+</style>
+<h3>Дерево диагностики 1С внутри ВМ</h3>
+<div class="viz-row text-small">
+<span><i class="step"></i>Входной тест</span>
+<span><i class="step more"></i>Контроль по сигналу</span>
+<span><i class="step out"></i>Уточнение по результату</span>
+</div>
+<div class="root">L1 · Базовый прогон</div>
+<div class="text-small text-muted hint">7 показателей против бюджета · 001 — дополнительный ориентир вне индекса</div>
+<ul class="tree">
+<li>Пропуск, ошибка или нестабильный результат<span class="answer">Проверить условия и повторить при том же объёме. Причину пока не выбирать.</span></li>
+<li>Всё в бюджете<span class="answer">Для проверенного объёма отклонений нет. Если жалоба сохраняется, открыть отдельные ветви ниже.</span></li>
+<li><div class="branch">Что вышло за бюджет?</div>
+<ul class="twig" id="onec-main"></ul></li>
+</ul>
+<hr>
+<div class="root">Отдельные входы вне семи показателей</div>
+<ul class="tree" id="onec-extra"></ul>
+<hr>
+<div class="root">Замыкание ветви · повторить исходную операцию</div>
+<div class="text-small text-muted">Одно изменение → тот же профиль и объём → разница больше разброса? Если нет, вернуться к альтернативной гипотезе.</div>
+<script>
+(()=>{
+const root=document.getElementById('onec-branches')
+const data=[
+['doc','DOC_POST','Проведение документа','Сопоставить 026, DB_POINT, DB_JOIN и обе записи TX с тем же прогоном.',[
+['Медленны и другие операции','Сначала раскрыть соответствующую ветвь ниже. После проверки вернуться к проведению.'],
+['Медленно только проведение','080 · Изменить число движений регистра при том же числе документов. Сравнить стоимость одного движения.'],
+['Хуже при одновременной записи','081 · Сравнить общие и разные измерения регистра при равном объёме и перекрытии. Затем 062/063 · ключ и ширина блокировки. Только клиент-серверная ИБ.']
+],'Специалисту 1С — фазы проведения, движения, блокировки. При совпадении ожиданий подключить администратора СУБД.'],
+['cpu','026','Вычисления BSL','Повторить 026 в покое. 030 · Сравнить первую и прогретые порции в одном вызове.',[
+['Медленна только первая порция','Повторить с одинаковым прогревом. Проба 030 сама по себе не измеряет создание нового сеанса.'],
+['В покое быстро, под нагрузкой медленно','028 · Сравнить время вычислительного пакета. Насыщение rphost оценивается косвенно. При нескольких процессах — 029, распределение работы.'],
+['Медленно и в покое','Сравнить с нативным расчётом внутри гостя, если доступна Native API. Отдельно проверить стабильность повторов.']
+],'Администратору ВМ — загрузка и очередь CPU в тот же интервал. Владельцу гипервизора — ожидание vCPU и лимиты.'],
+['mem','MEM','Операции с коллекциями','Повторить с разным объёмом коллекций и сопоставить с 026 без крупных выделений.',[
+['Растёт только время коллекций','032 · Рост памяти процесса. 033 · Изменение при открытии сеанса. Оба показателя могут включать соседние сеансы.'],
+['Замедляются и коллекции, и расчёт','Пройти ветвь 026. При наличии Native API сравнить гостевые пробы памяти 018–025.']
+],'Администратору ОС — давление на память и подкачка. Владельцу хоста — ограничения памяти ВМ.'],
+['point','DB_POINT','Точечное чтение','047 · Повторить поиск по прогретому индексу. 053 · Сравнить точечный доступ с полным обходом.',[
+['Повторный поиск ускоряется','048/049 · Сопоставить сканирование и повторное чтение. Состояние кэша напрямую не измеряется.'],
+['Даже повторный поиск медленный','050 · Изменить долю выбираемых строк. Сравнить с 026 и DB_JOIN при том же объёме.']
+],'Администратору СУБД — фактический план, ожидания чтения и доступ к индексу.'],
+['join','DB_JOIN','Соединение и сортировка','Сравнить с 047 на том же наборе данных. Проверить, остаётся ли 026 в бюджете.',[
+['Точечное чтение быстрое','054 · Изменить объём сортировки. 055 · Проверить рост времени группировки.'],
+['Точечное чтение тоже медленное','Вернуться к DB_POINT и сравнить 049/053. Проверить общую стоимость доступа до вывода о сортировке.']
+],'Администратору СУБД — план, временные файлы и ожидания. Рост времени не доказывает сброс на диск.'],
+['split','TX_SPLIT','Раздельная фиксация','059/060 · Записать одинаковый объём с частыми фиксациями и одним пакетом. Сравнить повторы.',[
+['Пакет стабильно быстрее','На независимых ключах повторить пару. Если эффект сохраняется, проверить чувствительность к числу фиксаций.'],
+['Пакет тоже медленный','Перейти к TX_BATCH. Проверить соперничество за ключи до вывода о хранилище.'],
+['Разница в пределах разброса','Повторить пару в сопоставимых условиях. Выигрыш от пакетирования пока не установлен.']
+],'Администратору СУБД — ожидания фиксации, сброс журнала и синхронные реплики.'],
+['batch','TX_BATCH','Пакетная фиксация','Сравнить 060 с 059. Далее на серверной ИБ проверить одинаковые и разные ключи при перекрытии.',[
+['Хуже только на общих ключах','062 · Блокировка ключа. 063 · Ширина блокировки. 081 · Конкуренция за итоги регистра.'],
+['Оба варианта медленные','Сопоставить с DB_POINT и 026. Дополнительно 038 — только при подтверждённой связи с нужным хранилищем. Временный файл гостя не измеряет WAL.']
+],'При зависимости от ключа — специалисту 1С и администратору СУБД. Иначе проверить ожидания записи и только затем нужный том.'],
+['client','027','Клиент ждёт ответа','Малый вызов 027, серия вызовов 078 и передача большого ответа 070 в клиент-серверной ИБ.',[
+['Замедление растёт с размером','074 · Изменять размер сообщения. 085/086 · Проверить сериализацию и обработку ответа. 071/072 требуют отдельного удалённого узла.'],
+['Задержка даже на малом вызове','Сопоставить с серверным временем и 026. Если растёт только серия вызовов, проверить эффект пакетирования в 078.'],
+['Ответ получен, форма ещё не готова','077/088 · Проверить контекст формы и готовность интерфейса. Для веб-клиента 089 требует публикации.']
+],'По результату — специалисту 1С или администратору сети. Указать обе точки и интервал. Полное время вызова включает обработку.'],
+['load','Стенд','Медленно только при параллельной работе','Целевой сценарий. Только изолированная серверная ИБ. Ступени 1 → 2 → 4 → далее до лимита профиля.',[
+['Заданий одновременно меньше, чем запрошено','034 · Проверить очередь. 029 · Распределение при двух и более rphost. Без перекрытия предел не установлен.'],
+['Параллельность подтверждена','Сравнить P95, ошибки и операции в секунду. Отдельно найти нарушение бюджета и плато. Повторить пограничные ступени.'],
+['Нужно понять, что мешает работе','По одному нагружать BSL, чтение, запись и общие ключи. До, во время и после измерять вызов, 026, чтение, фиксацию и проведение. Раскрыть ветвь замедлившейся операции.']
+],'Администратору 1С — очередь и распределение заданий. Число работников нельзя переводить в число сотрудников.']
+]
+const nodes=[]
+function add(parent,tag,cls,txt){
+const x=document.createElement(tag);x.className=cls;if(txt)x.textContent=txt;parent.append(x);return x
+}
+for(const [id,code,label,check,paths,owner] of data){
+const extra=id==='client'||id==='load'
+const li=add(root.querySelector(extra?'#onec-extra':'#onec-main'),'li','')
+const d=add(li,'details','');d.id='onec-'+id
+const s=add(d,'summary','cursor-interaction')
+add(s,'i','step'+(extra?' more':''))
+add(s,'span','stage text-small',code)
+s.append(label)
+const branch=add(d,'ul','twig')
+function level(parent,title,text,end=false){
+const item=add(parent,'li','')
+add(item,'i',end?'step out':'step more')
+add(item,'span','stage',title)
+add(item,'span','answer',text)
+return item
+}
+const test=level(branch,'L2 · Контроль',check)
+add(test,'div','branch text-small','L3 · Какой результат получили?')
+const results=add(test,'ul','twig')
+for(const [when,next] of paths)level(results,when,next,true)
+level(branch,'Внешняя проверка',owner,true)
+nodes.push(d)
+}
+function restore(state){
+const ids=state?.privateContent?.opened
+for(const d of nodes)d.open=Array.isArray(ids)?ids.includes(d.id):d.id==='onec-doc'
+}
+restore(window.openai?.widgetState)
+window.addEventListener('openai:set_globals',e=>{const state=e.detail?.globals?.widgetState;if(state)restore(state)})
+root.addEventListener('click',e=>{
+if(!e.target.closest('summary'))return
+setTimeout(()=>{
+const open=nodes.filter(d=>d.open)
+window.openai?.setWidgetState?.({privateContent:{opened:open.map(d=>d.id)},modelContent:{branches:open.map(d=>d.querySelector('summary').innerText)}})?.catch(()=>{})
+},0)
+})
+})()
+</script>
+</div>
