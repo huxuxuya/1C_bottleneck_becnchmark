@@ -121,6 +121,8 @@
   <commonModules>CommonModule.БенчмаркЗаключение</commonModules>
   <commonModules>CommonModule.БенчмаркМаршрутДиагностики</commonModules>
   <commonModules>CommonModule.БенчмаркСвязиМаршрута</commonModules>
+  <commonModules>CommonModule.БенчмаркКаталогДиагностики</commonModules>
+  <commonModules>CommonModule.БенчмаркРекомендацииДиагностики</commonModules>
   <eventSubscriptions>EventSubscription.БенчмаркПроба084ОбработчикРасширения</eventSubscriptions>
   <commonTemplates>CommonTemplate.CpuFrequencyProbe</commonTemplates>
   <roles>Role.Проба083ОграниченноеЧтение</roles>

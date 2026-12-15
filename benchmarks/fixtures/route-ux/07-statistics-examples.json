@@ -1,0 +1,215 @@
+{
+  "case_id": "U3-statistics-percent-examples",
+  "layer": "synthetic-etalon-not-live",
+  "coverage": ["R03", "R05"],
+  "source_refs": [
+    "docs/guest-diagnostics/route-ui/ux-release.md U3: card = name, fact, benchmark with source, deviation, one command; 640 vs 500 ns/iter = 'На 28% больше времени'; leaf percent never transferred to the whole system; incomplete data = explicit conclusion boundaries",
+    "docs/guest-diagnostics/route-ui/minimal.md §2 closing: 630 vs 500 is time above by 26%, not speed below by 26%; no percent when data are insufficient; guest observation does not prove a host fault",
+    "docs/guest-diagnostics/route-ui/tree-and-comparison.md: percent base is the target; for operations/s larger is better; no percent on a zero base",
+    "Form Module.bsl: МаршрутКлассификацияЕдиницы :6999-7020 (exact whitelist); percent build :8141-8180 (base = target, Окр((fact-target)/target*100,0), rounded zero = no percent, atomic same-source gate); header coverage gate :7022-7071",
+    "UI03 БенчмаркСвязиМаршрута: СформироватьИзмерениеИзСтроки :332-393 (target priority: stored row ЦелевоеЗначение, else guest observation Бюджет); direction :754-772 (throughput = БольшеЛучше, carried by UI02 :1682 but unused in UI02 state :2207-2211)",
+    "UI02 БенчмаркМаршрутДиагностики: normalization :1616-1651; state by fact :2155-2212; node carries no fact/budget/unit fields (НовыйУзел :1693-1737), live form path is measurement, fallback is same-run result row (Form :8097-8131)",
+    "Runner/profiles: 026 target 500 ns/iter (БенчмаркПрофилиНагрузки :188); target 0 is written for no-budget probes (:194-197), so target=0 is a live case, not only synthetic",
+    "benchmarks/fixtures/route-minimal/02-percent-and-sign.json P1-P7 (different numbering): 630/500=26%, 499/500 no percent, 512.5/500=+2.5% -> 3% half-up",
+    "M1-triage-labels.md P1-P11: NOT FOUND in repo at audit time (0 matches); reconciliation against triage labels must be repeated by the lead once that file exists"
+  ],
+  "note": "Synthetic arithmetic etalons for the U3 card, independently recomputed: percent = round_half_up((fact-target)/target*100) with base=target; rounded zero, missing/zero target, missing/zero fact, unit mismatch and non-atomic sources all yield NO percent. Expected texts use the ux-release U3 wording ('На 28% больше времени'); current form wording is 'Время выше цели на 28%' — same math, lexical divergence D7. Target source must be printed: measurement -> '(бюджет измерения)', same-run result row -> '(строка результатов этого прогона)'. Current form computes ИсточникБюджета but never prints it (D1). Ops/s state in UI02 ignores direction (D2): percent text is correct, state word is inverted.",
+  "rounding_sensitivity": {
+    "rule": "Окр((fact-target)/target*100, 0); |delta| < 0.5% of target rounds to zero and the percent disappears entirely (D1)",
+    "examples": [
+      {"case": "502 vs 500", "raw_percent": 0.4, "stated_percent": null},
+      {"case": "499 vs 500", "raw_percent": -0.2, "stated_percent": null},
+      {"case": "512.5 vs 500", "raw_percent": 2.5, "stated_percent": 3, "note": "half-up pin (route-minimal P6); live 1C .5 case not exercised"}
+    ]
+  },
+  "cases": [
+    {
+      "case_id": "S1-time-above-28",
+      "metric_kind": "time",
+      "input": {"fact_value": 640, "fact_unit": "нс/итер", "target_value": 500, "target_unit": "нс/итер", "target_source_level": "measurement", "fact_source_level": "measurement", "coverage_evaluated": 7, "coverage_total": 7},
+      "expected": {
+        "stated_percent": 28,
+        "percent_text_full": "На 28% больше времени",
+        "compact_text": "+28% времени",
+        "card_fact_line": "Факт: 640 нс/итер · Цель: 500 нс/итер (бюджет измерения) · На 28% больше времени",
+        "state_word": "Отклонение",
+        "forbidden_visible": ["скорость ниже на 28%", "на 28% медленнее система", "бюджет: 500 нс/итер · Время выше цели на 28% без источника"]
+      },
+      "current_form_reading": {"percent_text_full": "Время выше цели на 28%", "source_printed": false, "verdict": "math-ok lexical/source divergence (D1,D7); Form :8162-8180"}
+    },
+    {
+      "case_id": "S2-time-below-4",
+      "metric_kind": "time",
+      "input": {"fact_value": 480, "fact_unit": "нс/итер", "target_value": 500, "target_unit": "нс/итер", "target_source_level": "measurement", "fact_source_level": "measurement", "coverage_evaluated": 7, "coverage_total": 7},
+      "expected": {
+        "stated_percent": -4,
+        "percent_text_full": "На 4% меньше времени",
+        "compact_text": "−4% времени",
+        "card_fact_line": "Факт: 480 нс/итер · Цель: 500 нс/итер (бюджет измерения) · На 4% меньше времени",
+        "state_word": "В бюджете",
+        "forbidden_visible": ["скорость выше на 4%", "выше цели на 4%"]
+      },
+      "current_form_reading": {"percent_text_full": "Время ниже цели на 4%", "compact_text": "-4% времени", "source_printed": false, "verdict": "math-ok lexical/source divergence (D1,D7); ASCII hyphen vs fixture U+2212"}
+    },
+    {
+      "case_id": "S3-ops-above-25",
+      "metric_kind": "throughput",
+      "input": {"fact_value": 1250, "fact_unit": "операций/с", "target_value": 1000, "target_unit": "операций/с", "target_source_level": "measurement", "fact_source_level": "measurement", "coverage_evaluated": 7, "coverage_total": 7},
+      "expected": {
+        "stated_percent": 25,
+        "percent_text_full": "На 25% выше цели по операциям в секунду",
+        "compact_text": "+25% по операциям в секунду",
+        "card_fact_line": "Факт: 1250 операций/с · Цель: 1000 операций/с (бюджет измерения) · На 25% выше цели по операциям в секунду",
+        "state_word": "В бюджете",
+        "forbidden_visible": ["Отклонение", "выше бюджета — операция вышла за бюджет"]
+      },
+      "current_form_reading": {"percent_text_full": "Выше цели на 25% по операциям в секунду", "state_word": "Отклонение", "source_printed": false, "verdict": "percent-ok, STATE INVERTED (D2): UI02 :2211 Value>Budget -> Отклонение regardless of direction; direction exists UI03 :754-772, carried UI02 :1682, unused"}
+    },
+    {
+      "case_id": "S4-ops-below-20",
+      "metric_kind": "throughput",
+      "input": {"fact_value": 800, "fact_unit": "операций/с", "target_value": 1000, "target_unit": "операций/с", "target_source_level": "measurement", "fact_source_level": "measurement", "coverage_evaluated": 7, "coverage_total": 7},
+      "expected": {
+        "stated_percent": -20,
+        "percent_text_full": "На 20% ниже цели по операциям в секунду",
+        "compact_text": "−20% по операциям в секунду",
+        "card_fact_line": "Факт: 800 операций/с · Цель: 1000 операций/с (бюджет измерения) · На 20% ниже цели по операциям в секунду",
+        "state_word": "Отклонение",
+        "forbidden_visible": ["В бюджете", "не превышает бюджет"]
+      },
+      "current_form_reading": {"percent_text_full": "Ниже цели на 20% по операциям в секунду", "state_word": "В бюджете", "source_printed": false, "verdict": "percent-ok, STATE INVERTED (D2): UI02 :2211 Value<Budget -> ВБюджете; form 'что означает' for ВБюджете :7143-7144 reinforces false norm"}
+    },
+    {
+      "case_id": "S5-equality-no-percent",
+      "metric_kind": "time",
+      "input": {"fact_value": 500, "fact_unit": "нс/итер", "target_value": 500, "target_unit": "нс/итер", "target_source_level": "measurement", "fact_source_level": "measurement", "coverage_evaluated": 7, "coverage_total": 7},
+      "expected": {
+        "stated_percent": null,
+        "percent_text_full": null,
+        "compact_text": null,
+        "card_fact_line": "Факт: 500 нс/итер · Цель: 500 нс/итер (бюджет измерения) · на уровне цели",
+        "state_word": "В бюджете",
+        "forbidden_visible": ["0%", "+0% времени", "−0% времени"]
+      },
+      "current_form_reading": {"percent_text_full": null, "verdict": "percent correctly absent (Form :8153-8157); boundary phrase 'на уровне цели' absent (D4)"}
+    },
+    {
+      "case_id": "S6-rounded-zero-no-percent",
+      "metric_kind": "time",
+      "input": {"fact_value": 502, "fact_unit": "нс/итер", "target_value": 500, "target_unit": "нс/итер", "target_source_level": "measurement", "fact_source_level": "measurement", "coverage_evaluated": 7, "coverage_total": 7},
+      "expected": {
+        "stated_percent": null,
+        "percent_text_full": null,
+        "compact_text": null,
+        "card_fact_line": "Факт: 502 нс/итер · Цель: 500 нс/итер (бюджет измерения) · отклонение меньше 0.5% — процент не показан",
+        "state_word": "В бюджете",
+        "forbidden_visible": ["0%", "+0% времени", "выше цели на 0%"]
+      },
+      "current_form_reading": {"percent_text_full": null, "verdict": "percent correctly absent (Окр=0, Form :8155-8156); reason not printed (D4); raw +0.4% hidden by rounding"}
+    },
+    {
+      "case_id": "S7-target-missing-no-percent",
+      "metric_kind": "time",
+      "input": {"fact_value": 640, "fact_unit": "нс/итер", "target_value": null, "target_unit": "нс/итер", "target_source_level": null, "fact_source_level": "measurement", "coverage_evaluated": 7, "coverage_total": 7},
+      "expected": {
+        "stated_percent": null,
+        "percent_text_full": null,
+        "compact_text": null,
+        "card_fact_line": "Факт: 640 нс/итер · Цель не задана — ориентир недоступен: бюджет не задан · процент не рассчитывается",
+        "state_word": "Измерено",
+        "forbidden_visible": ["28%", "выше цели", "В бюджете", "норма"]
+      },
+      "current_form_reading": {"card_fact_line": "Факт: 640 нс/итер · бюджет: не задан", "percent_text_full": null, "verdict": "percent correctly absent; required 'ориентир недоступен' reason text absent (D4); Form :8136-8137"}
+    },
+    {
+      "case_id": "S8-target-zero-no-percent",
+      "metric_kind": "time",
+      "input": {"fact_value": 640, "fact_unit": "нс/итер", "target_value": 0, "target_unit": "нс/итер", "target_source_level": "measurement", "fact_source_level": "measurement", "coverage_evaluated": 7, "coverage_total": 7},
+      "expected": {
+        "stated_percent": null,
+        "percent_text_full": null,
+        "compact_text": null,
+        "card_fact_line": "Факт: 640 нс/итер · Цель не задана — ориентир недоступен: нулевая цель не база процента · процент не рассчитывается",
+        "state_word": "Измерено",
+        "forbidden_visible": ["28%", "бюджет: 0 нс/итер", "цель 0"]
+      },
+      "current_form_reading": {"card_fact_line": "Факт: 640 нс/итер · бюджет: 0 нс/итер", "percent_text_full": null, "verdict": "percent correctly suppressed (target>0 gate :8144) but card prints 'бюджет: 0' as a real target (D3); zero target is written live for no-budget probes"}
+    },
+    {
+      "case_id": "S9-unit-mismatch-no-percent",
+      "metric_kind": "time",
+      "input": {"fact_value": 630, "fact_unit": "нс/итерацию", "target_value": 500, "target_unit": "мс", "target_source_level": "measurement", "fact_source_level": "measurement", "coverage_evaluated": 7, "coverage_total": 7},
+      "expected": {
+        "stated_percent": null,
+        "percent_text_full": null,
+        "compact_text": null,
+        "card_fact_line": "Факт: 630 нс/итерацию · Цель: 500 мс · единицы различаются — процент не рассчитывается",
+        "state_word": "Измерено",
+        "forbidden_visible": ["26%"]
+      },
+      "current_form_reading": {"verdict": "NOT REPRESENTABLE / NOT GUARDED (D5): contracts carry a single Единица per measurement (UI03 :389-390, UI02 :1650-1651), no target unit exists; form trusts one level (:8138-8148) and would compute in fact units; UI03 per-field fallback (:340-351) can pair row unit with observation budget. Same-dimension spellings (нс/итер vs нс/итерацию) legally share a percent without conversion."}
+    },
+    {
+      "case_id": "S10-incomplete-coverage-boundary",
+      "metric_kind": "time",
+      "input": {"fact_value": 640, "fact_unit": "нс/итер", "target_value": 500, "target_unit": "нс/итер", "target_source_level": "measurement", "fact_source_level": "measurement", "coverage_evaluated": 5, "coverage_total": 7},
+      "expected": {
+        "stated_percent": 28,
+        "percent_text_full": "На 28% больше времени",
+        "compact_text": "+28% времени",
+        "card_fact_line": "Факт: 640 нс/итер · Цель: 500 нс/итер (бюджет измерения) · На 28% больше времени · вывод только по этому измерению: оценено 5 из 7, остальные не измерены — общей нормы нет",
+        "header_line": "Есть отклонение · неполный результат · оценено 5 из 7",
+        "state_word": "Отклонение",
+        "forbidden_visible": ["система на 28%", "всё в норме", "Всё в бюджете"]
+      },
+      "current_form_reading": {"header_line": "Есть отклонение · неполный результат · оценено 5 из 7", "leaf_boundary_printed": false, "verdict": "header boundary lives (Form :7037-7053, :7061-7065); leaf line carries no run-coverage boundary (D8); leaf percent itself is legitimate"}
+    },
+    {
+      "case_id": "S11-fact-missing-or-zero",
+      "metric_kind": "time",
+      "input": {"fact_value": null, "fact_unit": "нс/итер", "target_value": 500, "target_unit": "нс/итер", "target_source_level": "measurement", "fact_source_level": null, "coverage_evaluated": 6, "coverage_total": 7},
+      "expected": {
+        "stated_percent": null,
+        "percent_text_full": null,
+        "compact_text": null,
+        "card_fact_line": "Факт не измерен · Цель: 500 нс/итер (бюджет измерения) · вывода нет",
+        "state_word": "Недоступно",
+        "forbidden_visible": ["0%", "0 нс/итер — в бюджете", "норма"]
+      },
+      "current_form_reading": {"percent_text_full": null, "verdict": "percent correctly absent (fact>0 gate :8143); if fact=0 is present form prints 'Факт: 0 нс/итер' (:8132-8135) contradicting UI02 invalid-zero state :2143-2152 (D10)"}
+    },
+    {
+      "case_id": "S12-mixed-sources-no-percent",
+      "metric_kind": "time",
+      "input": {"fact_value": 640, "fact_unit": "нс/итер", "target_value": 500, "target_unit": "нс/итер", "target_source_level": "row", "fact_source_level": "measurement", "coverage_evaluated": 7, "coverage_total": 7},
+      "expected": {
+        "stated_percent": null,
+        "percent_text_full": null,
+        "compact_text": null,
+        "card_fact_line": "Факт: 640 нс/итер · Цель: 500 нс/итер (строка результатов этого прогона) · процент не показан: факт и цель из разных источников",
+        "state_word": "Измерено",
+        "forbidden_visible": ["28%"]
+      },
+      "current_form_reading": {"percent_text_full": null, "verdict": "percent correctly suppressed by atomicity gate (:8146-8148); reason and target source not printed (D1,D4); UI02 state stays 'Измерено' because its measurement has no budget (UI02 :2208-2209) — the form row-fallback budget does not change UI02 state"}
+    }
+  ],
+  "divergences_top": [
+    "D1 P0 source of target never printed: ИсточникБюджета computed Form :8042-8096, used only as gate :8147; ФактБюджетТекстом :8177-8180 prints 'бюджет:' without '(бюджет измерения)' / '(строка результатов этого прогона)'",
+    "D2 P0 ops/s direction inverted in state: UI02 :2207-2211 Value>Budget -> Отклонение for all metrics; НаправлениеМетрики (UI03 :754-772) carried at UI02 :1682 but used nowhere; form percent text itself is direction-neutral and correct (S3/S4)",
+    "D3 P1 target=0 prints 'бюджет: 0 <unit>' (Form :8136-8137); percent suppressed correctly; zero target is a live no-budget value from profiles/runner",
+    "D4 P1 percent absence is silent (empty target, non-whitelist unit, rounded zero, mixed sources): required boundary phrases from S5-S8/S12 absent",
+    "D5 P1 unit mismatch not representable/guarded: single Единица field (UI03 :389-390, UI02 :1650-1651), no target unit; UI03 per-field fallback :332-351 can mix row unit with observation budget",
+    "D6 P1 no data-sufficiency gate for percent in form (:8143-8148 checks numbers/unit/sources only; РазмерВыборки/пригодность UI03 :429-430 unread); minimal.md:77 forbids percent on insufficient data — upstream guarantee to confirm with statistics owner (task 02)",
+    "D7 P2 lexical: 'Время выше/ниже цели на X%' (Form :8162-8163) vs U3 etalon 'На X% больше/меньше времени'; compact minus ASCII '-' (:8165) vs fixture U+2212; math identical, lead picks one lexicon and moves test pins together",
+    "D8 P2 leaf boundary at incomplete coverage: header honest (Form :7037-7053) but leaf fact line does not repeat run coverage 5/7 (S10)",
+    "D9 P2 latent whitelist gaps: UI03 recognizes 'оп/с'/'оп./с' (:758) and 'нс' (:764), form whitelist (:7007-7017) does not — percent silently absent; live runner units are covered",
+    "D10 P2 fact=0 printed as '0 <unit>' (Form :8132-8135) while UI02 marks it invalid/unavailable (:2143-2152)"
+  ],
+  "inadmissible_when": [
+    "percent shown for an unfit aggregate (warm-up, window/sample minimum, timeouts/errors, outliers, overlap, post-load instability not yet settled upstream in task 02) — the card layer cannot see these conditions (D6)",
+    "budget violation read as saturation, load limit, or a proven cause outside the guest VM",
+    "leaf percent transferred to the whole system, or 'Всё в бюджете' claimed under incomplete coverage",
+    "zero/empty target treated as a percent base, or a guessed unit conversion between факт and цель units",
+    "rounded-zero absence of percent read as proven equality (up to ±0.5% hidden)"
+  ]
+}

@@ -1,0 +1,293 @@
+{
+  "case_id": "U1-frame-checklist-r01-r09",
+  "layer": "synthetic-checklist-for-live-U5",
+  "coverage": [
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "R05",
+    "R06",
+    "R07",
+    "R08",
+    "R09"
+  ],
+  "source_refs": [
+    "docs/guest-diagnostics/route-ui/ux-release.md U4 (criterion -> fixture -> window size -> expected effect -> file; R01-R05 and R08 at 1280x720 and 1440x900, others at least one size)",
+    "docs/guest-diagnostics/route-ui/first-screen.md V01 (first frame before any click/expand/scroll)",
+    "docs/guest-diagnostics/route-ui/acceptance.md (A01-A12/B01-B08 traceability) and minimal.md M01-M08"
+  ],
+  "note": "Checklist DATA for U5 only: this file is not a screenshot and proves nothing live. Layers: live = client/test-executor frame required; static = synthetic validator in test_route_ux_acceptance.py; blocked-by-env = frame cannot be produced until the environment allows failure injection (expected effect still pinned). A row is green only when its live frame exists; synthetic green never upgrades a live row.",
+  "resolutions_both_required_for": [
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "R05",
+    "R08"
+  ],
+  "rows": [
+    {
+      "criterion": "R01",
+      "frame_id": "R01-F1-clean-first-open",
+      "layer": "live",
+      "static_support": "01-catalog-no-history.json",
+      "fixture_ref": "benchmarks/fixtures/route-ux/01-catalog-no-history.json",
+      "resolutions": [
+        "1280x720",
+        "1440x900"
+      ],
+      "before_any_click_expand_or_scroll": true,
+      "acceptable_if_auto_scrolled_or_expanded": false,
+      "expected_effect": "Дерево каталога видно до первого клика: корни участков, раскрытый путь Сервер 1С > Процессор > Вычисления BSL, состояние Не запускалось, одна команда Запустить быструю диагностику; ноль фиктивных результатов и заданий",
+      "frame_name_pattern": "{resolution}/R01-F1-clean-first-open.png",
+      "live_required": true,
+      "trace": [
+        "V01",
+        "H05",
+        "M06"
+      ]
+    },
+    {
+      "criterion": "R01",
+      "frame_id": "R01-F2-clean-reopen",
+      "layer": "live",
+      "static_support": "03-negatives-r01-r02-r06.json#reopen-same-state",
+      "fixture_ref": "benchmarks/fixtures/route-ux/03-negatives-r01-r02-r06.json",
+      "resolutions": [
+        "1280x720",
+        "1440x900"
+      ],
+      "before_any_click_expand_or_scroll": true,
+      "acceptable_if_auto_scrolled_or_expanded": false,
+      "expected_effect": "После закрытия и повторного открытия каталог идентичен первому кадру (те же узлы, выделение, команда), запусков нет",
+      "frame_name_pattern": "{resolution}/R01-F2-clean-reopen.png",
+      "live_required": true,
+      "trace": [
+        "H05",
+        "M06"
+      ]
+    },
+    {
+      "criterion": "R02",
+      "frame_id": "R02-F1-navigation",
+      "layer": "live",
+      "static_support": "03-negatives-r01-r02-r06.json#navigation-r02",
+      "fixture_ref": "benchmarks/fixtures/route-ux/03-negatives-r01-r02-r06.json",
+      "resolutions": [
+        "1280x720",
+        "1440x900"
+      ],
+      "before_any_click_expand_or_scroll": false,
+      "expected_effect": "Соседняя группа раскрыта, лист выбран мышью и с клавиатуры, карточка соответствует ключу узла; доступны этапы Базовая и Уточнение; фокус виден; запусков от навигации нет",
+      "frame_name_pattern": "{resolution}/R02-F1-navigation.png",
+      "live_required": true,
+      "trace": [
+        "H06",
+        "M04",
+        "M05"
+      ]
+    },
+    {
+      "criterion": "R03",
+      "frame_id": "R03-F1-completed-first-open",
+      "layer": "live",
+      "static_support": "02-completed-merge-r03.json",
+      "fixture_ref": "benchmarks/fixtures/route-ux/02-completed-merge-r03.json",
+      "resolutions": [
+        "1280x720",
+        "1440x900"
+      ],
+      "before_any_click_expand_or_scroll": true,
+      "acceptable_if_auto_scrolled_or_expanded": false,
+      "expected_effect": "Известный завершённый прогон: дата и ID в доказательствах, родитель и выбранный лист видны до клика, числа совпадают с источником (630 против 500 нс/итерацию), этап Базовая остался в карточке, старая стартовая команда не видна",
+      "frame_name_pattern": "{resolution}/R03-F1-completed-first-open.png",
+      "live_required": true,
+      "trace": [
+        "V01",
+        "H01",
+        "M01"
+      ]
+    },
+    {
+      "criterion": "R04",
+      "frame_id": "R04-F1-executor-waiting-no-lines",
+      "layer": "live",
+      "static_support": "04-executor-r04.json#waiting-no-lines",
+      "fixture_ref": "benchmarks/fixtures/route-ux/04-executor-r04.json",
+      "resolutions": [
+        "1280x720",
+        "1440x900"
+      ],
+      "before_any_click_expand_or_scroll": false,
+      "expected_effect": "Тест-исполнитель: план известен, строк ещё нет, дерево каталога не пропало, повторный старт недоступен, ложной нормы нет; одна команда дала один вызов с профилем guest-fast-single",
+      "frame_name_pattern": "{resolution}/R04-F1-executor-waiting-no-lines.png",
+      "live_required": true,
+      "trace": [
+        "A02",
+        "M06"
+      ]
+    },
+    {
+      "criterion": "R04",
+      "frame_id": "R04-F2-executor-partial",
+      "layer": "live",
+      "static_support": "04-executor-r04.json#partial",
+      "fixture_ref": "benchmarks/fixtures/route-ux/04-executor-r04.json",
+      "resolutions": [
+        "1280x720",
+        "1440x900"
+      ],
+      "before_any_click_expand_or_scroll": false,
+      "expected_effect": "Частичный результат 1 из 3 шагов виден в дереве; дерево не пропало; ложной нормы и вывода о завершении нет",
+      "frame_name_pattern": "{resolution}/R04-F2-executor-partial.png",
+      "live_required": true,
+      "trace": [
+        "A02",
+        "M06"
+      ]
+    },
+    {
+      "criterion": "R04",
+      "frame_id": "R04-F3-executor-completed-and-lost-link",
+      "layer": "live",
+      "static_support": "04-executor-r04.json#completed+connection_lost",
+      "fixture_ref": "benchmarks/fixtures/route-ux/04-executor-r04.json",
+      "resolutions": [
+        "1280x720",
+        "1440x900"
+      ],
+      "before_any_click_expand_or_scroll": false,
+      "expected_effect": "Завершение: все шаги получены, дерево на месте. Отдельный кадр потери связи: последний подтверждённый этап и неопределённость видны, повторный старт заблокирован до проверки состояния",
+      "frame_name_pattern": "{resolution}/R04-F3-executor-completed-and-lost-link.png",
+      "live_required": true,
+      "trace": [
+        "A11",
+        "M06"
+      ]
+    },
+    {
+      "criterion": "R05",
+      "frame_id": "R05-F1-control-and-norm",
+      "layer": "live",
+      "static_support": "05-controls-compare-r05-r07-r08-r09.json#r05_cases",
+      "fixture_ref": "benchmarks/fixtures/route-ux/05-controls-compare-r05-r07-r08-r09.json",
+      "resolutions": [
+        "1280x720",
+        "1440x900"
+      ],
+      "before_any_click_expand_or_scroll": false,
+      "expected_effect": "Отклонение с доступным контролем: команда ведёт к контролю в покое. Отклонение без контроля: названо недостающее условие и ручной шаг. Норма: нет выдуманного узкого места. Заявлений о доказанной внешней причине нет",
+      "frame_name_pattern": "{resolution}/R05-F1-control-and-norm.png",
+      "live_required": true,
+      "trace": [
+        "A04",
+        "M08"
+      ]
+    },
+    {
+      "criterion": "R06",
+      "frame_id": "R06-F1-history-error",
+      "layer": "live",
+      "static_support": "03-negatives-r01-r02-r06.json#history-read-error+old-history-outside-catalog+run-without-data",
+      "fixture_ref": "benchmarks/fixtures/route-ux/03-negatives-r01-r02-r06.json",
+      "resolutions": [
+        "1280x720"
+      ],
+      "before_any_click_expand_or_scroll": false,
+      "expected_effect": "Сбой чтения истории: каталог доступен, видна причина и Повторить чтение истории, пустой рамки нет; старая запись вне каталога доступна отдельной веткой; прогон без данных не даёт ложной нормы",
+      "frame_name_pattern": "{resolution}/R06-F1-history-error.png",
+      "live_required": true,
+      "trace": [
+        "A10",
+        "H05",
+        "M06"
+      ]
+    },
+    {
+      "criterion": "R06",
+      "frame_id": "R06-F2-catalog-unavailable",
+      "layer": "blocked-by-env",
+      "static_support": "03-negatives-r01-r02-r06.json#catalog-unavailable",
+      "fixture_ref": "benchmarks/fixtures/route-ux/03-negatives-r01-r02-r06.json",
+      "resolutions": [
+        "1280x720"
+      ],
+      "before_any_click_expand_or_scroll": false,
+      "expected_effect": "Каталог недоступен: явная ошибка с причиной и Повторить загрузку каталога; не пустая рамка и не утверждение об отсутствии истории. Кадр только когда среда позволит подставить сбой каталога",
+      "frame_name_pattern": "{resolution}/R06-F2-catalog-unavailable.png",
+      "live_required": true,
+      "blocked_reason": "failure injection into catalog source requires a harness/env decision (U5)",
+      "trace": [
+        "A10",
+        "M06"
+      ]
+    },
+    {
+      "criterion": "R07",
+      "frame_id": "R07-F1-package-preview",
+      "layer": "live",
+      "static_support": "05-controls-compare-r05-r07-r08-r09.json#r07_cases",
+      "fixture_ref": "benchmarks/fixtures/route-ux/05-controls-compare-r05-r07-r08-r09.json",
+      "resolutions": [
+        "1280x720"
+      ],
+      "before_any_click_expand_or_scroll": false,
+      "expected_effect": "Сопоставимая пара: понятна база и +20% времени. Несопоставимая: причина отказа без процента. Предпросмотр пакета открывается в клиенте без ошибки ПолучитьБайт; наружу ничего не отправлено",
+      "frame_name_pattern": "{resolution}/R07-F1-package-preview.png",
+      "live_required": true,
+      "trace": [
+        "B03",
+        "B04",
+        "A12"
+      ]
+    },
+    {
+      "criterion": "R08",
+      "frame_id": "R08-F1-long-names-more",
+      "layer": "live",
+      "static_support": "05-controls-compare-r05-r07-r08-r09.json#r08_case",
+      "fixture_ref": "benchmarks/fixtures/route-ux/05-controls-compare-r05-r07-r08-r09.json",
+      "resolutions": [
+        "1280x720",
+        "1440x900"
+      ],
+      "before_any_click_expand_or_scroll": false,
+      "expected_effect": "Длинные названия, открыто Ещё и детали, возврат: дерево осталось на месте, статус и команда целиком, фокус виден, горизонтальной прокрутки нет, выбор после возврата сохранён",
+      "frame_name_pattern": "{resolution}/R08-F1-long-names-more.png",
+      "live_required": true,
+      "trace": [
+        "H06",
+        "M03",
+        "M05",
+        "M07"
+      ]
+    },
+    {
+      "criterion": "R09",
+      "frame_id": "R09-F1-reviewer-clean-and-filled",
+      "layer": "live",
+      "static_support": "05-controls-compare-r05-r07-r08-r09.json#r09_probe",
+      "fixture_ref": "benchmarks/fixtures/route-ux/05-controls-compare-r05-r07-r08-r09.json",
+      "resolutions": [
+        "1280x720"
+      ],
+      "before_any_click_expand_or_scroll": true,
+      "acceptable_if_auto_scrolled_or_expanded": false,
+      "expected_effect": "Независимый рецензент по двум кадрам без подсказок называет: что запустится, где отклонение, насколько, что ещё неизвестно и куда нажать. Ответы записаны до сверки с эталоном r09_probe; кадр тот же, что R01-F1 и R03-F1",
+      "frame_name_pattern": "{resolution}/R09-F1-reviewer-clean-and-filled.png",
+      "live_required": true,
+      "trace": [
+        "M02"
+      ]
+    }
+  ],
+  "evidence_required_per_frame": [
+    "build_version",
+    "run_id",
+    "resolution",
+    "frame_png_path",
+    "steps_taken_before_frame",
+    "snapshot_or_fixture_ref"
+  ]
+}

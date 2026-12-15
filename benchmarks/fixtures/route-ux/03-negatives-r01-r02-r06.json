@@ -1,0 +1,220 @@
+{
+  "case_id": "U1-negatives-r01-r02-r06",
+  "layer": "synthetic-etalon",
+  "coverage": [
+    "R01",
+    "R02",
+    "R06"
+  ],
+  "source_refs": [
+    "docs/guest-diagnostics/route-ui/ux-release.md U2 bullets 2-3 and R01/R02/R06",
+    "docs/guest-diagnostics/route-ui/tree-rework.md rule 1 (unknown codes -> 'Прочие наблюдения' in details, fact preserved) and H05",
+    "docs/guest-diagnostics/route-ui/minimal.md M06 (no false norm in incomplete/no-data states)",
+    "benchmarks/fixtures/route-ux/01-catalog-no-history.json (catalog_digest below is sha256 of its canonical catalog_tree)",
+    "edt/benchmark/src/CommonModules/БенчмаркКаталогДиагностики/Module.bsl (keys/stages) and tools/tests/test_route_ux_catalog.py"
+  ],
+  "note": "Synthetic etalons for negative/incomplete paths, reconciled with probes contract keys (node-section-*/node-<slug>/.operation, stage codes). Each case distinguishable. Live injection is U5.",
+  "catalog_digest_sha256_canonical": "d8177231af29c483c8bc8cdc615c6562deed1f826d13af0e4830fb864c06f5c7",
+  "cases": [
+    {
+      "case_id": "reopen-same-state",
+      "criterion": "R01",
+      "input": {
+        "profile_code": "guest-fast-single",
+        "run_id": null
+      },
+      "expected": {
+        "snapshots": [
+          {
+            "catalog_digest_sha256_canonical": "d8177231af29c483c8bc8cdc615c6562deed1f826d13af0e4830fb864c06f5c7",
+            "selected_node_key": "node-bsl-adaptive-speed.operation",
+            "primary_commands": [
+              "Запустить быструю диагностику"
+            ],
+            "expanded_path_keys": [
+              [
+                "node-section-server-1c"
+              ],
+              [
+                "node-section-server-1c",
+                "node-section-server-1c.processor"
+              ],
+              [
+                "node-section-server-1c",
+                "node-section-server-1c.processor",
+                "node-bsl-adaptive-speed"
+              ]
+            ]
+          },
+          {
+            "catalog_digest_sha256_canonical": "d8177231af29c483c8bc8cdc615c6562deed1f826d13af0e4830fb864c06f5c7",
+            "selected_node_key": "node-bsl-adaptive-speed.operation",
+            "primary_commands": [
+              "Запустить быструю диагностику"
+            ],
+            "expanded_path_keys": [
+              [
+                "node-section-server-1c"
+              ],
+              [
+                "node-section-server-1c",
+                "node-section-server-1c.processor"
+              ],
+              [
+                "node-section-server-1c",
+                "node-section-server-1c.processor",
+                "node-bsl-adaptive-speed"
+              ]
+            ]
+          }
+        ],
+        "catalog_identical_on_reopen": true,
+        "calls_on_open": 0,
+        "jobs_started_on_open": 0,
+        "fictional_results": 0
+      }
+    },
+    {
+      "case_id": "navigation-r02",
+      "criterion": "R02",
+      "input": {
+        "profile_code": "guest-fast-single",
+        "run_id": null
+      },
+      "expected": {
+        "steps": [
+          {
+            "action": "expand_neighbour_group",
+            "node_key": "node-section-server-1c.memory",
+            "launched": false
+          },
+          {
+            "action": "select_leaf_by_mouse",
+            "node_key": "node-mem-collection.operation",
+            "launched": false
+          },
+          {
+            "action": "select_leaf_by_keyboard",
+            "node_key": "node-mem-collection.operation",
+            "launched": false
+          },
+          {
+            "action": "select_refinement_leaf",
+            "node_key": "node-bsl-adaptive-speed.session-cold-call",
+            "launched": false
+          },
+          {
+            "action": "select_deepening_leaf",
+            "node_key": "node-section-storage.file-flush-ack",
+            "launched": false
+          },
+          {
+            "action": "return_to_basic_leaf",
+            "node_key": "node-mem-collection.operation",
+            "launched": false
+          }
+        ],
+        "card_node_key_matches_selection": true,
+        "stages_reachable": [
+          "Базовая",
+          "Уточнение",
+          "Углубление"
+        ],
+        "nodes_collapsible": true,
+        "launched_total": 0
+      }
+    },
+    {
+      "case_id": "history-read-error",
+      "criterion": "R06",
+      "input": {
+        "profile_code": "guest-fast-single",
+        "history_read_error": "history_read_failed"
+      },
+      "expected": {
+        "catalog_available": true,
+        "catalog_visible": true,
+        "history_available": false,
+        "error_reason_code": "history_read_failed",
+        "error_reason_visible": true,
+        "retry_action": "Повторить чтение истории",
+        "claims_no_history": false,
+        "empty_frame": false,
+        "tree_titles_visible_count_min": 7,
+        "false_norm": false,
+        "foreign_data_mixed": false
+      }
+    },
+    {
+      "case_id": "catalog-unavailable",
+      "criterion": "R06",
+      "input": {
+        "profile_code": "guest-fast-single",
+        "catalog_error": "catalog_unavailable"
+      },
+      "expected": {
+        "catalog_available": false,
+        "catalog_visible": false,
+        "error_visible": true,
+        "error_reason_code": "catalog_unavailable",
+        "error_reason_visible": true,
+        "retry_action": "Повторить загрузку каталога",
+        "presentation": "explicit_error_with_retry",
+        "silent_empty_frame": false,
+        "claims_no_history": false,
+        "false_norm": false
+      }
+    },
+    {
+      "case_id": "old-history-outside-catalog",
+      "criterion": "R06",
+      "input": {
+        "profile_code": "guest-fast-single",
+        "old_measurements": [
+          {
+            "point_code": "LEGACY_OLD_OPERATION",
+            "probe_code": "900",
+            "measurement_id": "run-old-1|LEGACY_OLD_OPERATION|1|1",
+            "value": 42,
+            "unit": "мс",
+            "state": "В бюджете"
+          }
+        ]
+      },
+      "expected": {
+        "catalog_digest_sha256_canonical": "d8177231af29c483c8bc8cdc615c6562deed1f826d13af0e4830fb864c06f5c7",
+        "catalog_unchanged": true,
+        "old_key_in_catalog": false,
+        "preserve_location": "Прочие наблюдения (детали)",
+        "fact_preserved_verbatim": true,
+        "merged_into_catalog_node": false,
+        "counted_in_coverage_7": false,
+        "duplicate_nodes_added": 0
+      }
+    },
+    {
+      "case_id": "run-without-data",
+      "criterion": "R06",
+      "input": {
+        "profile_code": "guest-fast-single",
+        "run_id": "run-ux1-empty",
+        "measurements": []
+      },
+      "expected": {
+        "catalog_digest_sha256_canonical": "d8177231af29c483c8bc8cdc615c6562deed1f826d13af0e4830fb864c06f5c7",
+        "catalog_visible": true,
+        "empty_frame": false,
+        "selected_measurement_id": null,
+        "main_deviation": null,
+        "fabricated_deviation": false,
+        "false_norm": false,
+        "coverage": {
+          "numerator": 0,
+          "denominator": 7,
+          "counted_measurement_ids": []
+        },
+        "summary_visible": "Нет данных"
+      }
+    }
+  ]
+}

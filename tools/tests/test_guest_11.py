@@ -66,6 +66,12 @@ GUEST_ELEMENTS = [
     "МаршрутПолнотаПоле",
     "МаршрутЭтоГруппаПоле",
     "МаршрутСводкаПоле",
+    "МаршрутРекомендацияКомандаПоле",
+    "МаршрутРекомендацияТекстПоле",
+    "МаршрутРекомендацияПроверяемПоле",
+    "МаршрутРекомендацияОзначаетПоле",
+    "МаршрутРекомендацияДеталиПоле",
+    "КнопкаМаршрутПовторитьКаталог",
     "КнопкаМаршрутКГлавномуОтклонению",
     "ГруппаМаршрутПанель",
     "ПолеМаршрутНазваниеУзла",
@@ -115,6 +121,7 @@ GUEST_COMMANDS = [
     "ВыполнитьДействиеВыбраннойВетви",
     "ОткрытьИсториюПрогонов",
     "СравнитьВыбраннуюМетрику",
+    "ПовторитьЗагрузкуКаталога",
 ]
 
 GUEST_ATTRIBUTES = [
@@ -130,12 +137,19 @@ GUEST_ATTRIBUTES = [
     "МаршрутГлавныйУзел",
     "МаршрутИдентификаторПрогона",
     "МаршрутНедоступностьПричина",
+    "МаршрутКодКаталогаПостроенного",
 ]
 
 
 def procedure_body(module_text: str, name: str) -> str:
     start = module_text.index(f"Процедура {name}(")
     end = module_text.index("КонецПроцедуры", start)
+    return module_text[start:end]
+
+
+def function_body(module_text: str, name: str) -> str:
+    start = module_text.index(f"Функция {name}(")
+    end = module_text.index("КонецФункции", start)
     return module_text[start:end]
 
 
@@ -795,6 +809,12 @@ class GuestForm11Tests(unittest.TestCase):
         self.assertIn('МаршрутВыбранныйУзел = "";', run_body)
         self.assertIn('МаршрутГлавныйУзел = "";', run_body)
         self.assertIn('МаршрутИдентификаторПрогона = "";', run_body)
+        # U2: новый запуск — каталог-план быстрого профиля вместо
+        # голого сброса (фолбэк-очистка при сбое серверного вызова
+        # каталога запуск не блокирует).
+        self.assertIn(
+            "ПостроитьДеревоКаталогаНаСервере(ГостьКодПрофиля);",
+            run_body)
 
     def test_first_entry_shows_measurements_scale_and_conditions(self) -> None:
         init_body = procedure_body(self.guest,
@@ -804,12 +824,18 @@ class GuestForm11Tests(unittest.TestCase):
         self.assertIn("Масштаб нагрузки: ", init_body)
         self.assertIn("МасштабНагрузки", init_body)
         self.assertIn("Не запускалось", init_body)
-        # Пустой вердикт показывает первый вход и сбрасывает маршрут;
-        # непустой — скрывает первый вход.
-        self.assertIn("Элементы.ГруппаПервыйВход.Видимость = Истина;",
-                      self.module)
+        # U2: ГруппаПервыйВход больше не постоянный первый экран при
+        # нуле результатов — её тексты по-прежнему заполняются выше,
+        # но группа скрыта, а пустой вход показывает каталог с
+        # существующей стартовой командой в шапке. Непустая ветка
+        # инициализации прежний сброс маршрута сохраняет.
+        self.assertNotIn("Элементы.ГруппаПервыйВход.Видимость = Истина;",
+                         self.module)
         self.assertIn("Элементы.ГруппаПервыйВход.Видимость = Ложь;",
                       self.module)
+        self.assertIn("ПостроитьДеревоКаталогаНаСервере(", init_body)
+        self.assertIn("МаршрутДерево.ПолучитьЭлементы().Очистить();",
+                      init_body)
 
     def test_human_state_texts_cover_contract_codes(self) -> None:
         for code, text in (
@@ -1279,9 +1305,12 @@ class GuestForm11Tests(unittest.TestCase):
         self.assertGreaterEqual(
             self.module.count("МаршрутРаскрытьГлавныйУзелНаКлиенте();"), 6)
         open_body = procedure_body(self.module, "ПриОткрытии")
+        # U2: первый вызов раскрытия в ПриОткрытии — каталоговый
+        # (пустой ID); завершённый путь остаётся лист→предки после
+        # серверного обновления сводки (rindex — именно он).
         self.assertLess(
             open_body.index("ОбновитьСводкуПоРезультатамНаСервере();"),
-            open_body.index("МаршрутРаскрытьГлавныйУзелНаКлиенте();"))
+            open_body.rindex("МаршрутРаскрытьГлавныйУзелНаКлиенте();"))
         # Сервер главного больше не «раскрывает» и не выбирает группу:
         # фолбэк Держателя — только узел операции с признаком главного.
         build_body = procedure_body(self.module, "ЗаполнитьМаршрутНаСервере")
@@ -1598,6 +1627,258 @@ class GuestForm11Tests(unittest.TestCase):
         field_at = self.form_text.index("<name>ПолеГостьКодПрофиля</name>")
         field_chunk = self.form_text[field_at:field_at + 1200]
         self.assertNotIn("<width>24</width>", field_chunk)
+
+    def test_catalog_at_zero_results_instead_of_hidden_group(self) -> None:
+        # U2 (P0): пустой вход = видимый каталог плана. Нулевая ветка
+        # ОтобразитьВердикт строит каталог одним серверным вызовом по
+        # подтверждённому профилю, а не скрывает ГруппаГость/чистит
+        # дерево. Инициализация делает то же (один вызов на создание:
+        # ключ построенного каталога гасит второй проход).
+        verdict_body = procedure_body(self.module, "ОтобразитьВердикт")
+        zero_segment = verdict_body[
+            verdict_body.index("Если Результаты.Количество() = 0 Тогда"):]
+        zero_segment = zero_segment[
+            :zero_segment.index("Сводка = БенчмаркРаннер")]
+        self.assertIn("ПостроитьДеревоКаталогаНаСервере(", zero_segment)
+        self.assertIn("МаршрутКодПрофиляДляКаталогаНаСервере()",
+                      zero_segment)
+        self.assertNotIn("Элементы.ГруппаГость.Видимость = Ложь;",
+                         zero_segment)
+        self.assertNotIn("МаршрутДерево.ПолучитьЭлементы().Очистить();",
+                         zero_segment)
+        helper = function_body(
+            self.module, "МаршрутКодПрофиляДляКаталогаНаСервере")
+        self.assertIn("ГостьПодтверждённыйКодПрофиля", helper)
+        self.assertNotIn(
+            "Возврат СокрЛП(Строка(ГостьКодПрофиляЗапрошенный))", helper)
+        builder = procedure_body(
+            self.module, "ПостроитьДеревоКаталогаНаСервере")
+        call_at = builder.index(
+            "БенчмаркКаталогДиагностики.КаталогПоПрофилю(Код)")
+        self.assertLess(builder.index("Попытка"), call_at)
+        self.assertLess(call_at, builder.index("Исключение"))
+        self.assertIn("МаршрутКодКаталогаПостроенного", builder)
+        self.assertIn('"Замеров пока нет · "', builder)
+        self.assertIn("Элементы.ГруппаПервыйВход.Видимость = Ложь;",
+                      builder)
+        self.assertIn("Элементы.ГруппаГость.Видимость = Истина;",
+                      builder)
+        self.assertIn("node-bsl-adaptive-speed.operation", builder)
+        # Статус-строка пустого входа и стартовая команда в шапке:
+        # КнопкаВыполнитьПрогон нулевой веткой остаётся видимой.
+        self.assertIn(
+            'Элементы.КнопкаВыполнитьПрогон.Заголовок = "Запустить диагностику"',
+            zero_segment)
+        # Сбросы по точкам M1: 6733 и 7800 сохранены как Очистить(),
+        # после 6733 каталог строится с причиной фактов; 7800 —
+        # перед наполнением маршрута результатов (первичная ветка).
+        reset_body = procedure_body(
+            self.module, "СброситьТекстыГостевогоБлокаНаСервере")
+        self.assertIn("МаршрутДерево.ПолучитьЭлементы().Очистить();",
+                      reset_body)
+        self.assertLess(
+            reset_body.index("МаршрутДерево.ПолучитьЭлементы().Очистить();"),
+            reset_body.index("ПостроитьДеревоКаталогаНаСервере("))
+        self.assertIn("факты гостевого блока недоступны", reset_body)
+        build_body = procedure_body(self.module, "ЗаполнитьМаршрутНаСервере")
+        self.assertIn("МаршрутДерево.ПолучитьЭлементы().Очистить();",
+                      build_body)
+
+    def test_catalog_merge_by_point_code_and_no_plan_measurements(
+            self) -> None:
+        # U2-слияние: результат накладывается на узел каталога по
+        # КодТочки (затем КодМетодики) для операций каталога, включая
+        # секционные листья, которые UI02 иначе синтезирует как
+        # node-unmapped; первичная ветка UI02 при доступных
+        # результатах не тронута (TX_TRIAGE_* синтезирует она).
+        builder = procedure_body(
+            self.module, "ПостроитьДеревоКаталогаНаСервере")
+        self.assertIn("КартаНакладки.Получить(", builder)
+        self.assertIn("ВРег(КодТочкиКаталога)", builder)
+        self.assertIn("ВРег(КодМетодикиКаталога)", builder)
+        self.assertIn("И Не ЭтоГруппаКаталога", builder)
+        self.assertIn("(бюджет измерения)", builder)
+        # План не становится измерением: построитель не добавляет
+        # строки результатов и не считает сводку/знаменатель.
+        self.assertNotIn("Результаты.Добавить", builder)
+        self.assertNotIn("РассчитатьСводкуПоРезультатам", builder)
+        self.assertNotIn("ОжидаемоеКоличествоПроб", builder)
+        # Fallback-точка: только недоступный маршрут результатов в
+        # ЗаполнитьМаршрут; карта строится по ИдентификаторТочки UI03,
+        # профиль — загруженного прогона или подтверждённый формы.
+        build_body = procedure_body(self.module, "ЗаполнитьМаршрутНаСервере")
+        fallback_at = build_body.index("КартаНакладкиКаталога")
+        self.assertIn("ПостроитьДеревоКаталогаНаСервере(", build_body)
+        self.assertGreater(
+            build_body.index("ПостроитьДеревоКаталогаНаСервере("),
+            fallback_at)
+        self.assertIn("TX_TRIAGE_SINGLE", build_body)
+        self.assertIn("БенчмаркМаршрутДиагностики.СформироватьМаршрут(",
+                      build_body)
+
+    def test_recommendations_precomputed_server_client_pure(self) -> None:
+        # U3/load: Рекомендация() вызывается ровно в одном месте —
+        # серверном предвычислении в строку дерева (обёртка
+        # Узел+Измерение+Вывод+Шаг+Действие из собранных данных).
+        # Клиентская панель модулей не вызывает: только читает поля
+        # Рекомендация* строки (обе копии).
+        self.assertEqual(
+            self.module.count(
+                "БенчмаркРекомендацииДиагностики.Рекомендация("), 1)
+        helper = function_body(
+            self.module, "МаршрутПредвычислитьРекомендациюНаСервере")
+        for field in ('Вставить("Узел"', 'Вставить("Измерение"',
+                      'Вставить("Вывод"', 'Вставить("Шаг"',
+                      'Вставить("Действие"'):
+            self.assertIn(field, helper, field)
+        self.assertLess(helper.index("Попытка"),
+                        helper.index("БенчмаркРекомендацииДиагностики."
+                                     "Рекомендация("))
+        self.assertIn("СостояниеВызовов.Ошибка = ПричинаОшибки", helper)
+        self.assertIn('"ГраницаВывода"', helper)
+        self.assertIn('"ПричинаЧеловеческая"', helper)
+        self.assertIn('"РучнойШаг"', helper)
+        build_body = procedure_body(self.module, "ЗаполнитьМаршрутНаСервере")
+        self.assertIn("МаршрутПредвычислитьРекомендациюНаСервере(Узел,",
+                      build_body)
+        add_body = procedure_body(self.module, "МаршрутДобавитьСтрокиУзлов")
+        for column in ("РекомендацияКоманда", "РекомендацияТекст",
+                       "РекомендацияЧтоПроверяем",
+                       "РекомендацияЧтоОзначает", "РекомендацияДетали"):
+            self.assertIn(f"Данные.{column}", add_body, column)
+            self.assertIn(f"<name>{column}</name>", self.form_text, column)
+        for panel in ("ПоказатьПанельУзлаМаршрутаНаКлиенте",
+                      "ПоказатьПанельУзлаМаршрутаНаСервере"):
+            body = procedure_body(self.module, panel)
+            self.assertNotIn("БенчмаркРекомендацииДиагностики", body, panel)
+            for column in ("РекомендацияЧтоПроверяем",
+                           "РекомендацияЧтоОзначает",
+                           "РекомендацияКоманда", "РекомендацияТекст"):
+                self.assertIn(column, body, f"{panel}: {column}")
+        # Клиентская копия сервер не вызывает вовсе (имя серверной
+        # копии само содержит «НаСервере(» — это её объявление).
+        client_panel = procedure_body(
+            self.module, "ПоказатьПанельУзлаМаршрутаНаКлиенте")
+        self.assertNotIn("НаСервере(", client_panel)
+        # Одна команда на постоянном экране — без исполняемых кодов
+        # проверки: колонки кода рекомендации в дереве нет.
+        self.assertNotIn("<name>КодДоступнойПроверки</name>",
+                         self.form_text.split("<attributes>")[1])
+
+    def test_budget_source_printed_in_fact_line(self) -> None:
+        # U3/statistics S1/S12: цель в строке факт печатается с
+        # источником по трёхуровневому трекингу формы; без бюджета
+        # подписи нет.
+        build_body = procedure_body(self.module, "ЗаполнитьМаршрутНаСервере")
+        self.assertIn('" (бюджет измерения)"', build_body)
+        self.assertIn('" (строка результатов этого прогона)"', build_body)
+        self.assertLess(
+            build_body.index('" (строка результатов этого прогона)"'),
+            build_body.index('ФактБюджетТекстом = "Факт: "'))
+        self.assertIn("Если БюджетФакта <> Неопределено Тогда",
+                      build_body)
+        self.assertIn('ИсточникБюджета = "Строка"', build_body)
+
+    def test_catalog_error_reason_and_retry_reads_only(self) -> None:
+        # Ошибка каталога (исключение/Доступно=Ложь до регистрации
+        # модуля в U4) — причина в панели и кнопка повтора; повтор
+        # только читает каталог, нагрузку не запускает.
+        builder = procedure_body(
+            self.module, "ПостроитьДеревоКаталогаНаСервере")
+        self.assertIn('"Каталог диагностики недоступен: "', builder)
+        self.assertIn("Повторить загрузку каталога", builder)
+        self.assertIn("ПоказатьПанельУзлаМаршрутаНаСервере(Неопределено);",
+                      builder)
+        for panel in ("ПоказатьПанельУзлаМаршрутаНаКлиенте",
+                      "ПоказатьПанельУзлаМаршрутаНаСервере"):
+            body = procedure_body(self.module, panel)
+            self.assertIn("КАТАЛОГ ДИАГНОСТИКИ НЕДОСТУПЕН", body, panel)
+            self.assertIn("КнопкаМаршрутПовторитьКаталог.Видимость =",
+                          body, panel)
+        retry_server = function_body(
+            self.module, "ПовторитьЗагрузкуКаталогаНаСервере")
+        self.assertIn("ПостроитьДеревоКаталогаНаСервере(", retry_server)
+        self.assertIn("Истина)", retry_server)
+        self.assertNotIn("ЗапуститьПрогонВФонеНаСервере", retry_server)
+        self.assertNotIn("ФоновыеЗадания", retry_server)
+        retry_client = procedure_body(
+            self.module, "ПовторитьЗагрузкуКаталога")
+        self.assertIn("ПовторитьЗагрузкуКаталогаНаСервере();",
+                      retry_client)
+
+    def test_catalog_start_selection_and_client_expand(self) -> None:
+        # U2-автовыбор каталога: сервер выбирает лист BSL в свёрнутом
+        # дереве, клиент раскрывает строгих предков тем же обратным
+        # порядком; МаршрутГлавныйУзел каталогом не подменяется.
+        builder = procedure_body(
+            self.module, "ПостроитьДеревоКаталогаНаСервере")
+        self.assertIn(
+            "ПоказатьПанельУзлаМаршрутаНаСервере(ВыбраннаяСтрокаКаталога);",
+            builder)
+        self.assertIn('МаршрутГлавныйУзел = "";', builder)
+        expand_body = procedure_body(
+            self.module, "МаршрутРаскрытьГлавныйУзелНаКлиенте")
+        self.assertIn("ИдентификаторЦелиРаскрытия", expand_body)
+        self.assertIn("МаршрутВыбранныйУзел", expand_body)
+        self.assertIn(
+            "Если ИдентификаторЦелиРаскрытия = МаршрутГлавныйУзел Тогда",
+            expand_body)
+        open_body = procedure_body(self.module, "ПриОткрытии")
+        self.assertLess(
+            open_body.index("МаршрутРаскрытьГлавныйУзелНаКлиенте();"),
+            open_body.index("Возврат;\n\tКонецЕсли;\n\n\tПопытка"))
+
+    def test_catalog_overlay_claim_first_and_panel_reset_stale_op(self) -> None:
+        # U2/probes: второй узел той же методики не притягивает тот же
+        # факт повторно (claim-first в поиске накладки каталога).
+        catalog_body = procedure_body(
+            self.module, "ПостроитьДеревоКаталогаНаСервере")
+        self.assertIn("ПритянутыеКлючиНакладки = Новый Соответствие;",
+                      catalog_body)
+        self.assertLess(
+            catalog_body.index("ПритянутыеКлючиНакладки.Получить(КлючПоТочкеНакладки)"),
+            catalog_body.index("ПритянутыеКлючиНакладки.Получить(КлючПоМетодикеНакладки)"))
+        self.assertIn("ПритянутыеКлючиНакладки.Вставить(", catalog_body)
+        self.assertIn("КлючПоМетодикеНакладки, Истина", catalog_body)
+        # Пустая панель сбрасывает stale-код операции (обе копии).
+        for panel in ("ПоказатьПанельУзлаМаршрутаНаКлиенте",
+                      "ПоказатьПанельУзлаМаршрутаНаСервере"):
+            body = procedure_body(self.module, panel)
+            undef_at = body.index("Если СтрокаУзла = Неопределено Тогда")
+            reset_at = body.index('ГостьОперацияДействия = "";', undef_at)
+            self.assertLess(reset_at, body.index("Возврат;", undef_at), panel)
+
+    def test_terminal_progress_label_and_catalog_visible_during_run(self) -> None:
+        # D-U5-1: финальная подпись — в единственной процедуре надписей
+        # по терминальному статусу; все пути завершения её вызывают.
+        progress_body = procedure_body(
+            self.module, "ОбновитьПрогрессПрогонаНадписи")
+        self.assertIn('"Прогон завершён · "', progress_body)
+        self.assertIn('"Прогон остановлен · записано "', progress_body)
+        self.assertIn('СтатусПрогресса = "Остановлен пользователем"',
+                      progress_body)
+        poll_body = procedure_body(self.module, "ОбработчикОжиданияПрогона")
+        self.assertLess(
+            poll_body.index("ОбновитьПрогрессПрогонаНадписи(Прогресс);"),
+            poll_body.index("ЗавершитьПрогонПослеФона("))
+        sync_body = procedure_body(self.module, "ВыполнитьПрогонСинхронно")
+        self.assertIn(
+            "ОбновитьПрогрессПрогонаНадписи(ПрогрессСинхронногоПрогона);",
+            sync_body)
+        open_body = procedure_body(self.module, "ПриОткрытии")
+        self.assertIn("ОбновитьПрогрессПрогонаНадписи(Прогресс);", open_body)
+        import_body = procedure_body(
+            self.module, "ИмпортироватьПрогонИзJSON")
+        self.assertIn("ОбновитьПрогрессПрогонаНадписи(Новый Структура(",
+                      import_body)
+        # D-U5-2: каталог виден на время замера до первых результатов.
+        run_body = procedure_body(self.module, "ВыполнитьПрогон")
+        self.assertLess(
+            run_body.index("ПостроитьДеревоКаталогаНаСервере(ГостьКодПрофиля);"),
+            run_body.index("Элементы.ВкладкиПульта.Видимость = Истина;"))
+        self.assertIn("Элементы.ГруппаГость.Видимость = Истина;", run_body)
+        self.assertIn("Элементы.ГруппаГость.Видимость = Истина;", poll_body)
+        self.assertIn("Элементы.ГруппаГость.Видимость = Истина;", open_body)
 
     def test_ui_design_documents_guest_block_and_photo_pair(self) -> None:
         for needle in (
