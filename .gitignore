@@ -3,7 +3,12 @@ build/
 /local/onec/
 *.1cd
 *.cf
-!releases/*.cf
+# Release/vendor distributions stay out of git: cf/zip binaries are published
+# via GitHub Releases, vendor debs live in docker/dist/ locally.
+# Release manifests (*.json) and checksums (*.sha256) remain tracked.
+/releases/*.cf
+/releases/*.zip
+/docker/dist/
 *.cfe
 *.epf
 *.erf
