@@ -317,7 +317,22 @@ def form_report(inp):
         covered = None
     if not (isinstance(total, (int, float)) and not isinstance(total, bool)):
         total = None
-    uncovered = [as_str(x) for x in as_list(get(ident, "Непокрытое") or get(ident, "НепокрытыеУчастки")) if as_str(x)]
+    # D31-12/13: структуры Непокрытое сохраняются со всеми полями (шапка
+    # формы читает Код), строки — строками; текстовая проекция отдельно.
+    uncovered = []
+    for part in as_list(get(ident, "Непокрытое") or get(ident, "НепокрытыеУчастки")):
+        if isinstance(part, dict):
+            uncovered.append(deepcopy(part))
+        elif as_str(part):
+            uncovered.append(as_str(part))
+
+    def uncovered_text(part):
+        if isinstance(part, dict):
+            return (as_str(part.get("Код", "")) or as_str(part.get("Операция", ""))
+                    or as_str(part.get("Причина", "")))
+        return as_str(part)
+
+    uncovered_texts = [t for t in (uncovered_text(x) for x in uncovered) if t]
 
     passport_unav = passport_view["ДоступностьПрогона"].get("Доступно") is False
     unav_reason = as_str(passport_view["ДоступностьПрогона"].get("Причина", "")) if passport_unav else ""
@@ -360,7 +375,7 @@ def form_report(inp):
             head = f"Покрыто {fmt_num(covered)} из {fmt_num(total)}"
         else:
             head = "Покрыто частично"
-        tail = f"; не покрыто: {'; '.join(uncovered)}" if uncovered else ""
+        tail = f"; не покрыто: {'; '.join(uncovered_texts)}" if uncovered else ""
         boundaries.append(f"{head}{tail}. Общий статус Неполный; зелёного общего статуса нет.")
     if interrupted and not unavailable:
         boundaries.append(f"Статус прогона ({run_status}) не является завершённым подтверждённым; "
@@ -469,7 +484,7 @@ def form_report(inp):
                 head = f"покрыто {fmt_num(covered)} из {fmt_num(total)}"
             else:
                 head = "покрыто частично"
-            tail = f", не покрыто: {'; '.join(uncovered)}" if uncovered else ""
+            tail = f", не покрыто: {'; '.join(uncovered_texts)}" if uncovered else ""
             second.append(f"Общий статус — Неполный: {head}{tail}; зелёного общего статуса нет.")
         if confirmed:
             second.append("Внешняя причина не доказана этим замером: измерен участок целиком, "
@@ -1254,6 +1269,31 @@ class RealBlockRegressionTests(unittest.TestCase):
         self.assertIn("ПредставителиДляКраткогоОтвета(Выводы)", source)
         self.assertIn("КлючКраткойСтрокиВывода", source)
 
+    def test_uncovered_structures_preserved_with_code_and_reason_d31(self):
+        # D31-12/13: элементы Непокрытое-структуры модель 10 сохраняет как
+        # структуры с Код+Причина (шапка формы читает только их); строковый
+        # элемент остаётся строкой (совместимость старых блоков).
+        fixture = load("report-real-block-c2b8.json")
+        block = deepcopy(fixture["Блок"])
+        identifiers = {
+            "ИдентификаторПрогона": "run-d31",
+            "ПокрытиеПроверенных": 5,
+            "ПокрытиеВсего": 7,
+            "Непокрытое": [
+                {"Код": "BSL_ADAPTIVE_SPEED", "Причина": "нет данных", "Операция": "bsl.iteration.mean_ns"},
+                "DB_POINT_QUERY",
+            ],
+        }
+        model = form_report_from_block(block, identifiers)
+        uncovered = model["Покрытие"]["Непокрытое"]
+        self.assertEqual(len(uncovered), 2)
+        self.assertIsInstance(uncovered[0], dict)
+        self.assertEqual(uncovered[0]["Код"], "BSL_ADAPTIVE_SPEED")
+        self.assertEqual(uncovered[0]["Причина"], "нет данных")
+        self.assertEqual(uncovered[0]["Операция"], "bsl.iteration.mean_ns")
+        self.assertEqual(uncovered[1], "DB_POINT_QUERY")
+        self.assertIn("не покрыто: BSL_ADAPTIVE_SPEED; DB_POINT_QUERY", model["КраткийОтвет"])
+
     def test_bsl_no_index_access_on_unchecked_bases(self):
         code = strip_comments(MODULE.read_text(encoding="utf-8"))
         self.assertNotIn("Идентификаторы[Ключ]", code)
@@ -1302,7 +1342,8 @@ class BslStaticTests(unittest.TestCase):
         # и миграцией не затронута — её регрессии остаются отдельными тестами.
         self.assertNotIn("Функция ПолучитьПоле", self.code)
         self.assertNotIn("ПолучитьПоле(", self.code)
-        self.assertEqual(self.code.count("БенчмаркЯдро.ЗначениеПоляСтруктуры("), 148)
+        # 151 = 148 прежних + 3 чтения Код/Операция/Причина в СтрокиНепокрытого (D31-12/13).
+        self.assertEqual(self.code.count("БенчмаркЯдро.ЗначениеПоляСтруктуры("), 151)
         self.assertIn("Функция ПолучитьМассивПоля(", self.code)
         self.assertIn("Функция ЧислоПоля(", self.code)
         self.assertEqual(
