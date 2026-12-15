@@ -227,6 +227,15 @@ def interrupted(status):
     )
 
 
+def _more_is_better(m):
+    # Словарь UI03 регистронезависимо; пусто/неизвестно — не «больше лучше».
+    return str(m.get("НаправлениеМетрики") or "").strip().upper() == "БОЛЬШЕЛУЧШЕ"
+
+
+def _fact_worse_than_budget(m, value, budget):
+    return value < budget if _more_is_better(m) else value > budget
+
+
 def state_of(m, concl=None, run_status=""):
     if m is None:
         return "НеЗапускалось"
@@ -235,8 +244,8 @@ def state_of(m, concl=None, run_status=""):
         if interrupted(run_status) or interrupted(m.get("Статус", "")):
             return "Прервано"
         return "Недоступно"
-    # CE3: ноль при бюджете > 0 недействителен; статус «ОК» при превышении —
-    # противоречие, состояние по факту/бюджету.
+    # CE3: ноль при бюджете > 0 недействителен; статус «ОК» при факте хуже
+    # бюджета по направлению метрики — противоречие, состояние по факту/бюджету.
     budget_pre = m.get("Бюджет")
     if value < 0 or (
         value == 0 and isinstance(budget_pre, (int, float)) and budget_pre > 0
@@ -247,7 +256,7 @@ def state_of(m, concl=None, run_status=""):
         status_pre in ("ОК", "OK")
         and isinstance(budget_pre, (int, float))
         and budget_pre > 0
-        and value > budget_pre
+        and _fact_worse_than_budget(m, value, budget_pre)
     ):
         return "Отклонение"
     if concl:
@@ -274,7 +283,7 @@ def state_of(m, concl=None, run_status=""):
     budget = m.get("Бюджет")
     if budget is None or not isinstance(budget, (int, float)) or budget <= 0:
         return "Измерено"
-    return "Отклонение" if value > budget else "ВБюджете"
+    return "Отклонение" if _fact_worse_than_budget(m, value, budget) else "ВБюджете"
 
 
 def binding_038_complete(source):
@@ -1071,11 +1080,16 @@ def build_route(inp):
                 and isinstance(value_m, (int, float))
                 and isinstance(budget_m, (int, float))
                 and budget_m > 0
-                and value_m > budget_m
+                and _fact_worse_than_budget(m, value_m, budget_m)
             ):
-                node["Ограничения"].append(
-                    "Статус «ОК» противоречит превышению бюджета: состояние по факту и бюджету."
-                )
+                if _more_is_better(m):
+                    node["Ограничения"].append(
+                        "Статус «ОК» противоречит направлению метрики «больше лучше» (значение ниже бюджета): состояние по факту и бюджету."
+                    )
+                else:
+                    node["Ограничения"].append(
+                        "Статус «ОК» противоречит превышению бюджета: состояние по факту и бюджету."
+                    )
         if node["КодОперации"].upper() == main_code and main_code:
             node["ПризнакГлавногоОтклонения"] = node["СостояниеУзла"] == "Отклонение"
             if m is not None:
@@ -2499,6 +2513,63 @@ class RouteMirrorTests(unittest.TestCase):
             node["Ограничения"],
         )
 
+    def test_metric_direction_comparison(self):
+        # U3-statistics D2: направление метрики (словарь UI03) в состоянии.
+        # Статус пуст — проверяем именно ветку сравнения с бюджетом.
+        cases = [
+            ("БольшеЛучше", 1250, 1000, "ВБюджете"),
+            ("большеЛучше", 800, 1000, "Отклонение"),
+            ("МеньшеЛучше", 640, 500, "Отклонение"),
+            ("БОЛЬШЕЛУЧШЕ", 1000, 1000, "ВБюджете"),
+            (None, 1250, 1000, "Отклонение"),
+            ("", 800, 1000, "ВБюджете"),
+            ("Неизвестно", 1250, 1000, "Отклонение"),
+        ]
+        for direction, value, budget, expected in cases:
+            with self.subTest(direction=direction, value=value, budget=budget):
+                raw = measurement(
+                    "DOC_POSTING", "080", value, budget, status=""
+                )
+                if direction is not None:
+                    raw["НаправлениеМетрики"] = direction
+                m = normalize_measurement(raw, RUN_ID, False)
+                self.assertEqual(state_of(m), expected)
+
+    def test_metric_direction_ops_contradictory_ok_status(self):
+        # CE3 под направление: «ОК» + ops-факт ниже бюджета — противоречие,
+        # состояние по факту; ops-факт выше бюджета с «ОК» противоречия нет.
+        for value, expected, contradiction in (
+            (800, "Отклонение", True),
+            (1250, "ВБюджете", False),
+        ):
+            with self.subTest(value=value):
+                inp = base_input()
+                doc = dict(inp["ИзмеренияМаршрута"][0])
+                doc["Значение"] = value
+                doc["Бюджет"] = 1000
+                doc["Статус"] = "ОК"
+                doc["НаправлениеМетрики"] = "БольшеЛучше"
+                inp["ИзмеренияМаршрута"][0] = doc
+                route = build_route(inp)
+                node = node_by_id(route, "node-doc-posting.operation")
+                self.assertIsNotNone(node)
+                self.assertEqual(node["СостояниеУзла"], expected)
+                limitations = node["Ограничения"]
+                if contradiction:
+                    self.assertTrue(
+                        any(
+                            "противоречит направлению метрики" in t
+                            and "ниже бюджета" in t
+                            for t in limitations
+                        ),
+                        limitations,
+                    )
+                else:
+                    self.assertFalse(
+                        any("противоречит" in t for t in limitations),
+                        limitations,
+                    )
+
     def test_ce7_main_node_fallback_when_classification_diverges(self):
         inp = base_input()
         inp["ГлавнаяОперацияСводки"] = "MEM_COLLECTION"
@@ -3256,6 +3327,7 @@ class RouteModuleStaticTests(unittest.TestCase):
             "ФоновыеЗадания",
             "КлиентскиеВызовы",
             "НаправлениеМетрики",
+            "БОЛЬШЕЛУЧШЕ",
             "РазмерВыборки",
             "ФактическийПараллелизм",
             "ПерекрытиеПодтверждено",

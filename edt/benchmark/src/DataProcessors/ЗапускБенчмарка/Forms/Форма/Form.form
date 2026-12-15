@@ -730,6 +730,51 @@
             <type>InputField</type><editMode>EnterOnInput</editMode><showInHeader>true</showInHeader><showInFooter>false</showInFooter>
             <extInfo xsi:type="form:InputFieldExtInfo"><wrap>true</wrap><chooseType>true</chooseType><typeDomainEnabled>true</typeDomainEnabled><textEdit>true</textEdit></extInfo>
           </items>
+          <items xsi:type="form:FormField">
+            <name>МаршрутРекомендацияКомандаПоле</name>
+            <id>9303</id><visible>false</visible><enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Рекомендация: одна команда</value></title>
+            <dataPath xsi:type="form:DataPath"><segments>МаршрутДерево.РекомендацияКоманда</segments></dataPath>
+            <type>InputField</type><editMode>EnterOnInput</editMode><showInHeader>true</showInHeader><showInFooter>false</showInFooter>
+            <extInfo xsi:type="form:InputFieldExtInfo"><wrap>true</wrap><chooseType>true</chooseType><typeDomainEnabled>true</typeDomainEnabled><textEdit>true</textEdit></extInfo>
+          </items>
+          <items xsi:type="form:FormField">
+            <name>МаршрутРекомендацияТекстПоле</name>
+            <id>9304</id><visible>false</visible><enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Рекомендация: следующее действие</value></title>
+            <dataPath xsi:type="form:DataPath"><segments>МаршрутДерево.РекомендацияТекст</segments></dataPath>
+            <type>InputField</type><editMode>EnterOnInput</editMode><showInHeader>true</showInHeader><showInFooter>false</showInFooter>
+            <extInfo xsi:type="form:InputFieldExtInfo"><wrap>true</wrap><chooseType>true</chooseType><typeDomainEnabled>true</typeDomainEnabled><textEdit>true</textEdit></extInfo>
+          </items>
+          <items xsi:type="form:FormField">
+            <name>МаршрутРекомендацияПроверяемПоле</name>
+            <id>9305</id><visible>false</visible><enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Рекомендация: что проверяем</value></title>
+            <dataPath xsi:type="form:DataPath"><segments>МаршрутДерево.РекомендацияЧтоПроверяем</segments></dataPath>
+            <type>InputField</type><editMode>EnterOnInput</editMode><showInHeader>true</showInHeader><showInFooter>false</showInFooter>
+            <extInfo xsi:type="form:InputFieldExtInfo"><wrap>true</wrap><chooseType>true</chooseType><typeDomainEnabled>true</typeDomainEnabled><textEdit>true</textEdit></extInfo>
+          </items>
+          <items xsi:type="form:FormField">
+            <name>МаршрутРекомендацияОзначаетПоле</name>
+            <id>9306</id><visible>false</visible><enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Рекомендация: что означает</value></title>
+            <dataPath xsi:type="form:DataPath"><segments>МаршрутДерево.РекомендацияЧтоОзначает</segments></dataPath>
+            <type>InputField</type><editMode>EnterOnInput</editMode><showInHeader>true</showInHeader><showInFooter>false</showInFooter>
+            <extInfo xsi:type="form:InputFieldExtInfo"><wrap>true</wrap><chooseType>true</chooseType><typeDomainEnabled>true</typeDomainEnabled><textEdit>true</textEdit></extInfo>
+          </items>
+          <items xsi:type="form:FormField">
+            <name>МаршрутРекомендацияДеталиПоле</name>
+            <id>9307</id><visible>false</visible><enabled>true</enabled>
+            <userVisible><common>true</common></userVisible>
+            <title><key>ru</key><value>Рекомендация: детали</value></title>
+            <dataPath xsi:type="form:DataPath"><segments>МаршрутДерево.РекомендацияДетали</segments></dataPath>
+            <type>InputField</type><editMode>EnterOnInput</editMode><showInHeader>true</showInHeader><showInFooter>false</showInFooter>
+            <extInfo xsi:type="form:InputFieldExtInfo"><wrap>true</wrap><chooseType>true</chooseType><typeDomainEnabled>true</typeDomainEnabled><textEdit>true</textEdit></extInfo>
+          </items>
               </items>
               <items xsi:type="form:Button">
                 <name>КнопкаМаршрутКГлавномуОтклонению</name>
@@ -840,6 +885,14 @@
                 <title><key>ru</key><value>Сравнить</value></title>
                 <type>UsualButton</type><defaultButton>false</defaultButton><buttonImportance>Normal</buttonImportance>
                 <commandName>Form.Command.СравнитьВыбраннуюМетрику</commandName>
+              </items>
+              <items xsi:type="form:Button">
+                <name>КнопкаМаршрутПовторитьКаталог</name>
+                <id>9301</id><visible>false</visible><enabled>true</enabled>
+                <userVisible><common>true</common></userVisible>
+                <title><key>ru</key><value>Повторить загрузку каталога</value></title>
+                <type>UsualButton</type><defaultButton>false</defaultButton><buttonImportance>Normal</buttonImportance>
+                <commandName>Form.Command.ПовторитьЗагрузкуКаталога</commandName>
               </items>
           <items xsi:type="form:Decoration">
             <name>ПолеМаршрутДетали</name>
@@ -3297,6 +3350,11 @@
     <columns><name>ПолнотаТекстом</name><title><key>ru</key><value>Полнота группы</value></title><id>18</id><valueType><types>String</types><stringQualifiers><length>0</length></stringQualifiers></valueType><view><common>true</common></view><edit><common>true</common></edit></columns>
     <columns><name>ЭтоГруппа</name><title><key>ru</key><value>Это группа</value></title><id>19</id><valueType><types>Boolean</types></valueType><view><common>true</common></view><edit><common>true</common></edit></columns>
     <columns><name>СводкаТекстом</name><title><key>ru</key><value>Сводка группы</value></title><id>20</id><valueType><types>String</types><stringQualifiers><length>0</length></stringQualifiers></valueType><view><common>true</common></view><edit><common>true</common></edit></columns>
+    <columns><name>РекомендацияКоманда</name><title><key>ru</key><value>Рекомендация: одна команда</value></title><id>21</id><valueType><types>String</types><stringQualifiers><length>0</length></stringQualifiers></valueType><view><common>true</common></view><edit><common>true</common></edit></columns>
+    <columns><name>РекомендацияТекст</name><title><key>ru</key><value>Рекомендация: следующее действие</value></title><id>22</id><valueType><types>String</types><stringQualifiers><length>0</length></stringQualifiers></valueType><view><common>true</common></view><edit><common>true</common></edit></columns>
+    <columns><name>РекомендацияЧтоПроверяем</name><title><key>ru</key><value>Рекомендация: что проверяем</value></title><id>23</id><valueType><types>String</types><stringQualifiers><length>0</length></stringQualifiers></valueType><view><common>true</common></view><edit><common>true</common></edit></columns>
+    <columns><name>РекомендацияЧтоОзначает</name><title><key>ru</key><value>Рекомендация: что означает</value></title><id>24</id><valueType><types>String</types><stringQualifiers><length>0</length></stringQualifiers></valueType><view><common>true</common></view><edit><common>true</common></edit></columns>
+    <columns><name>РекомендацияДетали</name><title><key>ru</key><value>Рекомендация: детали</value></title><id>25</id><valueType><types>String</types><stringQualifiers><length>0</length></stringQualifiers></valueType><view><common>true</common></view><edit><common>true</common></edit></columns>
   </attributes>
   <attributes>
     <name>МаршрутВыбранныйУзел</name>
@@ -3320,6 +3378,12 @@
     <name>МаршрутНедоступностьПричина</name>
     <title><key>ru</key><value>Причина недоступности маршрута диагностики</value></title>
     <id>33</id><valueType><types>String</types><stringQualifiers><length>0</length></stringQualifiers></valueType>
+    <view><common>true</common></view><edit><common>true</common></edit>
+  </attributes>
+  <attributes>
+    <name>МаршрутКодКаталогаПостроенного</name>
+    <title><key>ru</key><value>Ключ последнего построенного каталога (профиль, прогон, причина фактов)</value></title>
+    <id>34</id><valueType><types>String</types><stringQualifiers><length>0</length></stringQualifiers></valueType>
     <view><common>true</common></view><edit><common>true</common></edit>
   </attributes>
   <formCommands>
@@ -3563,6 +3627,13 @@
     <title><key>ru</key><value>Сравнить</value></title>
     <id>9158</id><use><common>true</common></use>
     <action xsi:type="form:FormCommandHandlerContainer"><handler><name>СравнитьВыбраннуюМетрику</name></handler></action>
+    <currentRowUse>Auto</currentRowUse>
+  </formCommands>
+  <formCommands>
+    <name>ПовторитьЗагрузкуКаталога</name>
+    <title><key>ru</key><value>Повторить загрузку каталога</value></title>
+    <id>9302</id><use><common>true</common></use>
+    <action xsi:type="form:FormCommandHandlerContainer"><handler><name>ПовторитьЗагрузкуКаталога</name></handler></action>
     <currentRowUse>Auto</currentRowUse>
   </formCommands>
 </form:Form>
