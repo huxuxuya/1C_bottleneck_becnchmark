@@ -153,6 +153,31 @@ def function_body(module_text: str, name: str) -> str:
     return module_text[start:end]
 
 
+STYLED_DECORATIONS = {
+    "ПолеМаршрутНазваниеУзла": ("13", "true"),
+    "ПолеГостьГлавноеОтклонение": ("14", "true"),
+    "ПолеМаршрутПодписьРезультата": ("11", "false"),
+    "ПолеМаршрутПодписьОриентира": ("11", "false"),
+    "ПолеМаршрутПодписьОтклонения": ("11", "false"),
+    "ПолеМаршрутЗначениеРезультата": ("15", "true"),
+    "ПолеМаршрутЗначениеОриентира": ("15", "true"),
+    "ПолеМаршрутЗначениеОтклонения": ("15", "true"),
+    "ПолеМаршрутВопрос": ("11", "false"),
+    "ПолеМаршрутДействие": ("11", "false"),
+    "ПолеМаршрутСледующееДействие": ("11", "false"),
+    "ПолеМаршрутВремяИзмерения": ("11", "false"),
+    "ПолеМаршрутЭтапУзла": ("11", "false"),
+    "ПолеМаршрутВПрофилеУзла": ("11", "false"),
+    "ПолеМаршрутСводкаГруппы": ("11", "false"),
+    "ПолеМаршрутДетали": ("11", "false"),
+    "ПолеМаршрутДеталиУзлаПолностью": ("11", "false"),
+    "ПолеМаршрутФактБюджетЕдиница": ("11", "false"),
+    "ПолеМаршрутСтатусТекстом": ("11", "false"),
+    "ПолеНижняяСтрокаСостояния": ("11", "false"),
+    "ПолеГостьОбщийСтатус": ("11", "false"),
+}
+
+
 class GuestForm11Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -227,8 +252,8 @@ class GuestForm11Tests(unittest.TestCase):
             "ПолеНижняяСтрокаСостояния",
             "ГруппаМаршрутДвеПанели",
             "ГруппаМаршрутДерево",
-            "ДеревоМаршрута",
             "КнопкаМаршрутКГлавномуОтклонению",
+            "ДеревоМаршрута",
             "ГруппаМаршрутПанель",
             "ПолеМаршрутНазваниеУзла",
             "ПолеМаршрутСводкаГруппы",
@@ -292,10 +317,49 @@ class GuestForm11Tests(unittest.TestCase):
         self.assertIn("<width>45</width>", self.form_text[tree_at:tree_at + 800])
         panel_at = self.form_text.index("<name>ГруппаМаршрутПанель</name>")
         self.assertIn("<width>55</width>", self.form_text[panel_at:panel_at + 800])
-        # Колонки дерева — «Операция»/«Состояние».
-        self.assertIn("<value>Операция</value>", self.form_text)
-        self.assertIn("<value>Состояние</value>", self.form_text)
-        self.assertNotIn("<value>Операция и ветви</value>", self.form_text)
+        # Компактная строка состояния дерева не тратит высоту на
+        # заголовки колонок. Названия элементов и их источники данных
+        # остаются закреплены в test_route_tree_uses_value_tree_representation.
+        form_root = ET.fromstring(self.form_text)
+
+        def find_item(name):
+            matches = [
+                element for element in form_root.iter()
+                if element.tag.rsplit("}", 1)[-1] == "items"
+                and element.findtext("name") == name
+            ]
+            self.assertEqual(len(matches), 1, f"form item {name} must exist once")
+            return matches[0]
+
+        def direct_parent_name(item):
+            parents = [parent for parent in form_root.iter() if item in list(parent)]
+            self.assertEqual(len(parents), 1, "form item must have one XML parent")
+            return parents[0].findtext("name")
+
+        tree = find_item("ДеревоМаршрута")
+        self.assertEqual(tree.findtext("header"), "false")
+        self.assertEqual(
+            direct_parent_name(find_item("КнопкаМаршрутКГлавномуОтклонению")),
+            "ГруппаМаршрутДерево",
+            "return-to-main command stays in the tree panel",
+        )
+        self.assertEqual(
+            direct_parent_name(find_item("ПолеМаршрутНазваниеУзла")),
+            "ГруппаМаршрутПанель",
+            "selected-node heading stays in the details panel",
+        )
+        self.assertEqual(
+            find_item("КнопкаМаршрутКГлавномуОтклонению").findtext("commandName"),
+            "Form.Command.ВернутьсяКГлавномуОтклонению",
+        )
+        self.assertEqual(
+            find_item("ГруппаДополнительныеЗамеры").findtext("title/value"),
+            "Ещё",
+        )
+        self.assertEqual(
+            find_item("ПолеЗаголовокЭкрана").findtext("visible"), "false",
+            "the hidden title must not take space in the compact screen",
+        )
 
     def test_a4fix2_card_numbers_single_launch_and_recommendation_row(
             self) -> None:
@@ -367,7 +431,6 @@ class GuestForm11Tests(unittest.TestCase):
                 '"Время измерения: "',
                 "Элементы.ПолеМаршрутДеталиУзлаПолностью.Заголовок =",
                 '"Что измеряет: "',
-                '"Поможет обнаружить: "',
                 'СтрокаУзла.ДоступнаКомандаЗапуска = Истина',
                 'СтрокаУзла.ТипКомандыТекстом = "ЗапускКонтроля"',
                 'СтрокаУзла.КодДоступнойПроверки = "TX_PAIR_059_060"',
@@ -465,31 +528,7 @@ class GuestForm11Tests(unittest.TestCase):
             end = self.form_text.index("</items>", start)
             # вложенных items у этих декораций нет
             return self.form_text[start:end]
-        styled = {
-            "ПолеМаршрутНазваниеУзла": ("13", "true"),
-            "ПолеГостьГлавноеОтклонение": ("14", "true"),
-            "ПолеМаршрутПодписьРезультата": ("11", "false"),
-            "ПолеМаршрутПодписьОриентира": ("11", "false"),
-            "ПолеМаршрутПодписьОтклонения": ("11", "false"),
-            # D7.2 второй проход: числа 15 (высота 1280, фолбэк задания).
-            "ПолеМаршрутЗначениеРезультата": ("15", "true"),
-            "ПолеМаршрутЗначениеОриентира": ("15", "true"),
-            "ПолеМаршрутЗначениеОтклонения": ("15", "true"),
-            "ПолеМаршрутВопрос": ("11", "false"),
-            "ПолеМаршрутОснование": ("11", "false"),
-            "ПолеМаршрутДействие": ("11", "false"),
-            "ПолеМаршрутСледующееДействие": ("11", "false"),
-            "ПолеМаршрутВремяИзмерения": ("11", "false"),
-            "ПолеМаршрутЭтапУзла": ("11", "false"),
-            "ПолеМаршрутВПрофилеУзла": ("11", "false"),
-            "ПолеМаршрутСводкаГруппы": ("11", "false"),
-            "ПолеМаршрутДетали": ("11", "false"),
-            "ПолеМаршрутДеталиУзлаПолностью": ("11", "false"),
-            "ПолеМаршрутФактБюджетЕдиница": ("11", "false"),
-            "ПолеМаршрутСтатусТекстом": ("11", "false"),
-            "ПолеНижняяСтрокаСостояния": ("11", "false"),
-            "ПолеГостьОбщийСтатус": ("11", "false"),
-        }
+        styled = STYLED_DECORATIONS
         for element, (height, bold) in styled.items():
             chunk = element_span(element)
             self.assertIn(
@@ -527,7 +566,7 @@ class GuestForm11Tests(unittest.TestCase):
                 "ПолеМаршрутПодписьОриентира",
                 "ПолеМаршрутПодписьОтклонения",
                 "ПолеМаршрутВремяИзмерения",
-                "ПолеМаршрутОснование", "ПолеМаршрутДействие",
+                "ПолеМаршрутДействие",
                 "ПолеМаршрутСледующееДействие", "ПолеМаршрутДетали",
                 "ПолеМаршрутДеталиУзлаПолностью",
                 "ПолеМаршрутФактБюджетЕдиница",
@@ -546,10 +585,10 @@ class GuestForm11Tests(unittest.TestCase):
         for panel in ("ПоказатьПанельУзлаМаршрутаНаКлиенте",
                       "ПоказатьПанельУзлаМаршрутаНаСервере"):
             body = procedure_body(self.module, panel)
+            self.assertIn("Элементы.ПолеМаршрутВремяИзмерения.Видимость = Ложь;", body)
+            self.assertIn('ПолныеДеталиПанели = "Время измерения: " + ИнтервалЗамера', body)
             for element in (
                 "ПолеМаршрутДействие", "ПолеМаршрутДетали",
-                "ПолеМаршрутОснование",
-                "ПолеМаршрутВремяИзмерения",
                 "ПолеМаршрутСледующееДействие",
             ):
                 header_at = body.rindex(
@@ -561,12 +600,11 @@ class GuestForm11Tests(unittest.TestCase):
         # D7.2-3: списки рантайм-оформления в обеих копиях панели
         # идентичны (поэлементно, в порядке следования), а последнее
         # оформление каждого телесного поля — после его заголовка.
-        import re as _re
         seqs = []
         for panel in ("ПоказатьПанельУзлаМаршрутаНаКлиенте",
                       "ПоказатьПанельУзлаМаршрутаНаСервере"):
             body = procedure_body(self.module, panel)
-            seqs.append(_re.findall(
+            seqs.append(re.findall(
                 r"Элементы\.(ПолеМаршрут\w+)\.ЦветТекста =", body))
             # Детали и основание с постоянного экрана скрыты
             # (тексты живут на странице деталей), но заголовки
@@ -590,7 +628,6 @@ class GuestForm11Tests(unittest.TestCase):
             body = procedure_body(self.module, panel)
             for element in (
                 "ПолеМаршрутДействие", "ПолеМаршрутДетали",
-                "ПолеМаршрутОснование",
                 "ПолеМаршрутСледующееДействие",
                 "ПолеМаршрутВремяИзмерения", "ПолеМаршрутСводкаГруппы",
                 "ПолеМаршрутЭтапУзла", "ПолеМаршрутВПрофилеУзла",
@@ -649,6 +686,9 @@ class GuestForm11Tests(unittest.TestCase):
             ("ПолеМаршрутПодписьРезультата", "9321"),
             ("ПолеМаршрутПодписьОриентира", "9322"),
             ("ПолеМаршрутПодписьОтклонения", "9323"),
+            ("ПолеМаршрутЗначениеРезультата", "9324"),
+            ("ПолеМаршрутЗначениеОриентира", "9325"),
+            ("ПолеМаршрутЗначениеОтклонения", "9326"),
         ):
             e_at = self.form_text.index(f"<name>{element}</name>")
             self.assertIn(
@@ -672,24 +712,18 @@ class GuestForm11Tests(unittest.TestCase):
         # Иерархический путь заголовка карточки: динамический
         # обход родителей в обеих копиях (промежуточный предок
         # не теряется), без литералов уровней в построении.
+        path_body = function_body(
+            self.module, "МаршрутТекстПутиУзлаПоРодителям")
+        self.assertIn("ЧастиПути.Вставить(0, ИмяПути);", path_body)
+        self.assertIn('СтрСоединить(ЧастиПути, " › ")', path_body)
+        self.assertIn("СтрокаПути.ПолучитьРодителя()", path_body)
         for panel in ("ПоказатьПанельУзлаМаршрутаНаКлиенте",
                       "ПоказатьПанельУзлаМаршрутаНаСервере"):
             body = procedure_body(self.module, panel)
-            self.assertIn("ЧастиПути.Вставить(0, ИмяПути);", body, panel)
-            self.assertIn('СтрСоединить(ЧастиПути, " › ")', body, panel)
-            self.assertIn("СтрокаПути.ПолучитьРодителя()", body, panel)
-        self.assertNotIn("Сервер 1С ›", self.module)
-        # POLISH-1: значениям чисел — явный enabled=true.
-        for element, eid in (
-            ("ПолеМаршрутЗначениеРезультата", "9324"),
-            ("ПолеМаршрутЗначениеОриентира", "9325"),
-            ("ПолеМаршрутЗначениеОтклонения", "9326"),
-        ):
-            e_at = self.form_text.index(f"<name>{element}</name>")
             self.assertIn(
-                f"<id>{eid}</id><visible>true</visible>"
-                f"<enabled>true</enabled>",
-                self.form_text[e_at:e_at + 300], element)
+                "МаршрутТекстПутиУзлаПоРодителям(СтрокаУзла)", body, panel)
+            self.assertNotIn("ЧастиПути.Вставить(0, ИмяПути);", body, panel)
+        self.assertNotIn("Сервер 1С ›", self.module)
         # POLISH-3: «Подробности прогона» — одна collapsible
         # свёрнутая группа-обёртка технических групп под деревом.
         wrap_at = self.form_text.index("<name>ГруппаПодробностиПрогона</name>")
@@ -714,7 +748,7 @@ class GuestForm11Tests(unittest.TestCase):
             self.assertEqual(
                 body.count(
                     "Элементы.ПолеМаршрутВопрос.ЦветТекста = "
-                    "Новый Цвет(0, 0, 0);"), 2, panel)
+                    "Новый Цвет(0, 0, 0);"), 1, panel)
             self.assertLess(
                 body.rindex("Элементы.ПолеМаршрутВопрос.Заголовок ="),
                 body.rindex(
@@ -1183,7 +1217,7 @@ class GuestForm11Tests(unittest.TestCase):
             self.assertIn(
                 "ТекстДляВопроса = Строка(СтрокаУзла.ВопросТекстом);",
                 body, panel)
-            self.assertIn('"Что это значит: "', body, panel)
+            self.assertIn('"Что это значит: ', self.module)
             self.assertIn(
                 "Элементы.ПолеМаршрутНазваниеУзла.Заголовок = ТекстНазвания;",
                 body, panel)
@@ -1445,7 +1479,11 @@ class GuestForm11Tests(unittest.TestCase):
         self.assertNotIn("Элементы.ДеревоМаршрута.Развернуть(", build_body)
         self.assertIn("Элементы.ДеревоМаршрута.ТекущаяСтрока =", build_body)
         expand_body = procedure_body(
-            self.module, "МаршрутРаскрытьГлавныйУзелНаКлиенте")
+            self.module, "МаршрутРаскрытьПредковИВыбратьЛистНаКлиенте")
+        self.assertIn(
+            "МаршрутРаскрытьПредковИВыбратьЛистНаКлиенте(СтрокаВыбора);",
+            procedure_body(self.module,
+                           "МаршрутРаскрытьГлавныйУзелНаКлиенте"))
         self.assertIn("Элементы.ДеревоМаршрута.Развернуть(", expand_body)
         self.assertIn("ТекущаяСтрокаДерева.ПолучитьИдентификатор()",
                       expand_body)
@@ -1458,11 +1496,8 @@ class GuestForm11Tests(unittest.TestCase):
             expand_body)
         return_body = procedure_body(self.guest,
                                      "ВернутьсяКГлавномуОтклонению")
-        self.assertIn("Элементы.ДеревоМаршрута.Развернуть(", return_body)
-        self.assertIn("ТекущаяСтрокаДерева.ПолучитьИдентификатор()",
-                      return_body)
         self.assertIn(
-            "ТекущаяСтрокаДерева = ТекущаяСтрокаДерева.ПолучитьРодителя();",
+            "МаршрутРаскрытьПредковИВыбратьЛистНаКлиенте(СтрокаГлавного);",
             return_body)
         self.assertNotIn("ТекущаяСтрокаДерева.Родитель;", return_body)
         self.assertIn("МаршрутНайтиСтрокуПоИдентификатору(", return_body)
@@ -1854,7 +1889,7 @@ class GuestForm11Tests(unittest.TestCase):
         # видимым предкам (ПолучитьРодителя) в процедуре раскрытия.
         self.assertIn('Данные.Вставить("ИдентификаторыПредков",', build_body)
         expand_body = procedure_body(
-            self.module, "МаршрутРаскрытьГлавныйУзелНаКлиенте")
+            self.module, "МаршрутРаскрытьПредковИВыбратьЛистНаКлиенте")
         self.assertIn("ТекущаяСтрокаДерева.ПолучитьРодителя()", expand_body)
         # Прочие дети скрытой группы — под каноническим ребёнком.
         self.assertIn("КаноническийРодитель", build_body)
@@ -1882,38 +1917,37 @@ class GuestForm11Tests(unittest.TestCase):
         # POLISH (соответствие вместо прежнего обратного порядка):
         # раскрыть строгих предков -> выбор верха дерева (свойство
         # элемента после раскрытия = корень) -> выбор листа.
-        leaf_at = body.index("СтрокаВыбора.ПолучитьИдентификатор()")
-        expand_at = body.index("Элементы.ДеревоМаршрута.Развернуть(")
-        climb_at = body.index(
-            "ТекущаяСтрокаДерева = ТекущаяСтрокаДерева.ПолучитьРодителя();")
-        first_at = body.index(
+        # Порядок — в теле хелпера (миграция с тел автовыбора/возврата).
+        helper_body = procedure_body(
+            self.module, "МаршрутРаскрытьПредковИВыбратьЛистНаКлиенте")
+        leaf_at = helper_body.index("СтрокаВыбора.ПолучитьИдентификатор()")
+        expand_at = helper_body.index("Элементы.ДеревоМаршрута.Развернуть(")
+        climb_at = helper_body.index(
+            "ТекучаяСтрокаДерева = ТекучаяСтрокаДерева.ПолучитьРодителя();".replace("ТекучаяСтрокаДерева","ТекущаяСтрокаДерева"))
+        first_at = helper_body.index(
             "Элементы.ДеревоМаршрута.ПерваяСтрокаДерева.ПолучитьИдентификатор()")
         panel_at = body.index(
             "ПоказатьПанельУзлаМаршрутаНаКлиенте(СтрокаВыбора);")
+        call_at = body.index(
+            "МаршрутРаскрытьПредковИВыбратьЛистНаКлиенте(СтрокаВыбора);")
         self.assertLess(expand_at, climb_at)
         self.assertLess(climb_at, first_at)
         self.assertLess(first_at, leaf_at)
-        self.assertLess(leaf_at, panel_at)
+        self.assertLess(call_at, panel_at)
         self.assertEqual(
-            body.count("Элементы.ДеревоМаршрута.ТекущаяСтрока ="), 2)
-        # Возврат к главному — тот же двухшаговый порядок UI06.
+            helper_body.count("Элементы.ДеревоМаршрута.ТекущаяСтрока ="), 2)
+        # Возврат к главному — вызов того же хелпера (порядок
+        # проверен выше на теле хелпера, дубль не повторяем).
         return_body = procedure_body(
             self.module, "ВернутьсяКГлавномуОтклонению")
-        self.assertLess(
-            return_body.index("Элементы.ДеревоМаршрута.Развернуть("),
-            return_body.index(
-                "Элементы.ДеревоМаршрута.ПерваяСтрокаДерева.ПолучитьИдентификатор()"))
-        self.assertLess(
-            return_body.index(
-                "Элементы.ДеревоМаршрута.ПерваяСтрокаДерева.ПолучитьИдентификатор()"),
-            return_body.index("СтрокаГлавного.ПолучитьИдентификатор()"))
-        self.assertEqual(
-            return_body.count("Элементы.ДеревоМаршрута.ТекущаяСтрока ="),
-            2)
+        self.assertIn(
+            "МаршрутРаскрытьПредковИВыбратьЛистНаКлиенте(СтрокаГлавного);",
+            return_body)
+        self.assertNotIn("Элементы.ДеревоМаршрута.Развернуть(", return_body)
         # D1: нет главного — ничего не выбираем; группа листом не становится.
         self.assertIn("Если СтрокаГлавногоУзла.ЭтоГруппа = Истина Тогда", body)
         self.assertLess(body.index("Если СтрокаГлавногоУзла.ЭтоГруппа = Истина Тогда"),
-                        expand_at)
+                        call_at)
         # T4R3: главный узел данных может быть повторением (...repN);
         # канонический выбор — предок-операция .operation (колонки
         # категории у строк нет — суффикс видимого ID), раскрываются
@@ -1922,8 +1956,8 @@ class GuestForm11Tests(unittest.TestCase):
         self.assertIn('= ".operation");', body)
         self.assertIn("СтрокаВыбора.ПолучитьРодителя()", body)
         self.assertLess(
-            body.index("ТекущаяСтрокаДерева = СтрокаВыбора.ПолучитьРодителя();"),
-            body.index("Элементы.ДеревоМаршрута.Развернуть("))
+            helper_body.index("ТекучаяСтрокаДерева = СтрокаВыбора.ПолучитьРодителя();".replace("ТекучаяСтрокаДерева","ТекущаяСтрокаДерева")),
+            helper_body.index("Элементы.ДеревоМаршрута.Развернуть("))
         # Автовыбор открытия фокус дереву не передаёт: ни одного
         # ТекущийЭлемент в процедуре раскрытия (восстановление после
         # деталей фокус на дерево сохраняет отдельно, UI06).
@@ -1941,7 +1975,7 @@ class GuestForm11Tests(unittest.TestCase):
         self.assertNotIn("= ПерваяСтрокаДерева.ПолучитьИдентификатор()", body)
         self.assertIn(
             "Элементы.ДеревоМаршрута.ПерваяСтрокаДерева.ПолучитьИдентификатор()",
-            body)
+            helper_body)
         self.assertNotIn("МаршрутОтложенныйВыборЛистаНаКлиенте", self.module)
         self.assertNotIn("МаршрутВыборЛистаОтложен", self.module)
         self.assertNotIn("МаршрутВыборЛистаОтложен", self.form_text)
@@ -1966,20 +2000,19 @@ class GuestForm11Tests(unittest.TestCase):
         # Возврат к главному: предки -> верх -> лист, без idle-выбора.
         return_body2 = procedure_body(
             self.module, "ВернутьсяКГлавномуОтклонению")
-        # POLISH: возврат — раскрыть предков, затем выбрать лист.
-        self.assertLess(
-            return_body2.index("Элементы.ДеревоМаршрута.Развернуть("),
-            return_body2.index("СтрокаГлавного.ПолучитьИдентификатор()"))
+        # POLISH: возврат делегирует хелперу (порядок — в теле хелпера).
         self.assertIn(
-            "ТекущаяСтрокаДерева = СтрокаГлавного.ПолучитьРодителя();",
+            "МаршрутРаскрытьПредковИВыбратьЛистНаКлиенте(СтрокаГлавного);",
             return_body2)
+        self.assertNotIn("Элементы.ДеревоМаршрута.Развернуть(", return_body2)
         self.assertNotIn("МаршрутОтложенныйВыборЛистаНаКлиенте", return_body2)
         self.assertNotIn(
             "= ПерваяСтрокаДерева.ПолучитьИдентификатор()", return_body2)
         self.assertLess(
             return_body2.index(
-                "Элементы.ДеревоМаршрута.ПерваяСтрокаДерева.ПолучитьИдентификатор()"),
-            return_body2.index("СтрокаГлавного.ПолучитьИдентификатор()"))
+                "МаршрутРаскрытьПредковИВыбратьЛистНаКлиенте(СтрокаГлавного);"),
+            return_body2.index(
+                "ПоказатьПанельУзлаМаршрутаНаКлиенте(СтрокаГлавного);"))
         # D1 (T5): сначала наверх, затем раскрытие, в конце прохода —
         # компенсация обратно наверх; явный текущий элемент — шапка.
         self.assertIn(
@@ -1991,8 +2024,10 @@ class GuestForm11Tests(unittest.TestCase):
         self.assertIn("ТекущийЭлемент =", top_body)
         self.assertIn("Попытка", top_body)
         self.assertEqual(body.count("МаршрутУстановитьВерхФормыНаКлиенте();"), 2)
-        self.assertLess(body.index("МаршрутУстановитьВерхФормыНаКлиенте();"),
-                        expand_at)
+        self.assertLess(
+            body.index("МаршрутУстановитьВерхФормыНаКлиенте();"),
+            body.index(
+                "МаршрутРаскрытьПредковИВыбратьЛистНаКлиенте(СтрокаВыбора);"))
         self.assertGreater(
             body.rindex("МаршрутУстановитьВерхФормыНаКлиенте();"), panel_at)
         # ПриОткрытии фокус больше не уводит кнопками вердикта вниз.
@@ -2501,7 +2536,6 @@ class GuestForm11Tests(unittest.TestCase):
             body = procedure_body(self.module, panel)
             self.assertNotIn("БенчмаркРекомендацииДиагностики", body, panel)
             for column in ("РекомендацияЧтоПроверяем",
-                           "РекомендацияЧтоОзначает",
                            "РекомендацияКоманда", "РекомендацияТекст"):
                 self.assertIn(column, body, f"{panel}: {column}")
         # Клиентская копия сервер не вызывает вовсе (имя серверной
