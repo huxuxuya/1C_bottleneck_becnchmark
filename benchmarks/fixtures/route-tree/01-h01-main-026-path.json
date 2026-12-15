@@ -1,0 +1,360 @@
+{
+  "case_id": "T3-H01-main-026",
+  "layer": "synthetic-etalon",
+  "coverage": [
+    "H01",
+    "H02"
+  ],
+  "source_refs": [
+    "docs/guest-diagnostics/route-ui/tree-rework.md H01, rules 1-6",
+    "docs/guest-diagnostics/route-ui/first-screen.md V01 example (026, 630 vs 500)",
+    "benchmarks/fixtures/route-ui/03-two-deviations-bsl-tx.json (marker semantics)"
+  ],
+  "note": "Independent T3 etalon fixed before T1/T2 tree implementation. Synthetic data only; not a live run and not product behaviour.",
+  "input": {
+    "run_id": "run-tree-t3-main026",
+    "main_operation_code": "BSL_ADAPTIVE_SPEED",
+    "measurements": [
+      {
+        "measurement_id": "run-tree-t3-main026|BSL_ADAPTIVE_SPEED|1|1",
+        "point_code": "BSL_ADAPTIVE_SPEED",
+        "probe_code": "026",
+        "metric": "bsl.iteration.mean_ns",
+        "title": "Вычисления BSL",
+        "value": 630,
+        "unit": "нс/итерацию",
+        "budget": 500,
+        "state": "Отклонение"
+      },
+      {
+        "measurement_id": "run-tree-t3-main026|BSL_WARMUP|1|1",
+        "point_code": "BSL_WARMUP",
+        "probe_code": "001",
+        "metric": "bsl.warmup.elapsed_ms",
+        "title": "Прогрев",
+        "value": 12,
+        "unit": "мс",
+        "budget": null,
+        "state": "Измерено",
+        "placement": "context_under_main_operation"
+      },
+      {
+        "measurement_id": "run-tree-t3-main026|BSL_CONTEXT_002|1|1",
+        "point_code": "BSL_CONTEXT_002",
+        "probe_code": "002",
+        "metric": "bsl.context_002.elapsed_ms",
+        "title": "Контекст 002",
+        "value": 1,
+        "unit": "мс",
+        "budget": null,
+        "state": "Измерено",
+        "placement": "context_under_main_operation"
+      },
+      {
+        "measurement_id": "run-tree-t3-main026|BSL_CONTEXT_003|1|1",
+        "point_code": "BSL_CONTEXT_003",
+        "probe_code": "003",
+        "metric": "bsl.context_003.elapsed_ms",
+        "title": "Контекст 003",
+        "value": 1,
+        "unit": "мс",
+        "budget": null,
+        "state": "Измерено",
+        "placement": "context_under_main_operation"
+      },
+      {
+        "measurement_id": "run-tree-t3-main026|BSL_CONTEXT_004|1|1",
+        "point_code": "BSL_CONTEXT_004",
+        "probe_code": "004",
+        "metric": "bsl.context_004.elapsed_ms",
+        "title": "Контекст 004",
+        "value": 1,
+        "unit": "мс",
+        "budget": null,
+        "state": "Измерено",
+        "placement": "context_under_main_operation"
+      },
+      {
+        "measurement_id": "run-tree-t3-main026|BSL_CONTEXT_005|1|1",
+        "point_code": "BSL_CONTEXT_005",
+        "probe_code": "005",
+        "metric": "bsl.context_005.elapsed_ms",
+        "title": "Контекст 005",
+        "value": 1,
+        "unit": "мс",
+        "budget": null,
+        "state": "Измерено",
+        "placement": "context_under_main_operation"
+      },
+      {
+        "measurement_id": "run-tree-t3-main026|BSL_CONTEXT_006|1|1",
+        "point_code": "BSL_CONTEXT_006",
+        "probe_code": "006",
+        "metric": "bsl.context_006.elapsed_ms",
+        "title": "Контекст 006",
+        "value": 1,
+        "unit": "мс",
+        "budget": null,
+        "state": "Измерено",
+        "placement": "context_under_main_operation"
+      },
+      {
+        "measurement_id": "run-tree-t3-main026|BSL_CONTEXT_007|1|1",
+        "point_code": "BSL_CONTEXT_007",
+        "probe_code": "007",
+        "metric": "bsl.context_007.elapsed_ms",
+        "title": "Контекст 007",
+        "value": 1,
+        "unit": "мс",
+        "budget": null,
+        "state": "Измерено",
+        "placement": "context_under_main_operation"
+      },
+      {
+        "measurement_id": "run-tree-t3-main026|BSL_CONTEXT_008|1|1",
+        "point_code": "BSL_CONTEXT_008",
+        "probe_code": "008",
+        "metric": "bsl.context_008.elapsed_ms",
+        "title": "Контекст 008",
+        "value": 1,
+        "unit": "мс",
+        "budget": null,
+        "state": "Измерено",
+        "placement": "context_under_main_operation"
+      },
+      {
+        "measurement_id": "run-tree-t3-main026|BSL_CONTEXT_009|1|1",
+        "point_code": "BSL_CONTEXT_009",
+        "probe_code": "009",
+        "metric": "bsl.context_009.elapsed_ms",
+        "title": "Контекст 009",
+        "value": 1,
+        "unit": "мс",
+        "budget": null,
+        "state": "Измерено",
+        "placement": "context_under_main_operation"
+      },
+      {
+        "measurement_id": "run-tree-t3-main026|BSL_CONTEXT_010|1|1",
+        "point_code": "BSL_CONTEXT_010",
+        "probe_code": "010",
+        "metric": "bsl.context_010.elapsed_ms",
+        "title": "Контекст 010",
+        "value": 1,
+        "unit": "мс",
+        "budget": null,
+        "state": "Измерено",
+        "placement": "context_under_main_operation"
+      },
+      {
+        "measurement_id": "run-tree-t3-main026|BSL_CONTEXT_011|1|1",
+        "point_code": "BSL_CONTEXT_011",
+        "probe_code": "011",
+        "metric": "bsl.context_011.elapsed_ms",
+        "title": "Контекст 011",
+        "value": 1,
+        "unit": "мс",
+        "budget": null,
+        "state": "Измерено",
+        "placement": "context_under_main_operation"
+      },
+      {
+        "measurement_id": "run-tree-t3-main026|BSL_CONTEXT_030|1|1",
+        "point_code": "BSL_CONTEXT_030",
+        "probe_code": "030",
+        "metric": "bsl.context_030.elapsed_ms",
+        "title": "Контекст 030",
+        "value": 1,
+        "unit": "мс",
+        "budget": null,
+        "state": "Измерено",
+        "placement": "context_under_main_operation"
+      },
+      {
+        "measurement_id": "run-tree-t3-main026|MEM_COLLECTION|1|1",
+        "point_code": "MEM_COLLECTION",
+        "probe_code": "033",
+        "metric": "bsl.working_set.elapsed_ms",
+        "title": "Операции с коллекциями",
+        "value": 30,
+        "unit": "мс",
+        "budget": 100,
+        "state": "В бюджете"
+      },
+      {
+        "measurement_id": "run-tree-t3-main026|DB_POINT_QUERY|1|1",
+        "point_code": "DB_POINT_QUERY",
+        "probe_code": "047",
+        "metric": "db.point_query.elapsed_ms",
+        "title": "Поиск по ключу",
+        "value": 4,
+        "unit": "мс",
+        "budget": 10,
+        "state": "В бюджете"
+      },
+      {
+        "measurement_id": "run-tree-t3-main026|TX_SPLIT_COMMIT|1|1",
+        "point_code": "TX_SPLIT_COMMIT",
+        "probe_code": "059",
+        "metric": "db.transaction.split_ms",
+        "title": "Раздельная фиксация",
+        "value": 40,
+        "unit": "мс",
+        "budget": 250,
+        "state": "В бюджете"
+      }
+    ]
+  },
+  "expected": {
+    "hidden_data_root": {
+      "id": "route-root",
+      "visible": false
+    },
+    "visible_tree": [
+      {
+        "title": "Сервер 1С",
+        "kind": "group",
+        "state": "Отклонение",
+        "children": [
+          {
+            "title": "Процессор",
+            "kind": "subgroup",
+            "state": "Отклонение",
+            "children": [
+              {
+                "title": "Вычисления BSL",
+                "kind": "operation",
+                "state": "Отклонение",
+                "measurement_id": "run-tree-t3-main026|BSL_ADAPTIVE_SPEED|1|1",
+                "probe_code": "026",
+                "children": [
+                  {
+                    "title": "Стабильность и прогрев",
+                    "kind": "contextual",
+                    "state": "Измерено",
+                    "probe_codes": [
+                      "001",
+                      "002",
+                      "003",
+                      "004",
+                      "005",
+                      "006",
+                      "007",
+                      "008",
+                      "009",
+                      "010",
+                      "011",
+                      "030"
+                    ],
+                    "rule_code": "R1",
+                    "measurement_ids": [
+                      "run-tree-t3-main026|BSL_WARMUP|1|1",
+                      "run-tree-t3-main026|BSL_CONTEXT_002|1|1",
+                      "run-tree-t3-main026|BSL_CONTEXT_003|1|1",
+                      "run-tree-t3-main026|BSL_CONTEXT_004|1|1",
+                      "run-tree-t3-main026|BSL_CONTEXT_005|1|1",
+                      "run-tree-t3-main026|BSL_CONTEXT_006|1|1",
+                      "run-tree-t3-main026|BSL_CONTEXT_007|1|1",
+                      "run-tree-t3-main026|BSL_CONTEXT_008|1|1",
+                      "run-tree-t3-main026|BSL_CONTEXT_009|1|1",
+                      "run-tree-t3-main026|BSL_CONTEXT_010|1|1",
+                      "run-tree-t3-main026|BSL_CONTEXT_011|1|1",
+                      "run-tree-t3-main026|BSL_CONTEXT_030|1|1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Память",
+            "kind": "subgroup",
+            "state": "В бюджете",
+            "children": [
+              {
+                "title": "Операции с коллекциями",
+                "kind": "operation",
+                "state": "В бюджете",
+                "measurement_id": "run-tree-t3-main026|MEM_COLLECTION|1|1",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "База данных",
+        "kind": "group",
+        "state": "В бюджете",
+        "children": [
+          {
+            "title": "Чтение",
+            "kind": "subgroup",
+            "state": "В бюджете",
+            "children": [
+              {
+                "title": "Поиск по ключу",
+                "kind": "operation",
+                "state": "В бюджете",
+                "measurement_id": "run-tree-t3-main026|DB_POINT_QUERY|1|1",
+                "children": []
+              }
+            ]
+          },
+          {
+            "title": "Запись",
+            "kind": "subgroup",
+            "state": "В бюджете",
+            "children": [
+              {
+                "title": "Раздельная фиксация",
+                "kind": "operation",
+                "state": "В бюджете",
+                "measurement_id": "run-tree-t3-main026|TX_SPLIT_COMMIT|1|1",
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Клиент",
+        "kind": "group",
+        "state": "Нет данных",
+        "children": []
+      }
+    ],
+    "selection": {
+      "selected_path": [
+        "Сервер 1С",
+        "Процессор",
+        "Вычисления BSL"
+      ],
+      "expanded_paths": [
+        [
+          "Сервер 1С"
+        ],
+        [
+          "Сервер 1С",
+          "Процессор"
+        ]
+      ],
+      "selected_measurement_id": "run-tree-t3-main026|BSL_ADAPTIVE_SPEED|1|1",
+      "selected_is_main_leaf": true,
+      "expanded_before_any_user_action": true
+    },
+    "right_panel": {
+      "title": "Вычисления BSL",
+      "fact_value": 630,
+      "fact_unit": "нс/итерацию",
+      "goal_value": 500,
+      "goal_unit": "нс/итерацию",
+      "question": "Останется ли задержка без нагрузки?",
+      "primary_action": "Повторить расчёт в покое",
+      "stub_texts_forbidden": [
+        "Вопрос ветви не задан",
+        "Действие не требуется"
+      ]
+    }
+  }
+}

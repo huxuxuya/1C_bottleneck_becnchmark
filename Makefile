@@ -1,10 +1,20 @@
-.PHONY: help download-yaxunit export-xml validate-edt export-xml-docker build-edt build-ibcmd test-ibcmd test-local build-postgres up-postgres test-postgres ui-screenshot ui-screenshot-run ui-screenshot-cluster native-core native-test native-linux-i386 native-linux-x86_64 native-linux-arm64 native-windows-i386 native-windows-x86_64 native-macos-x86_64 native-macos-arm64 native-package down clean
+.PHONY: bsl-check check-fast quick-route edt-main edt-both help download-yaxunit export-xml validate-edt export-xml-docker build-edt build-ibcmd test-ibcmd test-local build-postgres up-postgres test-postgres ui-screenshot ui-screenshot-run ui-screenshot-cluster native-core native-test native-linux-i386 native-linux-x86_64 native-linux-arm64 native-windows-i386 native-windows-x86_64 native-macos-x86_64 native-macos-arm64 native-package down clean
 
 COMPOSE := docker compose -f docker/docker-compose.yml
 
 help:
 	@echo "Доступные команды:"
+	@echo "  make bsl-check          - Быстрый синтаксис всех модулей BSL (JDK 21+, BSL LS)"
+	@echo "  make check-fast         - Синтаксис BSL и контракты маршрута без EDT"
+	@echo "  make quick-route        - XML формы и Python-тесты маршрута без запуска 1С"
+	@echo "  make edt-watch          - держать EDT для серии правок BSL в отдельном терминале"
+	@echo "  make edt-warm           - проверить текущие BSL через работающий EDT"
+	@echo "  make edt-warm-stop      - завершить сессию edt-watch"
+	@echo "  make edt-start          - фоновая проверка основной конфигурации, этап через make edt-status"
+	@echo "  make edt-main           - EDT основной конфигурации с кэшем"
+	@echo "  make edt-both           - EDT обоих проектов с кэшем без библиотеки YAxUnit"
 	@echo "  make download-yaxunit   - Скачать YAxUnit.cfe в build/deps/"
+	@echo "  make ui-export          - изолированный экспорт только основной конфигурации для UI"
 	@echo "  make export-xml         - Экспортировать edt/ -> build/xml/ локальной 1cedtcli/ring"
 	@echo "  make export-xml-docker  - Экспортировать edt/ -> build/xml/ в Docker-контейнере EDT"
 	@echo "  make validate-edt       - Прогнать EDT validate по edt/ в свежий workspace, TSV в build/"
@@ -28,8 +38,43 @@ help:
 	@echo "  make down               - Остановить контейнеры"
 	@echo "  make clean              - Удалить артефакты сборки в build/"
 
+bsl-check:
+	@python3 -B tools/scripts/bsl_syntax.py
+
+check-fast: bsl-check quick-route
+
+quick-route:
+	@python3 -B tools/scripts/quick-route.py
+
+.PHONY: edt-watch edt-warm edt-warm-stop
+edt-watch:
+	@bash tools/scripts/validate-edt.sh --watch
+
+edt-warm:
+	@python3 -Bu tools/scripts/edt_warm.py check "$${WORKSPACE:-$$PWD}"
+
+edt-warm-stop:
+	@python3 -Bu tools/scripts/edt_warm.py stop "$${WORKSPACE:-$$PWD}"
+
+.PHONY: edt-start edt-status
+edt-start:
+	@python3 -B tools/scripts/edt_task.py start
+
+edt-status:
+	@python3 -B tools/scripts/edt_task.py status
+
+edt-main:
+	@./tools/scripts/validate-edt.sh --main
+
+edt-both:
+	@./tools/scripts/validate-edt.sh --both
+
 download-yaxunit:
 	@./tools/scripts/download-yaxunit.sh
+
+.PHONY: ui-export
+ui-export:
+	@bash tools/scripts/export-edt-to-xml.sh --ui-cf
 
 export-xml:
 	@./tools/scripts/export-edt-to-xml.sh

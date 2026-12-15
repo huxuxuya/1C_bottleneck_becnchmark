@@ -162,6 +162,24 @@ print(digest.hexdigest())
 PY
 }
 
+# UI preview always uses a new private snapshot. It cannot certify a full export.
+ui_only=0
+if [[ "${1:-}" == --ui-cf ]]; then
+  ui_only=1
+  source_root="$WORKSPACE"
+  mkdir -p "$source_root/build"
+  WORKSPACE="$(mktemp -d "$source_root/build/ui-cf.XXXXXXXX")"
+  echo "UI_RUN=$WORKSPACE"
+  EDT_WS="$WORKSPACE/ws-x"
+  EDT_CONFIG_DIR="$EDT_WS/.configuration"
+  XML_OUT="$WORKSPACE/xml"
+  mkdir -p "$WORKSPACE/edt"
+  for project in benchmark BenchmarkTests; do
+    cp -R "$source_root/edt/$project" "$WORKSPACE/edt/"
+    diff -qr "$source_root/edt/$project" "$WORKSPACE/edt/$project"
+  done
+fi
+
 mkdir -p "${EDT_WS}" "${EDT_CONFIG_DIR}"
 mkdir -p "${XML_OUT}"
 rm -f "${XML_OUT}/.edt-export-complete"
@@ -171,6 +189,16 @@ CFE_SOURCE_SIGNATURE="$(source_signature "${WORKSPACE}/edt/BenchmarkTests/src")"
 echo "=== [EDT -> XML] Экспорт основной конфигурации (edt/benchmark) ==="
 export_project "${WORKSPACE}/edt/benchmark" "${XML_OUT}/cf"
 validate_configuration_export "основной конфигурации" "${XML_OUT}/cf"
+
+if (( ui_only )); then
+  for project in benchmark BenchmarkTests; do
+    diff -qr "$source_root/edt/$project" "$WORKSPACE/edt/$project"
+  done
+  [[ "$(source_signature "$WORKSPACE/edt/benchmark/src")" == "$CF_SOURCE_SIGNATURE" ]]
+  printf '%s\n' "$CF_SOURCE_SIGNATURE" > "$XML_OUT/.ui-cf-complete"
+  echo "Только UI, ${SECONDS} с. Готово $XML_OUT/cf. Расширение не экспортировалось."
+  exit 0
+fi
 
 echo "=== [EDT -> XML] Экспорт расширения тестов (edt/BenchmarkTests) ==="
 export_project "${WORKSPACE}/edt/BenchmarkTests" "${XML_OUT}/cfe/BenchmarkTests"

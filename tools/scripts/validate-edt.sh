@@ -21,8 +21,8 @@ set -euo pipefail
 # Переменные окружения (как в export-edt-to-xml.sh):
 #   WORKSPACE       корень репозитория (по умолчанию — каталог репозитория)
 #   EDT_CLI         путь к 1cedtcli (по умолчанию ищется автоматически)
-#   EDT_WS          workspace для validate (по умолчанию build/edt-validate-ws;
-#                   каталог пересоздаётся с нуля на каждый запуск)
+#   EDT_WS          workspace для validate (по умолчанию уникальный каталог в build;
+#                   каталог должен быть новым)
 #   YAXUNIT_CFE     путь к YAxUnit.cfe (по умолчанию build/deps/YAxUnit.cfe)
 #   VALIDATE_OUTPUT путь к TSV (по умолчанию build/edt-validate-<дата-время>.tsv)
 #   EDT_VMARGS      JVM-аргументы (по умолчанию -Xmx4g)
@@ -31,15 +31,15 @@ set -euo pipefail
 #   EDT_JAVA_BIN    путь к серверной Java из поставки EDT (не обязателен)
 
 WORKSPACE="${WORKSPACE:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
-EDT_WS="${EDT_WS:-${WORKSPACE}/build/edt-validate-ws}"
+EDT_WS="${EDT_WS:-${WORKSPACE}/build/edt-validate-ws-$(date +%Y%m%d-%H%M%S)-$$}"
 EDT_CONFIG_DIR="${EDT_WS}/.configuration"
 YAXUNIT_CFE="${YAXUNIT_CFE:-${WORKSPACE}/build/deps/YAxUnit.cfe}"
 EDT_VMARGS="${EDT_VMARGS:--Xmx4g}"
 EDT_INI_FILE="${EDT_INI_FILE:-}"
 EDT_TIMEOUT="${EDT_TIMEOUT:-900}"
-VALIDATE_OUTPUT="${VALIDATE_OUTPUT:-${WORKSPACE}/build/edt-validate-$(date '+%Y%m%d-%H%M%S').tsv}"
+VALIDATE_OUTPUT="${VALIDATE_OUTPUT:-${WORKSPACE}/build/edt-validate-$(date '+%Y%m%d-%H%M%S')-$$.tsv}"
 
-# Свежий workspace удаляется целиком — защита от случайного сноса корня.
+# Workspace изолирован — защита от случайного сноса корня.
 case "${EDT_WS}" in
   /|"${WORKSPACE}"|"${WORKSPACE}/edt"|"${WORKSPACE}/edt/benchmark"|"${WORKSPACE}/edt/BenchmarkTests")
     echo "Ошибка: EDT_WS указывает на защищённый каталог: ${EDT_WS}" >&2
@@ -168,7 +168,10 @@ run_edt_command() {
   cli_args+=(-nl ru_RU -vmargs)
   read -r -a vm_args <<< "${EDT_VMARGS}"
   cli_args+=("${vm_args[@]}" -command "$@")
-  "${EDT_CLI}" "${cli_args[@]}"
+  local started=$SECONDS rc=0
+  "${EDT_CLI}" "${cli_args[@]}" || rc=$?
+  echo "EDT $1: $((SECONDS-started)) s, exit=$rc" >&2
+  return "$rc"
 }
 
 try_yaxunit_library() {
@@ -197,8 +200,24 @@ try_yaxunit_library() {
   echo "YAxUnit подключён как EDT-библиотека: ${lib_file}"
 }
 
-rm -rf "${EDT_WS}"
-mkdir -p "${EDT_WS}" "${EDT_CONFIG_DIR}"
+case "${1:-}" in
+  --watch|--main|--both)
+    if [[ -n "${EDT_JAVA_BIN:-}" ]]; then
+      java="$(find_edt_server_java)"
+    else
+      java="$(find_edt_server_java || true)"
+    fi
+    if [[ "$1" == --watch ]]; then
+      exec python3 -Bu "$(dirname "$0")/edt_warm.py" watch "$WORKSPACE" "$EDT_CLI" "$java" "$EDT_VMARGS" "$EDT_TIMEOUT"
+    fi
+    exec python3 -u "$(dirname "$0")/edt_dev.py" "$1" "$WORKSPACE" "$EDT_CLI" "$java" "$EDT_VMARGS" "$EDT_TIMEOUT"
+    ;;
+  "") ;;
+  *) echo "Usage: $0 [--main|--both|--watch]" >&2; exit 2 ;;
+esac
+mkdir -p "$(dirname "$EDT_WS")"
+mkdir "$EDT_WS" || { echo "Для EDT_WS нужен новый каталог: $EDT_WS" >&2; exit 1; }
+mkdir -p "${EDT_CONFIG_DIR}"
 mkdir -p "$(dirname "${VALIDATE_OUTPUT}")"
 
 echo "=== [EDT validate] Импорт основной конфигурации (edt/benchmark) ==="

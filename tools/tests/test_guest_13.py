@@ -47,9 +47,18 @@ GUEST_MODULES = (
     "БенчмаркЗаключение",
 )
 
-# Базовые размеры формы волны 11 до волны 13: форма этой волной не тронута.
-FORM_MODULE_BASELINE_LINES = 7658  # факт wc -l/splitlines на диске после фикса предпросмотра экспорта (+24 к 7634)
-FORM_BASELINE_LINES = 3127
+def executable_bsl(path: Path) -> str:
+    """Исключаем комментарии и текстовые подсказки из поиска вызовов."""
+    def normalize(match: re.Match) -> str:
+        token = match[0]
+        if token.startswith('//'):
+            return ''
+        if token.startswith('"'):
+            return token if token == '"БенчмаркРаннер.ВыполнитьПрогонВФоне"' or token == '""' else '"…"'
+        return '(' if token.endswith('(') else ' '
+
+    text = path.read_text(encoding="utf-8-sig")
+    return re.sub(r'"(?:[^"]|"")*"|//[^\n]*|\s+\(|\s+', normalize, text)
 
 
 def function_body(module_text: str, name: str) -> str:
@@ -1769,19 +1778,37 @@ class Guest13WiringTests(unittest.TestCase):
             repeat_obs("TX_TRIAGE_SINGLE", [42, 38, 47]))
         self.assertEqual(len(picked_one["TX_TRIAGE_BATCH"]), 0)
 
-    def test_form_and_manager_untouched_by_this_wave(self) -> None:
-        self.assertEqual(
-            len(FORM_MODULE_PATH.read_text(
-                encoding="utf-8-sig").splitlines()),
-            FORM_MODULE_BASELINE_LINES)
-        self.assertEqual(
-            len(FORM_PATH.read_text(encoding="utf-8-sig").splitlines()),
-            FORM_BASELINE_LINES)
-        manager = MANAGER_PATH.read_text(encoding="utf-8")
-        self.assertEqual(len(manager.splitlines()), 27)
-        self.assertIn(
-            "Возврат БенчмаркРаннер.ВыполнитьПолныйПрогон(", manager,
-            "форма идёт в раннер напрямую; менеджер не требует точки вызова")
+    def test_run_button_dispatches_to_form_handler(self) -> None:
+        form = ET.parse(FORM_PATH).getroot()
+        buttons = form.findall(".//items[name='КнопкаВыполнитьПрогон']")
+        self.assertEqual(len(buttons), 1)
+        self.assertEqual(buttons[0].findtext("commandName"), "Form.Command.ВыполнитьПрогон")
+        commands = form.findall("./formCommands[name='ВыполнитьПрогон']")
+        self.assertEqual(len(commands), 1)
+        self.assertEqual(commands[0].findtext("action/handler/name"), "ВыполнитьПрогон")
+        self.assertRegex(executable_bsl(FORM_MODULE_PATH),
+                         r"Процедура ВыполнитьПрогон\s*\(\s*Команда\s*\) Экспорт\b")
+
+    def test_form_calls_runner_in_background_and_synchronously(self) -> None:
+        module = executable_bsl(FORM_MODULE_PATH)
+        handler = procedure_body(module, "ВыполнитьПрогон")
+        self.assertRegex(handler, r"ЗапуститьПрогонВФонеНаСервере\s*\(\s*ИдентификаторПрогона\s*\)")
+        background = function_body(module, "ЗапуститьПрогонВФонеНаСервере")
+        self.assertRegex(background, r'ФоновыеЗадания\.Выполнить\s*\(\s*'
+                                     r'"БенчмаркРаннер\.ВыполнитьПрогонВФоне"\s*,')
+        self.assertRegex(handler, r"Если Команда\s*=\s*Неопределено Тогда\s+"
+                                  r"ВыполнитьПрогонСинхронно\s*\(\s*\)\s*;\s*Возврат\b")
+        sync = procedure_body(module, "ВыполнитьПрогонСинхронно")
+        self.assertRegex(sync, r"ВыполнитьПрогонНаСервере\s*\(\s*\)")
+        server = procedure_body(module, "ВыполнитьПрогонНаСервере")
+        self.assertRegex(server, r"БенчмаркРаннер\.ВыполнитьПолныйПрогонСИзменением\s*\(")
+
+    def test_manager_exports_run_and_forwards_id_and_scale(self) -> None:
+        manager = function_body(executable_bsl(MANAGER_PATH), "ВыполнитьПрогон")
+        self.assertRegex(manager, r'\(\s*Знач ИдентификаторПрогона\s*=\s*""\s*,\s*'
+                                  r'Знач Масштаб\s*=\s*1\s*\) Экспорт\b')
+        self.assertRegex(manager, r"Возврат БенчмаркРаннер\.ВыполнитьПолныйПрогон\s*\("
+                                  r"\s*ИдентификаторПрогона\s*,\s*Масштаб\s*\)")
 
 
 if __name__ == "__main__":

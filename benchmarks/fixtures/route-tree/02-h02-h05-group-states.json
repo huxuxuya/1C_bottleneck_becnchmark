@@ -1,0 +1,99 @@
+{
+  "case_id": "T3-H02-H05-group-states",
+  "layer": "synthetic-etalon",
+  "coverage": ["H02", "H05"],
+  "source_refs": [
+    "docs/guest-diagnostics/route-ui/tree-rework.md H02, H05, rule 3",
+    "docs/guest-diagnostics/route-ui/first-screen.md item 2 (group with skips is not bare 'В бюджете')"
+  ],
+  "note": "Synthetic etalons only. Four distinguishable states plus empty group; no fabricated result for missing/no-data cases.",
+  "cases": [
+    {
+      "case": "full_norm",
+      "token": "full_norm",
+      "input": {
+        "run_id": "run-tree-t3-full",
+        "group_title": "База данных",
+        "children": [
+          {"title": "Поиск по ключу", "measurement_state": "measured_in_budget"},
+          {"title": "Раздельная фиксация", "measurement_state": "measured_in_budget"}
+        ]
+      },
+      "expected": {
+        "group_label": "В бюджете",
+        "green": true,
+        "qualifier": "",
+        "selected_measurement_id": null,
+        "limitation_text": ""
+      }
+    },
+    {
+      "case": "incomplete_with_skips",
+      "token": "incomplete_with_skips",
+      "input": {
+        "run_id": "run-tree-t3-incomplete",
+        "group_title": "Сервер 1С",
+        "children": [
+          {"title": "Память", "measurement_state": "measured_in_budget"},
+          {"title": "Рабочие процессы", "measurement_state": "skipped"}
+        ]
+      },
+      "expected": {
+        "group_label": "В бюджете с пропусками: пропущено 1",
+        "green": false,
+        "bare_in_budget_forbidden": true,
+        "qualifier": "пропущено 1",
+        "limitation_text": "Пропущено: Рабочие процессы. В бюджете — только проверенная часть этого опыта."
+      }
+    },
+    {
+      "case": "missing_node",
+      "token": "missing_node",
+      "input": {
+        "run_id": "run-tree-t3-missing-node",
+        "main_operation_code": "BSL_ADAPTIVE_SPEED",
+        "main_node_present": false
+      },
+      "expected": {
+        "group_label": "Ограничение: узел главной операции не найден",
+        "green": false,
+        "selected_measurement_id": null,
+        "substituted_first_row": false,
+        "shows_summary": true,
+        "limitation_text": "Операция главной операции отсутствует в дереве; показана сводка без искусственного виновника."
+      }
+    },
+    {
+      "case": "no_data_run",
+      "token": "no_data",
+      "input": {
+        "run_id": "run-tree-t3-nodata",
+        "measurements": [],
+        "coverage": {"checked": 0, "total": 7}
+      },
+      "expected": {
+        "group_label": "Нет данных",
+        "green": false,
+        "selected_measurement_id": null,
+        "fabricated_deviation": false,
+        "shows_summary": true,
+        "limitation_text": "Данных прогона нет; результат не выдуман."
+      }
+    },
+    {
+      "case": "empty_group",
+      "token": "empty_group",
+      "input": {
+        "run_id": "run-tree-t3-empty-group",
+        "group_title": "Хранилище",
+        "children": []
+      },
+      "expected": {
+        "group_label": "Не измерено",
+        "green": false,
+        "bare_in_budget_forbidden": true,
+        "limitation_text": "Участок ещё не измерен; доступность указана отдельно от нормы."
+      }
+    }
+  ]
+}
