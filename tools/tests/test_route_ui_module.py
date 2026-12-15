@@ -1377,7 +1377,11 @@ def build_route(inp):
     def group_state(group):
         # T1: снизу вверх по уникальным измерениям потомков; состояние и
         # полнота — раздельные поля, пустая группа не «ВБюджете».
+        # D31-14: счётчики полноты — только первичные (ОсновнаяОперация)
+        # с Факт>0 и Бюджет>0; состояние — по всем измерениям.
         unique = {}
+        primary = set()
+        primary_available = set()
         has_proposed = False
         for node in descendants_of(nodes, group):
             if node["СостояниеУзла"] == "Предложено" and node["ВидУзла"] in (
@@ -1392,19 +1396,32 @@ def build_route(inp):
                 node["СостояниеУзла"], 0
             ) > state_priority.get(current, 0):
                 unique[node["ИдентификаторИзмерения"]] = node["СостояниеУзла"]
+            if node.get("КатегорияУзла") == "ОсновнаяОперация":
+                primary.add(node["ИдентификаторИзмерения"])
+                m_primary = by_id.get(node["ИдентификаторИзмерения"])
+                if m_primary is not None:
+                    value_p = m_primary.get("Значение")
+                    budget_p = m_primary.get("Бюджет")
+                    if (
+                        isinstance(value_p, (int, float))
+                        and value_p > 0
+                        and isinstance(budget_p, (int, float))
+                        and budget_p > 0
+                    ):
+                        primary_available.add(node["ИдентификаторИзмерения"])
         states = set(unique.values())
         total = len(unique)
-        available = sum(
-            1
-            for s in unique.values()
-            if s in ("Отклонение", "ВБюджете", "Измерено")
-        )
-        group["УникальныхИзмеренийВсего"] = total
-        group["УникальныхИзмеренийДоступно"] = available
+        group["УникальныхИзмеренийВсего"] = len(primary)
+        group["УникальныхИзмеренийДоступно"] = len(primary_available)
         if total == 0:
             group["ПолнотаГруппы"] = "НетДанных"
             return "Предложено" if has_proposed else "НеЗапускалось"
-        group["ПолнотаГруппы"] = "Полная" if available == total else "Неполная"
+        if not primary:
+            group["ПолнотаГруппы"] = "НетДанных"
+        else:
+            group["ПолнотаГруппы"] = (
+                "Полная" if len(primary_available) == len(primary) else "Неполная"
+            )
         if "Отклонение" in states:
             return "Отклонение"
         if "ВБюджете" in states and "Измерено" not in states:
@@ -3069,8 +3086,13 @@ class RouteMirrorTests(unittest.TestCase):
         server = node_by_id(route, "node-section-server-1c")
         self.assertIsNotNone(server)
         self.assertEqual(server["СостояниеУзла"], "Отклонение")
-        self.assertEqual(server["ПолнотаГруппы"], "Полная")
-        self.assertGreaterEqual(server["УникальныхИзмеренийВсего"], 1)
+        # D31-14: в блоке только контекстная проба 001 — первичных измерений
+        # у участка нет, поэтому полнота честно НетДанных при состоянии
+        # Отклонение (состояние считается по всем измерениям, полнота —
+        # только по первичным). Прежний пин «Полная» переписан по смыслу.
+        self.assertEqual(server["ПолнотаГруппы"], "НетДанных")
+        self.assertEqual(server["УникальныхИзмеренийВсего"], 0)
+        self.assertEqual(server["УникальныхИзмеренийДоступно"], 0)
         database = node_by_id(route, "node-section-database")
         self.assertEqual(database["СостояниеУзла"], "НеЗапускалось")
         self.assertEqual(database["ПолнотаГруппы"], "НетДанных")
@@ -3131,6 +3153,28 @@ class RouteMirrorTests(unittest.TestCase):
         self.assertEqual(reading["ПолнотаГруппы"], "Неполная")
         self.assertEqual(reading["УникальныхИзмеренийВсего"], 2)
         self.assertEqual(reading["УникальныхИзмеренийДоступно"], 1)
+
+    def test_d31_14_completeness_counts_only_primary_with_fact_and_goal(self):
+        # D31-14: числитель — первичные с Факт>0 и Бюджет>0; primary с целью 0
+        # числитель не увеличивает; контекстные измерения полноту не двигают.
+        inp = base_input()
+        mem = dict(inp["ИзмеренияМаршрута"][2])
+        mem["Бюджет"] = 0
+        inp["ИзмеренияМаршрута"][2] = mem
+        inp["ИзмеренияМаршрута"].append(measurement("CPU_001", "001", 100, None))
+        route = build_route(inp)
+        memory = node_by_id(route, "node-section-server-1c.memory")
+        self.assertEqual(memory["УникальныхИзмеренийВсего"], 1)
+        self.assertEqual(memory["УникальныхИзмеренийДоступно"], 0)
+        self.assertEqual(memory["ПолнотаГруппы"], "Неполная")
+        # Сервер: первичные 026 (факт>0, цель>0) и MEM (цель 0) -> 2/1;
+        # контекстная 001 в счётчики не входит.
+        server = node_by_id(route, "node-section-server-1c")
+        self.assertEqual(server["УникальныхИзмеренийВсего"], 2)
+        self.assertEqual(server["УникальныхИзмеренийДоступно"], 1)
+        self.assertEqual(server["ПолнотаГруппы"], "Неполная")
+        # Состояние группы не изменено принципом: отклонение 026 решает.
+        self.assertEqual(server["СостояниеУзла"], "Отклонение")
 
     def test_t1_merge_marking_and_collapsed_unavailable_reasons(self):
         inp = base_input()
@@ -3390,6 +3434,14 @@ class RouteModuleStaticTests(unittest.TestCase):
         )
         descending_headers = re.findall(r"Количество\(\) - 1 По 0", self.source)
         self.assertEqual(descending_headers, [], descending_headers)
+
+    def test_repeat_probe_caption_no_fix_unknown_cause_m5d3(self):
+        # M5/D3: подпись повтора не советует устранять неустановленную причину.
+        self.assertIn(
+            '"Повторить исходный замер в период минимальной активности сервера"',
+            self.source,
+        )
+        self.assertNotIn("после устранения причины", self.source)
 
     def test_main_candidate_priority_prefers_operation_suffix(self):
         # T4R3: выбор главного — по приоритету (.operation выше повторов),

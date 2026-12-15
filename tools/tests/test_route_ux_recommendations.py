@@ -285,8 +285,9 @@ def fill_manual(result, node, step, conclusion, branch_plan, action,
         if parts:
             manual = "; ".join(parts) + ". Измените один фактор и повторите замер."
     if not manual:
-        manual = ("Повторите исходный замер в покое после устранения причины; "
-                  "меняйте один фактор за раз.")
+        manual = ("Повторите исходный замер в период минимальной активности сервера; "
+                  "если отклонение сохранится без подтверждённой причины, "
+                  "передайте специалисту интервал и значения.")
     result["ЕслиНедоступно"]["РучнойШаг"] = manual
 
 
@@ -624,7 +625,7 @@ def recommend(node_info):
     elif kind == "БыстрыйСтарт":
         result["СледующееДействиеОдно"] = "Запустить быструю диагностику по выбранному профилю."
     elif kind == "ПовторИсходногоЗамера":
-        result["СледующееДействиеОдно"] = "Повторить исходный замер после устранения причины; меняйте один фактор за раз."
+        result["СледующееДействиеОдно"] = "Повторите исходный замер в период минимальной активности сервера; если отклонение сохранится без подтверждённой причины, передайте специалисту интервал и значения."
     elif kind == "РучнойШаг":
         result["СледующееДействиеОдно"] = result["ЕслиНедоступно"]["РучнойШаг"]
     else:
@@ -779,7 +780,8 @@ class RecommendationMirrorTest(unittest.TestCase):
         self.assertFalse(result["ДоступнаКомандаЗапуска"])
         self.assertEqual(result["КодДоступнойПроверки"], "")
         self.assertEqual(result["ЕслиНедоступно"]["ПричинаЧеловеческая"], reason)
-        self.assertIn("один фактор", result["ЕслиНедоступно"]["РучнойШаг"])
+        self.assertIn("период минимальной активности сервера", result["ЕслиНедоступно"]["РучнойШаг"])
+        self.assertNotIn("после устранения причины", result["ЕслиНедоступно"]["РучнойШаг"])
         self.assertEqual(result["СледующееДействиеОдно"],
                          result["ЕслиНедоступно"]["РучнойШаг"])
         outcomes = {item["КодИсхода"] for item in result["ИнтерпретацияИсходов"]}
@@ -950,7 +952,8 @@ class RecommendationMirrorTest(unittest.TestCase):
                 self.assertEqual(result["КодДоступнойПроверки"], "BSL_ADAPTIVE_SPEED")
                 self.assertEqual(result["СостояниеДанных"], state)
                 self.assertIn("не ноль и не норма", result["ЧтоОзначает"])
-                self.assertIn("один фактор", result["СледующееДействиеОдно"])
+                self.assertIn("период минимальной активности сервера", result["СледующееДействиеОдно"])
+                self.assertNotIn("после устранения причины", result["СледующееДействиеОдно"])
 
     def test_old_node_outside_catalog(self):
         node = {
@@ -1011,7 +1014,7 @@ class StaticContractTest(unittest.TestCase):
                        "без исполненного пригодного контроля ветвь не подтверждает",
                        "FILE_FLUSH_ACK не является исполняемым кодом",
                        "guest-stats/2", "меняется один фактор",
-                       "меняйте один фактор за раз", "временный файл"):
+                       "в период минимальной активности сервера", "временный файл"):
             self.assertIn(anchor, self.text, anchor)
 
     def test_mdo_uuid_unique_and_registered(self):
