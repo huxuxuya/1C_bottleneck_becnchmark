@@ -1,0 +1,422 @@
+{
+  "case_id": "T3-old-tests-inventory",
+  "layer": "synthetic-inventory",
+  "coverage": [
+    "H01",
+    "H02",
+    "H03",
+    "H04",
+    "H05"
+  ],
+  "note": "Inventory only (T3 does not edit these tests). Owners T1/T2 rewrite per recommendation; T4 updates this inventory in the same integration wave if a listed method is renamed/removed. Keeping semantics != keeping flat node ids or visible root.",
+  "items": [
+    {
+      "file": "tools/tests/test_route_ui_module.py",
+      "test_method": "test_nine_entries_and_absent_client_load",
+      "class": "RouteMirrorTests",
+      "flat_assumption": "Nine entry groups at one level under route-root; route-root node asserted present without visible/hidden distinction.",
+      "affected": [
+        "H01",
+        "H02"
+      ],
+      "disposition": "rewrite_split",
+      "recommendation": "T1: split into (a) semantic top-level groups only, route-root hidden in data only, probes/R1 not at top level; (b) keep absent CLIENT/LOAD as not-zero/not-in-budget availability. Do not keep flat nine-entry order as visible expectation."
+    },
+    {
+      "file": "tools/tests/test_route_ui_module.py",
+      "test_method": "test_nine_entries_states_and_guards",
+      "class": "RouteModuleStaticTests",
+      "flat_assumption": "Static source pins list the nine flat entry ids plus token route-root in one flat inventory.",
+      "affected": [
+        "H02"
+      ],
+      "disposition": "rewrite_split",
+      "recommendation": "T1/T2: keep state-token and key/cycle/history guards; replace flat entry inventory with semantic group/operation tokens. route-root token, if kept, pins hidden data root only, never a visible top-level row."
+    },
+    {
+      "file": "tools/tests/test_route_ui_module.py",
+      "test_method": "test_doc_reuses_point_measurement_one_contribution",
+      "class": "RouteMirrorTests",
+      "flat_assumption": "Hardcoded flat node ids node-db-point-query.operation / node-doc-posting.db-point-query.",
+      "affected": [
+        "H04"
+      ],
+      "disposition": "keep_semantics_update_ids",
+      "recommendation": "T1: keep one-contribution/one-package-entry semantics (also T3 05-h04); update node ids to semantic paths and assert reverse mapping to source node if ids change (tree-rework rule 4)."
+    },
+    {
+      "file": "tools/tests/test_route_ui_module.py",
+      "test_method": "test_main_default_and_branch_switch_keeps_main",
+      "class": "RouteMirrorTests",
+      "flat_assumption": "Hardcoded flat operation node ids node-tx-split-commit.operation / node-bsl-adaptive-speed.operation.",
+      "affected": [
+        "H01",
+        "H03"
+      ],
+      "disposition": "keep_semantics_update_ids",
+      "recommendation": "T1: keep main-keeps-on-branch-switch and question-changes semantics; update ids to semantic path nodes. Do not drop the main-operation invariant."
+    },
+    {
+      "file": "tools/tests/test_route_ui_module.py",
+      "test_method": "test_shtatnye_branch_has_no_action",
+      "class": "RouteMirrorTests",
+      "flat_assumption": "Hardcoded node-mem-collection.operation id; in-budget branch has no action.",
+      "affected": [
+        "H02"
+      ],
+      "disposition": "keep_semantics_update_ids",
+      "recommendation": "T1: keep in-budget/no-action semantics under semantic Память group; update node id only."
+    },
+    {
+      "file": "tools/tests/test_route_ui_module.py",
+      "test_method": "test_unknown_node_is_unavailable_not_substituted",
+      "class": "RouteMirrorTests",
+      "flat_assumption": "None conflicting: unknown node unavailable, main preserved.",
+      "affected": [
+        "H05"
+      ],
+      "disposition": "keep",
+      "recommendation": "T1/T2: keep as H05 missing-node guard; extend to visible selection (no first-row substitution) in T3 etalons / live T5."
+    },
+    {
+      "file": "tools/tests/test_route_ui_module.py",
+      "test_method": "test_main_node_key_both_names_written",
+      "class": "RouteModuleStaticTests",
+      "flat_assumption": "None conflicting: both main-node key names written.",
+      "affected": [
+        "H01"
+      ],
+      "disposition": "keep",
+      "recommendation": "T1: keep reverse-mapping key pin; semantic path changes must preserve it (rule 4)."
+    },
+    {
+      "file": "tools/tests/test_route_ui_module.py",
+      "test_method": "build_route",
+      "check_token": "route-root",
+      "flat_assumption": "Mirror builder itself creates route-root 'Прогон' with nine flat entry groups (and unmapped operations directly under route-root).",
+      "affected": [
+        "H01",
+        "H02"
+      ],
+      "disposition": "rewrite_mirror_builder",
+      "recommendation": "T1 (owner of mirror updates in its tests): rebuild mirror as semantic hierarchy; otherwise mirror tests will keep passing on the old flat tree after product changes.",
+      "class": ""
+    },
+    {
+      "file": "tools/tests/test_guest_11.py",
+      "test_method": "test_first_screen_order",
+      "flat_assumption": "Pre-T2 flat header pinned ПолеГостьИдентификаторПрогона and the full ПолеГостьКраткийОтвет in the permanent header BEFORE ГруппаМаршрутДерево/ДеревоМаршрута (long header displaces the tree at 1280x720).",
+      "affected": [
+        "V01",
+        "H06"
+      ],
+      "disposition": "rewrite",
+      "recommendation": "Done by T2 (V01): rewritten — one-line status + max two-line main conclusion, tree+panel before plan/coverage and the below verdict, panel buttons before long details, UUID/full КраткийОтвет only in collapsed ГруппаГостьПодробностиШапки after the tree. Separate plan/coverage areas kept; route-root hidden from the visible tree by construction (sections first by Маршрут.Участки order, other-observations only with facts).",
+      "class": "GuestForm11Tests"
+    },
+    {
+      "file": "tools/tests/test_guest_11.py",
+      "test_method": "test_main_deviation_expanded_by_default_and_return",
+      "flat_assumption": "None conflicting on semantics: ancestors expanded via Развернуть(), return restores main, no launch calls.",
+      "affected": [
+        "H01",
+        "H03",
+        "V01"
+      ],
+      "disposition": "keep_extend",
+      "recommendation": "Done by T2: kept and extended to the canonical child-operation resolution (Б1: ПутьКГлавномуУзлу -> visible .operation row via ИдентификаторыИсходныхУзлов, ancestors incl. hidden merged group), no first-row substitution. Highlight itself is live-only (T5).",
+      "class": "GuestForm11Tests"
+    },
+    {
+      "file": "tools/tests/test_guest_11.py",
+      "test_method": "test_branch_switch_launches_nothing",
+      "flat_assumption": "None conflicting: activation handler shows panel only, banned launch calls listed.",
+      "affected": [
+        "H03"
+      ],
+      "disposition": "keep_extend",
+      "recommendation": "T2: keep and align banned-call list with T3 04 handler pins (viewing handlers incl. details open/return must not launch TX pair).",
+      "class": "GuestForm11Tests"
+    },
+    {
+      "file": "tools/tests/test_guest_11.py",
+      "test_method": "test_transitions_without_server_calls_and_branch_restore",
+      "flat_assumption": "None conflicting: transitions incl. restore via МаршрутВыбранныйУзел, no server calls.",
+      "affected": [
+        "H03"
+      ],
+      "disposition": "keep_extend",
+      "recommendation": "T2: keep; this is the static home for H03 return-preserves-selection pins. Live focus/highlight remains T5.",
+      "class": "GuestForm11Tests"
+    },
+    {
+      "file": "tools/tests/test_guest_11.py",
+      "test_method": "test_route_tree_uses_value_tree_representation",
+      "flat_assumption": "None conflicting: ValueTree + ПолучитьЭлементы() only (no .Строки).",
+      "affected": [
+        "H01",
+        "H02"
+      ],
+      "disposition": "keep",
+      "recommendation": "T2: keep unchanged; add visible-root-hidden assertion separately (T3 etalon / live), do not weaken the ValueTree pin.",
+      "class": "GuestForm11Tests"
+    },
+    {
+      "file": "tools/tests/test_route_ui_module.py",
+      "class": "RouteMirrorTests",
+      "test_method": "test_tx_pair_action_refutation_and_not_confirmed_without_fact",
+      "flat_assumption": "Consumes mirror build_route flat node ids (node-<entry>.operation / node-tx-split-commit.check-r4... via get_branch/active_branch/node_by_id); semantic reparenting changes ids/paths.",
+      "affected": [
+        "H03"
+      ],
+      "disposition": "keep_semantics_update_ids",
+      "recommendation": "T1: keep the guard semantics verbatim (pair confirmation only with executed fact / suitable volume / zero-not-in-budget etc. as named); update only node ids to semantic paths and keep reverse mapping to source node. Do not weaken the confirmation guard to fit new ids."
+    },
+    {
+      "file": "tools/tests/test_route_ui_module.py",
+      "class": "RouteMirrorTests",
+      "test_method": "test_executed_pair_confirms_only_with_fact",
+      "flat_assumption": "Consumes mirror build_route flat node ids (node-<entry>.operation / node-tx-split-commit.check-r4... via get_branch/active_branch/node_by_id); semantic reparenting changes ids/paths.",
+      "affected": [
+        "H03"
+      ],
+      "disposition": "keep_semantics_update_ids",
+      "recommendation": "T1: keep the guard semantics verbatim (pair confirmation only with executed fact / suitable volume / zero-not-in-budget etc. as named); update only node ids to semantic paths and keep reverse mapping to source node. Do not weaken the confirmation guard to fit new ids."
+    },
+    {
+      "file": "tools/tests/test_route_ui_module.py",
+      "class": "RouteMirrorTests",
+      "test_method": "test_ce1_verdict_without_executed_control_not_confirmed",
+      "flat_assumption": "Consumes mirror build_route flat node ids (node-<entry>.operation / node-tx-split-commit.check-r4... via get_branch/active_branch/node_by_id); semantic reparenting changes ids/paths.",
+      "affected": [
+        "H03"
+      ],
+      "disposition": "keep_semantics_update_ids",
+      "recommendation": "T1: keep the guard semantics verbatim (pair confirmation only with executed fact / suitable volume / zero-not-in-budget etc. as named); update only node ids to semantic paths and keep reverse mapping to source node. Do not weaken the confirmation guard to fit new ids."
+    },
+    {
+      "file": "tools/tests/test_route_ui_module.py",
+      "class": "RouteMirrorTests",
+      "test_method": "test_ce2_pair_noise_and_volume_mismatch_not_executed_control",
+      "flat_assumption": "Consumes mirror build_route flat node ids (node-<entry>.operation / node-tx-split-commit.check-r4... via get_branch/active_branch/node_by_id); semantic reparenting changes ids/paths.",
+      "affected": [
+        "H03"
+      ],
+      "disposition": "keep_semantics_update_ids",
+      "recommendation": "T1: keep the guard semantics verbatim (pair confirmation only with executed fact / suitable volume / zero-not-in-budget etc. as named); update only node ids to semantic paths and keep reverse mapping to source node. Do not weaken the confirmation guard to fit new ids."
+    },
+    {
+      "file": "tools/tests/test_route_ui_module.py",
+      "class": "RouteMirrorTests",
+      "test_method": "test_ce2_pair_volume_absent_not_confirmed",
+      "flat_assumption": "Consumes mirror build_route flat node ids (node-<entry>.operation / node-tx-split-commit.check-r4... via get_branch/active_branch/node_by_id); semantic reparenting changes ids/paths.",
+      "affected": [
+        "H03"
+      ],
+      "disposition": "keep_semantics_update_ids",
+      "recommendation": "T1: keep the guard semantics verbatim (pair confirmation only with executed fact / suitable volume / zero-not-in-budget etc. as named); update only node ids to semantic paths and keep reverse mapping to source node. Do not weaken the confirmation guard to fit new ids."
+    },
+    {
+      "file": "tools/tests/test_route_ui_module.py",
+      "class": "RouteMirrorTests",
+      "test_method": "test_adv1_side_value_absent_pair_not_suitable",
+      "flat_assumption": "Consumes mirror build_route flat node ids (node-<entry>.operation / node-tx-split-commit.check-r4... via get_branch/active_branch/node_by_id); semantic reparenting changes ids/paths.",
+      "affected": [
+        "H03"
+      ],
+      "disposition": "keep_semantics_update_ids",
+      "recommendation": "T1: keep the guard semantics verbatim (pair confirmation only with executed fact / suitable volume / zero-not-in-budget etc. as named); update only node ids to semantic paths and keep reverse mapping to source node. Do not weaken the confirmation guard to fit new ids."
+    },
+    {
+      "file": "tools/tests/test_route_ui_module.py",
+      "class": "RouteMirrorTests",
+      "test_method": "test_adv4_empty_volume_unit_not_suitable",
+      "flat_assumption": "Consumes mirror build_route flat node ids (node-<entry>.operation / node-tx-split-commit.check-r4... via get_branch/active_branch/node_by_id); semantic reparenting changes ids/paths.",
+      "affected": [
+        "H03"
+      ],
+      "disposition": "keep_semantics_update_ids",
+      "recommendation": "T1: keep the guard semantics verbatim (pair confirmation only with executed fact / suitable volume / zero-not-in-budget etc. as named); update only node ids to semantic paths and keep reverse mapping to source node. Do not weaken the confirmation guard to fit new ids."
+    },
+    {
+      "file": "tools/tests/test_route_ui_module.py",
+      "class": "RouteMirrorTests",
+      "test_method": "test_ce5_suitable_pair_not_reproposed",
+      "flat_assumption": "Consumes mirror build_route flat node ids (node-<entry>.operation / node-tx-split-commit.check-r4... via get_branch/active_branch/node_by_id); semantic reparenting changes ids/paths.",
+      "affected": [
+        "H03"
+      ],
+      "disposition": "keep_semantics_update_ids",
+      "recommendation": "T1: keep the guard semantics verbatim (pair confirmation only with executed fact / suitable volume / zero-not-in-budget etc. as named); update only node ids to semantic paths and keep reverse mapping to source node. Do not weaken the confirmation guard to fit new ids."
+    },
+    {
+      "file": "tools/tests/test_route_ui_module.py",
+      "class": "RouteMirrorTests",
+      "test_method": "test_ce6_038_never_executable_even_with_full_binding",
+      "flat_assumption": "Consumes mirror build_route flat node ids (node-<entry>.operation / node-tx-split-commit.check-r4... via get_branch/active_branch/node_by_id); semantic reparenting changes ids/paths. 038 check node ids included.",
+      "affected": [
+        "H02",
+        "H05"
+      ],
+      "disposition": "keep_semantics_update_ids",
+      "recommendation": "T1: keep '038 never executable / never explains WAL without proven binding' guard; update check-node ids only."
+    },
+    {
+      "file": "tools/tests/test_route_ui_module.py",
+      "class": "RouteMirrorTests",
+      "test_method": "test_ce3_zero_value_not_in_budget",
+      "flat_assumption": "Consumes mirror build_route flat node ids (node-<entry>.operation / node-tx-split-commit.check-r4... via get_branch/active_branch/node_by_id); semantic reparenting changes ids/paths.",
+      "affected": [
+        "H05"
+      ],
+      "disposition": "keep_semantics_update_ids",
+      "recommendation": "T1: keep zero-is-not-in-budget semantics; update node ids only."
+    },
+    {
+      "file": "tools/tests/test_route_ui_module.py",
+      "class": "RouteMirrorTests",
+      "test_method": "test_contradictory_ok_status_with_exceedance",
+      "flat_assumption": "Consumes mirror build_route flat node ids (node-<entry>.operation / node-tx-split-commit.check-r4... via get_branch/active_branch/node_by_id); semantic reparenting changes ids/paths.",
+      "affected": [
+        "H05"
+      ],
+      "disposition": "keep_semantics_update_ids",
+      "recommendation": "T1: keep contradictory status-vs-exceedance semantics; update node ids only."
+    },
+    {
+      "file": "tools/tests/test_route_ui_module.py",
+      "class": "RouteMirrorTests",
+      "test_method": "test_ce7_main_node_fallback_when_classification_diverges",
+      "flat_assumption": "Consumes mirror build_route flat node ids (node-<entry>.operation / node-tx-split-commit.check-r4... via get_branch/active_branch/node_by_id); semantic reparenting changes ids/paths.",
+      "affected": [
+        "H01"
+      ],
+      "disposition": "keep_semantics_update_ids",
+      "recommendation": "T1: keep main-node fallback semantics (semantic ancestors); update selected-node ids only."
+    },
+    {
+      "file": "tools/tests/test_route_ui_module.py",
+      "class": "RouteMirrorTests",
+      "test_method": "test_fixture10_cycle_and_lost_parent_doslovno",
+      "flat_assumption": "Consumes mirror broken-link summary fields (ОбрубленнаяСвязь/ПотерянныеРодители with flat node-b/node-c ids).",
+      "affected": [
+        "H05"
+      ],
+      "disposition": "keep_semantics_update_ids",
+      "recommendation": "T1: keep cycle/lost-parent limitation semantics; update synthetic node ids only if mirror builder renames them."
+    },
+    {
+      "file": "tools/tests/test_route_ui_module.py",
+      "class": "RouteMirrorTests",
+      "test_method": "test_d9_contextual_gate_background_jobs",
+      "flat_assumption": "Consumes mirror build_route flat node ids (node-<entry>.operation / node-tx-split-commit.check-r4... via get_branch/active_branch/node_by_id); semantic reparenting changes ids/paths.",
+      "affected": [
+        "H02"
+      ],
+      "disposition": "keep_semantics_update_ids",
+      "recommendation": "T1: keep contextual gate (background jobs) semantics under semantic groups; update ids only."
+    },
+    {
+      "file": "tools/tests/test_route_ui_module.py",
+      "class": "RouteMirrorTests",
+      "test_method": "test_d10_navigation_question_not_hypothesis_and_next_action_from_step",
+      "flat_assumption": "Consumes mirror build_route flat node ids (node-<entry>.operation / node-tx-split-commit.check-r4... via get_branch/active_branch/node_by_id); semantic reparenting changes ids/paths.",
+      "affected": [
+        "H01",
+        "H03"
+      ],
+      "disposition": "keep_semantics_update_ids",
+      "recommendation": "T1: keep navigation-question (not hypothesis) and next-action-from-step semantics; update ids/paths only."
+    },
+    {
+      "file": "tools/tests/test_route_ui_module.py",
+      "class": "RouteMirrorTests",
+      "test_method": "test_038_without_binding_hidden_with_binding_contextual",
+      "flat_assumption": "Consumes mirror build_route flat node ids (node-<entry>.operation / node-tx-split-commit.check-r4... via get_branch/active_branch/node_by_id); semantic reparenting changes ids/paths. 038 contextual placement under operation.",
+      "affected": [
+        "H02"
+      ],
+      "disposition": "keep_semantics_update_ids",
+      "recommendation": "T1: keep 038 hidden-without-binding / contextual-with-binding placement under its operation; update ids only."
+    },
+    {
+      "file": "tools/tests/test_route_ui_module.py",
+      "class": "RouteMirrorTests",
+      "test_method": "test_absent_value_is_not_zero_and_not_in_budget",
+      "flat_assumption": "Hardcoded node-mem-collection.operation id from flat mirror.",
+      "affected": [
+        "H05"
+      ],
+      "disposition": "keep_semantics_update_ids",
+      "recommendation": "T1: keep absent-value-not-zero/not-in-budget semantics; update node id only."
+    },
+    {
+      "file": "tools/tests/test_route_ui_module.py",
+      "class": "RouteMirrorTests",
+      "test_method": "test_raw_block_input_without_wrapper",
+      "flat_assumption": "Consumes mirror build_route flat node ids (node-<entry>.operation / node-tx-split-commit.check-r4... via get_branch/active_branch/node_by_id); semantic reparenting changes ids/paths.",
+      "affected": [
+        "H01",
+        "H04"
+      ],
+      "disposition": "keep_semantics_update_ids",
+      "recommendation": "T1: keep raw guest-block input semantics; update node ids to semantic paths, keep key preservation."
+    },
+    {
+      "file": "tools/tests/test_guest_11.py",
+      "class": "GuestForm11Tests",
+      "test_method": "test_open_details_preserves_current_run",
+      "flat_assumption": "Pins ОткрытьГостевыеДетали + МаршрутВыбратьСтрокуВДеталяхНаКлиенте flat probe-code selection (ГостьОперацияДействия), run id not reassigned.",
+      "affected": [
+        "H03"
+      ],
+      "disposition": "keep_extend",
+      "recommendation": "T2: keep run-preservation and single-match-only selection; extend to semantic selected-path restoration after details return (T3 04 pins)."
+    },
+    {
+      "file": "tools/tests/test_guest_11.py",
+      "class": "GuestForm11Tests",
+      "test_method": "test_panel_tx_action_guarded_by_worst_tx_code",
+      "flat_assumption": "Pins ВыполнитьДействиеВыбраннойВетви guard order before ПроверитьГипотезуФиксации launch.",
+      "affected": [
+        "H03"
+      ],
+      "disposition": "keep",
+      "recommendation": "T2: keep explicit-action guard; align with T3 04 (viewing never launches, TX only via this explicit handler)."
+    },
+    {
+      "file": "tools/tests/test_guest_11.py",
+      "class": "GuestForm11Tests",
+      "test_method": "test_panel_action_button_only_for_tx_pair_ui06",
+      "flat_assumption": "Pins action button visible only for ПараTX in both panel copies.",
+      "affected": [
+        "H03"
+      ],
+      "disposition": "keep_extend",
+      "recommendation": "T2: keep; button remains the only launch trigger for the pair (T3 04 explicit_action_only)."
+    },
+    {
+      "file": "tools/tests/test_guest_11.py",
+      "class": "GuestForm11Tests",
+      "test_method": "test_route_unavailable_states_are_explicit",
+      "flat_assumption": "Pins explicit unavailable-state texts for UI02/UI03 not connected / route not built.",
+      "affected": [
+        "H05"
+      ],
+      "disposition": "keep",
+      "recommendation": "T2: keep explicit unavailable states; extend wording to H05 missing/no-data etalons, never substitute a row/result."
+    },
+    {
+      "file": "tools/tests/test_guest_11.py",
+      "class": "GuestForm11Tests",
+      "test_method": "test_route_tree_cleared_via_get_elements_only",
+      "flat_assumption": "Pins ValueTree clearing via ПолучитьЭлементы().Очистить() count and no .Строки.",
+      "affected": [
+        "H01",
+        "H02"
+      ],
+      "disposition": "keep",
+      "recommendation": "T2: keep unchanged; semantic reparenting must still clear/build through ПолучитьЭлементы() only."
+    }
+  ]
+}

@@ -30,6 +30,7 @@ docker/volumes/
 
 # Python test artifacts
 __pycache__/
+.pytest_cache/
 *.py[cod]
 
 # Local env & secrets

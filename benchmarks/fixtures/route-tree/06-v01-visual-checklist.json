@@ -1,0 +1,84 @@
+{
+  "case_id": "T3-V01-visual-checklist",
+  "layer": "synthetic-checklist-for-live-T5",
+  "coverage": ["V01", "H06", "H01"],
+  "source_refs": [
+    "docs/guest-diagnostics/route-ui/first-screen.md V01 blocking check",
+    "docs/guest-diagnostics/route-ui/tree-rework.md H06 and presenter evidence paragraph",
+    "docs/guest-diagnostics/route-ui/acceptance.md (both resolutions for V01)"
+  ],
+  "note": "Data checklist for live T5 only. A frame taken after manual/scroll expansion does NOT count for V01-F1. This file is not a screenshot and proves nothing live.",
+  "resolutions": ["1280x720", "1440x900"],
+  "rows": [
+    {
+      "criterion": "V01",
+      "frame_id": "V01-F1-first-no-action",
+      "step_order": 1,
+      "before_any_click_expand_or_scroll": true,
+      "auto_scrolled_or_expanded_before_frame": false,
+      "frame_acceptable_if_auto_scrolled_or_expanded": false,
+      "required_visible": {
+        "main_deviation_and_magnitude": true,
+        "min_semantic_groups_visible": 3,
+        "main_branch_expanded": true,
+        "main_operation_selected": true,
+        "right_panel_fact_goal_question_and_full_primary_button": true
+      },
+      "forbidden_visible": ["Вопрос ветви не задан", "Действие не требуется", "route-root"],
+      "frame_name_pattern": "{resolution}/V01-F1-first-no-action.png"
+    },
+    {
+      "criterion": "V01",
+      "frame_id": "V01-F2-branch-switch",
+      "step_order": 2,
+      "before_any_click_expand_or_scroll": false,
+      "required_visible": {
+        "other_branch_selected": true,
+        "right_panel_changed_title_question_control_and_action": true,
+        "run_id_unchanged": true,
+        "main_deviation_still_shown_as_main": true
+      },
+      "frame_name_pattern": "{resolution}/V01-F2-branch-switch.png"
+    },
+    {
+      "criterion": "V01",
+      "frame_id": "V01-F3-return-from-details",
+      "step_order": 3,
+      "before_any_click_expand_or_scroll": false,
+      "required_visible": {
+        "returned_to_tree": true,
+        "selection_preserved_after_return": true,
+        "selected_node_id_unchanged": true
+      },
+      "frame_name_pattern": "{resolution}/V01-F3-return-from-details.png"
+    },
+    {
+      "criterion": "V01",
+      "frame_id": "V01-F4-long-conclusion-first-frame",
+      "step_order": 4,
+      "before_any_click_expand_or_scroll": true,
+      "auto_scrolled_or_expanded_before_frame": false,
+      "frame_acceptable_if_auto_scrolled_or_expanded": false,
+      "required_visible": {
+        "same_as_V01-F1": true,
+        "tree_not_displaced_by_long_conclusion": true,
+        "full_conclusion_available_via_details_not_in_permanent_header": true
+      },
+      "frame_name_pattern": "{resolution}/V01-F4-long-conclusion-first-frame.png"
+    },
+    {
+      "criterion": "H06",
+      "frame_id": "H06-keyboard-expand-and-details",
+      "step_order": 5,
+      "before_any_click_expand_or_scroll": false,
+      "required_visible": {
+        "keyboard_expand_node": true,
+        "details_reachable_by_keyboard": true,
+        "primary_action_reachable_without_scrolling_entire_form": true,
+        "full_details_available": true
+      },
+      "frame_name_pattern": "{resolution}/H06-keyboard-expand-and-details.png"
+    }
+  ],
+  "evidence_required_per_frame": ["build_version", "run_id", "resolution", "frame_png_path", "steps_taken_before_frame"]
+}

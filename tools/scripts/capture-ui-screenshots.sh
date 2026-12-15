@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib-1c-bin.sh"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/lib-1c-bin.sh"
+source "$SCRIPT_DIR/lib-ui-fast.sh"
 
 # Запуск клиента 1С в виртуальном экране (Xvfb + openbox) внутри Docker
 # и снятие скриншотов формы обработки для визуального контроля UI.
@@ -16,6 +18,7 @@ DISPLAY_NUM="${DISPLAY_NUM:-:99}"
 INTERACTIVE=0
 INTERACT_WAIT_SEC="${INTERACT_WAIT_SEC:-180}"
 CAPTURE_TABS=0
+UI_PLAN=""
 VERIFY_CLASSIFICATION=0
 VERIFY_WAIT_SEC="${VERIFY_WAIT_SEC:-150}"
 VERIFY_PASSPORT=0
@@ -83,6 +86,10 @@ while [[ $# -gt 0 ]]; do
     --capture-tabs)
       CAPTURE_TABS=1
       shift
+      ;;
+    --ui-plan)
+      UI_PLAN="${2:?Укажите путь к плану UI}"
+      shift 2
       ;;
     --below-fold)
       BELOW_FOLD=1
@@ -163,6 +170,19 @@ WORKSPACE="${WORKSPACE:-/workspace}"
 XML_DIR="${XML_DIR:-${WORKSPACE}/build/xml}"
 IB_DIR="${IB_DIR:-${WORKSPACE}/build/ib-ui}"
 SCREENSHOTS_DIR="${SCREENSHOTS_DIR:-${WORKSPACE}/build/screenshots}"
+
+if [[ -n "$UI_PLAN" ]]; then
+  if [[ ! -s "$UI_PLAN" || "$MODE" != postgres ]] ||
+     (( INTERACTIVE || RUN_BENCHMARK || CAPTURE_TABS || VERIFY_CLASSIFICATION ||
+        VERIFY_PASSPORT || STOP_RUN || PRIMARY_ACTION || ${BELOW_FOLD:-0} )); then
+    echo "План UI требует непустой файл и отдельный запуск --mode postgres без других сценариев" >&2
+    exit 2
+  fi
+  command -v cmp >/dev/null || { echo "Для плана UI нужна утилита cmp" >&2; exit 2; }
+  mkdir -p "$SCREENSHOTS_DIR"
+  SCREENSHOTS_DIR="$(mktemp -d "$SCREENSHOTS_DIR/ui-plan.XXXXXXXX")"
+  echo "Каталог плана: $SCREENSHOTS_DIR"
+fi
 
 PG_HOST="${PG_HOST:-cluster-lic-851-postgres-1}"
 PG_PORT="${PG_PORT:-5432}"
@@ -313,7 +333,7 @@ if [[ -z "${CLIENT_BIN}" ]]; then
   exit 1
 fi
 
-for cmd in Xvfb openbox scrot xdotool; do
+for cmd in Xvfb openbox scrot xdotool timeout; do
   if ! command -v "${cmd}" >/dev/null 2>&1; then
     echo "Ошибка: не найдена утилита ${cmd}. Пересоберите Docker-образ: make build-ibcmd" >&2
     exit 1
@@ -479,20 +499,24 @@ sleep 3
 # экрана, поэтому перед снимком прокручиваем вверх колесом мыши.
 if [[ -n "${WIN_ID}" ]]; then
   xdotool windowactivate --sync "${WIN_ID}" 2>/dev/null || true
-  xdotool mousemove --sync $(( ${SCREEN_W:-1440} / 2 )) $(( ${SCREEN_H:-900} / 2 ))
+  ui_move $(( ${SCREEN_W:-1440} / 2 )) $(( ${SCREEN_H:-900} / 2 ))
   # Заполненный гостевой блок длинный: прокрутка к фокусу вердикта может
   # уводить начало экрана далеко вверх; лишние щелчки безопасны (упор).
   if (( ${SCREEN_H:-900} > 720 )); then WHEEL_CLICKS=12; else WHEEL_CLICKS=30; fi
-  for ((wheel_i=1; wheel_i<=WHEEL_CLICKS; wheel_i++)); do xdotool click 4; done
+  ui_wheel 4 "$WHEEL_CLICKS"
   # Клик по полосе прокрутки выше ползунка — постранично вверх к началу.
-  xdotool mousemove --sync $(( ${SCREEN_W:-1440} - 12 )) 120
-  xdotool click 1
+  ui_click $(( ${SCREEN_W:-1440} - 12 )) 120
   sleep 1
 fi
 
 echo "=== [3/3] Снятие скриншотов в ${SCREENSHOTS_DIR} ==="
 scrot -o "${SCREENSHOTS_DIR}/01-initial.png"
 echo "Сохранён скриншот: ${SCREENSHOTS_DIR}/01-initial.png"
+
+if [[ -n "$UI_PLAN" ]]; then
+  [[ -n "$WIN_ID" ]] || { echo "Окно 1С не найдено" >&2; exit 1; }
+  ui_plan "$UI_PLAN" "$SCREENSHOTS_DIR" "$SCREEN_W" "$SCREEN_H" 2>&1 | tee "$SCREENSHOTS_DIR/steps.log"
+fi
 
 if [[ "${BELOW_FOLD:-0}" -eq 1 ]]; then
   # Досъёмка ниже сгиба без запуска бенчмарка: поэтапная прокрутка вниз
@@ -502,15 +526,13 @@ if [[ "${BELOW_FOLD:-0}" -eq 1 ]]; then
   # EXPORT_PREVIEW_X/Y); unset — клик пропускается, кадр всё равно есть.
   scroll_down_clicks() {
     local clicks="${1:-0}"
-    xdotool mousemove --sync $(( ${SCREEN_W:-1440} / 2 )) $(( ${SCREEN_H:-900} / 2 ))
-    local ci
-    for ((ci=1; ci<=clicks; ci++)); do xdotool click 5; done
+    ui_move $(( ${SCREEN_W:-1440} / 2 )) $(( ${SCREEN_H:-900} / 2 ))
+    ui_wheel 5 "$clicks"
     sleep 1
   }
   click_if_set() {
     if [[ -n "${2:-}" && -n "${3:-}" ]]; then
-      xdotool mousemove --sync "$2" "$3"
-      xdotool click 1
+      ui_click "$2" "$3"
       sleep 1
       echo "ЭТАП below-fold: клик $1 по ($2,$3)."
     else
@@ -528,6 +550,7 @@ if [[ "${BELOW_FOLD:-0}" -eq 1 ]]; then
   scrot -o "${SCREENSHOTS_DIR}/below-03-compare.png"
   echo "ЭТАП below-fold: кадр группы сравнение/заявка ${SCREENSHOTS_DIR}/below-03-compare.png."
   scroll_down_clicks "${BELOW_WHEEL3:-15}"
+  scrot -o "${SCREENSHOTS_DIR}/below-03b-before-preview.png"
   click_if_set "EXPORT_PREVIEW" "${EXPORT_PREVIEW_X:-}" "${EXPORT_PREVIEW_Y:-}"
   sleep 2
   scrot -o "${SCREENSHOTS_DIR}/below-04-export-preview.png"
@@ -546,8 +569,7 @@ if [[ "${STOP_RUN}" -eq 1 ]]; then
   BASE_COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов Bench086 (_inforg105)." >&2; exit 1; }
   echo "Строк результатов до запуска: ${BASE_COUNT}"
   xdotool windowactivate --sync "${WIN_ID}"
-  xdotool mousemove --sync "${DIAG_BTN_X:-109}" "${DIAG_BTN_Y:-253}"
-  xdotool click 1
+  ui_click "${DIAG_BTN_X:-109}" "${DIAG_BTN_Y:-253}"
   # Ждём старта фонового прогона: строки регистра должны начать расти.
   # Клик «Стоп» в ещё не стартовавший прогон не доказывает остановку.
   STARTED=0
@@ -566,8 +588,7 @@ if [[ "${STOP_RUN}" -eq 1 ]]; then
   scrot -o "${SCREENSHOTS_DIR}/10a-stop-before-click.png"
   echo "Прогон стартовал (${BASE_COUNT} → ${PRE_COUNT} строк). Кадр до клика «Стоп»: 10a-stop-before-click.png"
   # Клик по «Стоп» — координаты параметризованы как у остальных кнопок.
-  xdotool mousemove --sync "${STOP_BTN_X:-359}" "${STOP_BTN_Y:-184}"
-  xdotool click 1
+  ui_click "${STOP_BTN_X:-359}" "${STOP_BTN_Y:-184}"
   scrot -o "${SCREENSHOTS_DIR}/10b-stop-immediately.png"
   echo "Клик по «Стоп» выполнен. Кадр: 10b-stop-immediately.png"
   # Критерий (b): остановка подтверждается остановкой роста строк регистра.
@@ -638,13 +659,12 @@ if [[ "${INTERACTIVE}" -eq 1 ]]; then
   # Этап «форма открыта»: форма может открыться проскролленной к кнопке
   # вердикта (фокус при сигнале). Колесо мыши вверх возвращает вид к
   # шапке; кадр 02a фиксирует фактическое положение перед кликом.
-  xdotool mousemove --sync 720 450
-  for ((wheel_i=1; wheel_i<=12; wheel_i++)); do xdotool click 4; done
+  ui_move "$((SCREEN_W / 2))" "$((SCREEN_H / 2))"
+  ui_wheel 4 12
   sleep 1
   scrot -o "${SCREENSHOTS_DIR}/02a-pre-click.png"
   echo "ЭТАП «форма открыта»: кадр перед кликом ${SCREENSHOTS_DIR}/02a-pre-click.png (координаты кнопки DIAG_BTN_X/Y=${DIAG_BTN_X:-109}/${DIAG_BTN_Y:-253})."
-  xdotool mousemove --sync "${DIAG_BTN_X:-109}" "${DIAG_BTN_Y:-253}"
-  xdotool click 1
+  ui_click "${DIAG_BTN_X:-109}" "${DIAG_BTN_Y:-253}"
   sleep 2
   scrot -o "${SCREENSHOTS_DIR}/02c-after-click.png"
   echo "ЭТАП «клик выполнен»: кадр через 2 с ${SCREENSHOTS_DIR}/02c-after-click.png."
@@ -728,8 +748,7 @@ if [[ "${INTERACTIVE}" -eq 1 ]]; then
     # проверки узкого звена» после завершения прогона; кадр доказывает
     # отсутствие модала и переключение на детали с фильтром худшего звена.
     xdotool windowactivate --sync "${WIN_ID}"
-    xdotool mousemove --sync "${PRIMARY_BTN_X}" "${PRIMARY_BTN_Y}"
-    xdotool click 1
+    ui_click "${PRIMARY_BTN_X}" "${PRIMARY_BTN_Y}"
     sleep "${PRIMARY_ACTION_WAIT_SEC}"
     scrot -o "${SCREENSHOTS_DIR}/04-after-primary-action.png"
     echo "Сохранён скриншот: ${SCREENSHOTS_DIR}/04-after-primary-action.png"
@@ -749,8 +768,7 @@ if [[ "${VERIFY_CLASSIFICATION}" -eq 1 ]]; then
   echo "Строк результатов до проверки: ${BASE_COUNT}"
   xdotool windowactivate --sync "${WIN_ID}"
   # Кнопка «Полная диагностика + индекс» по умолчанию — те же координаты, что в интерактивном режиме.
-  xdotool mousemove --sync "${DIAG_BTN_X:-109}" "${DIAG_BTN_Y:-253}"
-  xdotool click 1
+  ui_click "${DIAG_BTN_X:-109}" "${DIAG_BTN_Y:-253}"
   LAST_COUNT="${BASE_COUNT}"
   STABLE=0
   CHANGED=0
@@ -772,7 +790,7 @@ if [[ "${VERIFY_CLASSIFICATION}" -eq 1 ]]; then
   # Открываем вкладку «Детали проверок», чтобы в кадре была таблица классификации.
   # Координаты привязаны к компоновке: при однострочной шапке и однострочной среде ряд вкладок на y≈277.
   xdotool windowactivate --sync "${WIN_ID}"
-  xdotool mousemove --sync "${TAB_DETAILS_X:-135}" "${TAB_DETAILS_Y:-277}" click 1
+  ui_click "${TAB_DETAILS_X:-135}" "${TAB_DETAILS_Y:-277}"
   sleep 2
   scrot -o "${SCREENSHOTS_DIR}/07-verify-results.png"
   echo "Сохранён скриншот таблицы результатов: ${SCREENSHOTS_DIR}/07-verify-results.png"
@@ -788,12 +806,12 @@ if [[ "${VERIFY_PASSPORT}" -eq 1 ]]; then
   echo "Строк паспортов до запуска: ${BASE_PASSPORTS}"
   xdotool windowactivate --sync "${WIN_ID}"
   # 1. Раскрыть сворачиваемую группу «Дополнительные замеры» (заголовок-ссылка в шапке).
-  xdotool mousemove --sync "${ADDITIONAL_GROUP_X:-345}" "${ADDITIONAL_GROUP_Y:-180}" click 1
+  ui_click "${ADDITIONAL_GROUP_X:-345}" "${ADDITIONAL_GROUP_Y:-180}"
   sleep 1
   scrot -o "${SCREENSHOTS_DIR}/08-passport-group-expanded.png"
   echo "Сохранён кадр раскрытой группы: ${SCREENSHOTS_DIR}/08-passport-group-expanded.png"
   # 2. Кликнуть «Расширенный нативный замер CPU» (координаты сверены с кадром 08-passport-group-expanded.png).
-  xdotool mousemove --sync "${NATIVE_BTN_X:-907}" "${NATIVE_BTN_Y:-205}" click 1
+  ui_click "${NATIVE_BTN_X:-907}" "${NATIVE_BTN_Y:-205}"
   sleep 1
   LAST_COUNT="${BASE_PASSPORTS}"
   STABLE=0
@@ -814,7 +832,7 @@ if [[ "${VERIFY_PASSPORT}" -eq 1 ]]; then
   sleep 2
   # 3. Раскрыть панель «Паспорт системы (железо, с которого получены результаты)» (координаты сверены с кадром 09-passport-panel.png).
   xdotool windowactivate --sync "${WIN_ID}"
-  xdotool mousemove --sync "${PASSPORT_PANEL_X:-267}" "${PASSPORT_PANEL_Y:-469}" click 1
+  ui_click "${PASSPORT_PANEL_X:-267}" "${PASSPORT_PANEL_Y:-469}"
   sleep 1
   scrot -o "${SCREENSHOTS_DIR}/09-passport-panel.png"
   echo "Сохранён кадр панели паспорта: ${SCREENSHOTS_DIR}/09-passport-panel.png"
@@ -831,10 +849,10 @@ if [[ "${CAPTURE_TABS}" -eq 1 ]]; then
     exit 1
   fi
   xdotool windowactivate --sync "${WIN_ID}"
-  xdotool mousemove --sync "${TAB_DETAILS_X:-135}" "${TAB_DETAILS_Y:-277}" click 1
+  ui_click "${TAB_DETAILS_X:-135}" "${TAB_DETAILS_Y:-277}"
   sleep 2
   scrot -o "${SCREENSHOTS_DIR}/04-details.png"
-  xdotool mousemove --sync "${TAB_FILES_X:-288}" "${TAB_FILES_Y:-277}" click 1
+  ui_click "${TAB_FILES_X:-288}" "${TAB_FILES_Y:-277}"
   sleep 2
   scrot -o "${SCREENSHOTS_DIR}/05-files-native.png"
   echo "Сохранены снимки вкладок: 04-details.png, 05-files-native.png"
@@ -850,7 +868,8 @@ MANIFEST="${SCREENSHOTS_DIR}/MANIFEST-$(date -u +%Y%m%d).txt"
   echo "Разрешение экрана: ${SCREEN_RES}"
   echo "Дата захвата (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "Состояния кадров:"
-  echo "  01-initial.png — первый вход, форма открыта, модала отсутствует"
+  echo "  01-initial.png — первый экран клиента"
+  if [[ -n "$UI_PLAN" ]]; then echo "  step-*.png — план $UI_PLAN, журнал steps.log"; fi
   if compgen -G "${SCREENSHOTS_DIR}/below-*.png" >/dev/null 2>&1; then
     echo "  below-*.png — досъёмка ниже сгиба (ход плана/покрытие, предел/матрица, сравнение/заявка, предпросмотр)"
   fi

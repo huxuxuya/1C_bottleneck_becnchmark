@@ -4,7 +4,19 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 profile=${1:-check}
 case "$profile" in
-  check|guest06|guest13) idle=60 ;;
+  # guest06 live step: the snapshot deadline (ПределВремениСекунд
+  # guest-posting=120) bounds a step that may legally stay silent in the
+  # YAxUnit logs for that long, so idle must exceed it: 180 = 120s deadline
+  # + margin for polling/finish. YAXUNIT_STARTUP_TIMEOUT=120 (awaiting the
+  # first YAxUnit record) is separate and stays unchanged.
+  guest06) idle=180 ;;
+  # guest13 live tests: silence inside a YAxUnit test is legal up to the
+  # background test's poll deadline ЛимитОпросаСек=600 (the ladder's 180s
+  # budget sits inside it), so idle must exceed the worst legal deadline:
+  # 660 = 600s deadline + margin.
+  guest13) idle=660 ;;
+  # check stays 60: preflight runs /bin/true under the watcher, not a client test.
+  check) idle=60 ;;
   safe) idle=0 ;;
   *) echo "Usage: $0 check|guest06|guest13|safe [benchmark_ib_guest2|benchmark_ib_guest]" >&2; exit 2 ;;
 esac
@@ -17,6 +29,22 @@ fi
 mkdir -p build
 out=$(mktemp -d "$PWD/build/cs-$profile.XXXXXXXX")
 echo "CS $profile central/$ib idle=$idle reports=$out"
+started=$(date +%s)
+observer=
+finish_cs() {
+  local rc=$?
+  if [[ -n "$observer" ]]; then
+    kill "$observer" 2>/dev/null || true
+    wait "$observer" 2>/dev/null || true
+  fi
+  echo "profile=$profile ib=$ib exit=$rc elapsed_s=$(( $(date +%s) - started ))" | tee "$out/launcher.status" >&2 || true
+  exit "$rc"
+}
+trap finish_cs EXIT
+if [[ $profile != check ]] && command -v python3 >/dev/null; then
+  python3 tools/scripts/cs_stall.py "$out" "$started" &
+  observer=$!
+fi
 docker run --rm -i --platform linux/amd64 --network cluster-lic-851-net \
   -v "$PWD/tools:/tools:ro" -v "$out:/reports" \
   -e YAXUNIT_IDLE_TIMEOUT="$idle" -e YAXUNIT_STARTUP_TIMEOUT=120 \

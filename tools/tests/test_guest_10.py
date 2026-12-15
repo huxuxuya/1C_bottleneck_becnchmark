@@ -424,8 +424,39 @@ def form_report(inp):
         brief = (f"Свидетельств нет: прогон недоступен — {unav_reason}. "
                  "Новых выводов заключение не содержит; зелёный общий статус не выдаётся.")
     elif verdicts:
-        parts = []
+        # D2: одна строка КраткийОтвет на ключ метрики; каноничен вывод
+        # с прямым свидетельством (контекстный сигнал той же метрики в
+        # краткий ответ вторым фактом не попадает; выводы сохраняются).
+        def brief_key(v):
+            return (
+                as_str(get(v, "Операция", "")).strip().upper(),
+                as_str(get(v, "ИзмеренныйУчасток", "")).strip().upper(),
+                as_str(get(v, "Единица", "")).strip().upper(),
+                fmt_num(get(v, "Бюджет")),
+            )
+
+        def brief_priority(v):
+            score = 0
+            if (as_str(get(v, "ТипСвидетельства", "")) == "Прямое измерение"
+                    and as_str(get(v, "СостояниеДанных", "")) != "Контекстные"):
+                score += 2
+            verdict_v = as_str(get(v, "Вердикт", ""))
+            if verdict_v and verdict_v != "Не определено":
+                score += 1
+            return score
+
+        representatives = {}
+        key_order = []
         for v in verdicts:
+            key = brief_key(v)
+            if key not in representatives:
+                key_order.append(key)
+                representatives[key] = v
+            elif brief_priority(v) > brief_priority(representatives[key]):
+                representatives[key] = v
+        brief_verdicts = [representatives[k] for k in key_order]
+        parts = []
+        for v in brief_verdicts:
             parts.append(f"{v['Вердикт']}: {v['ИзмеренныйУчасток']} — {fact_str(v)}; "
                          f"уверенность локализации — {v['УверенностьЛокализации']}; "
                          f"статус внешней гипотезы — {v['СтатусВнешнейГипотезы']}")
@@ -1187,6 +1218,41 @@ class RealBlockRegressionTests(unittest.TestCase):
         # Тот же вход целиком документом с ДиагностикаГостя.
         via_doc = form_report({"ДиагностикаГостя": block, "Идентификаторы": deepcopy(identifiers)})
         self.assertEqual(via_doc["ИдентификаторПрогона"], identifiers["ИдентификаторПрогона"])
+
+    def test_brief_answer_dedupes_same_metric_key_d2(self):
+        # D2 (T5, прогон dd2e4d05): два вывода одной метрики/участка —
+        # контекстная проба 001 (620) и прямая 026 (канон шапки, 640).
+        # КраткийОтвет не печатает оба разных факта одного ключа подряд;
+        # оба вывода в ВыводыПоУчасткам/Измерения сохраняются.
+        fixture = load("report-real-block-c2b8.json")
+        block = deepcopy(fixture["Блок"])
+        direct = deepcopy(block["Выводы"][0])
+        direct["Значение"] = 640
+        direct["ТипСвидетельства"] = "Прямое измерение"
+        direct["СостояниеДанных"] = "Отклонение"
+        direct["Идентификатор"] = "rule-R1-obs-BSL_ADAPTIVE_SPEED-1"
+        contextual = deepcopy(direct)
+        contextual["Значение"] = 620
+        contextual["ТипСвидетельства"] = "Контекстный сигнал"
+        contextual["СостояниеДанных"] = "Контекстные"
+        contextual["Идентификатор"] = "rule-R1-obs-CPU_FIXED_PACKAGE-1"
+        for ordered in ((contextual, direct), (direct, contextual)):
+            trial = deepcopy(block)
+            trial["Выводы"] = list(ordered)
+            model = form_report_from_block(trial, {"ИдентификаторПрогона": "run-d2"})
+            self.assertEqual(len(model["ВыводыПоУчасткам"]), 2)
+            self.assertEqual(len(model["Измерения"]), 2)
+            self.assertIn("640", model["КраткийОтвет"])
+            self.assertNotIn("620", model["КраткийОтвет"])
+        # Одна контекстная строка одна остаётся фактом краткого ответа.
+        single = deepcopy(block)
+        single["Выводы"] = [contextual]
+        model_single = form_report_from_block(single, {"ИдентификаторПрогона": "run-d2"})
+        self.assertIn("620", model_single["КраткийОтвет"])
+        # Статика BSL: дедуп живёт в генерации КраткийОтвет модуля 10.
+        source = MODULE.read_text(encoding="utf-8")
+        self.assertIn("ПредставителиДляКраткогоОтвета(Выводы)", source)
+        self.assertIn("КлючКраткойСтрокиВывода", source)
 
     def test_bsl_no_index_access_on_unchecked_bases(self):
         code = strip_comments(MODULE.read_text(encoding="utf-8"))

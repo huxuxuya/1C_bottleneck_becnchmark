@@ -1,0 +1,125 @@
+{
+  "case_id": "M1-minimal-frame-checklist",
+  "layer": "synthetic-checklist-for-live-M5",
+  "coverage": ["M01", "M02", "M03", "M04", "M05"],
+  "source_refs": [
+    "docs/guest-diagnostics/route-ui/minimal.md M01-M05 rows and §4 journal rules",
+    "docs/guest-diagnostics/route-ui/first-screen.md V01 blocking check (frame before first click/expand/scroll, both resolutions)",
+    "docs/guest-diagnostics/route-ui/tree-rework.md H01-H06 (H06 keyboard + long conclusion; H03 branch switch and return)"
+  ],
+  "note": "Checklist data for the future live M5 frames only. This file is not a screenshot and proves nothing live. A first frame taken after scroll/expand/click does NOT count for M01/M03-first rows.",
+  "resolutions": ["1280x720", "1440x900"],
+  "rows": [
+    {
+      "criterion": "M01",
+      "frame_role": "first",
+      "frame_id": "M01-F1-first-no-action",
+      "step_order": 1,
+      "before_any_click_expand_or_scroll": true,
+      "auto_scrolled_or_expanded_before_frame": false,
+      "frame_acceptable_if_auto_scrolled_or_expanded": false,
+      "required_visible": {
+        "completed_run_with_deviation": true,
+        "main_branch_fact_goal_and_full_primary_command_visible_without_scroll": true,
+        "branch_fact_goal_and_primary_together_on_1280x720": true,
+        "no_profile_parameter_list_at_top": true,
+        "min_semantic_groups_visible": 3,
+        "main_operation_selected": true
+      },
+      "forbidden_visible": ["UUID", "код профиля", "полный текст заключения в шапке"],
+      "frame_name_pattern": "{resolution}/M01-F1-first-no-action.png"
+    },
+    {
+      "criterion": "M03",
+      "frame_role": "first",
+      "frame_id": "M03-F1-long-conclusion-first-frame",
+      "step_order": 2,
+      "before_any_click_expand_or_scroll": true,
+      "auto_scrolled_or_expanded_before_frame": false,
+      "frame_acceptable_if_auto_scrolled_or_expanded": false,
+      "required_visible": {
+        "same_as_M01-F1": true,
+        "tree_not_displaced_by_long_conclusion": true,
+        "primary_command_not_displaced_by_long_conclusion": true,
+        "long_names_do_not_displace_tree_or_command": true
+      },
+      "forbidden_visible": ["полный текст заключения в постоянной шапке"],
+      "frame_name_pattern": "{resolution}/M03-F1-long-conclusion-first-frame.png"
+    },
+    {
+      "criterion": "M03",
+      "frame_role": "on-request",
+      "frame_id": "M03-F2-full-text-on-request",
+      "step_order": 3,
+      "before_any_click_expand_or_scroll": false,
+      "auto_scrolled_or_expanded_before_frame": false,
+      "frame_acceptable_if_auto_scrolled_or_expanded": false,
+      "required_visible": {
+        "full_conclusion_available_complete_on_request": true,
+        "full_text_not_truncated_only_in_details": false,
+        "details_opened_by_deliberate_request": true
+      },
+      "forbidden_visible": ["текст обрезан без доступа к полному"],
+      "frame_name_pattern": "{resolution}/M03-F2-full-text-on-request.png"
+    },
+    {
+      "criterion": "M04",
+      "frame_role": "after-action",
+      "frame_id": "M04-F1-branch-switch",
+      "step_order": 4,
+      "before_any_click_expand_or_scroll": false,
+      "required_visible": {
+        "other_operation_selected": true,
+        "right_panel_matches_selected_node": true,
+        "action_matches_selected_node": true,
+        "run_header_unchanged": true,
+        "main_run_conclusion_preserved": true
+      },
+      "forbidden_visible": [],
+      "frame_name_pattern": "{resolution}/M04-F1-branch-switch.png"
+    },
+    {
+      "criterion": "M04",
+      "frame_role": "after-action",
+      "frame_id": "M04-F2-return-from-details",
+      "step_order": 5,
+      "before_any_click_expand_or_scroll": false,
+      "required_visible": {
+        "returned_to_tree": true,
+        "selection_restored": true,
+        "expansion_restored": true,
+        "selected_node_id_unchanged": true
+      },
+      "forbidden_visible": [],
+      "frame_name_pattern": "{resolution}/M04-F2-return-from-details.png"
+    },
+    {
+      "criterion": "M05",
+      "frame_role": "after-action",
+      "frame_id": "M05-F1-no-mouse-no-colour",
+      "step_order": 6,
+      "before_any_click_expand_or_scroll": false,
+      "required_visible": {
+        "status_readable_by_words_without_colour": true,
+        "focus_visible": true,
+        "keyboard_expand_branch_and_return": true,
+        "exactly_one_primary_command": true,
+        "colour_only_signalling": false,
+        "mouse_required": false
+      },
+      "forbidden_visible": [],
+      "frame_name_pattern": "{resolution}/M05-F1-no-mouse-no-colour.png"
+    }
+  ],
+  "reviewer_probe_M02": {
+    "frame_id": "M01-F1-first-no-action",
+    "expected_reviewer_answers": {
+      "slow_operation": "Вычисления BSL",
+      "magnitude": "Время выше цели на 26%",
+      "next_check_meaning": "повторить расчёт в покое и посмотреть, сохранится ли задержка без нагрузки",
+      "launch_place": "главная команда правой панели на первом экране"
+    },
+    "note": "Answers are checked against the source fact (630 vs 500, same unit). A reviewer looking at a frame is not a timing measurement of a real user (minimal.md M02)."
+  },
+  "evidence_required_per_frame": ["build_version", "run_id", "resolution", "frame_png_path", "steps_taken_before_frame"]
+}

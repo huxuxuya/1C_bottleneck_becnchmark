@@ -131,7 +131,7 @@ fi
     def tearDown(self) -> None:
         self.tmp.cleanup()
 
-    def run_exporter(self, **overrides: str) -> subprocess.CompletedProcess[str]:
+    def run_exporter(self, *args: str, **overrides: str) -> subprocess.CompletedProcess[str]:
         env = os.environ.copy()
         env.update(
             WORKSPACE=str(self.root),
@@ -142,12 +142,27 @@ fi
         )
         env.update(overrides)
         return subprocess.run(
-            ["bash", str(EXPORTER)],
+            ["bash", str(EXPORTER), *args],
             env=env,
             text=True,
             capture_output=True,
             check=False,
         )
+
+    def test_ui_export_is_private_and_never_certifies_both_projects(self):
+        result = self.run_exporter("--ui-cf")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        run, = (self.root / "build").glob("ui-cf.*")
+        self.assertTrue((run / "xml/.ui-cf-complete").is_file())
+        self.assertTrue((run / "xml/cf/Configuration.xml").is_file())
+        self.assertFalse((run / "xml/cfe").exists())
+        self.assertFalse((run / "xml/.edt-export-complete").exists())
+        self.assertFalse((self.root / "build/xml").exists())
+
+    def test_ui_export_rejects_bad_xml(self):
+        result = self.run_exporter("--ui-cf", INVALID_CONFIG="1")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(list((self.root / "build").glob("ui-cf.*/xml/.ui-cf-complete")))
 
     def test_export_success_requires_both_configuration_files(self) -> None:
         result = self.run_exporter()

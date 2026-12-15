@@ -757,8 +757,13 @@ class StopAndProgressContractTests(unittest.TestCase):
             self.assertEqual(item.findtext("enabled"), "true", label)
         opening = self.module.split("Процедура ПриОткрытии(", 1)[1].split("КонецПроцедуры", 1)[0]
         self.assertIn("ВкладкиПульта.ТекущаяСтраница = Элементы.СтраницаДиагноз;", opening)
+        # Фокус при открытии — верх страницы (D1-фикс T5): явный текущий
+        # элемент ставит МаршрутУстановитьВерхФормыНаКлиенте на первый
+        # видимый элемент шапки; прежний фокус на кнопках вердикта внизу
+        # страницы прокручивал форму вниз при повторном открытии.
+        self.assertIn("МаршрутУстановитьВерхФормыНаКлиенте();", opening)
         for button in ("КнопкаОткрытьУзкоеЗвеноОсновная", "КнопкаПроверитьГипотезуФиксации"):
-            self.assertIn(f"ТекущийЭлемент = Элементы.{button};", opening)
+            self.assertNotIn(f"ТекущийЭлемент = Элементы.{button};", opening)
 
     def test_active_run_guards_import_and_probe_042(self):
         toggle = self.module.split("Процедура УстановитьКнопкиПрогонаДоступны(", 1)[1].split("КонецПроцедуры", 1)[0]

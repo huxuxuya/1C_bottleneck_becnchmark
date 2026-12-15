@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="60000002-0000-4000-8000-000000000602">
+  <name>БенчмаркМаршрутДиагностики</name>
+  <synonym><key>ru</key><value>Маршрут диагностики</value></synonym>
+  <comment>Модель маршрута UI02 (route-ui/1): чистое дерево девяти входов из сохранённого блока guest/1, модели 10 и измерений UI03; вопрос, действие и итог ветви из структурных полей выводов 03 и плана 09; ничего не запускает и не обращается к ИБ. Регистрация в конфигурации — интегратор UI05.</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+</mdclass:CommonModule>
