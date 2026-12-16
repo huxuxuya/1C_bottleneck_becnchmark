@@ -31,9 +31,6 @@ MODULE_PATH = (
 UI_DESIGN_PATH = ROOT / "docs/ui-design.md"
 
 GUEST_ELEMENTS = [
-    "ГруппаПервыйВход",
-    "ПолеПервыйВходЧтоИзмерено",
-    "ПолеПервыйВходМасштабИУсловия",
     "ГруппаГость",
     "ГруппаГостьПервыйЭкран",
     "ПолеГостьОбщийСтатус",
@@ -237,13 +234,10 @@ class GuestForm11Tests(unittest.TestCase):
         # «Диагноз». Соответствие: прежний M3-порядок (Ещё▾ в шапке,
         # Сравнить в панели) заменён картой переноса ia поименно.
         order = [
-            "ПолеЗаголовокЭкрана",
             "КнопкаВыполнитьПрогон",
             "КнопкаОткрытьИсториюПрогонов",
             "КнопкаМаршрутСравнить",
             "ВкладкиПульта",
-            "ГруппаПервыйВход",
-            "ПолеПервыйВходЧтоИзмерено",
             "ГруппаГость",
             "ПолеГостьОбщийСтатус",
             "ПолеГостьГлавноеОтклонение",
@@ -337,7 +331,7 @@ class GuestForm11Tests(unittest.TestCase):
             return parents[0].findtext("name")
 
         tree = find_item("ДеревоМаршрута")
-        self.assertEqual(tree.findtext("header"), "false")
+        self.assertEqual(tree.findtext("header"), "true")
         self.assertEqual(
             direct_parent_name(find_item("КнопкаМаршрутКГлавномуОтклонению")),
             "ГруппаМаршрутДерево",
@@ -356,9 +350,9 @@ class GuestForm11Tests(unittest.TestCase):
             find_item("ГруппаДополнительныеЗамеры").findtext("title/value"),
             "Ещё",
         )
-        self.assertEqual(
-            find_item("ПолеЗаголовокЭкрана").findtext("visible"), "false",
-            "the hidden title must not take space in the compact screen",
+        self.assertNotIn(
+            "ПолеЗаголовокЭкрана", self.form_text,
+            "the dead title decoration must not stay in the compact screen",
         )
 
     def test_a4fix2_card_numbers_single_launch_and_recommendation_row(
@@ -387,9 +381,11 @@ class GuestForm11Tests(unittest.TestCase):
             "ПолеМаршрутЗначениеОтклонения", "ПолеМаршрутВремяИзмерения",
             "ПолеМаршрутЭтапУзла", "ПолеМаршрутВПрофилеУзла",
             "ПолеМаршрутДеталиУзлаПолностью", "ПолеНижняяСтрокаСостояния",
-            "ПолеЗаголовокЭкрана", "КнопкаМаршрутЗапуститьПрофиль",
+            "КнопкаМаршрутЗапуститьПрофиль",
         ):
             self.assertIn(f"<name>{element}</name>", self.form_text, element)
+        # Мёртвая декаль заголовка удалена: экран называет вкладка «Диагноз».
+        self.assertNotIn("<name>ПолеЗаголовокЭкрана</name>", self.form_text)
         for caption in ("Результат", "Ориентир",
                         "Отклонение", "Время измерения:"):
             self.assertIn(f"<value>{caption}</value>", self.form_text, caption)
@@ -1537,21 +1533,12 @@ class GuestForm11Tests(unittest.TestCase):
     def test_first_entry_shows_measurements_scale_and_conditions(self) -> None:
         init_body = procedure_body(self.guest,
                                    "ИнициализироватьГостевойБлокНаСервере")
-        self.assertIn("ПолеПервыйВходЧтоИзмерено.Заголовок", init_body)
-        self.assertIn("семь основных операций", init_body)
-        self.assertIn("Масштаб нагрузки: ", init_body)
-        self.assertIn("МасштабНагрузки", init_body)
-        self.assertIn("Не запускалось", init_body)
-        # U2: ГруппаПервыйВход больше не постоянный первый экран при
-        # нуле результатов — её тексты по-прежнему заполняются выше,
-        # но группа скрыта, а пустой вход показывает каталог с
-        # существующей стартовой командой в шапке. Непустая ветка
-        # инициализации прежний сброс маршрута сохраняет.
-        self.assertNotIn("Элементы.ГруппаПервыйВход.Видимость = Истина;",
-                         self.module)
-        self.assertIn("Элементы.ГруппаПервыйВход.Видимость = Ложь;",
-                      self.module)
-        self.assertIn("ПостроитьДеревоКаталогаНаСервере(", init_body)
+        # U2: постоянный текст первого входа удалён вместе с мёртвой
+        # группой; условия профиля доступны в карточке и в «Ещё».
+        self.assertNotIn("ПолеПервыйВход", self.module)
+        self.assertNotIn("ПолеПервыйВход", self.form_text)
+        self.assertNotIn("<name>ГруппаПервыйВход</name>", self.form_text)
+        self.assertIn("ПолеГостьПрофильКратко.Заголовок", init_body)
         self.assertIn("МаршрутДерево.ПолучитьЭлементы().Очистить();",
                       init_body)
 
@@ -2443,8 +2430,7 @@ class GuestForm11Tests(unittest.TestCase):
         self.assertLess(call_at, builder.index("Исключение"))
         self.assertIn("МаршрутКодКаталогаПостроенного", builder)
         self.assertIn('"Замеров пока нет · "', builder)
-        self.assertIn("Элементы.ГруппаПервыйВход.Видимость = Ложь;",
-                      builder)
+        self.assertNotIn("ГруппаПервыйВход", self.form_text)
         self.assertIn("Элементы.ГруппаГость.Видимость = Истина;",
                       builder)
         self.assertIn("node-bsl-adaptive-speed.operation", builder)

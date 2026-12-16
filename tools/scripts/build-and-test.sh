@@ -186,7 +186,7 @@ LAUNCH=()
 if command -v xvfb-run >/dev/null 2>&1; then
   LAUNCH=(xvfb-run -a -s "-screen 0 1024x768x24")
 fi
-"${LAUNCH[@]}" python3 "${WORKSPACE}/tools/scripts/watch_1c.py" \
+${LAUNCH[@]+"${LAUNCH[@]}"} python3 "${WORKSPACE}/tools/scripts/watch_1c.py" \
   "${REPORTS_DIR}/yaxunit.log" "${REPORTS_DIR}/platform.log" \
   "${CLIENT_BIN}" "${CLIENT_ARGS[@]}"
 
