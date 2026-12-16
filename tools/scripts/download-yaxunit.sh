@@ -11,10 +11,8 @@ mkdir -p "${DEPS_DIR}"
 
 if [[ -f "${TARGET_FILE}" ]]; then
   echo "YAxUnit.cfe уже присутствует: ${TARGET_FILE}"
-  exit 0
-fi
-
-echo "Поиск релиза YAxUnit (${YAXUNIT_VERSION}) на GitHub..."
+else
+  echo "Поиск релиза YAxUnit (${YAXUNIT_VERSION}) на GitHub..."
 API_URL="https://api.github.com/repos/bia-technologies/yaxunit/releases"
 
 DOWNLOAD_URL="$(
@@ -42,4 +40,9 @@ fi
 
 echo "Скачивание ${DOWNLOAD_URL} -> ${TARGET_FILE}"
 curl -fsSL -L "${DOWNLOAD_URL}" -o "${TARGET_FILE}"
+fi
+
+if [[ "${YAXUNIT_SKIP_ARM64_PATCH:-0}" != "1" ]]; then
+  python3 "${ROOT_DIR}/tools/scripts/patch-yaxunit-arm64.py" "${TARGET_FILE}"
+fi
 echo "Готово: ${TARGET_FILE}"
