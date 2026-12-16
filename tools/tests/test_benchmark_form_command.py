@@ -55,29 +55,138 @@ class BenchmarkFormCommandTests(unittest.TestCase):
             for element in page_items[2].iter()
             if child_text(element, "name")
         }
-        command_group = [
-            element
-            for element in root.iter()
-            if child_text(element, "name") == "ГруппаКнопкаПроверка"
-        ]
-        self.assertEqual(
-            len(command_group), 1, "the form must have one command button group"
-        )
-        command_names = {
-            child_text(element, "name")
-            for element in command_group[0].iter()
-            if child_text(element, "name")
+        # Санкционированная замена (Issue #15, п.22 / acceptance-matrix O12):
+        # устаревшая привязка кнопок к точной родительской группе
+        # «ГруппаКнопкаПроверка» заменена проверкой согласованного маршрута
+        # команд: кнопка → объявленная formCommands → экспортированный
+        # обработчик → следующий вызов/серверный раннер с параметрами.
+        # Родительская группа НЕ пинится (шапку меняет единственный автор
+        # Form.form), но кнопка обязана существовать ровно один раз, лежать
+        # внутри группы/страницы (в текущей форме вторичные команды доступны
+        # из «Ещё» → «Дополнительные проверки») и привязаться к команде.
+        # Проверки разделения страниц, доступности, обработчиков и параметров
+        # раннера сохранены и не ослаблены.
+        command_route = {
+            "КнопкаВыполнитьПрогон": {
+                "command": "ВыполнитьПрогон",
+                "handler_markers": (
+                    "ЗапуститьПрогонВФонеНаСервере(ИдентификаторПрогона)",
+                    "ВыполнитьПрогонСинхронно()",
+                ),
+                # Параметры раннера: ID, масштаб и намеренное изменение.
+                "module_markers": (
+                    "ВыполнитьПрогонНаСервере(",
+                    "БенчмаркРаннер.ВыполнитьПолныйПрогонСИзменением(",
+                ),
+            },
+            "КнопкаДиагностикаBSL": {
+                "command": "ВыполнитьВсеДиагностикиBSL",
+                "handler_markers": (
+                    "ВыполнитьВсеДиагностикиBSLНаСервере()",
+                    "УстановитьКнопкиПрогонаДоступны(Ложь)",
+                ),
+                "module_markers": (),
+            },
+            "КнопкаНативнаяПробаCPU": {
+                "command": "ВыполнитьНативнуюПробуCPU",
+                "handler_markers": (
+                    'РежимНативнойПробыCPU = "частота"',
+                    "НачатьПодключениеНативнойПробыCPU(",
+                ),
+                "module_markers": (),
+            },
+            "КнопкаНативныеДиагностикиCPU": {
+                "command": "ВыполнитьНативныеДиагностикиCPU",
+                "handler_markers": (
+                    'РежимНативнойПробыCPU = "диагностики"',
+                    "НачатьПодключениеНативнойПробыCPU(",
+                ),
+                "module_markers": (),
+            },
         }
-        self.assertTrue(
-            {
-                "КнопкаВыполнитьПрогон",
-                "КнопкаДиагностикаBSL",
-                "КнопкаНативнаяПробаCPU",
-                "КнопкаНативныеДиагностикиCPU",
-            }
-            <= command_names,
-            "the renamed action buttons must live in the header command group",
-        )
+        module_text = MODULE_PATH.read_text(encoding="utf-8")
+        parents = {
+            child: element for element in root.iter() for child in element
+        }
+        for button_name, route in command_route.items():
+            command_name = route["command"]
+            buttons = [
+                element
+                for element in root.iter()
+                if child_text(element, "name") == button_name
+            ]
+            self.assertEqual(
+                len(buttons),
+                1,
+                f"the form must have exactly one {button_name}",
+            )
+            self.assertEqual(
+                child_text(buttons[0], "commandName"),
+                f"Form.Command.{command_name}",
+                f"{button_name} must target its declared form command",
+            )
+
+            # Доступность из нового места: кнопка обязана лежать внутри группы
+            # или страницы; конкретный родитель не проверяется, чтобы проверка
+            # переживала перенос группы в шапке V2.
+            ancestor = parents.get(buttons[0])
+            reachable = False
+            while ancestor is not None:
+                if child_text(ancestor, "type") in {"UsualGroup", "Page"}:
+                    reachable = True
+                    break
+                ancestor = parents.get(ancestor)
+            self.assertTrue(
+                reachable,
+                f"{button_name} must live inside a group or page to stay reachable",
+            )
+
+            commands = [
+                element
+                for element in root.iter()
+                if element.tag.rsplit("}", 1)[-1] == "formCommands"
+                and child_text(element, "name") == command_name
+            ]
+            self.assertEqual(
+                len(commands),
+                1,
+                f"form command {command_name} must be declared exactly once",
+            )
+            handlers = [
+                element
+                for element in commands[0].iter()
+                if element.tag.rsplit("}", 1)[-1] == "handler"
+            ]
+            self.assertEqual(
+                len(handlers),
+                1,
+                f"form command {command_name} must have exactly one handler",
+            )
+            self.assertEqual(child_text(handlers[0], "name"), command_name)
+
+            handler_match = re.search(
+                rf"Процедура\s+{re.escape(command_name)}\s*\(Команда\)\s+Экспорт"
+                rf"(?P<body>.*?)КонецПроцедуры",
+                module_text,
+                re.S,
+            )
+            self.assertIsNotNone(
+                handler_match,
+                f"handler {command_name} must be exported in the form module",
+            )
+            body = handler_match.group("body")
+            for marker in route["handler_markers"]:
+                self.assertIn(
+                    marker,
+                    body,
+                    f"{button_name}: handler {command_name} must keep {marker!r}",
+                )
+            for marker in route["module_markers"]:
+                self.assertIn(
+                    marker,
+                    module_text,
+                    f"{button_name}: module must keep runner route {marker!r}",
+                )
         self.assertNotIn("КнопкаВыполнитьПрогон", diagnosis_names)
         self.assertNotIn("ТаблицаРезультатов", diagnosis_names)
         self.assertIn("ПлашкаВердикт", diagnosis_names)
