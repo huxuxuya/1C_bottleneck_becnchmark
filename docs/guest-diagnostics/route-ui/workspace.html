@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><title>Диагностика · рабочая область v2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#24282d;color:#232625;font:14px Arial,sans-serif}
+nav,.line,header,footer,.title{display:flex;align-items:center;gap:12px}
+nav{padding:10px 16px;color:white;flex-wrap:wrap}select,button{font:inherit;color:inherit;cursor:pointer}
+select{color:#222;padding:4px}#frame{margin:auto;overflow:hidden}
+main{transform-origin:top left;background:white;border:4px solid #caba66;display:flex;flex-direction:column}
+header{height:31px;background:#ffefa3;padding:0 14px;font-size:13px;border-bottom:1px solid #cdb85b}
+header b{font:bold 19px Arial;color:#da240a} .push{margin-left:auto}
+.search{width:24%;background:#fff9dd;padding:5px;color:#877e58;border-radius:4px}
+.modules{height:69px;background:#ffefa3;border-bottom:1px solid #ceba62;display:flex;align-items:center;font-size:13px}
+.modules span{display:flex;align-items:center;height:100%;padding:0 20px;gap:12px}
+.modules span:first-child,.shell{background:#fffedb}.modules b{font-size:23px;color:#907935}
+.shell{height:55px;border-bottom:1px solid #aaa}
+article{flex:1;display:flex;flex-direction:column;padding:0 16px 10px;min-height:0}
+.title{height:48px;font-size:18px}.muted,small{font-size:13px;color:#59615e}
+button{border:1px solid #aaa;background:linear-gradient(white,#eee);border-radius:3px;padding:6px 15px;font-size:13px}
+button:hover{background:#fff0af}button:focus-visible{outline:2px solid #876b00;outline-offset:-2px}
+.commands{height:41px;border-bottom:1px solid #aaa;gap:7px}
+.tabs{display:flex;align-self:stretch}.tabs button{background:white;border:0;border-bottom:3px solid transparent;border-radius:0;font-size:14px}
+.tabs button.on{border-color:#e7ad00;background:#fff8dc;font-weight:bold}
+.tabs button:hover{background:#fff3bf}
+#work{flex:1;display:grid;grid-template-columns:38% 1fr;min-height:0;margin-top:12px;gap:22px}
+#tree{display:flex;flex-direction:column;border:1px solid #c6c8c6;min-height:0}
+.row{display:grid;grid-template-columns:58% 42%;align-items:center;padding:0 12px}
+.head{background:#f1f2f1;min-height:32px;color:#505653;font-size:13px}
+#rows{flex:1;display:grid;grid-auto-rows:minmax(32px,1fr);overflow:auto}
+#rows button{background:white;border:0;border-top:1px solid #e1e3e1;border-radius:0;text-align:left;font-size:14px}
+#rows button:hover{background:#fff9df}#rows button.on{background:#fff0b6;box-shadow:inset 4px 0 #e4ab00}
+.status{display:flex;align-items:center;gap:9px;font-size:13px}
+.status:before{content:'';border:1px solid #adb3b1;width:7px;height:7px;border-radius:50%}
+.bad:before{background:#ca452c;border-color:#ca452c}.ok:before{background:#288058;border-color:#288058}
+#detail{display:flex;flex-direction:column;min-height:0;overflow:auto;padding-right:4px}
+.crumb{height:32px;flex-shrink:0;color:#58615d;font-size:13px}
+h1{font-size:21px;margin:6px 0 8px;line-height:1.2}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);padding:12px 0;border-block:1px solid #ddd;margin:12px 0}
+.metrics div{padding-left:20px;border-left:1px solid #ddd;color:#565c59;font-size:13px}
+.metrics div:first-child{padding:0;border:0}.metrics b{display:block;color:#222;font-size:22px;margin-top:5px}
+.metrics div:last-child b{color:#bb321d}
+p{margin:5px 0 9px;line-height:1.45;max-width:78ch}
+h3{margin:8px 0 4px;font-size:15px}
+.actions{margin-top:auto;justify-content:space-between;padding-top:8px}
+.link{background:none;color:#116842;text-decoration:underline;border:0;padding:4px 0}
+footer{height:36px;margin-top:10px;border-top:1px solid #ccc;font-size:13px;color:#505753}
+dialog{max-width:480px;border:1px solid #aaa;padding:22px}dialog::backdrop{background:#1114}
+article{width:100%;max-width:1480px;margin:0 auto}
+#work{flex:none;grid-template-columns:36% minmax(0,1fr);align-items:start;gap:26px;margin-top:14px;overflow:auto;max-height:calc(100% - 105px)}
+#tree{border:0}.head{border-bottom:1px solid #ccc;font-weight:bold}
+#rows{grid-auto-rows:36px;flex:none}
+#rows button{border:0;border-bottom:1px solid #e2e5e3}
+#rows button:hover{background:#edf0f1}#rows button.on{background:#fff0b6;box-shadow:none}
+#rows button.on .status{font-weight:bold}
+.row{grid-template-columns:57% 43%}
+.status.group:before{border:2px solid #cc5735;width:6px;height:6px}.status.live:before{background:#db9b00;border-color:#db9b00}
+#detail{padding:0 6px 0 0;overflow:visible}
+.crumb{gap:16px}.badge{color:#99432b;background:#fff0e9;padding:4px 9px;border-radius:3px}
+.metrics{text-align:center;background:#f6f7f6;border:0;margin:9px 0;padding:14px 0}
+.metrics div{padding:0}.metrics b{font-size:21px}
+h1{margin:6px 0 5px}p{margin:4px 0 8px;max-width:80ch}
+.actions{margin:5px 0 0;justify-content:start;padding:0;gap:9px}
+#run.primary,.primary{background:#ffdf62;border-color:#c49c21;font-weight:bold}
+#run.primary:hover,.primary:hover{background:#ffed9d}
+.tools{display:flex;align-items:center;gap:14px;margin-top:8px;font-size:13px;color:#58615d}
+.tools label{display:flex;gap:6px;align-items:center;cursor:pointer}input{accent-color:#7d6500}
+button:disabled{opacity:.52;cursor:default;background:#f5f5f5}
+.note{border-top:1px solid #ddd;margin-top:14px;padding-top:9px;color:#58615d;font-size:13px;display:flex;align-items:center;gap:18px}
+progress{width:100%;height:14px;accent-color:#23835a;margin:5px 0 9px}
+main.wide article{padding:0 28px}main.wide #work{gap:36px;margin-top:20px;max-height:calc(100% - 114px)}
+main.wide #rows{grid-auto-rows:38px}main.wide #detail{font-size:15px}
+main.wide .metrics{margin:14px 0;padding:18px 0}main.wide .actions{margin-top:13px}
+main.wide .note{margin-top:20px}
+.extra{display:none}.wide .extra{display:block;border-top:1px solid #ddd;margin-top:20px;padding:12px 0}
+.extra summary{cursor:pointer;font-weight:bold}
+dialog{line-height:1.55}dialog::backdrop{background:#18231e40}
+</style>
+<nav>Интерактивный эскиз <select id="size"><option>1280×720</option><option>1440×900</option><option>1920×1080</option></select>
+<select id="state"><option>После замера</option><option>Первый вход</option><option>В процессе</option></select> Демонстрационные данные · Запуск переключает состояния · Без запуска 1С</nav>
+<div id="frame"><main id="canvas">
+<header><b>1С</b> ☰　　 Бенчмарк узких мест 1С　 (1С:Предприятие)<span class="push search">⌕　Поиск Ctrl+Shift+F</span> ☆　 −　 □　 ×</header>
+<div class="modules"><span><b>⌂</b> Главное</span><span><b>◉</b> ЮТКодогенерация</span><span>Yᵤ　 YAxUnit</span></div>
+<div class="shell"></div>
+<article>
+<div class="title"><span class="muted">⌂　 ←　 →</span><span id="heading"></span><span class="push muted" id="meta"></span></div>
+<div class="line commands">
+<div class="tabs"><button class="on" id="home">Диагноз</button><button>Детали проверок</button><button>Файлы замеров</button></div>
+<button class="push">История</button><button>Сравнение</button><button id="run"></button>
+</div>
+<div id="work"><div id="tree"><div class="row head"><span>Операция</span><span>Результат</span></div><div id="rows"></div></div>
+<div id="detail"></div></div>
+
+</article></main></div>
+<dialog id="modal"><h3 id="caption"></h3><p id="description"></p><form method="dialog"><button>Закрыть</button></form></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const data=[
+['Сервер 1С',0,'Есть отклонение','Проверки серверной части охватывают рабочие процессы, процессор и память.'],
+['Рабочие процессы',1,'Не проверено','Здесь отображаются результаты проверки рабочих процессов сервера 1С.'],
+['Процессор',1,'Есть отклонение','В этой группе находятся проверки времени выполнения операций на сервере.'],
+['Вычисления BSL',2,'Отклонение','Проверка измеряет время одной итерации вычислений на встроенном языке 1С.'],
+['Память',1,'В пределах цели','В этой группе собраны проверки работы с памятью.'],
+['База данных',0,'Есть отклонение','В этой группе собраны операции взаимодействия с базой данных.'],
+['Хранилище',0,'Не проверено','Здесь отображаются результаты проверки хранилища.'],
+['Сеть',0,'Не проверено','Здесь отображаются результаты проверки сетевого взаимодействия.'],
+['Клиент',0,'Не проверено','Здесь отображаются результаты проверок клиентского приложения.']]
+let active=3, filter=false
+const state=()=>$('state').selectedIndex
+const metrics=(...pairs)=>'<div class="metrics">'+pairs.map(([label,value])=>'<div>'+label+'<b>'+value+'</b></div>').join('')+'</div>'
+const actions=(...names)=>'<div class="line actions">'+names.map(n=>'<button>'+n+'</button>').join('')+'</div>'
+const plan=['В плане','Вне плана','В плане','В плане','В плане','В плане','Вне плана','Вне плана','Вне плана']
+const live=['Проверяется','Вне плана','Проверяется','В работе','Завершено','В очереди','Вне плана','Вне плана','Вне плана']
+function render(){
+ const s=state(), done=s===0, first=s===1
+ $('heading').textContent=['Результаты диагностики','Диагностика производительности','Диагностика выполняется'][s]
+ $('meta').textContent=['Быстрая проверка　 ·　 Один сеанс　 ·　 Оценено 7 из 7 проверок','План быстрой проверки　 ·　 Один сеанс','Быстрая проверка　 ·　 Один сеанс　 ·　 Завершено 3 из 7'][s]
+ $('run').textContent=['Повторить диагностику','Начать диагностику','Остановить'][s]
+ $('run').className=first?'primary':''
+ $('home').textContent=['Диагноз','План проверки','Ход проверки'][s]
+ document.querySelectorAll('.commands button:not(#home):not(#run)').forEach(b=>b.disabled=first||(!done&&b.textContent!=='История'))
+ document.querySelector('.head span:last-child').textContent=['Результат','Участие','Состояние'][s]
+ $('rows').innerHTML=data.map(([n,d,r],i)=>{
+ const bad=[0,2,3,5].includes(i)
+ if(filter&&!(done?bad:plan[i]==='В плане'))return ''
+ const label=done?(i===3?'+26% времени':r):first?plan[i]:live[i]
+ const cls=done?(i===3?'bad':bad?'group':i===4?'ok':''):first?(plan[i]==='В плане'?'ok':''):i===4?'ok':[0,2,3].includes(i)?'live':''
+ return '<button data-row="'+i+'" class="row '+(i===active?'on':'')+'" aria-pressed="'+(i===active)+'"><span style="padding-left:'+d*16+'px">'+([0,2].includes(i)?'▾　':'　 ')+n+'</span><span class="status '+cls+'">'+label+'</span></button>'
+ }).join('')
+ document.querySelector('.tools')?.remove()
+ $('tree').insertAdjacentHTML('beforeend','<div class="tools"><label><input id="filter" type="checkbox" '+(filter?'checked':'')+'>'+(done?'Только отклонения':'Только в плане')+'</label><button class="link push" id="overview">'+(done?'К главному отклонению':'К обзору')+'</button></div>')
+ $('overview').hidden=active===(done?3:-1)
+ $('filter').onchange=()=>{filter=!filter;if(filter&&active>=0&&!document.querySelector('[data-row="'+active+'"]'))active=done?3:-1;render();if(!document.querySelector('.row.on')&&active>=0){active=done?3:-1;render()}$('filter').focus()}
+ let body=''
+ if(done&&active===3){
+ body='<div class="line crumb">Сервер 1С　›　Процессор<span class="badge">Главное отклонение</span></div><h1>Вычисления BSL заняли на 26% больше времени</h1>'+
+ metrics(['Измерено','630 нс/итер'],['Ориентир','500 нс/итер'],['Отклонение','+26% времени'])+
+ '<h3>Что означает результат</h3><p>Отклонение относится к тесту вычислений BSL. По нему нельзя оценить замедление всей 1С. Причина пока не установлена.</p><h3>Следующий шаг</h3><p>Повторите замер при минимальной нагрузке и сравните результаты. Если отклонение сохранится, передайте специалисту оба замера.</p>'+
+ actions('Детали измерения','Дополнительные проверки')+
+ '<div class="note">Замер BSL　 15.12.2026 · 09:40:12–09:40:13 UTC<button class="link">Подробности прогона</button></div>'
+ }else if(active<0&&first){
+ body='<div class="line crumb">Перед запуском</div><h1>Быстрая диагностика сервера 1С и базы данных</h1>'+
+ metrics(['Объём','7 проверок'],['Режим','Один сеанс'],['Запуск','Вручную'])+
+ '<h3>Что будет проверено</h3><p>Вычисления BSL, память и операции базы данных. Выберите строку слева, чтобы прочитать описание. Запуск охватывает весь план.</p><h3>Перед началом</h3><p>Для сопоставимых результатов выберите период минимальной нагрузки на сервер.</p>'+actions('Условия проверки','Что входит в план')
+ }else if(active<0){
+ body='<div class="line crumb">Сервер 1С　›　Процессор</div><h1>Выполняются вычисления BSL</h1><p>Завершено 3 из 7 проверок</p><progress value="3" max="7"></progress><h3>Далее по плану</h3><p>Операции базы данных. Итоговое отклонение появится после оценки результатов.</p>'+actions('Текущий этап','Условия проверки')
+ }else{
+ const [n,d,r,info]=data[active]
+ body='<div class="line crumb">'+(d?'Сервер 1С'+(d===2?'　›　Процессор':''):'Области диагностики')+'</div><h1>'+n+'</h1><p>'+info+'</p><h3>'+(done?r:first?plan[active]:live[active])+'</h3><p>'+(done?([0,2].includes(active)?'Обнаружено отклонение в вычислениях BSL.':'Для этой области в примере показано только общее состояние.'):plan[active]==='В плане'?'Операция входит в быструю диагностику. Выбор строки не меняет план.':'Быстрая диагностика не включает эту область.')+'</p>'+actions(done?'Подробности прогона':'Условия проверки')
+ }
+ $('detail').innerHTML=body
+ if(!done)document.querySelectorAll('.metrics b').forEach(b=>b.style.color='#222')
+}
+function reset(s){$('state').selectedIndex=s;active=s===0?3:-1;filter=false;render()}
+function fit(){
+ const [w,h]=$('size').value.split('×').map(Number),scale=Math.min(1,innerWidth/w)
+ $('canvas').classList.toggle('wide',w>=1440)
+ Object.assign($('canvas').style,{width:w+'px',height:h+'px',transform:'scale('+scale+')'})
+ Object.assign($('frame').style,{width:w*scale+'px',height:h*scale+'px'})
+}
+$('state').onchange=()=>reset(state())
+$('size').onchange=fit;onresize=fit
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button')
+ if(!b||b.closest('dialog'))return
+ if(b.dataset.row){active=Number(b.dataset.row);render();document.querySelector('.row.on').focus();return}
+ if(b.id==='overview'||b.id==='home'){active=state()===0?3:-1;render();return}
+ if(b.id==='run'){reset(state()===2?1:2);return}
+ $('caption').textContent=b.textContent
+ $('description').textContent=({'Детали измерения':'630 − 500 = 130 нс на одну итерацию. Относительное отклонение составляет 130 / 500 × 100 = 26%.','Подробности прогона':'Быстрая проверка · один сеанс · 7 из 7 проверок. Время замера BSL 15.12.2026 с 09:40:12 до 09:40:13 UTC.','Что входит в план':'Сервер 1С и база данных. В дереве показаны группы операций. Одна группа может включать несколько проверок.','Условия проверки':'Один сеанс. Для сравнения повторите проверку при тех же настройках и минимальной нагрузке.','Текущий этап':'Вычисления BSL · четвёртая проверка. В эскизе ход выполнения показан на фиксированном примере.'})[b.textContent]||'В этом эскизе показано расположение команды. Вызовы 1С отключены.'
+ $('modal').showModal()
+})
+fit();render()
+</script></html>
