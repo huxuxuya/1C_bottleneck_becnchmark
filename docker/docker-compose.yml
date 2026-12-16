@@ -47,7 +47,7 @@ services:
   postgres:
     profiles: ["postgres"]
     image: ${POSTGRES_1C_IMAGE:-postgres:16-bookworm}
-    platform: ${DOCKER_PLATFORM:-linux/amd64}
+    platform: ${PG_PLATFORM:-linux/amd64}
     environment:
       POSTGRES_USER: ${PG_USER:-postgres}
       POSTGRES_PASSWORD: ${PG_PASSWORD:-postgres}

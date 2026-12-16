@@ -13,10 +13,19 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     fontconfig \
     fonts-dejavu-core \
     fonts-liberation \
+    iproute2 \
     libfreetype6 \
+    libatk1.0-0 \
+    libcups2 \
+    libgdk-pixbuf-2.0-0 \
     libglib2.0-0 \
+    libglu1-mesa \
     libgsf-1-114 \
+    libgtk-3-0 \
+    libjavascriptcoregtk-4.0-18 \
     libodbc1 \
+    libsoup2.4-1 \
+    libwebkit2gtk-4.0-37 \
     libx11-6 \
     libxcb1 \
     libxrender1 \
@@ -39,7 +48,8 @@ ENV LC_ALL=ru_RU.UTF-8
 COPY docker/dist/ /tmp/1c-dist/
 RUN if ls /tmp/1c-dist/*.deb >/dev/null 2>&1; then \
       dpkg -i /tmp/1c-dist/*.deb || apt-get update && apt-get install -f -y; \
-    fi && rm -rf /tmp/1c-dist /var/lib/apt/lists/*
+    fi && rm -rf /tmp/1c-dist /var/lib/apt/lists/* && \
+    find /opt/1cv8 -maxdepth 4 -type l -name 'libstdc++.so.6' -delete
 
 WORKDIR /workspace
 ENTRYPOINT ["/bin/bash"]
