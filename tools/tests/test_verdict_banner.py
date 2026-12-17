@@ -59,7 +59,29 @@ class VerdictBannerTests(unittest.TestCase):
         self.assertIn("Функция ПалитраСостояния(", module)
         self.assertIn("Элементы.ПлашкаВердикт.ЦветФона = Палитра.Фон;", module)
         self.assertIn("Элементы.ПлашкаВердикт.ЦветТекста = Палитра.Текст;", module)
-        self.assertIn("Элементы.ПлашкаВердикт.Шрифт = Новый Шрифт(", module)
+        # Шрифт плашки задаётся в рантайме (не через style формы). Точка
+        # назначения связана с источником: прямое построение ИЛИ объект,
+        # который в этом же модуле создаётся через Новый Шрифт( (кэш шрифта
+        # не привязывает тест к способу его хранения).
+        font_assignment = re.search(
+            r"Элементы\.ПлашкаВердикт\.Шрифт\s*=\s*([^;]+);", module
+        )
+        self.assertIsNotNone(
+            font_assignment,
+            "вердикт-плашка обязана получать шрифт в рантайме",
+        )
+        font_expr = font_assignment.group(1).strip()
+        if not font_expr.startswith("Новый Шрифт("):
+            self.assertRegex(
+                font_expr,
+                r"^[А-Яа-яЁёA-Za-z][А-Яа-яЁёA-Za-z0-9_]*$",
+                "шрифт плашки должен назначаться выражением-источником из модуля",
+            )
+            self.assertRegex(
+                module,
+                re.escape(font_expr) + r"\s*=\s*Новый Шрифт\(",
+                "объект шрифта плашки должен создаваться через Новый Шрифт(",
+            )
 
         form = FORM_PATH.read_text(encoding="utf-8")
         self.assertNotIn("style:TextColor", form, "8.5.1.1529 rejects style:TextColor")
@@ -187,7 +209,12 @@ class VerdictBannerTests(unittest.TestCase):
             re.S,
         )
         self.assertIsNotNone(block, "ЗавершитьСборНативныхДиагностикИПаспортаCPU not found")
-        self.assertIn("ИдентификаторПрогона = ИдентификаторНативногоПрогонаCPU;", block.group(0))
+        # Перепривязка к своему ID прогона нативных диагностик; точное
+        # имя переменной (CPU/ЦП) — деталь реализации, связка обязательна.
+        self.assertRegex(
+            block.group(0),
+            r"ИдентификаторПрогона\s*=\s*ИдентификаторНативногоПрогона\w+;",
+        )
 
     def test_comparison_uses_explicit_saved_run_link(self) -> None:
         module = MODULE_PATH.read_text(encoding="utf-8")

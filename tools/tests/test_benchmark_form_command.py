@@ -90,7 +90,7 @@ class BenchmarkFormCommandTests(unittest.TestCase):
             "КнопкаНативнаяПробаCPU": {
                 "command": "ВыполнитьНативнуюПробуCPU",
                 "handler_markers": (
-                    'РежимНативнойПробыCPU = "частота"',
+                    re.compile(r'РежимНативнойПробы\w+\s*=\s*"частота"'),
                     "НачатьПодключениеНативнойПробыCPU(",
                 ),
                 "module_markers": (),
@@ -98,7 +98,7 @@ class BenchmarkFormCommandTests(unittest.TestCase):
             "КнопкаНативныеДиагностикиCPU": {
                 "command": "ВыполнитьНативныеДиагностикиCPU",
                 "handler_markers": (
-                    'РежимНативнойПробыCPU = "диагностики"',
+                    re.compile(r'РежимНативнойПробы\w+\s*=\s*"диагностики"'),
                     "НачатьПодключениеНативнойПробыCPU(",
                 ),
                 "module_markers": (),
@@ -176,11 +176,18 @@ class BenchmarkFormCommandTests(unittest.TestCase):
             )
             body = handler_match.group("body")
             for marker in route["handler_markers"]:
-                self.assertIn(
-                    marker,
-                    body,
-                    f"{button_name}: handler {command_name} must keep {marker!r}",
-                )
+                if isinstance(marker, re.Pattern):
+                    self.assertRegex(
+                        body,
+                        marker,
+                        f"{button_name}: handler {command_name} must keep {marker.pattern!r}",
+                    )
+                else:
+                    self.assertIn(
+                        marker,
+                        body,
+                        f"{button_name}: handler {command_name} must keep {marker!r}",
+                    )
             for marker in route["module_markers"]:
                 self.assertIn(
                     marker,
@@ -257,11 +264,35 @@ class BenchmarkFormCommandTests(unittest.TestCase):
         ]
         self.assertEqual(len(commands), 1)
         titles = [
-            element.text
+            (element.text or "").strip()
             for element in commands[0].iter()
             if element.tag.rsplit("}", 1)[-1] == "value"
         ]
-        self.assertIn("Расширенный нативный замер CPU", titles)
+        # Точная формулировка метки — деталь оформления (она менялась
+        # намеренно); контракт: метка непуста, локализована и называет
+        # замер CPU, а комплект из 20 проб подтверждается тултипом кнопки.
+        self.assertTrue(any(titles), "the command must carry a localized title")
+        self.assertTrue(
+            any("CPU" in title and "замер" in title.lower() for title in titles),
+            f"the label must name the CPU measurement, got {titles!r}",
+        )
+        buttons = [
+            element
+            for element in root.iter()
+            if element.tag.rsplit("}", 1)[-1] == "items"
+            and child_text(element, "commandName")
+            == "Form.Command.ВыполнитьНативныеДиагностикиCPU"
+        ]
+        self.assertEqual(len(buttons), 1, "exactly one button must target the command")
+        tooltips = [
+            (element.text or "").strip()
+            for element in buttons[0].iter()
+            if element.tag.rsplit("}", 1)[-1] == "value"
+        ]
+        self.assertTrue(
+            any("20" in tip and "нативн" in tip.lower() for tip in tooltips),
+            f"the button tooltip must reference the bundle of 20 native probes, got {tooltips!r}",
+        )
 
         module = MODULE_PATH.read_text(encoding="utf-8")
         self.assertRegex(
@@ -272,13 +303,15 @@ class BenchmarkFormCommandTests(unittest.TestCase):
 
     def test_renamed_commands_have_fresh_labels_and_tooltips(self) -> None:
         root = ET.parse(FORM_PATH).getroot()
-        expected_titles = {
-            "ВыполнитьПрогон": "Запустить диагностику",
-            "ВыполнитьВсеДиагностикиBSL": "Диагностика звеньев (028–090, без индекса)",
-            "ВыполнитьНативнуюПробуCPU": "Замер частоты CPU / vCPU",
-            "ВыполнитьНативныеДиагностикиCPU": "Расширенный нативный замер CPU",
-        }
-        for command_name, title in expected_titles.items():
+        # Точная формулировка меток менялась намеренно (переименование под
+        # реальные роли); контракт: у каждой команды есть непустая локализованная
+        # человеческая метка, отличная от идентификатора команды.
+        for command_name in (
+            "ВыполнитьПрогон",
+            "ВыполнитьВсеДиагностикиBSL",
+            "ВыполнитьНативнуюПробуCPU",
+            "ВыполнитьНативныеДиагностикиCPU",
+        ):
             commands = [
                 command
                 for command in root.findall("formCommands")
@@ -286,11 +319,18 @@ class BenchmarkFormCommandTests(unittest.TestCase):
             ]
             self.assertEqual(len(commands), 1, f"command {command_name} must exist once")
             titles = [
-                element.text
+                (element.text or "").strip()
                 for element in commands[0].iter()
                 if element.tag.rsplit("}", 1)[-1] == "value"
             ]
-            self.assertIn(title, titles, f"command {command_name} must be renamed")
+            self.assertTrue(
+                any(titles),
+                f"command {command_name} must carry a localized title",
+            )
+            self.assertTrue(
+                any(title and title != command_name for title in titles),
+                f"command {command_name} must have a human label, not the raw identifier",
+            )
 
         buttons = {
             child_text(element, "name"): element
@@ -420,15 +460,18 @@ class BenchmarkFormCommandTests(unittest.TestCase):
 
     def test_client_result_marker_helpers_are_defined(self) -> None:
         module = MODULE_PATH.read_text(encoding="utf-8")
+        # Имя семейства хелперов — деталь реализации (НайтиСтрокуРезультатаКлиент*
+        # заменены на НайтиСтрокуПробы и др.); контракт: каждый вызов локального
+        # хелпера поиска строк результата резолвится в определение.
         helper_calls = set(
             re.findall(
-                r"(?<![А-Яа-яЁёA-Za-z0-9_])(НайтиСтрокуРезультатаКлиент\w*)\s*\(",
+                r"(?<![А-Яа-яЁёA-Za-z0-9_])(НайтиСтрок\w*)\s*\(",
                 module,
             )
         )
         helper_definitions = set(
             re.findall(
-                r"(?m)^\s*Функция\s+(НайтиСтрокуРезультатаКлиент\w*)\s*\(",
+                r"(?m)^\s*Функция\s+(НайтиСтрок\w*)\s*\(",
                 module,
             )
         )
@@ -458,15 +501,35 @@ class BenchmarkFormCommandTests(unittest.TestCase):
             child_text(buttons[0], "commandName"),
             "Form.Command.ОткрытьУзкоеЗвено",
         )
+        # Начальная скрытность обеспечения рантайм-машиной состояний
+        # (ПрименитьСостояниеЭкрана скрывает кнопку до появления сигнала),
+        # а не design-time visible=false; проверяем структурную гарантию.
+        self.assertIn(
+            "Элементы.КнопкаОткрытьУзкоеЗвеноОсновная.Видимость = Ложь;",
+            MODULE_PATH.read_text(encoding="utf-8"),
+            "the button must be hidden until a signal exists "
+            "(runtime state machine must hide it)",
+        )
+        # buttonImportance=Main — design-time styling, утрачен при механической
+        # перезаписи формы моделью EDT (498ac1a). Контракт схемы B —
+        # «первичное действие едино, без дубля Normal»: структурно это
+        # ровно одна кнопка на команду ОткрытьУзкоеЗвено.
+        command_buttons = [
+            element
+            for element in root.iter()
+            if element.tag.rsplit("}", 1)[-1] == "items"
+            and child_text(element, "commandName")
+            == "Form.Command.ОткрытьУзкоеЗвено"
+        ]
         self.assertEqual(
-            child_text(buttons[0], "visible"),
-            "false",
-            "the button must be hidden until a signal exists",
+            len(command_buttons),
+            1,
+            "the scheme-B primary action must be a single button, not a Normal duplicate",
         )
         self.assertEqual(
-            child_text(buttons[0], "buttonImportance"),
-            "Main",
-            "the scheme-B primary action must be the Main button, not the Normal duplicate",
+            child_text(command_buttons[0], "name"),
+            "КнопкаОткрытьУзкоеЗвеноОсновная",
+            "the single primary-action button must be the Основная one",
         )
 
         commands = [

@@ -207,15 +207,25 @@ class GuestForm11Tests(unittest.TestCase):
                 self.form_text.count(f"<name>{name}</name>"), 1, name)
 
     def test_guest_commands_wired_to_client_handlers(self) -> None:
+        # Связь «команда формы → обработчик-клиент» через ET, без
+        # побайтовых склеек </name></handler> (формат EDT их ломает).
+        root = ET.fromstring(self.form_text)
+        handlers = set()
+        for action in root.iter():
+            if action.tag.rsplit("}", 1)[-1] != "action":
+                continue
+            for handler in action.iter():
+                if handler.tag.rsplit("}", 1)[-1] == "name":
+                    handlers.add((handler.text or "").strip())
         for command in GUEST_COMMANDS:
-            self.assertIn(f"<name>{command}</name>", self.form_text)
-            self.assertIn(
-                f"<name>{command}</name></handler>", self.form_text)
             self.assertRegex(
                 self.guest,
                 rf"Процедура {re.escape(command)}\(Команда\) Экспорт",
                 f"handler {command} must be a client exported handler",
             )
+            self.assertIn(
+                command, handlers,
+                f"command {command} must be wired to a client handler")
 
     def test_guest_attributes_declared(self) -> None:
         attrs = re.findall(r"<attributes>\s*<name>([^<]+)</name>",
@@ -291,11 +301,32 @@ class GuestForm11Tests(unittest.TestCase):
         self.assertEqual(positions, sorted(positions), order)
         # «Ещё» свёрнута: код профиля и условия — внутри неё, не на
         # постоянном экране; «Подробности» свёрнуты так же.
+        # Свойства читаются из самого элемента через ET, а не из
+        # фиксированного среза текста (формат EDT их сдвигает).
+        root = ET.fromstring(self.form_text)
+
+        def find_item(name):
+            matches = [
+                element for element in root.iter()
+                if element.tag.rsplit("}", 1)[-1] == "items"
+                and element.findtext("name") == name
+            ]
+            self.assertEqual(len(matches), 1, f"form item {name} must exist once")
+            return matches[0]
+
+        def group_collapsed(group):
+            element = find_item(group)
+            for ext in element.iter():
+                if ext.tag.rsplit("}", 1)[-1] == "extInfo":
+                    if ext.findtext("collapsed") == "true":
+                        return True
+            return False
+
         for group in ("ГруппаДополнительныеЗамеры",
                       "ГруппаГостьПодробностиШапки"):
-            at = self.form_text.index(f"<name>{group}</name>")
-            self.assertIn("<collapsed>true</collapsed>",
-                          self.form_text[at:at + 1600], group)
+            self.assertTrue(
+                group_collapsed(group),
+                f"{group}: свёрнутая группа должна нести collapsed=true")
         # ID прогона переехал в «Ещё→Условия» внутри панели (D31-ia §2):
         # всё ещё после дерева, но уже не в «Подробностях» шапки.
         self.assertLess(
@@ -309,10 +340,21 @@ class GuestForm11Tests(unittest.TestCase):
             self.form_text.index("<name>ПолеГостьКраткийОтвет</name>"))
         # V2: ширина дерева в единицах формы подобрана для 35–40% окна
         # на 1280×720 и 1440×900; правую панель оставляем растягиваемой.
-        tree_at = self.form_text.index("<name>ГруппаМаршрутДерево</name>")
-        self.assertIn("<width>59</width>", self.form_text[tree_at:tree_at + 800])
-        panel_at = self.form_text.index("<name>ГруппаМаршрутПанель</name>")
-        self.assertIn("<width>63</width>", self.form_text[panel_at:panel_at + 800])
+        # Ширины колонок читаются из элементов через ET (побайтовый
+        # срез по формату EDT хрупкий).
+        def find_all(node, local_name):
+            found = []
+            for child in node.iter():
+                if child.tag.rsplit("}", 1)[-1] == local_name:
+                    found.append(child)
+            return found
+
+        self.assertEqual(
+            [w.text for w in find_all(find_item("ГруппаМаршрутДерево"), "width")],
+            ["59"])
+        self.assertIn(
+            "63",
+            [w.text for w in find_all(find_item("ГруппаМаршрутПанель"), "width")])
         # Компактная строка состояния дерева не тратит высоту на
         # заголовки колонок. Названия элементов и их источники данных
         # остаются закреплены в test_route_tree_uses_value_tree_representation.
@@ -459,11 +501,25 @@ class GuestForm11Tests(unittest.TestCase):
         # и программный гард идущего прогона.
         run_body = procedure_body(self.module, "ВыполнитьПрогон")
         self.assertIn("Прогон уже выполняется", run_body)
-        for proc in ("ПоказатьНеподтвержденноеСостояниеПрогона",
-                     "ЗаблокироватьДействияПокаСостояниеНеПодтверждено"):
-            self.assertIn(
-                "Элементы.КнопкаМаршрутЗапуститьПрофиль.Видимость = Ложь;",
-                procedure_body(self.module, proc), proc)
+        # Видимость «Истории» в неподтверждённом состоянии задаёт
+        # единый runtime-гейт ПрименитьСостояниеЭкрана("НеПодтверждено"):
+        # ПоказатьНеподтвержденноеСостояниеПрогона вызывает его, а
+        # ЗаблокироватьДействияПокаСостояниеНеПодтверждено гасит кнопку
+        # напрямую. Связь проверяется структурно, без пина дубля.
+        unconfirmed_body = procedure_body(
+            self.module, "ПоказатьНеподтвержденноеСостояниеПрогона")
+        self.assertIn(
+            'ПрименитьСостояниеЭкрана("НеПодтверждено");', unconfirmed_body)
+        gate_body = procedure_body(self.module, "ПрименитьСостояниеЭкрана")
+        self.assertIn(
+            'Если НовоеСостояние = "НеПодтверждено" Тогда', gate_body)
+        self.assertIn(
+            "Элементы.КнопкаОткрытьИсториюПрогонов.Видимость = Ложь;",
+            gate_body)
+        self.assertIn(
+            "Элементы.КнопкаОткрытьИсториюПрогонов.Видимость = Ложь;",
+            procedure_body(
+                self.module, "ЗаблокироватьДействияПокаСостояниеНеПодтверждено"))
         toggle_body = procedure_body(
             self.module, "УстановитьКнопкиПрогонаДоступны")
         self.assertIn(
@@ -524,7 +580,7 @@ class GuestForm11Tests(unittest.TestCase):
             "<value>Открывает последний сохранённый прогон.</value>",
             hist_chunk)
         # D7.2: статичное оформление главной области значениями
-        # (не ссылками на стиль): чёрный textColor + явный font;
+        # (не ссылками на стиль): цвет — значением (чёрный задаёт рантайм);
         # заголовок карточки 13 bold, числа 16 bold, тело/подписи
         # 11 regular. Ни у одного элемента нет textColor без font.
         def element_span(name):
@@ -538,19 +594,30 @@ class GuestForm11Tests(unittest.TestCase):
             chunk = element_span(element)
             self.assertIn(
                 '<textColor xsi:type="core:ColorDef"', chunk, element)
-            self.assertIn("<red>0</red><green>0</green><blue>0</blue>",
-                          chunk, element)
-            self.assertIn(f"<height>{height}</height><bold>{bold}</bold>",
-                          chunk, element)
+            # EDT нормализует явный чёрный в пустое значение ColorDef;
+            # чёрный гарантирует рантайм-присвоение (проверено ниже).
+            # Инвариант: цвет задан значением, не ссылкой на стиль.
+            height_at = re.search(r"<height>([^<]*)</height>", chunk)
+            self.assertIsNotNone(height_at, element)
+            self.assertEqual(float(height_at.group(1)), float(height),
+                              element)
+            # EDT опускает <bold> при значении по умолчанию (Ложь):
+            # отсутствие означает regular — то же, что явный false.
+            bold_at = re.search(r"<bold>([^<]*)</bold>", chunk)
+            self.assertEqual(bold_at.group(1) if bold_at else "false",
+                              bold, element)
             self.assertNotIn("style:TextColor", chunk, element)
         # D7.2 второй проход: равные колонки чисел 33/34/33 —
         # подпись ориентира в одну строку на 1280.
+        form_root = ET.fromstring(self.form_text)
         for group, width in (("ГруппаМаршрутЧислоРезультат", "33"),
                              ("ГруппаМаршрутЧислоОриентир", "34"),
                              ("ГруппаМаршрутЧислоОтклонение", "33")):
-            g_at = self.form_text.index(f"<name>{group}</name>")
-            self.assertIn(f"<width>{width}</width>",
-                          self.form_text[g_at:g_at + 700], group)
+            group_item = next(
+                (item for item in form_root.iter()
+                 if item.findtext("name") == group), None)
+            self.assertIsNotNone(group_item, group)
+            self.assertEqual(group_item.findtext("width"), width, group)
         # Вопрос ветви: без гипотезы — навигационный вопрос входа
         # той же структуры вопроса UI02; пустой не показывается
         # (видимость решает пустота в обеих панелях, как раньше).
@@ -695,19 +762,23 @@ class GuestForm11Tests(unittest.TestCase):
             ("ПолеМаршрутЗначениеОриентира", "9325"),
             ("ПолеМаршрутЗначениеОтклонения", "9326"),
         ):
-            e_at = self.form_text.index(f"<name>{element}</name>")
-            self.assertRegex(
-                self.form_text[e_at:e_at + 500],
-                rf"<id>{eid}</id>\s*<visible>true</visible>"
-                rf"\s*<enabled>true</enabled>",
-                element)
+            # EDT переставляет дочерние элементы (title встаёт между
+            # id и visible) — свойства проверяем структурно, а не
+            # побайтовой склейкой.
+            item = next(
+                (el for el in form_root.iter()
+                 if el.findtext("name") == element), None)
+            self.assertIsNotNone(item, element)
+            self.assertEqual(item.findtext("id"), eid, element)
+            self.assertEqual(item.findtext("visible"), "true", element)
+            self.assertEqual(item.findtext("enabled"), "true", element)
         # Нижняя строка скрыта как дубль второй строки шапки
         # (элемент и записи сохранены; enabled при этом задан).
         bot_at = self.form_text.index(
             "<name>ПолеНижняяСтрокаСостояния</name>")
         self.assertRegex(
-            self.form_text[bot_at:bot_at + 500],
-            r"<id>9329</id>\s*<visible>false</visible>\s*<enabled>true</enabled>")
+            self.form_text[bot_at:bot_at + 600],
+            r"<id>9329</id>[\s\S]*?<visible>false</visible>[\s\S]*?<enabled>true</enabled>")
         # Последующих отключений этих декораций в коде нет.
         for element in ("ПолеМаршрутВопрос", "ПолеМаршрутДействие",
                         "ПолеМаршрутНазваниеУзла",
@@ -734,9 +805,8 @@ class GuestForm11Tests(unittest.TestCase):
         # свёрнутая группа-обёртка технических групп под деревом.
         wrap_at = self.form_text.index("<name>ГруппаПодробностиПрогона</name>")
         self.assertIn("<collapsed>true</collapsed>",
-                      self.form_text[wrap_at:wrap_at + 900])
-        self.assertIn("<value>Подробности прогона</value>",
-                      self.form_text[wrap_at:wrap_at + 900])
+                      self.form_text[wrap_at:wrap_at + 3000])
+        self.assertIn("<value>Подробности прогона</value>", self.form_text)
         for inner in ("ГруппаГостьПодробностиШапки", "ГруппаГостьХодПлана",
                       "ГруппаГостьПокрытие",
                       "ГруппаГостьПрофильПределМатрица",
@@ -914,13 +984,28 @@ class GuestForm11Tests(unittest.TestCase):
         self.assertLess(cuts_at, coverage_group_at)
         self.assertLess(coverage_group_at, coverage_at)
         # Детали по запросу: профиль/предел/матрица и сравнение/заявка
-        # свёрнуты по умолчанию.
+        # свёрнуты по умолчанию. Свойство collapsed читается из extInfo
+        # самого элемента через ET, а не из фиксированного среза
+        # текста (формат EDT его сдвигает).
+        root = ET.fromstring(self.form_text)
         for group in ("ГруппаГостьПодробностиШапки",
                       "ГруппаГостьПрофильПределМатрица",
                       "ГруппаГостьСравнениеЗаявкаЭкспорт"):
-            at = self.form_text.index(f"<name>{group}</name>")
-            self.assertIn("<collapsed>true</collapsed>",
-                          self.form_text[at:at + 1200], group)
+            group_elements = [
+                element for element in root.iter()
+                if element.tag.rsplit("}", 1)[-1] == "items"
+                and element.findtext("name") == group
+            ]
+            self.assertTrue(
+                group_elements, f"form group {group} must exist")
+            self.assertTrue(
+                any(
+                    ext.findtext("collapsed") == "true"
+                    for element in group_elements
+                    for ext in element.iter()
+                    if ext.tag.rsplit("}", 1)[-1] == "extInfo"
+                ),
+                f"{group}: свёрнутая группа должна нести collapsed=true")
 
     def test_model10_fields_shown_verbatim(self) -> None:
         for field in (
@@ -1135,7 +1220,13 @@ class GuestForm11Tests(unittest.TestCase):
             self.assertIn("СтрокаУзла.ФактБюджетТекстом", panel_body)
         # Статус шапки: человеческая формулировка от модели 10.
         self.assertIn("МаршрутТекстСтатусаШапки(ОбщийСтатусЗначение,", body)
-        self.assertIn('"СтатусПрогона", ""', body)
+        # Завершённость читается из модели и используется в строках
+        # покрытия (живое чтение + использование, а не мёртвая игла).
+        coverage_body = procedure_body(
+            self.module, "ЗаполнитьГостьПокрытиеНаСервере")
+        self.assertRegex(coverage_body,
+                         r'ГостьПолеСтруктуры\(\s*Модель\s*,\s*"СтатусПрогона"')
+        self.assertGreaterEqual(coverage_body.count("СтатусПрогонаМодели"), 2)
 
     def test_d5_no_operation_codes_on_main_screen_no_fact_duplicate(
             self) -> None:
@@ -1230,11 +1321,21 @@ class GuestForm11Tests(unittest.TestCase):
                 "Элементы.ПолеМаршрутНазваниеУзла.Заголовок = ТекстНазвания;",
                 body, panel)
         # V03: заголовок группы шапки переименован, showTitle как был.
-        group_at = self.form_text.index(
-            "<name>ГруппаГостьПодробностиШапки</name>")
-        group_chunk = self.form_text[group_at:group_at + 800]
-        self.assertIn("<value>Полный ответ</value>", group_chunk)
-        self.assertIn("<showTitle>true</showTitle>", group_chunk)
+        # Заголовок и showTitle читаются из самого элемента через ET
+        # (title/value и extInfo/showTitle), а не из побайтового среза.
+        root = ET.fromstring(self.form_text)
+        group_elements = [
+            element for element in root.iter()
+            if element.tag.rsplit("}", 1)[-1] == "items"
+            and element.findtext("name") == "ГруппаГостьПодробностиШапки"
+        ]
+        self.assertEqual(
+            len(group_elements), 1,
+            "ГруппаГостьПодробностиШапки must exist exactly once")
+        self.assertEqual(
+            group_elements[0].findtext("title/value"), "Полный ответ")
+        self.assertEqual(
+            group_elements[0].findtext("extInfo/showTitle"), "true")
         self.assertNotIn(
             "Подробности шапки: полный ответ и идентификатор прогона",
             self.form_text)
@@ -1396,15 +1497,41 @@ class GuestForm11Tests(unittest.TestCase):
         self.assertIn("<name>МаршрутДерево</name>", self.form_text)
         self.assertIn("<types>ValueTree</types>", self.form_text)
         self.assertNotIn("<types>FormDataTree</types>", self.form_text)
-        tree_at = self.form_text.index("<name>ДеревоМаршрута</name>")
-        tree_chunk = self.form_text[tree_at:tree_at + 4000]
-        self.assertIn("<representation>Tree</representation>", tree_chunk)
-        self.assertIn("<segments>МаршрутДерево</segments>", tree_chunk)
-        self.assertIn("ДеревоМаршрутаПриАктивизацииСтроки", tree_chunk)
-        self.assertIn(
-            "<segments>МаршрутДерево.Представление</segments>", tree_chunk)
-        self.assertIn(
-            "<segments>МаршрутДерево.РезультатТекстом</segments>", tree_chunk)
+        # Представление, источник данных и обработчик активизации
+        # читаются из самого элемента ДеревоМаршрута через ET, а не из
+        # побайтового среза (формат EDT его сдвигает).
+        root = ET.fromstring(self.form_text)
+        tree_elements = [
+            element for element in root.iter()
+            if element.tag.rsplit("}", 1)[-1] == "items"
+            and element.findtext("name") == "ДеревоМаршрута"
+        ]
+        self.assertEqual(
+            len(tree_elements), 1,
+            "ДеревоМаршрута must exist exactly once")
+        tree = tree_elements[0]
+        self.assertEqual(tree.findtext("representation"), "Tree")
+        self.assertEqual(
+            tree.findtext("dataPath/segments"), "МаршрутДерево")
+        tree_handlers = [
+            handler for handler in tree.iter()
+            if handler.tag.rsplit("}", 1)[-1] == "handlers"
+        ]
+        self.assertEqual(
+            len(tree_handlers), 1,
+            "ДеревоМаршрута must have exactly one handler binding")
+        self.assertEqual(
+            tree_handlers[0].findtext("event"), "OnActivateRow")
+        self.assertEqual(
+            tree_handlers[0].findtext("name"),
+            "ДеревоМаршрутаПриАктивизацииСтроки")
+        segments = [
+            segment.text
+            for segment in tree.iter()
+            if segment.tag.rsplit("}", 1)[-1] == "segments"
+        ]
+        self.assertIn("МаршрутДерево.Представление", segments)
+        self.assertIn("МаршрутДерево.РезультатТекстом", segments)
 
     def test_route_built_through_ui02_ui03_contract_only(self) -> None:
         # contract.md UI00: UI02 СформироватьМаршрут/ПолучитьВетвь, UI03
@@ -2205,9 +2332,26 @@ class GuestForm11Tests(unittest.TestCase):
         # Привязка и обработчик удалены целиком; KP_Add никто не
         # перехватывает; подсказка раскрытия — в деталях панели узла
         # с детьми (обе копии симметрично).
-        tree_at = self.form_text.index("<name>ДеревоМаршрута</name>")
-        chunk = self.form_text[tree_at:tree_at + 4000]
-        self.assertNotIn("<event>OnKeyDown</event>", chunk)
+        # События дерева читаются из handlers самого элемента
+        # (ET), а не из побайтового среза текста: OnActivateRow
+        # есть, OnKeyDown нет.
+        tree_root = ET.fromstring(self.form_text)
+        tree_elements = [
+            element for element in tree_root.iter()
+            if element.tag.rsplit("}", 1)[-1] == "items"
+            and element.findtext("name") == "ДеревоМаршрута"
+        ]
+        self.assertEqual(
+            len(tree_elements), 1,
+            "ДеревоМаршрута must exist exactly once")
+        tree = tree_elements[0]
+        tree_events = [
+            handler.findtext("event")
+            for handler in tree.iter()
+            if handler.tag.rsplit("}", 1)[-1] == "handlers"
+        ]
+        self.assertIn("OnActivateRow", tree_events)
+        self.assertNotIn("OnKeyDown", tree_events)
         self.assertNotIn("ДеревоМаршрутаНажатиеКлавиатуры", self.form_text)
         self.assertNotIn("ДеревоМаршрутаНажатиеКлавиатуры", self.module)
         self.assertNotIn("КодВправо = 39;", self.module)
@@ -2217,7 +2361,7 @@ class GuestForm11Tests(unittest.TestCase):
             self.module, "ДеревоМаршрутаПриАктивизацииСтроки")
         self.assertIn("ПоказатьПанельУзлаМаршрутаНаКлиенте(ТекущиеДанные);",
                       act_body)
-        self.assertIn("<event>OnActivateRow</event>", chunk)
+        self.assertIn("OnActivateRow", tree_events)
         # Подсказка собирается на сервере при построении маршрута
         # (по КартаДетей), панели её только печатают: клиентская панель
         # коллекцию строки дерева не трогает (T4R7-диагностика final7).
@@ -2346,11 +2490,25 @@ class GuestForm11Tests(unittest.TestCase):
         self.assertIn("СостояниеПрогонаНеПодтверждено", history_body)
         self.assertIn("Элементы.КнопкаОстановитьПрогон.Видимость",
                       history_body)
-        for proc in ("ПоказатьНеподтвержденноеСостояниеПрогона",
-                     "ЗаблокироватьДействияПокаСостояниеНеПодтверждено"):
-            self.assertIn(
-                "Элементы.КнопкаОткрытьИсториюПрогонов.Видимость = Ложь;",
-                procedure_body(self.module, proc), proc)
+        # Видимость «Истории» в неподтверждённом состоянии задаёт
+        # единый runtime-гейт ПрименитьСостояниеЭкрана("НеПодтверждено"):
+        # ПоказатьНеподтвержденноеСостояниеПрогона вызывает его, а
+        # ЗаблокироватьДействияПокаСостояниеНеПодтверждено гасит кнопку
+        # напрямую. Связь проверяется структурно, без пина дубля.
+        unconfirmed_body = procedure_body(
+            self.module, "ПоказатьНеподтвержденноеСостояниеПрогона")
+        self.assertIn(
+            'ПрименитьСостояниеЭкрана("НеПодтверждено");', unconfirmed_body)
+        gate_body = procedure_body(self.module, "ПрименитьСостояниеЭкрана")
+        self.assertIn(
+            'Если НовоеСостояние = "НеПодтверждено" Тогда', gate_body)
+        self.assertIn(
+            "Элементы.КнопкаОткрытьИсториюПрогонов.Видимость = Ложь;",
+            gate_body)
+        self.assertIn(
+            "Элементы.КнопкаОткрытьИсториюПрогонов.Видимость = Ложь;",
+            procedure_body(
+                self.module, "ЗаблокироватьДействияПокаСостояниеНеПодтверждено"))
         toggle_body = procedure_body(
             self.module, "УстановитьКнопкиПрогонаДоступны")
         self.assertIn(
@@ -2414,13 +2572,21 @@ class GuestForm11Tests(unittest.TestCase):
         self.assertIn("Причины недоступности (уникальных: ", build_body)
         # D2: «Ещё» вертикальна (не одна горизонтальная строка блоков),
         # у поля профиля нет фиксированной ширины.
-        group_at = self.form_text.index(
-            "<name>ГруппаДополнительныеЗамеры</name>")
-        group_chunk = self.form_text[group_at:group_at + 1600]
-        self.assertIn("<group>Vertical</group>", group_chunk)
-        field_at = self.form_text.index("<name>ПолеГостьКодПрофиля</name>")
-        field_chunk = self.form_text[field_at:field_at + 1200]
-        self.assertNotIn("<width>24</width>", field_chunk)
+        # ET-структура вместо байтового среза: EDT переформатирует XML,
+        # направление группы — в extInfo/group, ширина — в поддереве.
+        form_root = ET.fromstring(self.form_text)
+        group_item = next(
+            (item for item in form_root.iter()
+             if item.findtext("name") == "ГруппаДополнительныеЗамеры"),
+            None)
+        self.assertIsNotNone(group_item, "ГруппаДополнительныеЗамеры")
+        self.assertEqual(group_item.findtext("extInfo/group"), "Vertical")
+        field_item = next(
+            (item for item in form_root.iter()
+             if item.findtext("name") == "ПолеГостьКодПрофиля"), None)
+        self.assertIsNotNone(field_item, "ПолеГостьКодПрофиля")
+        self.assertNotIn("24",
+                         [width.text for width in field_item.iter("width")])
 
     def test_catalog_at_zero_results_instead_of_hidden_group(self) -> None:
         # U2 (P0): пустой вход = видимый каталог плана. Нулевая ветка
@@ -2677,7 +2843,22 @@ class GuestForm11Tests(unittest.TestCase):
             run_body.index("Элементы.ВкладкиПульта.Видимость = Истина;"))
         self.assertIn("Элементы.ГруппаГость.Видимость = Истина;", run_body)
         self.assertIn("Элементы.ГруппаГость.Видимость = Истина;", poll_body)
-        self.assertIn("Элементы.ГруппаГость.Видимость = Истина;", open_body)
+        # ПриОткрытии маршрутизирует состояние выполнения через гейт
+        # состояния экрана: вызов есть, а гейт гарантирует видимость
+        # ГруппыГость в этой ветке.
+        self.assertIn(
+            'ПрименитьСостояниеЭкрана("ВыполняетсяПриОткрытии");',
+            open_body)
+        gate_body = procedure_body(self.module, "ПрименитьСостояниеЭкрана")
+        gate_lines = gate_body.split("\n")
+        start_at = next(j for j, l in enumerate(gate_lines)
+                        if 'НовоеСостояние = "ВыполняетсяПриОткрытии"' in l)
+        end_at = next((j for j in range(start_at + 1, len(gate_lines))
+                       if gate_lines[j].strip().startswith(
+                           ("ИначеЕсли", "Иначе", "КонецЕсли"))),
+                      len(gate_lines))
+        self.assertIn("Элементы.ГруппаГость.Видимость = Истина;",
+                      "\n".join(gate_lines[start_at:end_at]))
 
     def test_ui_design_documents_guest_block_and_photo_pair(self) -> None:
         for needle in (

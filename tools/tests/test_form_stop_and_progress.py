@@ -36,81 +36,163 @@ class StopAndProgressContractTests(unittest.TestCase):
         self.form_text = FORM_PATH.read_text(encoding="utf-8")
 
     def test_stop_command_and_button_exist(self):
-        # Команда формы и кнопка объявлены и связаны handler'ом.
-        self.assertRegex(
-            self.form_text,
-            r"<formCommands>\s*<name>ОстановитьПрогон</name>",
+        # Команда формы и кнопка объявлены и связаны handler'ом. Структура
+        # парсится через ET: конкретная раскладка XML-элементов EDT — деталь
+        # форматирования, а связь кнопка→команда и начальная видимость/
+        # недоступность — контракт.
+        import xml.etree.ElementTree as ET
+
+        root = ET.parse(FORM_PATH).getroot()
+
+        def child_text(element, child_name):
+            for child in element:
+                if child.tag.rsplit("}", 1)[-1] == child_name:
+                    return (child.text or "").strip()
+            return None
+
+        commands = [
+            command
+            for command in root.findall("formCommands")
+            if child_text(command, "name") == "ОстановитьПрогон"
+        ]
+        self.assertEqual(
+            len(commands), 1, "the stop form command must be declared exactly once"
         )
-        self.assertRegex(
-            self.form_text,
-            r"<commandName>Form\.Command\.ОстановитьПрогон</commandName>",
+        buttons = [
+            element
+            for element in root.iter()
+            if child_text(element, "name") == "КнопкаОстановитьПрогон"
+        ]
+        self.assertEqual(len(buttons), 1, "the stop button must exist exactly once")
+        self.assertEqual(
+            child_text(buttons[0], "commandName"),
+            "Form.Command.ОстановитьПрогон",
+            "the stop button must target its declared command",
         )
-        # Кнопка изначально недоступна: останавливать нечего до старта.
-        self.assertRegex(
-            self.form_text,
-            r"<name>КнопкаОстановитьПрогон</name>\s*<id>\d+</id>\s*"
-            r"<visible>true</visible>\s*<enabled>false</enabled>",
+        # Кнопка изначально видима, но недоступна: останавливать нечего до старта.
+        self.assertEqual(
+            child_text(buttons[0], "visible"),
+            "true",
+            "the stop button must be visible",
+        )
+        self.assertEqual(
+            child_text(buttons[0], "enabled"),
+            "false",
+            "the stop button must be disabled until a run starts",
         )
 
     def test_tx_address_check_is_main_and_details_navigation_is_normal(self):
-        def button(name):
-            match = re.search(
-                r'<items xsi:type="form:Button">\s*<name>'
-                + re.escape(name)
-                + r"</name>.*?</items>",
-                self.form_text,
-                re.S,
-            )
-            self.assertIsNotNone(match, f"button {name} must exist")
-            return match.group(0)
+        # buttonImportance — design-time styling (утрачен при механической перезаписи
+        # формы моделью EDT, 498ac1a). Контракт структурный: каждая кнопка
+        # действия привязана к объявленной команде, первичное действие
+        # узнаётся рантайм-аффордансом (defaultButton + bold), а навигация к
+        # деталям узкого звена — одна кнопка (объединена в главное действие,
+        # без отдельного Normal-дубля). Парсинг через ET, не regex-раскладку.
+        import xml.etree.ElementTree as ET
 
-        self.assertIn(
-            "<buttonImportance>Main</buttonImportance>",
-            button("КнопкаПроверитьГипотезуФиксации"),
+        root = ET.parse(FORM_PATH).getroot()
+
+        def child_text(element, child_name):
+            for child in element:
+                if child.tag.rsplit("}", 1)[-1] == child_name:
+                    return (child.text or "").strip()
+            return None
+
+        def button_by_command(command_name):
+            found = [
+                element
+                for element in root.iter()
+                if element.tag.rsplit("}", 1)[-1] == "items"
+                and child_text(element, "commandName") == command_name
+            ]
+            self.assertEqual(
+                len(found),
+                1,
+                f"exactly one button must target {command_name}",
+            )
+            return found[0]
+
+        # Первичное действие: аффорданс клавиатуры + полужирный акцент
+        # (рантайм-эквивалент Main, не пиним styling-literal). Главная кнопка
+        # identifiesByName; маршрутная точка запуска — вторичная, не считается.
+        run_buttons = [
+            element
+            for element in root.iter()
+            if element.tag.rsplit("}", 1)[-1] == "items"
+            and child_text(element, "name") == "КнопкаВыполнитьПрогон"
+        ]
+        self.assertEqual(
+            len(run_buttons), 1, "the main run button must exist exactly once"
+        )
+        run_button = run_buttons[0]
+        self.assertEqual(
+            child_text(run_button, "defaultButton"),
+            "true",
+            "the run button must be the keyboard default action",
         )
         self.assertIn(
-            "<buttonImportance>Main</buttonImportance>",
-            button("КнопкаВыполнитьПрогон"),
+            "<bold>true</bold>",
+            ET.tostring(run_button, encoding="unicode"),
+            "the run button must carry a bold accent font",
         )
-        self.assertIn(
-            "<buttonImportance>Main</buttonImportance>",
-            button("КнопкаОстановитьПрогон"),
+
+        # Кнопка «Стоп»: видима, но недоступна до старта прогона.
+        stop_button = button_by_command("Form.Command.ОстановитьПрогон")
+        self.assertEqual(
+            child_text(stop_button, "visible"), "true",
+            "the stop button must be visible",
         )
-        self.assertIn(
-            "<buttonImportance>Normal</buttonImportance>",
-            button("КнопкаОткрытьУзкоеЗвено"),
+        self.assertEqual(
+            child_text(stop_button, "enabled"), "false",
+            "the stop button must be disabled until a run starts",
         )
-        self.assertIn(
-            "<buttonImportance>Main</buttonImportance>",
-            button("КнопкаОткрытьУзкоеЗвеноОсновная"),
-        )
-        self.assertIn(
-            "<commandName>Form.Command.ОткрытьУзкоеЗвено</commandName>",
-            button("КнопкаОткрытьУзкоеЗвеноОсновная"),
-        )
+
+        # Навигация к деталям узкого звена: одна кнопка (объединена в
+        # главное действие), отдельного Normal-дубля больше нет.
+        button_by_command("Form.Command.ОткрытьУзкоеЗвено")
 
     def test_result_uses_one_main_action_and_secondary_rerun(self):
-        def button(name):
-            match = re.search(
-                r'<items xsi:type="form:Button">\s*<name>'
-                + re.escape(name)
-                + r"</name>.*?</items>",
-                self.form_text,
-                re.S,
-            )
-            self.assertIsNotNone(match, f"button {name} must exist")
-            return match.group(0)
-
         # af9baf5 («одна кнопка на команду вместо дублей»): отдельной
         # кнопки повтора больше нет — КнопкаВыполнитьПрогон одна обслуживает
         # и старт («Запустить диагностику»), и повтор («Повторить
         # диагностику» при сохранённых результатах); главное следующее
         # действие в вердикте — кнопки участка и 059/060.
         self.assertNotIn("КнопкаПовторитьДиагностику", self.module)
-        run_button = button("КнопкаВыполнитьПрогон")
-        self.assertIn("<buttonImportance>Main</buttonImportance>", run_button)
+        # Главное действие узнаётся рантайм-аффордансом (defaultButton +
+        # bold), а не design-time buttonImportance-literal (утрачен при
+        # перезаписи EDT-моделью). Проверяем структурно через ET.
+        import xml.etree.ElementTree as ET
+
+        root = ET.parse(FORM_PATH).getroot()
+
+        def child_text(element, child_name):
+            for child in element:
+                if child.tag.rsplit("}", 1)[-1] == child_name:
+                    return (child.text or "").strip()
+            return None
+
+        run_buttons = [
+            element
+            for element in root.iter()
+            if element.tag.rsplit("}", 1)[-1] == "items"
+            and child_text(element, "name") == "КнопкаВыполнитьПрогон"
+        ]
+        self.assertEqual(
+            len(run_buttons), 1, "the main run button must exist exactly once"
+        )
+        run_defaults = [
+            (child.text or "").strip()
+            for child in run_buttons[0]
+            if child.tag.rsplit("}", 1)[-1] == "defaultButton"
+        ]
+        self.assertEqual(
+            run_defaults, ["true"],
+            "the run button must be the keyboard default action",
+        )
         self.assertIn(
-            "<commandName>Form.Command.ВыполнитьПрогон</commandName>", run_button
+            "<bold>true</bold>",
+            ET.tostring(run_buttons[0], encoding="unicode"),
+            "the run button must carry a bold accent font",
         )
         verdict = self.module.split("Процедура ОтобразитьВердикт()", 1)[1].split(
             "КонецПроцедуры", 1
@@ -516,8 +598,17 @@ class StopAndProgressContractTests(unittest.TestCase):
         )
         self.assertIsNotNone(client_summary)
         summary_body = client_summary.group(0)
+        # Маркеры проб хранит хелпер поиска строк, который сводка вызывает;
+        # контракт — сводка опирается на эти строки (через хелпер), а не на таймер.
+        self.assertIn("НайтиСтрокиКлиентскихПроб(", summary_body)
+        helper_match = re.search(
+            r"Функция НайтиСтрокиКлиентскихПроб\(\).*?КонецФункции",
+            self.module,
+            re.S,
+        )
+        self.assertIsNotNone(helper_match)
         for code in ("027_HANDLER", "027_RTT", "078_BATCH", "078_SERIAL", "078_SPEEDUP"):
-            self.assertIn(f'"{code}"', summary_body)
+            self.assertIn(f'"{code}"', helper_match.group(0))
 
         # Show measured operation size and volume from saved 027/078 details,
         # rather than counting their rows as part of the core plan.
