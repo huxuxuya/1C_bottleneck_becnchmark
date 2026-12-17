@@ -234,20 +234,20 @@ class GuestForm11Tests(unittest.TestCase):
         # «Диагноз». Соответствие: прежний M3-порядок (Ещё▾ в шапке,
         # Сравнить в панели) заменён картой переноса ia поименно.
         order = [
-            "КнопкаВыполнитьПрогон",
+            # V2: мета шапки (статус/профиль/покрытие) — в верхней
+            # строке; команды справа в порядке История, Сравнение,
+            # Запуск; вкладки — слева в строке команд.
+            "ПолеГостьОбщийСтатус",
             "КнопкаОткрытьИсториюПрогонов",
             "КнопкаМаршрутСравнить",
+            "КнопкаВыполнитьПрогон",
             "ВкладкиПульта",
             "ГруппаГость",
-            "ПолеГостьОбщийСтатус",
-            "ПолеГостьГлавноеОтклонение",
-            # D7-диаг: нижняя строка сразу после главного
-            # отклонения, до пары панелей (первый кадр 1280).
             "ПолеНижняяСтрокаСостояния",
             "ГруппаМаршрутДвеПанели",
             "ГруппаМаршрутДерево",
-            "КнопкаМаршрутКГлавномуОтклонению",
             "ДеревоМаршрута",
+            "КнопкаМаршрутКГлавномуОтклонению",
             "ГруппаМаршрутПанель",
             "ПолеМаршрутНазваниеУзла",
             "ПолеМаршрутСводкаГруппы",
@@ -278,6 +278,7 @@ class GuestForm11Tests(unittest.TestCase):
             "ГруппаПодробностиПрогона",
             "ГруппаГостьПодробностиШапки",
             "ПолеГостьКраткийОтвет",
+            "ПолеГостьГлавноеОтклонение",
             "ГруппаГостьХодПлана",
             "ГруппаГостьПокрытие",
             "ГруппаГостьПрофильПределМатрица",
@@ -308,9 +309,9 @@ class GuestForm11Tests(unittest.TestCase):
             self.form_text.index("<name>ПолеГостьКраткийОтвет</name>"))
         # Дерево/панель 45/55 явными ширинами групп.
         tree_at = self.form_text.index("<name>ГруппаМаршрутДерево</name>")
-        self.assertIn("<width>45</width>", self.form_text[tree_at:tree_at + 800])
+        self.assertIn("<width>36</width>", self.form_text[tree_at:tree_at + 800])
         panel_at = self.form_text.index("<name>ГруппаМаршрутПанель</name>")
-        self.assertIn("<width>55</width>", self.form_text[panel_at:panel_at + 800])
+        self.assertIn("<width>63</width>", self.form_text[panel_at:panel_at + 800])
         # Компактная строка состояния дерева не тратит высоту на
         # заголовки колонок. Названия элементов и их источники данных
         # остаются закреплены в test_route_tree_uses_value_tree_representation.
@@ -334,8 +335,13 @@ class GuestForm11Tests(unittest.TestCase):
         self.assertEqual(tree.findtext("header"), "true")
         self.assertEqual(
             direct_parent_name(find_item("КнопкаМаршрутКГлавномуОтклонению")),
+            "ГруппаМаршрутФильтрСтрока",
+            "return-to-main command sits in the tree filter row",
+        )
+        self.assertEqual(
+            direct_parent_name(find_item("ГруппаМаршрутФильтрСтрока")),
             "ГруппаМаршрутДерево",
-            "return-to-main command stays in the tree panel",
+            "the filter row stays inside the tree panel",
         )
         self.assertEqual(
             direct_parent_name(find_item("ПолеМаршрутНазваниеУзла")),
@@ -432,8 +438,10 @@ class GuestForm11Tests(unittest.TestCase):
                 'СтрокаУзла.КодДоступнойПроверки = "TX_PAIR_059_060"',
                 '"Посмотреть отчёт"',
                 '"Открыть причину"',
-                "ЧистыйВходПанели = (СтрокаУзла.ЭтоКаталогСтрока = Истина)",
-                "Элементы.КнопкаМаршрутЗапуститьПрофиль.Видимость = ЧистыйВходПанели;",
+                # Wave 2: ровно одна видимая точка запуска — основная
+                # команда в шапке; карточная дублирующая кнопка скрыта.
+                "Элементы.КнопкаМаршрутЗапуститьПрофиль.Видимость = Ложь;",
+                "Элементы.КнопкаМаршрутЗапуститьПрофиль.Доступность = Ложь;",
             ):
                 self.assertIn(needle, body, f"{panel}: {needle}")
             # Факт·бюджет/статус/следующее действие на главном экране
@@ -534,11 +542,11 @@ class GuestForm11Tests(unittest.TestCase):
             self.assertIn(f"<height>{height}</height><bold>{bold}</bold>",
                           chunk, element)
             self.assertNotIn("style:TextColor", chunk, element)
-        # D7.2 второй проход: пропорция колонок чисел 30/40/30 —
+        # D7.2 второй проход: равные колонки чисел 33/34/33 —
         # подпись ориентира в одну строку на 1280.
-        for group, width in (("ГруппаМаршрутЧислоРезультат", "36"),
+        for group, width in (("ГруппаМаршрутЧислоРезультат", "33"),
                              ("ГруппаМаршрутЧислоОриентир", "34"),
-                             ("ГруппаМаршрутЧислоОтклонение", "30")):
+                             ("ГруппаМаршрутЧислоОтклонение", "33")):
             g_at = self.form_text.index(f"<name>{group}</name>")
             self.assertIn(f"<width>{width}</width>",
                           self.form_text[g_at:g_at + 700], group)
@@ -687,17 +695,18 @@ class GuestForm11Tests(unittest.TestCase):
             ("ПолеМаршрутЗначениеОтклонения", "9326"),
         ):
             e_at = self.form_text.index(f"<name>{element}</name>")
-            self.assertIn(
-                f"<id>{eid}</id><visible>true</visible>"
-                f"<enabled>true</enabled>",
-                self.form_text[e_at:e_at + 300], element)
+            self.assertRegex(
+                self.form_text[e_at:e_at + 500],
+                rf"<id>{eid}</id>\s*<visible>true</visible>"
+                rf"\s*<enabled>true</enabled>",
+                element)
         # Нижняя строка скрыта как дубль второй строки шапки
         # (элемент и записи сохранены; enabled при этом задан).
         bot_at = self.form_text.index(
             "<name>ПолеНижняяСтрокаСостояния</name>")
-        self.assertIn(
-            "<id>9329</id><visible>false</visible><enabled>true</enabled>",
-            self.form_text[bot_at:bot_at + 300])
+        self.assertRegex(
+            self.form_text[bot_at:bot_at + 500],
+            r"<id>9329</id>\s*<visible>false</visible>\s*<enabled>true</enabled>")
         # Последующих отключений этих декораций в коде нет.
         for element in ("ПолеМаршрутВопрос", "ПолеМаршрутДействие",
                         "ПолеМаршрутНазваниеУзла",
@@ -931,12 +940,14 @@ class GuestForm11Tests(unittest.TestCase):
         self.assertIn("ПодготовитьЭкспортЗаключения(", self.guest)
 
     def test_status_is_text_not_colour(self) -> None:
-        # M3: статус шапки — человеческие слова (M1-triage), без жаргона
-        # «Статус модели 10»; норма — только при полном покрытии.
-        self.assertIn("Причина пока не установлена", self.guest)
+        # V2: статус шапки — человеческие слова (M1-triage/V2), без
+        # жаргона «Статус модели 10»; норма — только при полном покрытии.
+        self.assertIn("Проверка завершена частично", self.guest)
+        self.assertIn('"Оценено " + Строка(ПровереноОценок)', self.guest)
         self.assertIn("Нет результата", self.guest)
         self.assertIn("Есть отклонение", self.guest)
-        self.assertIn("Неполный результат", self.guest)
+        self.assertIn("В пределах цели", self.guest)
+        self.assertIn("Проверено частично", self.guest)
         self.assertIn('"СтатусПрогона"', self.guest)
         self.assertNotIn('"Статус модели 10: "', self.guest)
         self.assertNotIn('" · статус прогона: "', self.guest)
@@ -2274,8 +2285,15 @@ class GuestForm11Tests(unittest.TestCase):
         self.assertIn("МаршрутКлассификацияЕдиницы(ЕдиницаФакта)", seg)
         # S-1: норма только по явному литералу производителя + полное
         # покрытие; отклонение при неполном покрытии — с оговоркой.
-        self.assertIn('"В пределах бюджета в этом опыте"', self.guest)
-        self.assertIn("Есть отклонение · неполный результат", self.guest)
+        state_tree = function_body(self.module,
+                                   "МаршрутТекстСостоянияДерева")
+        self.assertIn('"В пределах цели"', state_tree)
+        self.assertIn('"Есть отклонение"', state_tree)
+        self.assertIn('"Проверено частично"', state_tree)
+        # Неполнота проверяется раньше отклонения: группа с неполным
+        # покрытием не выдаёт чистый вердикт «Есть отклонение».
+        self.assertLess(state_tree.index('"Проверено частично"'),
+                        state_tree.index('"Есть отклонение"'))
         # S-2: профиль из загруженного блока, не из поля формы.
         self.assertIn("КодПрофиляЗагруженного", build_body)
         self.assertIn("ПолучитьСведенияПрофиляГостяНаСервере(\n\t\t\tКодПрофиляЗагруженного)",
@@ -2283,13 +2301,17 @@ class GuestForm11Tests(unittest.TestCase):
         self.assertNotIn(
             "ПолучитьСведенияПрофиляГостяНаСервере(\n\t\tГостьКодПрофиля);",
             build_body)
-        # M-1/M-2: причина/«остановлен» видны в гостевой шапке, не в плашке.
+        # M-1/M-2: причина/«остановлен» видны в статусе шапки, не в
+        # плашке; гостевая мета не перетирает причину.
         incomp_body = procedure_body(self.module, "ПоказатьНеполныйПрогон")
         self.assertIn(
-            'Элементы.ПолеГостьОбщийСтатус.Заголовок =\n\t\t\t"Неполный результат: " + ПричинаКоротко',
+            'Элементы.СтатусШапки.Заголовок =\n\t\t\t"Проверка завершена частично · " + ПричинаКоротко;',
             incomp_body)
         self.assertIn(
-            'Элементы.ПолеГостьОбщийСтатус.Заголовок =\n\t\t\t\t\t"Остановлен пользователем · неполный прогон."',
+            'Элементы.ПолеГостьОбщийСтатус.Заголовок =\n\t\t\t"Проверка завершена частично";',
+            incomp_body)
+        self.assertIn(
+            'Элементы.СтатусШапки.Заголовок =\n\t\t\t\t\t"Остановлен пользователем · неполный прогон."',
             procedure_body(self.module, "ПриОткрытии"))
         # C-1/C-2 (D3 C5, соответствие вместо пина видимости панели):
         # кнопка сравнения в командной строке всегда видна; панель её
@@ -2429,7 +2451,14 @@ class GuestForm11Tests(unittest.TestCase):
         self.assertLess(builder.index("Попытка"), call_at)
         self.assertLess(call_at, builder.index("Исключение"))
         self.assertIn("МаршрутКодКаталогаПостроенного", builder)
-        self.assertIn('"Замеров пока нет · "', builder)
+        # V2: мета пустого входа — «План быстрой проверки · Один сеанс»;
+        # при недоступных фактах — честная причина, без «Замеров пока нет»
+        # на постоянном экране.
+        self.assertIn('"План быстрой проверки · Один сеанс"', builder)
+        self.assertIn('"Нет результата: факты недоступны · "', builder)
+        self.assertIn('"Главного отклонения нет: замеры ещё не выполнялись."',
+                      builder)
+        self.assertIn("МаршрутТекстНижнейСтроки(ИмяПрофиляКаталога,", builder)
         self.assertNotIn("ГруппаПервыйВход", self.form_text)
         self.assertIn("Элементы.ГруппаГость.Видимость = Истина;",
                       builder)
