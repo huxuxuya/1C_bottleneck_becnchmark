@@ -3622,7 +3622,11 @@
           </items>
           <items xsi:type="form:Table">
             <name>ТаблицаПокрытия</name>
-            <id>2201</id>
+            <id>9419</id>
+            <title>
+              <key>ru</key>
+              <value>Состав сохранённых строк</value>
+            </title>
             <visible>true</visible>
             <enabled>true</enabled>
             <userVisible>
@@ -3633,11 +3637,11 @@
             </dataPath>
             <titleLocation>None</titleLocation>
             <items xsi:type="form:FormField">
-              <name>ПокрытиеЗвено</name>
-              <id>2202</id>
+              <name>ТаблицаПокрытияТаблицаПокрытия</name>
+              <id>9432</id>
               <title>
                 <key>ru</key>
-                <value>Звено</value>
+                <value>Состав сохранённых строк</value>
               </title>
               <visible>true</visible>
               <enabled>true</enabled>
@@ -3647,10 +3651,26 @@
               <dataPath xsi:type="form:DataPath">
                 <segments>ПокрытиеПоЗвеньям.Звено</segments>
               </dataPath>
+              <extendedTooltip>
+                <name>ТаблицаПокрытияТаблицаПокрытияРасширеннаяПодсказка</name>
+                <id>9434</id>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <contextMenu>
+                <name>ТаблицаПокрытияТаблицаПокрытияКонтекстноеМеню</name>
+                <id>9433</id>
+                <autoFill>true</autoFill>
+              </contextMenu>
               <type>InputField</type>
-              <editMode>Enter</editMode>
+              <editMode>Auto</editMode>
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
+              <showInFooter>true</showInFooter>
               <extInfo xsi:type="form:InputFieldExtInfo">
                 <autoMaxWidth>true</autoMaxWidth>
                 <autoMaxHeight>true</autoMaxHeight>
@@ -3658,14 +3678,15 @@
                 <chooseType>true</chooseType>
                 <typeDomainEnabled>true</typeDomainEnabled>
                 <textEdit>true</textEdit>
+                <textSize>Normal</textSize>
               </extInfo>
             </items>
             <items xsi:type="form:FormField">
-              <name>ПокрытиеПрямые</name>
-              <id>2203</id>
+              <name>ТаблицаПокрытияТаблицаПокрытия1</name>
+              <id>9435</id>
               <title>
                 <key>ru</key>
-                <value>Прямые</value>
+                <value>Состав сохранённых строк</value>
               </title>
               <visible>true</visible>
               <enabled>true</enabled>
@@ -3675,10 +3696,26 @@
               <dataPath xsi:type="form:DataPath">
                 <segments>ПокрытиеПоЗвеньям.ПрямыеИзмерения</segments>
               </dataPath>
+              <extendedTooltip>
+                <name>ТаблицаПокрытияТаблицаПокрытия1РасширеннаяПодсказка</name>
+                <id>9437</id>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <contextMenu>
+                <name>ТаблицаПокрытияТаблицаПокрытия1КонтекстноеМеню</name>
+                <id>9436</id>
+                <autoFill>true</autoFill>
+              </contextMenu>
               <type>InputField</type>
-              <editMode>Enter</editMode>
+              <editMode>Auto</editMode>
               <showInHeader>true</showInHeader>
-              <headerHorizontalAlign>Right</headerHorizontalAlign>
+              <headerHorizontalAlign>Left</headerHorizontalAlign>
+              <showInFooter>true</showInFooter>
               <extInfo xsi:type="form:InputFieldExtInfo">
                 <autoMaxWidth>true</autoMaxWidth>
                 <autoMaxHeight>true</autoMaxHeight>
@@ -3686,42 +3723,15 @@
                 <chooseType>true</chooseType>
                 <typeDomainEnabled>true</typeDomainEnabled>
                 <textEdit>true</textEdit>
+                <textSize>Normal</textSize>
               </extInfo>
             </items>
             <items xsi:type="form:FormField">
-              <name>ПокрытиеДоляПрямых</name>
-              <id>2399</id>
+              <name>ТаблицаПокрытияТаблицаПокрытия2</name>
+              <id>9438</id>
               <title>
                 <key>ru</key>
-                <value>Прямых строк, %</value>
-              </title>
-              <visible>true</visible>
-              <enabled>true</enabled>
-              <userVisible>
-                <common>true</common>
-              </userVisible>
-              <dataPath xsi:type="form:DataPath">
-                <segments>ПокрытиеПоЗвеньям.ДоляПрямых</segments>
-              </dataPath>
-              <type>InputField</type>
-              <editMode>Enter</editMode>
-              <showInHeader>true</showInHeader>
-              <headerHorizontalAlign>Right</headerHorizontalAlign>
-              <extInfo xsi:type="form:InputFieldExtInfo">
-                <autoMaxWidth>true</autoMaxWidth>
-                <autoMaxHeight>true</autoMaxHeight>
-                <wrap>true</wrap>
-                <chooseType>true</chooseType>
-                <typeDomainEnabled>true</typeDomainEnabled>
-                <textEdit>true</textEdit>
-              </extInfo>
-            </items>
-            <items xsi:type="form:FormField">
-              <name>ПокрытиеКонтекст</name>
-              <id>2204</id>
-              <title>
-                <key>ru</key>
-                <value>Контекст</value>
+                <value>Состав сохранённых строк</value>
               </title>
               <visible>true</visible>
               <enabled>true</enabled>
@@ -3731,10 +3741,26 @@
               <dataPath xsi:type="form:DataPath">
                 <segments>ПокрытиеПоЗвеньям.КонтекстныеСигналы</segments>
               </dataPath>
+              <extendedTooltip>
+                <name>ТаблицаПокрытияТаблицаПокрытия2РасширеннаяПодсказка</name>
+                <id>9440</id>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <contextMenu>
+                <name>ТаблицаПокрытияТаблицаПокрытия2КонтекстноеМеню</name>
+                <id>9439</id>
+                <autoFill>true</autoFill>
+              </contextMenu>
               <type>InputField</type>
-              <editMode>Enter</editMode>
+              <editMode>Auto</editMode>
               <showInHeader>true</showInHeader>
-              <headerHorizontalAlign>Right</headerHorizontalAlign>
+              <headerHorizontalAlign>Left</headerHorizontalAlign>
+              <showInFooter>true</showInFooter>
               <extInfo xsi:type="form:InputFieldExtInfo">
                 <autoMaxWidth>true</autoMaxWidth>
                 <autoMaxHeight>true</autoMaxHeight>
@@ -3742,14 +3768,15 @@
                 <chooseType>true</chooseType>
                 <typeDomainEnabled>true</typeDomainEnabled>
                 <textEdit>true</textEdit>
+                <textSize>Normal</textSize>
               </extInfo>
             </items>
             <items xsi:type="form:FormField">
-              <name>ПокрытиеНедоступно</name>
-              <id>2205</id>
+              <name>ТаблицаПокрытияТаблицаПокрытия3</name>
+              <id>9441</id>
               <title>
                 <key>ru</key>
-                <value>Недоступно</value>
+                <value>Состав сохранённых строк</value>
               </title>
               <visible>true</visible>
               <enabled>true</enabled>
@@ -3759,10 +3786,26 @@
               <dataPath xsi:type="form:DataPath">
                 <segments>ПокрытиеПоЗвеньям.НедоступныеПроверки</segments>
               </dataPath>
+              <extendedTooltip>
+                <name>ТаблицаПокрытияТаблицаПокрытия3РасширеннаяПодсказка</name>
+                <id>9443</id>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <contextMenu>
+                <name>ТаблицаПокрытияТаблицаПокрытия3КонтекстноеМеню</name>
+                <id>9442</id>
+                <autoFill>true</autoFill>
+              </contextMenu>
               <type>InputField</type>
-              <editMode>Enter</editMode>
+              <editMode>Auto</editMode>
               <showInHeader>true</showInHeader>
-              <headerHorizontalAlign>Right</headerHorizontalAlign>
+              <headerHorizontalAlign>Left</headerHorizontalAlign>
+              <showInFooter>true</showInFooter>
               <extInfo xsi:type="form:InputFieldExtInfo">
                 <autoMaxWidth>true</autoMaxWidth>
                 <autoMaxHeight>true</autoMaxHeight>
@@ -3770,14 +3813,15 @@
                 <chooseType>true</chooseType>
                 <typeDomainEnabled>true</typeDomainEnabled>
                 <textEdit>true</textEdit>
+                <textSize>Normal</textSize>
               </extInfo>
             </items>
             <items xsi:type="form:FormField">
-              <name>ПокрытиеНедостаточнаяТочность</name>
-              <id>2423</id>
+              <name>ТаблицаПокрытияТаблицаПокрытия4</name>
+              <id>9444</id>
               <title>
                 <key>ru</key>
-                <value>Недостаточная точность</value>
+                <value>Состав сохранённых строк</value>
               </title>
               <visible>true</visible>
               <enabled>true</enabled>
@@ -3787,10 +3831,26 @@
               <dataPath xsi:type="form:DataPath">
                 <segments>ПокрытиеПоЗвеньям.НедостаточнаяТочность</segments>
               </dataPath>
+              <extendedTooltip>
+                <name>ТаблицаПокрытияТаблицаПокрытия4РасширеннаяПодсказка</name>
+                <id>9446</id>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <contextMenu>
+                <name>ТаблицаПокрытияТаблицаПокрытия4КонтекстноеМеню</name>
+                <id>9445</id>
+                <autoFill>true</autoFill>
+              </contextMenu>
               <type>InputField</type>
-              <editMode>Enter</editMode>
+              <editMode>Auto</editMode>
               <showInHeader>true</showInHeader>
-              <headerHorizontalAlign>Right</headerHorizontalAlign>
+              <headerHorizontalAlign>Left</headerHorizontalAlign>
+              <showInFooter>true</showInFooter>
               <extInfo xsi:type="form:InputFieldExtInfo">
                 <autoMaxWidth>true</autoMaxWidth>
                 <autoMaxHeight>true</autoMaxHeight>
@@ -3798,14 +3858,15 @@
                 <chooseType>true</chooseType>
                 <typeDomainEnabled>true</typeDomainEnabled>
                 <textEdit>true</textEdit>
+                <textSize>Normal</textSize>
               </extInfo>
             </items>
             <items xsi:type="form:FormField">
-              <name>ПокрытиеОшибки</name>
-              <id>2206</id>
+              <name>ТаблицаПокрытияТаблицаПокрытия5</name>
+              <id>9447</id>
               <title>
                 <key>ru</key>
-                <value>Ошибки</value>
+                <value>Состав сохранённых строк</value>
               </title>
               <visible>true</visible>
               <enabled>true</enabled>
@@ -3815,10 +3876,26 @@
               <dataPath xsi:type="form:DataPath">
                 <segments>ПокрытиеПоЗвеньям.ОшибкиИзмерения</segments>
               </dataPath>
+              <extendedTooltip>
+                <name>ТаблицаПокрытияТаблицаПокрытия5РасширеннаяПодсказка</name>
+                <id>9449</id>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <contextMenu>
+                <name>ТаблицаПокрытияТаблицаПокрытия5КонтекстноеМеню</name>
+                <id>9448</id>
+                <autoFill>true</autoFill>
+              </contextMenu>
               <type>InputField</type>
-              <editMode>Enter</editMode>
+              <editMode>Auto</editMode>
               <showInHeader>true</showInHeader>
-              <headerHorizontalAlign>Right</headerHorizontalAlign>
+              <headerHorizontalAlign>Left</headerHorizontalAlign>
+              <showInFooter>true</showInFooter>
               <extInfo xsi:type="form:InputFieldExtInfo">
                 <autoMaxWidth>true</autoMaxWidth>
                 <autoMaxHeight>true</autoMaxHeight>
@@ -3826,14 +3903,15 @@
                 <chooseType>true</chooseType>
                 <typeDomainEnabled>true</typeDomainEnabled>
                 <textEdit>true</textEdit>
+                <textSize>Normal</textSize>
               </extInfo>
             </items>
             <items xsi:type="form:FormField">
-              <name>ПокрытиеБезКлассификации</name>
-              <id>2207</id>
+              <name>ТаблицаПокрытияТаблицаПокрытия6</name>
+              <id>9450</id>
               <title>
                 <key>ru</key>
-                <value>Без классификации</value>
+                <value>Состав сохранённых строк</value>
               </title>
               <visible>true</visible>
               <enabled>true</enabled>
@@ -3843,10 +3921,26 @@
               <dataPath xsi:type="form:DataPath">
                 <segments>ПокрытиеПоЗвеньям.БезКлассификации</segments>
               </dataPath>
+              <extendedTooltip>
+                <name>ТаблицаПокрытияТаблицаПокрытия6РасширеннаяПодсказка</name>
+                <id>9452</id>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <contextMenu>
+                <name>ТаблицаПокрытияТаблицаПокрытия6КонтекстноеМеню</name>
+                <id>9451</id>
+                <autoFill>true</autoFill>
+              </contextMenu>
               <type>InputField</type>
-              <editMode>Enter</editMode>
+              <editMode>Auto</editMode>
               <showInHeader>true</showInHeader>
-              <headerHorizontalAlign>Right</headerHorizontalAlign>
+              <headerHorizontalAlign>Left</headerHorizontalAlign>
+              <showInFooter>true</showInFooter>
               <extInfo xsi:type="form:InputFieldExtInfo">
                 <autoMaxWidth>true</autoMaxWidth>
                 <autoMaxHeight>true</autoMaxHeight>
@@ -3854,25 +3948,176 @@
                 <chooseType>true</chooseType>
                 <typeDomainEnabled>true</typeDomainEnabled>
                 <textEdit>true</textEdit>
+                <textSize>Normal</textSize>
               </extInfo>
             </items>
+            <items xsi:type="form:FormField">
+              <name>ТаблицаПокрытияТаблицаПокрытия7</name>
+              <id>9453</id>
+              <title>
+                <key>ru</key>
+                <value>Состав сохранённых строк</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <dataPath xsi:type="form:DataPath">
+                <segments>ПокрытиеПоЗвеньям.ДоляПрямых</segments>
+              </dataPath>
+              <extendedTooltip>
+                <name>ТаблицаПокрытияТаблицаПокрытия7РасширеннаяПодсказка</name>
+                <id>9455</id>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <contextMenu>
+                <name>ТаблицаПокрытияТаблицаПокрытия7КонтекстноеМеню</name>
+                <id>9454</id>
+                <autoFill>true</autoFill>
+              </contextMenu>
+              <type>InputField</type>
+              <editMode>Auto</editMode>
+              <showInHeader>true</showInHeader>
+              <headerHorizontalAlign>Left</headerHorizontalAlign>
+              <showInFooter>true</showInFooter>
+              <extInfo xsi:type="form:InputFieldExtInfo">
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <wrap>true</wrap>
+                <chooseType>true</chooseType>
+                <typeDomainEnabled>true</typeDomainEnabled>
+                <textEdit>true</textEdit>
+                <textSize>Normal</textSize>
+              </extInfo>
+            </items>
+            <autoCommandBar>
+              <name>ТаблицаПокрытияКоманднаяПанель</name>
+              <id>9420</id>
+              <horizontalAlign>Left</horizontalAlign>
+              <autoFill>true</autoFill>
+            </autoCommandBar>
             <handlers>
               <event>Selection</event>
               <name>ТаблицаПокрытияВыбор</name>
             </handlers>
-            <readOnly>true</readOnly>
+            <searchStringAddition>
+              <name>ТаблицаПокрытияСтрокаПоиска</name>
+              <id>9423</id>
+              <extendedTooltip>
+                <name>ТаблицаПокрытияСтрокаПоискаРасширеннаяПодсказка</name>
+                <id>9425</id>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <contextMenu>
+                <name>ТаблицаПокрытияСтрокаПоискаКонтекстноеМеню</name>
+                <id>9424</id>
+                <autoFill>true</autoFill>
+              </contextMenu>
+              <source>ТаблицаПокрытия</source>
+              <extInfo xsi:type="form:SearchStringAdditionExtInfo">
+                <autoMaxWidth>true</autoMaxWidth>
+              </extInfo>
+            </searchStringAddition>
+            <viewStatusAddition>
+              <name>ТаблицаПокрытияСостояниеПросмотра</name>
+              <id>9429</id>
+              <extendedTooltip>
+                <name>ТаблицаПокрытияСостояниеПросмотраРасширеннаяПодсказка</name>
+                <id>9431</id>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <contextMenu>
+                <name>ТаблицаПокрытияСостояниеПросмотраКонтекстноеМеню</name>
+                <id>9430</id>
+                <autoFill>true</autoFill>
+              </contextMenu>
+              <type>ViewStatusAddition</type>
+              <source>ТаблицаПокрытия</source>
+              <extInfo xsi:type="form:ViewStatusAdditionExtInfo">
+                <autoMaxWidth>true</autoMaxWidth>
+              </extInfo>
+            </viewStatusAddition>
+            <searchControlAddition>
+              <name>ТаблицаПокрытияУправлениеПоиском</name>
+              <id>9426</id>
+              <extendedTooltip>
+                <name>ТаблицаПокрытияУправлениеПоискомРасширеннаяПодсказка</name>
+                <id>9428</id>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <contextMenu>
+                <name>ТаблицаПокрытияУправлениеПоискомКонтекстноеМеню</name>
+                <id>9427</id>
+                <autoFill>true</autoFill>
+              </contextMenu>
+              <type>SearchControlAddition</type>
+              <source>ТаблицаПокрытия</source>
+              <extInfo xsi:type="form:SearchControlAdditionExtInfo">
+                <autoMaxWidth>true</autoMaxWidth>
+              </extInfo>
+            </searchControlAddition>
+            <extendedTooltip>
+              <name>ТаблицаПокрытияРасширеннаяПодсказка</name>
+              <id>9422</id>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <contextMenu>
+              <name>ТаблицаПокрытияКонтекстноеМеню</name>
+              <id>9421</id>
+              <autoFill>true</autoFill>
+            </contextMenu>
+            <changeRowSet>true</changeRowSet>
+            <changeRowOrder>true</changeRowOrder>
             <autoMaxWidth>true</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
             <autoMaxRowsCount>true</autoMaxRowsCount>
+            <selectionMode>MultiRow</selectionMode>
+            <rowSelectionMode>Auto</rowSelectionMode>
             <header>true</header>
             <headerHeight>1</headerHeight>
+            <footerHeight>1</footerHeight>
             <horizontalScrollBar>AutoUse</horizontalScrollBar>
             <verticalScrollBar>AutoUse</verticalScrollBar>
             <horizontalLines>true</horizontalLines>
-            <useAlternationRowColor>true</useAlternationRowColor>
-            <searchOnInput>DontUse</searchOnInput>
+            <verticalLines>true</verticalLines>
+            <useAlternationRowColorBWA>true</useAlternationRowColorBWA>
+            <autoInsertNewRow>true</autoInsertNewRow>
+            <searchOnInput>Auto</searchOnInput>
+            <initialListView>Auto</initialListView>
             <horizontalStretch>true</horizontalStretch>
-            <searchStringLocation>None</searchStringLocation>
-            <searchControlLocation>None</searchControlLocation>
+            <verticalStretch>true</verticalStretch>
+            <enableStartDrag>true</enableStartDrag>
+            <enableDrag>true</enableDrag>
+            <fileDragMode>AsFileRef</fileDragMode>
+            <autoMaxCardHeight>true</autoMaxCardHeight>
+            <rowFilter xsi:type="core:UndefinedValue"/>
+            <showCommandBarNeedDereferenced>true</showCommandBarNeedDereferenced>
           </items>
           <items xsi:type="form:Decoration">
             <name>ПояснениеПокрытия</name>
@@ -3925,6 +4170,7 @@
           <currentRowUse>Auto</currentRowUse>
         </extInfo>
       </items>
+      <visible>true</visible>
       <enabled>true</enabled>
       <userVisible>
         <common>true</common>
