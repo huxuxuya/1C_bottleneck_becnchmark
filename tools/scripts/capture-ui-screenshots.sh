@@ -18,6 +18,7 @@ DISPLAY_NUM="${DISPLAY_NUM:-:99}"
 INTERACTIVE=0
 INTERACT_WAIT_SEC="${INTERACT_WAIT_SEC:-180}"
 CAPTURE_TABS=0
+SKIP_INITIAL_SCROLL=0
 UI_PLAN=""
 VERIFY_CLASSIFICATION=0
 VERIFY_WAIT_SEC="${VERIFY_WAIT_SEC:-150}"
@@ -85,6 +86,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --capture-tabs)
       CAPTURE_TABS=1
+      shift
+      ;;
+    --no-initial-scroll)
+      SKIP_INITIAL_SCROLL=1
       shift
       ;;
     --ui-plan)
@@ -497,7 +502,9 @@ sleep 3
 # Форма при сигнале ставит фокус на кнопку вердикта и открывается
 # проскролленной: первый кадр обязан показывать шапку и начало первого
 # экрана, поэтому перед снимком прокручиваем вверх колесом мыши.
-if [[ -n "${WIN_ID}" ]]; then
+if (( SKIP_INITIAL_SCROLL == 1 )); then
+  echo "Первый кадр без клика, раскрытия и прокрутки (--no-initial-scroll)."
+elif [[ -n "${WIN_ID}" ]]; then
   xdotool windowactivate --sync "${WIN_ID}" 2>/dev/null || true
   ui_move $(( ${SCREEN_W:-1440} / 2 )) $(( ${SCREEN_H:-900} / 2 ))
   # Заполненный гостевой блок длинный: прокрутка к фокусу вердикта может
