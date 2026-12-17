@@ -277,6 +277,10 @@
           <items xsi:type="form:Button">
             <name>КнопкаОстановитьПрогон</name>
             <id>2360</id>
+            <title>
+              <key>ru</key>
+              <value>Остановить прогон</value>
+            </title>
             <visible>true</visible>
             <enabled>false</enabled>
             <userVisible>
@@ -1896,46 +1900,112 @@
                   <horizontalAlign>Left</horizontalAlign>
                 </extInfo>
               </items>
-              <items xsi:type="form:Button">
-                <name>КнопкаМаршрутВыполнитьДействие</name>
-                <id>9194</id>
-                <enabled>true</enabled>
-                <userVisible>
-                  <common>true</common>
-                </userVisible>
-                <type>UsualButton</type>
-                <commandName>Form.Command.ВыполнитьДействиеВыбраннойВетви</commandName>
-                <buttonImportance>Normal</buttonImportance>
-              </items>
-              <items xsi:type="form:Button">
-                <name>КнопкаМаршрутЗапуститьПрофиль</name>
-                <id>9314</id>
-                <title>
-                  <key>ru</key>
-                  <value>Запустить быструю диагностику</value>
-                </title>
-                <enabled>true</enabled>
-                <userVisible>
-                  <common>true</common>
-                </userVisible>
-                <type>UsualButton</type>
-                <commandName>Form.Command.ВыполнитьПрогон</commandName>
-                <buttonImportance>Normal</buttonImportance>
-              </items>
-              <items xsi:type="form:Button">
-                <name>КнопкаПовторитьОтсутствующиеКлиентскиеПроверки</name>
-                <id>9021</id>
+              <items xsi:type="form:FormGroup">
+                <name>ГруппаКнопкиДействия</name>
+                <id>9456</id>
+                <items xsi:type="form:Button">
+                  <name>КнопкаМаршрутВыполнитьДействие</name>
+                  <id>9194</id>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <type>UsualButton</type>
+                  <commandName>Form.Command.ВыполнитьДействиеВыбраннойВетви</commandName>
+                  <buttonImportance>Normal</buttonImportance>
+                </items>
+                <items xsi:type="form:Button">
+                  <name>КнопкаМаршрутЗапуститьПрофиль</name>
+                  <id>9314</id>
+                  <title>
+                    <key>ru</key>
+                    <value>Запустить быструю диагностику</value>
+                  </title>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <type>UsualButton</type>
+                  <commandName>Form.Command.ВыполнитьПрогон</commandName>
+                  <buttonImportance>Normal</buttonImportance>
+                </items>
+                <items xsi:type="form:Button">
+                  <name>КнопкаПовторитьОтсутствующиеКлиентскиеПроверки</name>
+                  <id>9021</id>
+                  <title>
+                    <key>ru</key>
+                    <value>Повторить клиент-серверные проверки</value>
+                  </title>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <extendedTooltip>
+                    <name>КнопкаПовторитьОтсутствующиеКлиентскиеПроверкиПодсказка</name>
+                    <id>9022</id>
+                    <title>
+                      <key>ru</key>
+                      <value>Повторяет только неполную или отсутствующую 027/078. Основной план не запускается повторно.</value>
+                    </title>
+                    <type>Label</type>
+                    <autoMaxWidth>true</autoMaxWidth>
+                    <autoMaxHeight>true</autoMaxHeight>
+                    <extInfo xsi:type="form:LabelDecorationExtInfo">
+                      <horizontalAlign>Left</horizontalAlign>
+                    </extInfo>
+                  </extendedTooltip>
+                  <type>UsualButton</type>
+                  <commandName>Form.Command.ПовторитьОтсутствующиеКлиентскиеПроверки</commandName>
+                  <buttonImportance>Normal</buttonImportance>
+                </items>
+                <items xsi:type="form:Button">
+                  <name>КнопкаГостьОткрытьДетали</name>
+                  <id>9107</id>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <extendedTooltip>
+                    <name>КнопкаГостьОткрытьДеталиРасширеннаяПодсказка</name>
+                    <id>9131</id>
+                    <title>
+                      <key>ru</key>
+                      <value>Открывает детали проверок этого же прогона (текущий прогон не очищается и не меняется), ставит фильтр по участку выбранного узла и выбирает строку только если её код однозначен.</value>
+                    </title>
+                    <type>Label</type>
+                    <autoMaxWidth>true</autoMaxWidth>
+                    <autoMaxHeight>true</autoMaxHeight>
+                    <extInfo xsi:type="form:LabelDecorationExtInfo">
+                      <horizontalAlign>Left</horizontalAlign>
+                    </extInfo>
+                  </extendedTooltip>
+                  <type>UsualButton</type>
+                  <commandName>Form.Command.ОткрытьГостевыеДетали</commandName>
+                  <buttonImportance>Normal</buttonImportance>
+                </items>
+                <items xsi:type="form:Button">
+                  <name>КнопкаМаршрутПовторитьКаталог</name>
+                  <id>9301</id>
+                  <title>
+                    <key>ru</key>
+                    <value>Повторить загрузку каталога</value>
+                  </title>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <type>UsualButton</type>
+                  <commandName>Form.Command.ПовторитьЗагрузкуКаталога</commandName>
+                  <buttonImportance>Normal</buttonImportance>
+                </items>
+                <visible>true</visible>
                 <enabled>true</enabled>
                 <userVisible>
                   <common>true</common>
                 </userVisible>
                 <extendedTooltip>
-                  <name>КнопкаПовторитьОтсутствующиеКлиентскиеПроверкиПодсказка</name>
-                  <id>9022</id>
-                  <title>
-                    <key>ru</key>
-                    <value>Повторяет только неполную или отсутствующую 027/078. Основной план не запускается повторно.</value>
-                  </title>
+                  <name>ГруппаКнопкиДействияРасширеннаяПодсказка</name>
+                  <id>9457</id>
                   <type>Label</type>
                   <autoMaxWidth>true</autoMaxWidth>
                   <autoMaxHeight>true</autoMaxHeight>
@@ -1943,49 +2013,17 @@
                     <horizontalAlign>Left</horizontalAlign>
                   </extInfo>
                 </extendedTooltip>
-                <type>UsualButton</type>
-                <commandName>Form.Command.ПовторитьОтсутствующиеКлиентскиеПроверки</commandName>
-                <buttonImportance>Normal</buttonImportance>
-              </items>
-              <items xsi:type="form:Button">
-                <name>КнопкаГостьОткрытьДетали</name>
-                <id>9107</id>
-                <enabled>true</enabled>
-                <userVisible>
-                  <common>true</common>
-                </userVisible>
-                <extendedTooltip>
-                  <name>КнопкаГостьОткрытьДеталиРасширеннаяПодсказка</name>
-                  <id>9131</id>
-                  <title>
-                    <key>ru</key>
-                    <value>Открывает детали проверок этого же прогона (текущий прогон не очищается и не меняется), ставит фильтр по участку выбранного узла и выбирает строку только если её код однозначен.</value>
-                  </title>
-                  <type>Label</type>
-                  <autoMaxWidth>true</autoMaxWidth>
-                  <autoMaxHeight>true</autoMaxHeight>
-                  <extInfo xsi:type="form:LabelDecorationExtInfo">
-                    <horizontalAlign>Left</horizontalAlign>
-                  </extInfo>
-                </extendedTooltip>
-                <type>UsualButton</type>
-                <commandName>Form.Command.ОткрытьГостевыеДетали</commandName>
-                <buttonImportance>Normal</buttonImportance>
-              </items>
-              <items xsi:type="form:Button">
-                <name>КнопкаМаршрутПовторитьКаталог</name>
-                <id>9301</id>
-                <title>
-                  <key>ru</key>
-                  <value>Повторить загрузку каталога</value>
-                </title>
-                <enabled>true</enabled>
-                <userVisible>
-                  <common>true</common>
-                </userVisible>
-                <type>UsualButton</type>
-                <commandName>Form.Command.ПовторитьЗагрузкуКаталога</commandName>
-                <buttonImportance>Normal</buttonImportance>
+                <type>UsualGroup</type>
+                <extInfo xsi:type="form:UsualGroupExtInfo">
+                  <group>Auto</group>
+                  <behavior>Auto</behavior>
+                  <representation>Auto</representation>
+                  <showLeftMargin>true</showLeftMargin>
+                  <united>true</united>
+                  <showTitle>auto</showTitle>
+                  <throughAlign>Auto</throughAlign>
+                  <currentRowUse>Auto</currentRowUse>
+                </extInfo>
               </items>
               <items xsi:type="form:FormGroup">
                 <name>ГруппаДополнительныеЗамеры</name>
@@ -2208,6 +2246,10 @@
                   <items xsi:type="form:Button">
                     <name>КнопкаДиагностикаBSL</name>
                     <id>143</id>
+                    <title>
+                      <key>ru</key>
+                      <value>Проверить звенья без сводного индекса</value>
+                    </title>
                     <visible>true</visible>
                     <enabled>true</enabled>
                     <userVisible>
@@ -2233,6 +2275,10 @@
                   <items xsi:type="form:Button">
                     <name>КнопкаНативнаяПробаCPU</name>
                     <id>145</id>
+                    <title>
+                      <key>ru</key>
+                      <value>Измерить частоту CPU</value>
+                    </title>
                     <visible>true</visible>
                     <enabled>true</enabled>
                     <userVisible>
@@ -2258,6 +2304,10 @@
                   <items xsi:type="form:Button">
                     <name>КнопкаНативныеДиагностикиCPU</name>
                     <id>147</id>
+                    <title>
+                      <key>ru</key>
+                      <value>Расширенный замер CPU</value>
+                    </title>
                     <visible>true</visible>
                     <enabled>true</enabled>
                     <userVisible>
@@ -2306,7 +2356,7 @@
                     </userVisible>
                     <title>
                       <key>ru</key>
-                      <value>Клиент-серверные вызовы 027/078</value>
+                      <value>Клиент-серверные вызовы</value>
                     </title>
                     <type>UsualGroup</type>
                     <extInfo xsi:type="form:UsualGroupExtInfo">
@@ -2343,6 +2393,10 @@
                   <items xsi:type="form:Button">
                     <name>КнопкаЭкспортJSON</name>
                     <id>2362</id>
+                    <title>
+                      <key>ru</key>
+                      <value>Сохранить прогон в файл…</value>
+                    </title>
                     <visible>true</visible>
                     <enabled>true</enabled>
                     <userVisible>
@@ -2368,6 +2422,10 @@
                   <items xsi:type="form:Button">
                     <name>КнопкаИмпортJSON</name>
                     <id>2364</id>
+                    <title>
+                      <key>ru</key>
+                      <value>Загрузить прогон из файла…</value>
+                    </title>
                     <visible>true</visible>
                     <enabled>true</enabled>
                     <userVisible>
@@ -2414,41 +2472,71 @@
                     <commandName>Form.Command.ПоказатьПредпросмотрПакетаГостя</commandName>
                     <buttonImportance>Normal</buttonImportance>
                   </items>
-                  <items xsi:type="form:FormField">
-                    <name>ПолеГостьПредпросмотрЭкспорта</name>
-                    <id>9124</id>
-                    <title>
-                      <key>ru</key>
-                      <value>Предпросмотр после санитизации</value>
-                    </title>
+                  <items xsi:type="form:FormGroup">
+                    <name>ГруппаПредпросмотра</name>
+                    <id>9462</id>
+                    <items xsi:type="form:FormField">
+                      <name>ПолеГостьПредпросмотрЭкспорта</name>
+                      <id>9124</id>
+                      <title>
+                        <key>ru</key>
+                        <value>Предпросмотр после санитизации</value>
+                      </title>
+                      <enabled>true</enabled>
+                      <userVisible>
+                        <common>true</common>
+                      </userVisible>
+                      <dataPath xsi:type="form:DataPath">
+                        <segments>ГостьПредпросмотрЭкспорта</segments>
+                      </dataPath>
+                      <titleLocation>Top</titleLocation>
+                      <type>InputField</type>
+                      <readOnly>true</readOnly>
+                      <editMode>Enter</editMode>
+                      <extInfo xsi:type="form:InputFieldExtInfo">
+                        <height>8</height>
+                        <wrap>true</wrap>
+                        <multiLine>true</multiLine>
+                        <textEdit>true</textEdit>
+                      </extInfo>
+                    </items>
+                    <items xsi:type="form:Button">
+                      <name>КнопкаГостьЗаписатьЭкспорт</name>
+                      <id>9125</id>
+                      <enabled>true</enabled>
+                      <userVisible>
+                        <common>true</common>
+                      </userVisible>
+                      <type>UsualButton</type>
+                      <commandName>Form.Command.ЗаписатьЭкспортГостя</commandName>
+                      <buttonImportance>Normal</buttonImportance>
+                    </items>
+                    <visible>true</visible>
                     <enabled>true</enabled>
                     <userVisible>
                       <common>true</common>
                     </userVisible>
-                    <dataPath xsi:type="form:DataPath">
-                      <segments>ГостьПредпросмотрЭкспорта</segments>
-                    </dataPath>
-                    <titleLocation>Top</titleLocation>
-                    <type>InputField</type>
-                    <readOnly>true</readOnly>
-                    <editMode>Enter</editMode>
-                    <extInfo xsi:type="form:InputFieldExtInfo">
-                      <height>8</height>
-                      <wrap>true</wrap>
-                      <multiLine>true</multiLine>
-                      <textEdit>true</textEdit>
+                    <extendedTooltip>
+                      <name>ГруппаПредпросмотраРасширеннаяПодсказка</name>
+                      <id>9463</id>
+                      <type>Label</type>
+                      <autoMaxWidth>true</autoMaxWidth>
+                      <autoMaxHeight>true</autoMaxHeight>
+                      <extInfo xsi:type="form:LabelDecorationExtInfo">
+                        <horizontalAlign>Left</horizontalAlign>
+                      </extInfo>
+                    </extendedTooltip>
+                    <type>UsualGroup</type>
+                    <extInfo xsi:type="form:UsualGroupExtInfo">
+                      <group>Auto</group>
+                      <behavior>Auto</behavior>
+                      <representation>Auto</representation>
+                      <showLeftMargin>true</showLeftMargin>
+                      <united>true</united>
+                      <showTitle>auto</showTitle>
+                      <throughAlign>Auto</throughAlign>
+                      <currentRowUse>Auto</currentRowUse>
                     </extInfo>
-                  </items>
-                  <items xsi:type="form:Button">
-                    <name>КнопкаГостьЗаписатьЭкспорт</name>
-                    <id>9125</id>
-                    <enabled>true</enabled>
-                    <userVisible>
-                      <common>true</common>
-                    </userVisible>
-                    <type>UsualButton</type>
-                    <commandName>Form.Command.ЗаписатьЭкспортГостя</commandName>
-                    <buttonImportance>Normal</buttonImportance>
                   </items>
                   <items xsi:type="form:Decoration">
                     <name>ПолеГостьЗаявка</name>
@@ -3164,20 +3252,69 @@
               <horizontalAlign>Left</horizontalAlign>
             </extInfo>
           </items>
-          <items xsi:type="form:Button">
-            <name>КнопкаПроверитьГипотезуФиксации</name>
-            <id>2340</id>
+          <items xsi:type="form:FormGroup">
+            <name>ГруппаКнопкиВердикта</name>
+            <id>9458</id>
+            <items xsi:type="form:Button">
+              <name>КнопкаПроверитьГипотезуФиксации</name>
+              <id>2340</id>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <extendedTooltip>
+                <name>КнопкаПроверитьГипотезуФиксацииРасширеннаяПодсказка</name>
+                <id>2341</id>
+                <title>
+                  <key>ru</key>
+                  <value>Запускает отдельную сохранённую пару одиночной и пакетной фиксации, связанную с этим прогоном и отклонённой пробой 059/060. Не меняет индекс исходного прогона. Парная разница сама по себе не доказывает первопричину.</value>
+                </title>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <type>UsualButton</type>
+              <commandName>Form.Command.ПроверитьГипотезуФиксации</commandName>
+            </items>
+            <items xsi:type="form:Button">
+              <name>КнопкаОткрытьУзкоеЗвеноОсновная</name>
+              <id>2402</id>
+              <title>
+                <key>ru</key>
+                <value>Открыть проверки узкого звена</value>
+              </title>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <extendedTooltip>
+                <name>КнопкаОткрытьУзкоеЗвеноОсновнаяРасширеннаяПодсказка</name>
+                <id>2403</id>
+                <title>
+                  <key>ru</key>
+                  <value>Открывает результат главной операции и фильтр связанного участка. На экране остаётся одна основная команда.</value>
+                </title>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <type>UsualButton</type>
+              <commandName>Form.Command.ОткрытьУзкоеЗвено</commandName>
+            </items>
+            <visible>true</visible>
             <enabled>true</enabled>
             <userVisible>
               <common>true</common>
             </userVisible>
             <extendedTooltip>
-              <name>КнопкаПроверитьГипотезуФиксацииРасширеннаяПодсказка</name>
-              <id>2341</id>
-              <title>
-                <key>ru</key>
-                <value>Запускает отдельную сохранённую пару одиночной и пакетной фиксации, связанную с этим прогоном и отклонённой пробой 059/060. Не меняет индекс исходного прогона. Парная разница сама по себе не доказывает первопричину.</value>
-              </title>
+              <name>ГруппаКнопкиВердиктаРасширеннаяПодсказка</name>
+              <id>9459</id>
               <type>Label</type>
               <autoMaxWidth>true</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
@@ -3185,57 +3322,17 @@
                 <horizontalAlign>Left</horizontalAlign>
               </extInfo>
             </extendedTooltip>
-            <type>UsualButton</type>
-            <commandName>Form.Command.ПроверитьГипотезуФиксации</commandName>
-          </items>
-          <items xsi:type="form:Button">
-            <name>КнопкаОткрытьУзкоеЗвеноОсновная</name>
-            <id>2402</id>
-            <enabled>true</enabled>
-            <userVisible>
-              <common>true</common>
-            </userVisible>
-            <extendedTooltip>
-              <name>КнопкаОткрытьУзкоеЗвеноОсновнаяРасширеннаяПодсказка</name>
-              <id>2403</id>
-              <title>
-                <key>ru</key>
-                <value>Открывает результат главной операции и фильтр связанного участка. На экране остаётся одна основная команда.</value>
-              </title>
-              <type>Label</type>
-              <autoMaxWidth>true</autoMaxWidth>
-              <autoMaxHeight>true</autoMaxHeight>
-              <extInfo xsi:type="form:LabelDecorationExtInfo">
-                <horizontalAlign>Left</horizontalAlign>
-              </extInfo>
-            </extendedTooltip>
-            <type>UsualButton</type>
-            <commandName>Form.Command.ОткрытьУзкоеЗвено</commandName>
-          </items>
-          <items xsi:type="form:Button">
-            <name>КнопкаПроверитьГипотезуФиксацииВторичная</name>
-            <id>2410</id>
-            <enabled>true</enabled>
-            <userVisible>
-              <common>true</common>
-            </userVisible>
-            <extendedTooltip>
-              <name>КнопкаПроверитьГипотезуФиксацииВторичнаяРасширеннаяПодсказка</name>
-              <id>2411</id>
-              <title>
-                <key>ru</key>
-                <value>Дополнительная адресная проверка отклонения 059/060. Основное действие относится к ведущей операции диагноза.</value>
-              </title>
-              <type>Label</type>
-              <autoMaxWidth>true</autoMaxWidth>
-              <autoMaxHeight>true</autoMaxHeight>
-              <extInfo xsi:type="form:LabelDecorationExtInfo">
-                <horizontalAlign>Left</horizontalAlign>
-              </extInfo>
-            </extendedTooltip>
-            <type>UsualButton</type>
-            <commandName>Form.Command.ПроверитьГипотезуФиксации</commandName>
-            <buttonImportance>Normal</buttonImportance>
+            <type>UsualGroup</type>
+            <extInfo xsi:type="form:UsualGroupExtInfo">
+              <group>Auto</group>
+              <behavior>Auto</behavior>
+              <representation>Auto</representation>
+              <showLeftMargin>true</showLeftMargin>
+              <united>true</united>
+              <showTitle>auto</showTitle>
+              <throughAlign>Auto</throughAlign>
+              <currentRowUse>Auto</currentRowUse>
+            </extInfo>
           </items>
           <items xsi:type="form:Decoration">
             <name>ПолеРезультатПроверкиГипотезы</name>
@@ -3252,31 +3349,6 @@
             <extInfo xsi:type="form:LabelDecorationExtInfo">
               <horizontalAlign>Left</horizontalAlign>
             </extInfo>
-          </items>
-          <items xsi:type="form:Button">
-            <name>КнопкаОткрытьУзкоеЗвено</name>
-            <id>2369</id>
-            <enabled>true</enabled>
-            <userVisible>
-              <common>true</common>
-            </userVisible>
-            <extendedTooltip>
-              <name>КнопкаОткрытьУзкоеЗвеноРасширеннаяПодсказка</name>
-              <id>2370</id>
-              <title>
-                <key>ru</key>
-                <value>Открывает проверки худшего звена в таблице результатов: текущий прогон сохраняется, меняется только фильтр.</value>
-              </title>
-              <type>Label</type>
-              <autoMaxWidth>true</autoMaxWidth>
-              <autoMaxHeight>true</autoMaxHeight>
-              <extInfo xsi:type="form:LabelDecorationExtInfo">
-                <horizontalAlign>Left</horizontalAlign>
-              </extInfo>
-            </extendedTooltip>
-            <type>UsualButton</type>
-            <commandName>Form.Command.ОткрытьУзкоеЗвено</commandName>
-            <buttonImportance>Normal</buttonImportance>
           </items>
           <items xsi:type="form:Decoration">
             <name>ПолеСравнениеЭксперимента</name>
@@ -4197,96 +4269,126 @@
     <items xsi:type="form:FormGroup">
       <name>СтраницаПроверки</name>
       <id>2002</id>
-      <items xsi:type="form:Decoration">
-        <name>ПолеМаршрутФактБюджетЕдиница</name>
-        <id>9187</id>
-        <title>
-          <key>ru</key>
-          <value>Факт и бюджет: не измерено.</value>
-        </title>
+      <items xsi:type="form:FormGroup">
+        <name>ГруппаПанельУзла</name>
+        <id>9460</id>
+        <items xsi:type="form:Decoration">
+          <name>ПолеМаршрутФактБюджетЕдиница</name>
+          <id>9187</id>
+          <title>
+            <key>ru</key>
+            <value>Факт и бюджет: не измерено.</value>
+          </title>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <type>Label</type>
+          <autoMaxHeight>true</autoMaxHeight>
+          <horizontalStretch>true</horizontalStretch>
+          <textColor xsi:type="core:ColorDef"/>
+          <font xsi:type="core:FontDef">
+            <height>11.0</height>
+          </font>
+          <extInfo xsi:type="form:LabelDecorationExtInfo">
+            <horizontalAlign>Left</horizontalAlign>
+          </extInfo>
+        </items>
+        <items xsi:type="form:Decoration">
+          <name>ПолеМаршрутСтатусТекстом</name>
+          <id>9188</id>
+          <title>
+            <key>ru</key>
+            <value>Статус: не запускалось.</value>
+          </title>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <type>Label</type>
+          <autoMaxHeight>true</autoMaxHeight>
+          <horizontalStretch>true</horizontalStretch>
+          <textColor xsi:type="core:ColorDef"/>
+          <font xsi:type="core:FontDef">
+            <height>11.0</height>
+          </font>
+          <extInfo xsi:type="form:LabelDecorationExtInfo">
+            <horizontalAlign>Left</horizontalAlign>
+          </extInfo>
+        </items>
+        <items xsi:type="form:Decoration">
+          <name>ПолеМаршрутСледующееДействие</name>
+          <id>9192</id>
+          <title>
+            <key>ru</key>
+            <value>Следующее действие по выбранной операции появится здесь.</value>
+          </title>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <type>Label</type>
+          <autoMaxHeight>true</autoMaxHeight>
+          <horizontalStretch>true</horizontalStretch>
+          <textColor xsi:type="core:ColorDef"/>
+          <font xsi:type="core:FontDef">
+            <height>11.0</height>
+          </font>
+          <extInfo xsi:type="form:LabelDecorationExtInfo">
+            <horizontalAlign>Left</horizontalAlign>
+          </extInfo>
+        </items>
+        <items xsi:type="form:Decoration">
+          <name>ПолеМаршрутДеталиУзлаПолностью</name>
+          <id>9328</id>
+          <title>
+            <key>ru</key>
+            <value>Детали выбранной операции</value>
+          </title>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <type>Label</type>
+          <autoMaxHeight>true</autoMaxHeight>
+          <horizontalStretch>true</horizontalStretch>
+          <textColor xsi:type="core:ColorDef"/>
+          <font xsi:type="core:FontDef">
+            <height>11.0</height>
+          </font>
+          <extInfo xsi:type="form:LabelDecorationExtInfo">
+            <horizontalAlign>Left</horizontalAlign>
+          </extInfo>
+        </items>
         <visible>true</visible>
         <enabled>true</enabled>
         <userVisible>
           <common>true</common>
         </userVisible>
-        <type>Label</type>
-        <autoMaxHeight>true</autoMaxHeight>
-        <horizontalStretch>true</horizontalStretch>
-        <textColor xsi:type="core:ColorDef"/>
-        <font xsi:type="core:FontDef">
-          <height>11.0</height>
-        </font>
-        <extInfo xsi:type="form:LabelDecorationExtInfo">
-          <horizontalAlign>Left</horizontalAlign>
-        </extInfo>
-      </items>
-      <items xsi:type="form:Decoration">
-        <name>ПолеМаршрутСтатусТекстом</name>
-        <id>9188</id>
-        <title>
-          <key>ru</key>
-          <value>Статус: не запускалось.</value>
-        </title>
-        <visible>true</visible>
-        <enabled>true</enabled>
-        <userVisible>
-          <common>true</common>
-        </userVisible>
-        <type>Label</type>
-        <autoMaxHeight>true</autoMaxHeight>
-        <horizontalStretch>true</horizontalStretch>
-        <textColor xsi:type="core:ColorDef"/>
-        <font xsi:type="core:FontDef">
-          <height>11.0</height>
-        </font>
-        <extInfo xsi:type="form:LabelDecorationExtInfo">
-          <horizontalAlign>Left</horizontalAlign>
-        </extInfo>
-      </items>
-      <items xsi:type="form:Decoration">
-        <name>ПолеМаршрутСледующееДействие</name>
-        <id>9192</id>
-        <title>
-          <key>ru</key>
-          <value>Следующее действие по выбранной операции появится здесь.</value>
-        </title>
-        <visible>true</visible>
-        <enabled>true</enabled>
-        <userVisible>
-          <common>true</common>
-        </userVisible>
-        <type>Label</type>
-        <autoMaxHeight>true</autoMaxHeight>
-        <horizontalStretch>true</horizontalStretch>
-        <textColor xsi:type="core:ColorDef"/>
-        <font xsi:type="core:FontDef">
-          <height>11.0</height>
-        </font>
-        <extInfo xsi:type="form:LabelDecorationExtInfo">
-          <horizontalAlign>Left</horizontalAlign>
-        </extInfo>
-      </items>
-      <items xsi:type="form:Decoration">
-        <name>ПолеМаршрутДеталиУзлаПолностью</name>
-        <id>9328</id>
-        <title>
-          <key>ru</key>
-          <value>Детали выбранной операции</value>
-        </title>
-        <visible>true</visible>
-        <enabled>true</enabled>
-        <userVisible>
-          <common>true</common>
-        </userVisible>
-        <type>Label</type>
-        <autoMaxHeight>true</autoMaxHeight>
-        <horizontalStretch>true</horizontalStretch>
-        <textColor xsi:type="core:ColorDef"/>
-        <font xsi:type="core:FontDef">
-          <height>11.0</height>
-        </font>
-        <extInfo xsi:type="form:LabelDecorationExtInfo">
-          <horizontalAlign>Left</horizontalAlign>
+        <extendedTooltip>
+          <name>ГруппаПанельУзлаРасширеннаяПодсказка</name>
+          <id>9461</id>
+          <type>Label</type>
+          <autoMaxWidth>true</autoMaxWidth>
+          <autoMaxHeight>true</autoMaxHeight>
+          <extInfo xsi:type="form:LabelDecorationExtInfo">
+            <horizontalAlign>Left</horizontalAlign>
+          </extInfo>
+        </extendedTooltip>
+        <type>UsualGroup</type>
+        <extInfo xsi:type="form:UsualGroupExtInfo">
+          <group>Auto</group>
+          <behavior>Auto</behavior>
+          <representation>Auto</representation>
+          <showLeftMargin>true</showLeftMargin>
+          <united>true</united>
+          <showTitle>auto</showTitle>
+          <throughAlign>Auto</throughAlign>
+          <currentRowUse>Auto</currentRowUse>
         </extInfo>
       </items>
       <items xsi:type="form:FormGroup">
@@ -4359,6 +4461,10 @@
         <items xsi:type="form:Button">
           <name>КнопкаПрименитьФильтрРезультатов</name>
           <id>2213</id>
+          <title>
+            <key>ru</key>
+            <value>Применить отбор</value>
+          </title>
           <enabled>true</enabled>
           <userVisible>
             <common>true</common>
@@ -4369,6 +4475,10 @@
         <items xsi:type="form:Button">
           <name>КнопкаСброситьФильтрРезультатов</name>
           <id>2302</id>
+          <title>
+            <key>ru</key>
+            <value>Сбросить отбор</value>
+          </title>
           <enabled>true</enabled>
           <userVisible>
             <common>true</common>
@@ -4607,6 +4717,10 @@
         <items xsi:type="form:FormField">
           <name>РезультатыБаллы</name>
           <id>134</id>
+          <title>
+            <key>ru</key>
+            <value>Баллы</value>
+          </title>
           <visible>true</visible>
           <enabled>true</enabled>
           <userVisible>
@@ -4687,6 +4801,10 @@
         <items xsi:type="form:FormField">
           <name>РезультатыДетали</name>
           <id>140</id>
+          <title>
+            <key>ru</key>
+            <value>Подробности</value>
+          </title>
           <enabled>true</enabled>
           <userVisible>
             <common>true</common>
@@ -4959,6 +5077,10 @@
         <items xsi:type="form:Button">
           <name>КнопкаВыполнитьПробу042</name>
           <id>48</id>
+          <title>
+            <key>ru</key>
+            <value>Проверить файловый ввод-вывод (042)</value>
+          </title>
           <visible>true</visible>
           <enabled>true</enabled>
           <userVisible>
@@ -5003,6 +5125,7 @@
             <autoFill>true</autoFill>
           </contextMenu>
           <type>InputField</type>
+          <readOnly>true</readOnly>
           <editMode>Enter</editMode>
           <showInHeader>true</showInHeader>
           <headerHorizontalAlign>Left</headerHorizontalAlign>
@@ -5050,6 +5173,10 @@
         <items xsi:type="form:FormField">
           <name>ТочкиПроб042ИдентификаторТочки</name>
           <id>57</id>
+          <title>
+            <key>ru</key>
+            <value>Точка</value>
+          </title>
           <visible>true</visible>
           <enabled>true</enabled>
           <userVisible>
@@ -5170,6 +5297,10 @@
         <items xsi:type="form:FormField">
           <name>ТочкиПроб042ОбъемБайт</name>
           <id>66</id>
+          <title>
+            <key>ru</key>
+            <value>Объём, байт</value>
+          </title>
           <visible>true</visible>
           <enabled>true</enabled>
           <userVisible>
@@ -5210,6 +5341,10 @@
         <items xsi:type="form:FormField">
           <name>ТочкиПроб042МиБайтВСекунду</name>
           <id>69</id>
+          <title>
+            <key>ru</key>
+            <value>Скорость, МиБ/с</value>
+          </title>
           <visible>true</visible>
           <enabled>true</enabled>
           <userVisible>
@@ -5250,6 +5385,10 @@
         <items xsi:type="form:FormField">
           <name>ТочкиПроб042ДлительностьМс</name>
           <id>72</id>
+          <title>
+            <key>ru</key>
+            <value>Длительность, мс</value>
+          </title>
           <visible>true</visible>
           <enabled>true</enabled>
           <userVisible>
@@ -5475,6 +5614,10 @@
   <handlers>
     <event>OnOpen</event>
     <name>ПриОткрытии</name>
+  </handlers>
+  <handlers>
+    <event>BeforeClose</event>
+    <name>ПередЗакрытием</name>
   </handlers>
   <saveWindowSettings>true</saveWindowSettings>
   <autoTitle>true</autoTitle>
@@ -7427,7 +7570,7 @@
     <name>СброситьФильтрРезультатов</name>
     <title>
       <key>ru</key>
-      <value>Сбросить</value>
+      <value>Сбросить отбор</value>
     </title>
     <id>7</id>
     <use>
@@ -7444,7 +7587,7 @@
     <name>ПрименитьФильтрРезультатов</name>
     <title>
       <key>ru</key>
-      <value>Показать</value>
+      <value>Применить отбор</value>
     </title>
     <id>6</id>
     <use>
@@ -7478,7 +7621,7 @@
     <name>ОстановитьПрогон</name>
     <title>
       <key>ru</key>
-      <value>Стоп</value>
+      <value>Остановить прогон</value>
     </title>
     <id>9</id>
     <use>
@@ -7512,9 +7655,13 @@
     <name>ПовторитьОтсутствующиеКлиентскиеПроверки</name>
     <title>
       <key>ru</key>
-      <value>Выполнить отсутствующие 027/078</value>
+      <value>Повторить клиент-серверные проверки</value>
     </title>
     <id>9012</id>
+    <toolTip>
+      <key>ru</key>
+      <value>Повторяет только клиент-серверные вызовы, которых нет в текущем прогоне. Основной план не повторяется.</value>
+    </toolTip>
     <use>
       <common>true</common>
     </use>
@@ -7529,7 +7676,7 @@
     <name>ЭкспортироватьПрогонВJSON</name>
     <title>
       <key>ru</key>
-      <value>Экспорт JSON</value>
+      <value>Сохранить прогон в файл…</value>
     </title>
     <id>2366</id>
     <use>
@@ -7546,7 +7693,7 @@
     <name>ИмпортироватьПрогонИзJSON</name>
     <title>
       <key>ru</key>
-      <value>Импорт JSON</value>
+      <value>Загрузить прогон из файла…</value>
     </title>
     <id>2367</id>
     <use>
@@ -7563,9 +7710,13 @@
     <name>ВыполнитьВсеДиагностикиBSL</name>
     <title>
       <key>ru</key>
-      <value>Диагностика звеньев (028–090, без индекса)</value>
+      <value>Проверить звенья без сводного индекса</value>
     </title>
     <id>3</id>
+    <toolTip>
+      <key>ru</key>
+      <value>Проверяет звенья без сводного индекса и показывает состав сохранённых строк по звеньям. Индекс стенда не пересчитывается.</value>
+    </toolTip>
     <use>
       <common>true</common>
     </use>
@@ -7614,7 +7765,7 @@
     <name>ВыполнитьПробу042</name>
     <title>
       <key>ru</key>
-      <value>Выполнить файловую пробу 042</value>
+      <value>Проверить файловый ввод-вывод (042)</value>
     </title>
     <id>2</id>
     <use>
@@ -7631,7 +7782,7 @@
     <name>ВыполнитьНативнуюПробуCPU</name>
     <title>
       <key>ru</key>
-      <value>Замер частоты CPU / vCPU</value>
+      <value>Измерить частоту CPU</value>
     </title>
     <id>4</id>
     <use>
@@ -7648,7 +7799,7 @@
     <name>ВыполнитьНативныеДиагностикиCPU</name>
     <title>
       <key>ru</key>
-      <value>Расширенный нативный замер CPU</value>
+      <value>Расширенный замер CPU</value>
     </title>
     <id>5</id>
     <use>
@@ -7665,7 +7816,7 @@
     <name>ОткрытьУзкоеЗвено</name>
     <title>
       <key>ru</key>
-      <value>Открыть проверки узкого звена →</value>
+      <value>Открыть проверки узкого звена</value>
     </title>
     <id>2368</id>
     <use>
