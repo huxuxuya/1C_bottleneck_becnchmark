@@ -21,18 +21,4 @@
     <usePurposes>PersonalComputer</usePurposes>
     <usePurposes>MobileDevice</usePurposes>
   </forms>
-  <forms uuid="973611f2-4441-4ea3-baec-122b7255b2c1">
-    <name>ПроверкаСтраниц</name>
-    <synonym>
-      <key>ru</key>
-      <value>Проверка отрисовки страниц</value>
-    </synonym>
-  </forms>
-  <forms uuid="3ec0819d-e6b2-4e90-8711-d82f9811a32a">
-    <name>ТестТаблицы</name>
-    <synonym>
-      <key>ru</key>
-      <value>Проверка отрисовки таблицы</value>
-    </synonym>
-  </forms>
 </mdclass:DataProcessor>
