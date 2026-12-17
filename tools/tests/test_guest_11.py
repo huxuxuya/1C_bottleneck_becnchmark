@@ -307,9 +307,10 @@ class GuestForm11Tests(unittest.TestCase):
         self.assertLess(
             self.form_text.index("<name>ДеревоМаршрута</name>"),
             self.form_text.index("<name>ПолеГостьКраткийОтвет</name>"))
-        # Дерево/панель 45/55 явными ширинами групп.
+        # V2: ширина дерева в единицах формы подобрана для 35–40% окна
+        # на 1280×720 и 1440×900; правую панель оставляем растягиваемой.
         tree_at = self.form_text.index("<name>ГруппаМаршрутДерево</name>")
-        self.assertIn("<width>36</width>", self.form_text[tree_at:tree_at + 800])
+        self.assertIn("<width>59</width>", self.form_text[tree_at:tree_at + 800])
         panel_at = self.form_text.index("<name>ГруппаМаршрутПанель</name>")
         self.assertIn("<width>63</width>", self.form_text[panel_at:panel_at + 800])
         # Компактная строка состояния дерева не тратит высоту на
@@ -2681,7 +2682,8 @@ class GuestForm11Tests(unittest.TestCase):
     def test_ui_design_documents_guest_block_and_photo_pair(self) -> None:
         for needle in (
             "Гостевая диагностика (задача 11",
-            "ПолеГостьИдентификаторПрогона",
+            "ID подтверждается отдельным кадром подробностей после V01",
+            "записью изолированной тестовой ИБ",
             "одного и того же run ID",
             "1280×720",
             "1440×900",
