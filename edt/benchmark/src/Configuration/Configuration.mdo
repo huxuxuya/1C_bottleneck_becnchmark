@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mdclass:Configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
-    uuid="10000000-0000-4000-8000-000000000001">
+<mdclass:Configuration xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="10000000-0000-4000-8000-000000000001">
   <name>Бенчмарк1С</name>
   <synonym>
     <key>ru</key>
@@ -24,8 +22,6 @@
   <dataLockControlMode>Managed</dataLockControlMode>
   <objectAutonumerationMode>NotAutoFree</objectAutonumerationMode>
   <modalityUseMode>DontUse</modalityUseMode>
-  <synchronousPlatformExtensionAndAddInCallUseMode>Use</synchronousPlatformExtensionAndAddInCallUseMode>
-  <interfaceCompatibilityMode>Taxi</interfaceCompatibilityMode>
   <compatibilityMode>8.3.24</compatibilityMode>
   <languages uuid="10000000-0000-4000-8000-000000000101">
     <name>Русский</name>
@@ -35,6 +31,9 @@
     </synonym>
     <languageCode>ru</languageCode>
   </languages>
+  <roles>Role.Проба083ОграниченноеЧтение</roles>
+  <roles>Role.Проба083АдминистраторИБ</roles>
+  <commonTemplates>CommonTemplate.CpuFrequencyProbe</commonTemplates>
   <commonModules>CommonModule.БенчмаркЯдро</commonModules>
   <commonModules>CommonModule.БенчмаркХранилищеПрогонов</commonModules>
   <commonModules>CommonModule.БенчмаркГенераторДанных</commonModules>
@@ -53,27 +52,6 @@
   <commonModules>CommonModule.БенчмаркРаннер</commonModules>
   <commonModules>CommonModule.БенчмаркСравнениеЭкспериментов</commonModules>
   <commonModules>CommonModule.БенчмаркПроба042Хранилище</commonModules>
-  <catalogs>Catalog.Товары</catalogs>
-  <catalogs>Catalog.Склады</catalogs>
-  <catalogs>Catalog.Проба083ДанныеДоступа</catalogs>
-  <documents>Document.ДвижениеТоваров</documents>
-  <documents>Document.ПрогонИспытаний</documents>
-  <documents>Document.Проба084ОбработчикРасширения</documents>
-  <dataProcessors>DataProcessor.ЗапускБенчмарка</dataProcessors>
-  <dataProcessors>DataProcessor.Проба077КонтекстФормы</dataProcessors>
-  <dataProcessors>DataProcessor.Проба088ГотовностьИнтерфейса</dataProcessors>
-  <dataProcessors>DataProcessor.Проба086РаспаковкаОтвета</dataProcessors>
-  <dataProcessors>DataProcessor.Проба070ПолосаОдногоСоединения</dataProcessors>
-  <dataProcessors>DataProcessor.Проба074ЧувствительностьРазмеруСообщения</dataProcessors>
-  <informationRegisters>InformationRegister.РезультатыПрогонов</informationRegisters>
-  <informationRegisters>InformationRegister.ПопыткиПроб</informationRegisters>
-  <informationRegisters>InformationRegister.РядыИзмерений</informationRegisters>
-  <informationRegisters>InformationRegister.ПоказателиПопыток</informationRegisters>
-  <informationRegisters>InformationRegister.РезультатыПроб042</informationRegisters>
-  <informationRegisters>InformationRegister.РезультатыФайловойПроб042</informationRegisters>
-  <informationRegisters>InformationRegister.ПаспортаСистем</informationRegisters>
-  <informationRegisters>InformationRegister.ФлагиОстановкиПрогонов</informationRegisters>
-  <accumulationRegisters>AccumulationRegister.ОстаткиТоваров</accumulationRegisters>
   <commonModules>CommonModule.БенчмаркПроба012CoStopESXi</commonModules>
   <commonModules>CommonModule.БенчмаркПроба013АсимметрияvCPU</commonModules>
   <commonModules>CommonModule.БенчмаркПроба014УдаленнаяNUMAПамять</commonModules>
@@ -124,7 +102,26 @@
   <commonModules>CommonModule.БенчмаркКаталогДиагностики</commonModules>
   <commonModules>CommonModule.БенчмаркРекомендацииДиагностики</commonModules>
   <eventSubscriptions>EventSubscription.БенчмаркПроба084ОбработчикРасширения</eventSubscriptions>
-  <commonTemplates>CommonTemplate.CpuFrequencyProbe</commonTemplates>
-  <roles>Role.Проба083ОграниченноеЧтение</roles>
-  <roles>Role.Проба083АдминистраторИБ</roles>
+  <catalogs>Catalog.Товары</catalogs>
+  <catalogs>Catalog.Склады</catalogs>
+  <catalogs>Catalog.Проба083ДанныеДоступа</catalogs>
+  <documents>Document.ДвижениеТоваров</documents>
+  <documents>Document.ПрогонИспытаний</documents>
+  <documents>Document.Проба084ОбработчикРасширения</documents>
+  <dataProcessors>DataProcessor.ЗапускБенчмарка</dataProcessors>
+  <dataProcessors>DataProcessor.Проба077КонтекстФормы</dataProcessors>
+  <dataProcessors>DataProcessor.Проба088ГотовностьИнтерфейса</dataProcessors>
+  <dataProcessors>DataProcessor.Проба086РаспаковкаОтвета</dataProcessors>
+  <dataProcessors>DataProcessor.Проба070ПолосаОдногоСоединения</dataProcessors>
+  <dataProcessors>DataProcessor.Проба074ЧувствительностьРазмеруСообщения</dataProcessors>
+  <dataProcessors>DataProcessor.ПроверкаОтображенияФормы</dataProcessors>
+  <informationRegisters>InformationRegister.РезультатыПрогонов</informationRegisters>
+  <informationRegisters>InformationRegister.ПопыткиПроб</informationRegisters>
+  <informationRegisters>InformationRegister.РядыИзмерений</informationRegisters>
+  <informationRegisters>InformationRegister.ПоказателиПопыток</informationRegisters>
+  <informationRegisters>InformationRegister.РезультатыПроб042</informationRegisters>
+  <informationRegisters>InformationRegister.РезультатыФайловойПроб042</informationRegisters>
+  <informationRegisters>InformationRegister.ПаспортаСистем</informationRegisters>
+  <informationRegisters>InformationRegister.ФлагиОстановкиПрогонов</informationRegisters>
+  <accumulationRegisters>AccumulationRegister.ОстаткиТоваров</accumulationRegisters>
 </mdclass:Configuration>

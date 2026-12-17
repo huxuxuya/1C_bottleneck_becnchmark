@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mdclass:DataProcessor xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
-    uuid="10000000-0000-4000-8000-000000000701">
+<mdclass:DataProcessor xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="10000000-0000-4000-8000-000000000701">
   <producedTypes>
     <objectType typeId="10000000-0000-4000-8000-000000000711" valueTypeId="10000000-0000-4000-8000-000000000712"/>
     <managerType typeId="10000000-0000-4000-8000-000000000713" valueTypeId="10000000-0000-4000-8000-000000000714"/>
@@ -21,5 +20,19 @@
     </synonym>
     <usePurposes>PersonalComputer</usePurposes>
     <usePurposes>MobileDevice</usePurposes>
+  </forms>
+  <forms uuid="973611f2-4441-4ea3-baec-122b7255b2c1">
+    <name>ПроверкаСтраниц</name>
+    <synonym>
+      <key>ru</key>
+      <value>Проверка отрисовки страниц</value>
+    </synonym>
+  </forms>
+  <forms uuid="3ec0819d-e6b2-4e90-8711-d82f9811a32a">
+    <name>ТестТаблицы</name>
+    <synonym>
+      <key>ru</key>
+      <value>Проверка отрисовки таблицы</value>
+    </synonym>
   </forms>
 </mdclass:DataProcessor>
