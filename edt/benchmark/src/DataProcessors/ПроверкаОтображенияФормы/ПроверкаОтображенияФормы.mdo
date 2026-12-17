@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:DataProcessor xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:core="http://g5.1c.ru/v8/dt/mcore" xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="ecbab0c0-6450-4202-a67d-53c700a3178e">
+  <producedTypes>
+    <objectType typeId="d7c2754b-c15b-45e3-ad22-c4922e0a91a4" valueTypeId="cc3ec5e5-5c8b-4df3-b906-916073177de7"/>
+    <managerType typeId="64541434-3a80-4709-a0ef-1d6bdb6606a8" valueTypeId="bf7496a8-4bd8-44d7-9170-80eeba711fe7"/>
+  </producedTypes>
+  <name>ПроверкаОтображенияФормы</name>
+  <synonym>
+    <key>ru</key>
+    <value>Проверка отображения формы</value>
+  </synonym>
+  <useStandardCommands>true</useStandardCommands>
+  <defaultForm>DataProcessor.ПроверкаОтображенияФормы.Form.Форма</defaultForm>
+  <tabularSections uuid="b3f3c170-9e8e-4ab7-a6a4-02502eeb1cdb">
+    <producedTypes>
+      <objectType typeId="8bc4a2f8-bc85-42ff-a647-82aa9e49e994" valueTypeId="1f8e9b7c-238b-4e81-a3eb-f9c5f6d1388f"/>
+      <rowType typeId="bad228b4-97f7-4373-ba4b-9c50341144f3" valueTypeId="ec72a33d-74a1-4003-9713-1e1d13ba19f4"/>
+    </producedTypes>
+    <name>ТестоваяТаблица</name>
+    <synonym>
+      <key>ru</key>
+      <value>Тестовая таблица</value>
+    </synonym>
+    <attributes uuid="eb174b49-b4d2-403f-bcb0-bf7e73cf22ae">
+      <name>Колонка1</name>
+      <synonym>
+        <key>ru</key>
+        <value>Колонка 1</value>
+      </synonym>
+      <type>
+        <types>String</types>
+        <stringQualifiers>
+          <length>100</length>
+        </stringQualifiers>
+      </type>
+      <minValue xsi:type="core:UndefinedValue"/>
+      <maxValue xsi:type="core:UndefinedValue"/>
+      <fillValue xsi:type="core:UndefinedValue"/>
+    </attributes>
+  </tabularSections>
+  <forms uuid="c48ce40d-b09f-49bb-a0de-0d7b870ec53f">
+    <name>Форма</name>
+    <synonym>
+      <key>ru</key>
+      <value>Форма</value>
+    </synonym>
+  </forms>
+</mdclass:DataProcessor>

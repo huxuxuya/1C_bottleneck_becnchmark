@@ -411,7 +411,7 @@
   </items>
   <items xsi:type="form:FormGroup">
     <name>ВкладкиПульта</name>
-    <id>2000</id>
+    <id>9417</id>
     <items xsi:type="form:FormGroup">
       <name>СтраницаДиагноз</name>
       <id>2001</id>
@@ -3925,7 +3925,6 @@
           <currentRowUse>Auto</currentRowUse>
         </extInfo>
       </items>
-      <visible>true</visible>
       <enabled>true</enabled>
       <userVisible>
         <common>true</common>
@@ -5200,8 +5199,21 @@
     <userVisible>
       <common>true</common>
     </userVisible>
+    <extendedTooltip>
+      <name>ВкладкиПультаРасширеннаяПодсказка</name>
+      <id>9418</id>
+      <type>Label</type>
+      <autoMaxWidth>true</autoMaxWidth>
+      <autoMaxHeight>true</autoMaxHeight>
+      <extInfo xsi:type="form:LabelDecorationExtInfo">
+        <horizontalAlign>Left</horizontalAlign>
+      </extInfo>
+    </extendedTooltip>
     <type>Pages</type>
-    <extInfo xsi:type="form:PagesGroupExtInfo"/>
+    <extInfo xsi:type="form:PagesGroupExtInfo">
+      <pagesRepresentation>Auto</pagesRepresentation>
+      <currentRowUse>Auto</currentRowUse>
+    </extInfo>
   </items>
   <commandBarLocation>None</commandBarLocation>
   <autoCommandBar>
