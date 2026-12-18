@@ -11,7 +11,9 @@ services:
       context: ..
       dockerfile: docker/1c-edt/Dockerfile
     image: ${ONEC_EDT_IMAGE:-onec-benchmark-edt:latest}
-    platform: ${DOCKER_PLATFORM:-linux/amd64}
+    # EDT (JVM) работает под qemu на любой архитектуре; образ собран amd64
+    # и не зависит от DOCKER_PLATFORM 1С-сервера.
+    platform: linux/amd64
     working_dir: /workspace
     volumes:
       - ..:/workspace
@@ -73,7 +75,7 @@ services:
       args:
         POSTGRES_1C_BASE_IMAGE: ${POSTGRES_1C_BASE_IMAGE:-cluster-lic-postgrespro-1c:16.14-amd64}
     image: ${ONEC_IMAGE:-onec-benchmark:latest}
-    platform: ${DOCKER_PLATFORM:-linux/amd64}
+    platform: ${DOCKER_PLATFORM:-linux/arm64}
     # Persist the cluster's server identity across container recreation; the
     # Docker-generated short container ID changes and leaves srvinfo stale.
     hostname: 1c-server
@@ -164,7 +166,7 @@ services:
   runner-postgres:
     profiles: ["postgres"]
     image: ${ONEC_IMAGE:-onec-benchmark:latest}
-    platform: ${DOCKER_PLATFORM:-linux/amd64}
+    platform: ${DOCKER_PLATFORM:-linux/arm64}
     depends_on:
       postgres:
         condition: service_healthy
