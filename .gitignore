@@ -52,3 +52,6 @@ Thumbs.db
 
 # Command Code local state
 .commandcode/
+
+# Generated one-off previews
+output/
