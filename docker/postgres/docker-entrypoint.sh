@@ -15,13 +15,16 @@ fi
 
 : "${PGDATA:=/var/lib/pgsql/data}"
 
-# initdb и postgres не работают от root; все операции с данными — от пользователя postgres.
+# initdb и postgres не работают от root. runuser не открывает PAM-сессию:
+# su в минимальном контейнере ALT завершается с ошибкой «Cannot make/remove an
+# entry for the specified session».
 as_postgres() {
-    su postgres -c "$*"
+    runuser -u postgres -- /bin/sh -c "$*"
 }
 
 # Владелец данных должен совпадать с пользователем postgres этого образа
 # (в примонтированном томе могут остаться файлы другого образа, например uid 70).
+mkdir -p "$PGDATA"
 chown -R postgres:postgres "$PGDATA"
 
 if [ ! -s "$PGDATA/PG_VERSION" ]; then
@@ -80,4 +83,4 @@ case "$last_listen" in
         ;;
 esac
 
-exec su postgres -c "exec postgres -D '$PGDATA'"
+exec runuser -u postgres -- postgres -D "$PGDATA"

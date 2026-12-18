@@ -92,19 +92,22 @@ LICSRV_SERVER_ID=""
 postgres_licsrv_rule_switch_away() {
   local ras="${ONEC_SERVER_HOST}:1545"
   local main_id lic_mgr srv_id rule matches count
-  main_id="$("${RAC_BIN}" manager list "${ras}" 2>/dev/null | tr -d ' \t' | awk -F: '
+  main_id="$("${RAC_BIN}" manager list "${ras}" --cluster="${CLUSTER_ID}" 2>/dev/null | tr -d ' \t' | awk -F: '
     /^manager:/{m=$2}
-    /^using:/{if ($2 == "main") {print m; exit}}')"
+    /^using:/ && $2 == "main" && result == "" {result=m}
+    END {if (result != "") print result}')"
   lic_mgr="$("${RAC_BIN}" service list "${ras}" --cluster="${CLUSTER_ID}" 2>/dev/null | tr -d ' \t' | awk -F: '
     /^name:/{n=$2}
-    /^manager:/{if (n == "LicenseService") {print $2; exit}}')"
+    /^manager:/ && n == "LicenseService" && result == "" {result=$2}
+    END {if (result != "") print result}')"
   if [[ -z "${main_id}" || -z "${lic_mgr}" || "${lic_mgr}" == "${main_id}" ]]; then
     return 0
   fi
-  srv_id="$("${RAC_BIN}" server list "${ras}" --cluster="${CLUSTER_ID}" 2>/dev/null | tr -d ' \t' | awk -F: '
+  srv_id="$("${RAC_BIN}" server list "${ras}" --cluster="${CLUSTER_ID}" 2>/dev/null | tr -d ' \t' | awk -F: -v expected="${ONEC_SERVER_LICSRV}" '
     /^server:/{s=$2}
     /^agent-host:/{h=$2}
-    /^using:/{if (h == "'"${ONEC_SERVER_LICSRV}"'") {print s; exit}}')"
+    /^using:/ && h == expected && result == "" {result=s}
+    END {if (result != "") print result}')"
   matches="$("${RAC_BIN}" rule list "${ras}" --cluster="${CLUSTER_ID}" --server="${srv_id}" 2>/dev/null | tr -d ' \t"' | awk -F: '
     function flush() { if (ot == "LicenseService" && rt == "always") print r; ot=""; rt="" }
     /^rule:/{ flush(); r=$2 }
@@ -136,7 +139,8 @@ postgres_register_ib() {
     --db-name="${PG_DB}" \
     --db-user="${PG_USER}" \
     --db-pwd="${PG_PASSWORD}" \
-    --locale=ru
+    --locale=ru \
+    --license-distribution=allow
 }
 
 postgres_restore_licsrv_rule() { # $1=server-id $2=container-name
@@ -167,13 +171,13 @@ postgres_restore_licsrv_rule() { # $1=server-id $2=container-name
   # поэтому буферим блок и проверяем его на границе пустой строки.
   local i mgr_pid
   for i in $(seq 1 60); do
-    mgr_pid="$("${RAC_BIN}" manager list "${ONEC_SERVER_HOST}:1545" 2>/dev/null | tr -d ' \t' | awk -F: -v host="${ONEC_SERVER_LICSRV}" '
+    mgr_pid="$("${RAC_BIN}" manager list "${ONEC_SERVER_HOST}:1545" --cluster="${CLUSTER_ID}" 2>/dev/null | tr -d ' \t' | awk -F: -v host="${ONEC_SERVER_LICSRV}" '
       BEGIN { p=""; h="" }
       /^manager:/{ p=""; h="" }
       /^pid:/{ p=$2 }
       /^host:/{ h=$2 }
-      /^$/{ if (h == host && p != "") { print p; exit } }
-      END { if (h == host && p != "") print p }')"
+      /^$/ && h == host && p != "" && result == "" { result=p }
+      END { if (result != "") print result }')"
     if [[ -n "${mgr_pid}" && "${mgr_pid}" != "0" ]]; then
       echo "licsrv зарегистрирован в кластере (pid=${mgr_pid}, ${i}s)"
       return 0
@@ -242,8 +246,15 @@ case "${MODE}" in
         exit 1
       fi
       echo "=== Удаление прежней регистрации ИБ ${ONEC_IB_NAME} в целевом кластере ==="
+      drop_rc=0
       "${RAC_BIN}" infobase --cluster="${CLUSTER_ID}" drop \
-        --infobase="${EXISTING_IB_IDS}" "${ONEC_SERVER_HOST}:1545"
+        --infobase="${EXISTING_IB_IDS}" "${ONEC_SERVER_HOST}:1545" || drop_rc=$?
+      if [[ "${drop_rc}" != "0" ]]; then
+        if [[ "${LICSRV_RULE_SWITCHED}" == "1" ]]; then
+          postgres_restore_licsrv_rule "${LICSRV_SERVER_ID}" "${LICSRV_RESTART_CONTAINER}"
+        fi
+        exit "${drop_rc}"
+      fi
     fi
 
     if ! command -v psql >/dev/null 2>&1; then
