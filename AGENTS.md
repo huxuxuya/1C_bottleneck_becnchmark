@@ -7,8 +7,8 @@
 | Задача | Команда |
 |---|---|
 | Синтаксис BSL | `make bsl-check` по всем модулям или `python3 tools/scripts/bsl_syntax.py путь/Module.bsl` |
-| Изменение BSL формы или маршрута | `make check-fast` — синтаксис, XML и Python-контракты |
-| Только XML формы и Python-контракты | `make quick-route` — XML и Python-контракты без компиляции |
+| Изменение BSL формы или маршрута | `make check-fast` — синтаксис и XML формы |
+| Только XML формы | `make quick-route` — XML и сверка со снимком EDT без компиляции |
 | Серия правок существующих .bsl основной конфигурации | Один `make edt-watch` в отдельном терминале, затем `make edt-warm` после правок. Завершение через `make edt-warm-stop` |
 | Нужна диагностика BSL основной конфигурации | `make edt-main` |
 | Изменилось расширение BenchmarkTests или его зависимость от основной конфигурации | `make edt-both` без подключения YAxUnit |

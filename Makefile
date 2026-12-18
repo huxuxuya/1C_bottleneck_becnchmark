@@ -5,8 +5,8 @@ COMPOSE := docker compose -f docker/docker-compose.yml
 help:
 	@echo "Доступные команды:"
 	@echo "  make bsl-check          - Быстрый синтаксис всех модулей BSL (JDK 21+, BSL LS)"
-	@echo "  make check-fast         - Синтаксис BSL и контракты маршрута без EDT"
-	@echo "  make quick-route        - XML формы и Python-тесты маршрута без запуска 1С"
+	@echo "  make check-fast         - Синтаксис BSL и XML формы без EDT"
+	@echo "  make quick-route        - XML формы и сверка со снимком EDT без запуска 1С"
 	@echo "  make edt-watch          - держать EDT для серии правок BSL в отдельном терминале"
 	@echo "  make edt-warm           - проверить текущие BSL через работающий EDT"
 	@echo "  make edt-warm-stop      - завершить сессию edt-watch"
