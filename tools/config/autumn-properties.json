@@ -9,7 +9,7 @@
         ],
         "report-path": "./build/reports/junit.xml",
         "extension": "YAXUnit",
-        "config": "./tools/yaxunit.json"
+        "config": "./tools/config/yaxunit.json"
       }
     }
   }

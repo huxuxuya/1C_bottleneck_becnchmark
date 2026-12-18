@@ -27,7 +27,7 @@ class LocalFileConnectionTests(unittest.TestCase):
                     f"{relative_path} must pass /F<path> with the final backslash: {matching[0]!r}",
                 )
 
-        config = json.loads((ROOT / "tools/autumn-properties.json").read_text(encoding="utf-8"))
+        config = json.loads((ROOT / "tools/config/autumn-properties.json").read_text(encoding="utf-8"))
         self.assertTrue(config["vrunner"]["ibconnection"].endswith("\\"))
 
 

@@ -27,7 +27,7 @@ XML_DIR="${XML_DIR:-${WORKSPACE}/build/xml}"
 IB_DIR="${IB_DIR:-${WORKSPACE}/build/ib}"
 REPORTS_DIR="${REPORTS_DIR:-${WORKSPACE}/build/reports}"
 YAXUNIT_CFE="${YAXUNIT_CFE:-${WORKSPACE}/build/deps/YAxUnit.cfe}"
-YAXUNIT_CFG="${YAXUNIT_CFG:-${WORKSPACE}/tools/yaxunit.json}"
+YAXUNIT_CFG="${YAXUNIT_CFG:-${WORKSPACE}/tools/config/yaxunit.json}"
 
 PG_HOST="${PG_HOST:-postgres}"
 PG_PORT="${PG_PORT:-5432}"

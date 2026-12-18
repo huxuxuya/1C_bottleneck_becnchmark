@@ -24,8 +24,8 @@ jobs:
           for p in xml_files:
               ET.parse(p)
           json_files = sorted(
-              glob.glob("tools/*.json")
-              + glob.glob("benchmarks/**/*.json", recursive=True)
+              glob.glob("tools/config/*.json")
+              + glob.glob("tools/tests/fixtures/**/*.json", recursive=True)
               + glob.glob("releases/**/*.json", recursive=True)
               + [".bsl-language-server.json"]
           )

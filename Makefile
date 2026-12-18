@@ -131,7 +131,7 @@ ui-screenshot-cluster:
 		/workspace/tools/scripts/capture-ui-screenshots.sh --mode postgres --wait 25 $(SCREENSHOT_ARGS)
 
 native-core:
-	@./native/scripts/build-native.sh core
+	@./native/cpu-frequency/scripts/build-native.sh core
 
 native-test:
 	cmake -S native/cpu-frequency -B build/native/test -DBUILD_NATIVEAPI_COMPONENT=OFF -DBUILD_BENCHMARK_CLI=ON -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
@@ -142,25 +142,25 @@ native-test:
 	python3 native/cpu-frequency/tests/validate_process_info_json.py build/native/test/cpu_frequency_process_info_json
 
 native-linux-i386:
-	@./native/scripts/build-native.sh linux-i386
+	@./native/cpu-frequency/scripts/build-native.sh linux-i386
 
 native-linux-x86_64:
-	@./native/scripts/build-native.sh linux-x86_64
+	@./native/cpu-frequency/scripts/build-native.sh linux-x86_64
 
 native-linux-arm64:
-	@./native/scripts/build-native.sh linux-arm64
+	@./native/cpu-frequency/scripts/build-native.sh linux-arm64
 
 native-windows-i386:
-	@./native/scripts/build-native.sh windows-i386
+	@./native/cpu-frequency/scripts/build-native.sh windows-i386
 
 native-windows-x86_64:
-	@./native/scripts/build-native.sh windows-x86_64
+	@./native/cpu-frequency/scripts/build-native.sh windows-x86_64
 
 native-macos-x86_64:
-	@./native/scripts/build-native.sh macos-x86_64
+	@./native/cpu-frequency/scripts/build-native.sh macos-x86_64
 
 native-macos-arm64:
-	@./native/scripts/build-native.sh macos-arm64
+	@./native/cpu-frequency/scripts/build-native.sh macos-arm64
 
 native-package:
 	python3 native/cpu-frequency/package_component.py --root "$(CURDIR)" $(foreach target,$(NATIVE_TARGETS),--target $(target))

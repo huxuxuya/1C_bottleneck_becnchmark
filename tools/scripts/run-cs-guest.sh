@@ -69,7 +69,7 @@ cd /reports
 python3 - "$1" <<'PY'
 import json, sys
 from pathlib import Path
-cfg = json.loads(Path('/tools/yaxunit.json').read_text().replace('/workspace/build/reports', '/reports'))
+cfg = json.loads(Path('/tools/config/yaxunit.json').read_text().replace('/workspace/build/reports', '/reports'))
 if sys.argv[1] != 'safe':
     module = {'guest06':'Тест_Гость06_Исполнитель','guest13':'Тест_Гость13_Проводка'}[sys.argv[1]]
     cfg['filter']['modules'] = [module]

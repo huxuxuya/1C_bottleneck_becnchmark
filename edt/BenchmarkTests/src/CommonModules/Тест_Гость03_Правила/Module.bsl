@@ -15,9 +15,9 @@
 
 // Живой вызов настоящего БенчмаркПравилаДиагностики (03-2.2): входы
 // строятся кодом по фактическому контракту модуля, числа — из фикстур
-// benchmarks/fixtures/guest/rules-r1-bsl.json и rules-r4-transaction.json.
+// tools/tests/fixtures/guest/rules-r1-bsl.json и rules-r4-transaction.json.
 // JSON из ИБ не читается. Модуль НЕ зарегистрирован в Configuration.mdo
-// BenchmarkTests и в tools/yaxunit.json — регистрацию и пин делает
+// BenchmarkTests и в tools/config/yaxunit.json — регистрацию и пин делает
 // интегратор (13) одним шагом.
 // R1-positive: два независимых повтора отклонения (390/385 нс/итер при
 // бюджете 250), ступень «Пригодна», независимый контроль в норме.

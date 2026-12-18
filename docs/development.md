@@ -73,7 +73,7 @@ mkdir -p build/reports
 sed \
   -e "s|/workspace/build/reports|$PWD/build/reports|g" \
   -e "s|/workspace|$PWD|g" \
-  tools/yaxunit.json > build/reports/yaxunit-existing-run.json
+  tools/config/yaxunit.json > build/reports/yaxunit-existing-run.json
 ```
 
 Затем укажите установленный клиент 1С и путь к готовой файловой ИБ:

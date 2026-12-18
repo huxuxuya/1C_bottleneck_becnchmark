@@ -19,7 +19,7 @@
 // (модель как вернул первый вызов; вход для экспорта отдельно не строится).
 // Числа — из фикстур report-tx-full.json, report-incomplete.json и
 // report-no-compare.json. Модуль НЕ зарегистрирован в Configuration.mdo
-// BenchmarkTests и в tools/yaxunit.json — регистрация и пин (3 теста) делает
+// BenchmarkTests и в tools/config/yaxunit.json — регистрация и пин (3 теста) делает
 // интегратор (13) одним шагом с записью в обоих местах.
 
 // TX-полный (report-tx-full): 059 медленно — 95 мс при бюджете 60 мс,

@@ -16,11 +16,11 @@
 // Живые вызовы настоящего БенчмаркПределНагрузки (guest-limit/1):
 // НайтиГраницуНагрузки и КлассифицироватьПовторСтупени. Входы строятся
 // кодом по фактическим сигнатурам модуля на диске, числа — из
-// benchmarks/fixtures/guest/limit-stable-growth.json и
+// tools/tests/fixtures/guest/limit-stable-growth.json и
 // limit-plateau.json (бюджет 100 мс, снимок guest-posting с объёмом 30).
 // Модуль 07 — чистый анализ выполненных серий: нагрузку не запускает,
 // фоновых заданий не создаёт. Модуль НЕ зарегистрирован в
-// Configuration.mdo BenchmarkTests и в tools/yaxunit.json — регистрация
+// Configuration.mdo BenchmarkTests и в tools/config/yaxunit.json — регистрация
 // и пин (3 теста) делает интегратор (13).
 
 // Стабильный рост (фикстура limit-stable-growth): медианы P95 повторов

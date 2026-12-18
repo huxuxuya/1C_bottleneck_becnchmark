@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # Генерация Module.bsl теста Тест_ОбменJSON_ВнешнийЭталон.
 # Перегенерировать после изменения фикстуры: python3 tools/scripts/generate_external_reference_test.py
-# Встраивает фикстуру tools/fixtures/benchmark-run-sample.json байт-в-байт
+# Встраивает фикстуру tools/tests/fixtures/benchmark-run-sample.json байт-в-байт
 # (каждая " удваивается по правилам BSL-литералов).
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-fixture_path = ROOT / "tools/fixtures/benchmark-run-sample.json"
+fixture_path = ROOT / "tools/tests/fixtures/benchmark-run-sample.json"
 out_path = ROOT / "edt/BenchmarkTests/src/CommonModules/Тест_ОбменJSON_ВнешнийЭталон/Module.bsl"
 
 fixture = fixture_path.read_text(encoding="utf-8")
@@ -29,7 +29,7 @@ HEADER = '''#Область ПрограммныйИнтерфейс
 // Импорт внешнего эталона прогона. Отличается от кругового переноса
 // (тождество экспорт∘import — самореферентная проверка, доказывающая только
 // обратимость и полноту сериализации): здесь на вход подаётся JSON прогона,
-// созданный ВНЕ раннера — фикстура tools/fixtures/benchmark-run-sample.json,
+// созданный ВНЕ раннера — фикстура tools/tests/fixtures/benchmark-run-sample.json,
 // встроенная ниже байт-в-байт (кавычки удвоены по правилам BSL-литералов;
 // синхронизацию литерала с файлом контролирует
 // tools/tests/test_json_exchange_contract.py). Ожидания захардкожены в тесте
