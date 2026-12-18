@@ -1,6 +1,8 @@
 # Вариант 1: Образ для запуска ibcmd + headless клиента 1С (YAxUnit) без полноценного кластера.
-# Положите .deb-пакеты платформы 1С (server, common, client/thin-client) в docker/dist/
-# либо передайте BASE_IMAGE с уже установленной платформой 1С.
+# Положите .deb-пакеты платформы 1С в docker/dist/: common, server, client, client-nls
+# (arm64, 8.5.1.1529). НЕ кладите thin-client/thin-client-nls: он конфликтует с common
+# в dpkg (trying to overwrite addin.so) и не даёт ibcmd/rac/ragent — проверено живьём 18.12.
+# Либо передайте BASE_IMAGE с уже установленной платформой 1С.
 ARG BASE_IMAGE=ubuntu:22.04
 FROM ${BASE_IMAGE}
 
