@@ -145,6 +145,39 @@ docker compose -f docker/docker-compose.yml --profile postgres down -v
 
 Для контейнеров нужна активная лицензия платформы 1С. Кластер и раннер используют volume `1c-licenses`, поэтому `make down` сохраняет лицензию между запусками, а `down -v` удаляет и её.
 
+### Чек-лист `test-postgres`
+
+Перед прогоном проверьте по пунктам:
+
+1. `POSTGRES_1C_IMAGE` в `.env` указывает на PostgreSQL for 1C (PostgresPro) с расширением `mchar`, а не на дефолтный `postgres:16-bookworm`.
+2. `PG_DB` — новое имя базы (не `postgres`): `ibcmd --create-database` требует, чтобы такой БД ещё не было; повтор с существующей базой завершается ошибкой.
+3. Свободны порты `5432`, `1540–1541`, `1545`, `1560–1591`.
+4. License volume, связанный с этим Compose-проектом, непустой (иначе клиент завершится с `Файл программной лицензии не найден`).
+5. После любых правок `edt/` выполнен `make export-xml`.
+
+При `extension "mchar" is not available` или ABI mismatch (`Server has ABI "PostgreSQL", library has "PostgreSQL for 1C 16"`) не копируйте `.so` между образами и не создавайте базу через `psql`: это признак неверного образа или прямого создания БД. Требования, команды создания и обход object-lock race — в [runbook, раздел «PostgreSQL-ИБ: создание только через 1С»](runbook.md#postgresql-иб-создание-только-через-1с).
+
+## Локальные дистрибутивы 1С и EDT
+
+Фактическое наличие на dev-хосте, проверено 18.12.2026. Это инвентаризация одной машины, а не требование к другим разработчикам; перед использованием проверяйте пути командой `ls`.
+
+| Путь | Содержимое | Архитектура | Для чего |
+|---|---|---|---|
+| `~/Downloads/server/` | 1С 8.5.1.1529: `common`, `server`, `ws`, `crs` + nls (`.deb`) | arm64 | Серверный образ (`make build-postgres`), RAS/rac |
+| `~/Downloads/client/` | 1С 8.5.1.1529: `client`, `thin-client` + nls (`.deb`) | arm64 | Клиентский образ (`cluster-lic-client:8.5.1.1529-arm64`), тонкий клиент |
+| `~/Downloads/client_8_5_1_1529/` | 1С 8.5.1.1529: `client`, `thin-client` + nls, `v8-install-deps.sh` | amd64 | Образ раннера для `linux/amd64` |
+| `~/Downloads/client_8_3_25_1286/` | 1С 8.3.25.1286: `client`, `thin-client` + nls, `v8-install-deps.sh` | amd64 | Старая версия платформы; совместимость `ibcmd` с форматом XML проверяйте до использования |
+| `~/Downloads/1c_edt_distr_offline_2026.2.2_21_macos_x86_64.dmg` | 1C:EDT 2026.2.2+21 | macOS x86_64 (через Rosetta) | Локальная EDT для `make export-xml`; для Linux-контейнера `export-xml-docker` не подходит — там нужен EDT `.deb`/`.tar.gz` |
+
+В более ранних отчётах встречался путь `~/Downloads/server-2/` — на 18.12.2026 его нет; полный arm64-набор (включая `server`-`.deb`) лежит в `~/Downloads/server/`.
+
+Правила работы с дистрибутивами:
+
+- **Ищите дистрибутивы в `~/Downloads`**, а не ограничивайтесь пустым `docker/dist/`: скопируйте нужные `.deb` в `docker/dist/` перед сборкой образа.
+- **`thin-client` конфликтует с `common` в dpkg**: не кладите оба в один `docker/dist/`. Для образа раннера (`make build-ibcmd`, требуются `ibcmd` и клиент) берите набор `client`, для клиентского образа — `thin-client`.
+- **Архитектура пакетов должна совпадать с `DOCKER_PLATFORM`**: arm64-`.deb` требуют `DOCKER_PLATFORM=linux/arm64`, amd64-`.deb` — `linux/amd64`.
+- **Бинарники не коммитьте**: `docker/dist/` целиком покрыт `.gitignore` (правило `/docker/dist/`), в Git остаются только `.gitkeep`. Workflow: скопировать `.deb` → собрать образ (`make build-ibcmd` / `make build-postgres` / `make build-edt`) → не добавлять бинарники в индекс.
+
 ## Результаты и диагностика
 
 После запуска проверяйте:

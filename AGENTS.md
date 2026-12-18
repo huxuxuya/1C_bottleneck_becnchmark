@@ -121,3 +121,11 @@ python3 /workspace/tools/scripts/watch_1c.py \
 ## Навыки форм
 
 Перед правкой или приёмкой управляемой формы выбери навык по задаче: описание формы до правки исходников — `.agents/skills/1c-form-design/SKILL.md`; вложенность, направления групп и растяжение — `.agents/skills/1c-form-layout/SKILL.md`; чтение и безопасное изменение дерева Form.form в EDT — `.agents/skills/1c-form-edt/SKILL.md`; путь данных, события и связь кнопки с обработчиком — `.agents/skills/1c-form-bsl/SKILL.md`; матрица критериев и проверка живых переходов — `.agents/skills/1c-form-review/SKILL.md`. Требования платформы и проектные решения в навыках разделены. Инструменты и их применимость — `docs/forms/tools.md`; реестр форм и макеты состояний пилота — `docs/forms/design.md`. Живая приёмка формы в тонком клиенте остаётся за владельцем #15.
+
+## PostgreSQL-ИБ: только образ PostgreSQL for 1C и создание через 1С
+
+Для профиля `postgres` используй PostgreSQL for 1C (PostgresPro) с расширением `mchar` и локалью `ru_RU.UTF-8`. Базу создавай только через 1С (`rac ... infobase create --create-database` или `ibcmd infobase create --dbms=PostgreSQL --create-database`), не через `psql CREATE DATABASE`. Ошибки `extension "mchar" is not available` и ABI mismatch — сигнал неверного образа или прямого создания базы: не копируй `.so` между образами и не ставь `mchar` в vanilla PostgreSQL. Подробности и команды — в docs/runbook.md, раздел «PostgreSQL-ИБ: создание только через 1С».
+
+## Соседние проекты: сверяй с origin/main
+
+Перед выводом, что фикс в соседнем проекте (например `../cluster_lic`) «не существует» или «уже есть», сверь его `origin/main`, а не только локальную ветку или старый образ: `git -C ../cluster_lic fetch && git -C ../cluster_lic status -sb`. Источник истины — `origin/main`. Незакоммиченную рабочую копию соседа не редактируй отсюда; свои решения фиксируй в docs/runbook.md этого репозитория.
