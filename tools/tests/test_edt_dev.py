@@ -85,6 +85,19 @@ sys.exit(int(os.getenv('FAIL', '0')))
         self.invoke("--both")
         self.assertEqual((self.root / "calls").read_text(), "xxx")
 
+    def test_ds_store_does_not_break_freshness_gate(self):
+        # .DS_Store — метаданные macOS, не исходники: его изменение или появление
+        # не должно менять хеш снимка и вынуждать повторный прогон.
+        ds_store = self.root / "edt" / "benchmark" / ".DS_Store"
+        ds_store.write_bytes(b"first")
+        report = self.invoke()
+        ds_store.write_bytes(b"second")
+        self.assertEqual(self.invoke(), report)
+        nested = self.root / "edt" / "benchmark" / "nested"
+        nested.mkdir()
+        (nested / ".DS_Store").write_bytes(b"nested")
+        self.assertEqual(self.invoke(), report)
+
     def test_existing_full_workspace_is_preserved(self):
         ws = self.root / "shared"
         ws.mkdir()

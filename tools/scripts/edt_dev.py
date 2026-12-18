@@ -22,6 +22,8 @@ def sources(root, projects):
         if not project.is_dir():
             raise SystemExit(f"Нет проекта {project}")
         for path in project.rglob("*"):
+            if path.name == ".DS_Store":
+                continue
             if path.is_symlink():
                 raise SystemExit(f"Ссылка вне изолированного снимка не поддерживается: {path}")
             if path.is_file():
