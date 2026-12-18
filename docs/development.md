@@ -80,13 +80,18 @@ sed \
 
 ```bash
 CLIENT_BIN="/путь/к/1cv8"
-"$CLIENT_BIN" ENTERPRISE "/F/путь/к/файловой/ИБ" \
+IB_DIR="/путь/к/файловой/ИБ"
+CLIENT_CONN="/F${IB_DIR}\\"
+printf 'Строка подключения: <%s>\n' "$CLIENT_CONN"
+"$CLIENT_BIN" ENTERPRISE "$CLIENT_CONN" \
   /Out "$PWD/build/reports/platform.log" -NoTruncate \
   /DisableStartupDialogs /DisableStartupMessages \
   "/CRunUnitTests=$PWD/build/reports/yaxunit-existing-run.json"
 ```
 
 После запуска проверьте `build/reports/exitcode.txt` и `build/reports/junit.xml`. Если на машине нет `ibcmd` и нет подготовленной базы, запустите файловый вариант через Docker (`make test-ibcmd`).
+
+Для файловой ИБ фактический аргумент должен выглядеть как `/F/путь/к/ИБ\`. В Bash внутри двойных кавычек этот завершающий обратный слэш записывается двумя символами (`\\` в присваивании `CLIENT_CONN` выше); не пишите один `\` перед закрывающей кавычкой. Если после проверки фактического аргумента ошибка остаётся, проверьте пользователя и режим аутентификации по разделу [запуска клиента вручную в runbook](runbook.md#запуск-клиента-вручную-правильный-формат-f).
 
 ## 3. Файловая ИБ в Docker
 
