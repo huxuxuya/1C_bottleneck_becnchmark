@@ -1,5 +1,7 @@
-.PHONY: bsl-check check-fast quick-route edt-main edt-both help download-yaxunit export-xml validate-edt export-xml-docker build-edt build-ibcmd test-ibcmd test-local build-postgres up-postgres test-postgres ui-screenshot ui-screenshot-cluster native-core native-test native-linux-i386 native-linux-x86_64 native-linux-arm64 native-windows-i386 native-windows-x86_64 native-macos-x86_64 native-macos-arm64 native-package down clean
+.PHONY: bsl-check check-fast quick-route edt-main edt-both help download-yaxunit export-xml validate-edt export-xml-docker build-edt build-ui-client test-local build-postgres up-postgres test-postgres ui-screenshot-cluster native-core native-test native-linux-i386 native-linux-x86_64 native-linux-arm64 native-windows-i386 native-windows-x86_64 native-macos-x86_64 native-macos-arm64 native-package down clean clean-run
 
+# Единственный проектный кластер: одна Compose-сеть и один PostgreSQL.
+# Не задавайте уникальный project name для тестовых запусков.
 COMPOSE := docker compose -f docker/docker-compose.yml
 
 help:
@@ -19,14 +21,12 @@ help:
 	@echo "  make export-xml-docker  - Экспортировать edt/ -> build/xml/ в Docker-контейнере EDT"
 	@echo "  make validate-edt       - Прогнать EDT validate по edt/ в свежий workspace, TSV в build/"
 	@echo "  make build-edt          - Собрать Docker-образ 1C:EDT CLI"
-	@echo "  make build-ibcmd        - Собрать Docker-образ для профиля ibcmd"
-	@echo "  make test-ibcmd         - Создать файловую ИБ через ibcmd и прогнать тесты YAxUnit"
-	@echo "  make test-local         - Собрать отдельную локальную ИБ и прогнать тесты через установленную платформу 1С"
+	@echo "  make build-ui-client    - Собрать ARM64-образ UI-клиента из готовой клиентской базы"
+	@echo "  make test-local         - Создать файловую ИБ и прогнать тесты локальной платформой 1С с лицензией разработчика"
 	@echo "  make build-postgres     - Собрать Docker-образы для профиля postgres"
 	@echo "  make up-postgres        - Поднять PostgreSQL и Сервер 1С в фоне"
-	@echo "  make test-postgres      - Создать ИБ в PostgreSQL и прогнать тесты YAxUnit"
-	@echo "  make ui-screenshot         - Запустить 1С в Docker (Xvfb) и снять скриншот формы"
-	@echo "  make ui-screenshot-cluster - Снять скриншот с кластера PostgreSQL (cluster-lic-851-net)"
+	@echo "  make test-postgres      - Создать серверную ИБ и прогнать YAxUnit (нужен Rust LicenseService в кластере)"
+	@echo "  make ui-screenshot-cluster - Снять форму через /S с проектного кластера и benchmark_ib"
 	@echo "  make native-core        - Собрать переносимое C++ ядро и CLI в Docker"
 	@echo "  make native-test        - Собрать и выполнить тесты всех нативных CPU-проб на текущей ОС"
 	@echo "  make native-linux-*     - Собрать Native API под Linux (нужен SDK 1С)"
@@ -36,6 +36,7 @@ help:
 	@echo "  make native-package NATIVE_TARGETS=... - Упаковать готовые варианты в ZIP для 1С"
 	@echo "  make down               - Остановить контейнеры"
 	@echo "  make clean              - Удалить артефакты сборки в build/"
+	@echo "  make clean-run RUN_DIR=build/<run> [APPLY=1] [ALLOW_FAILED=1] - убрать ИБ/снимок одного прогона, сохранить отчёты"
 
 bsl-check:
 	@python3 -B tools/scripts/bsl_syntax.py
@@ -87,11 +88,11 @@ build-edt:
 export-xml-docker:
 	$(COMPOSE) --profile edt-export run --rm edt-export
 
-build-ibcmd:
-	$(COMPOSE) --profile ibcmd build
-
-test-ibcmd: download-yaxunit
-	$(COMPOSE) --profile ibcmd run --rm runner-ibcmd
+build-ui-client:
+	docker build --platform "$${UI_CLIENT_PLATFORM:-linux/arm64}" \
+		--build-arg BASE_IMAGE="$${UI_CLIENT_BASE_IMAGE:-cluster-lic-client:8.5.1.1529-arm64}" \
+		-f docker/1c-ui-client/Dockerfile \
+		-t "$${UI_CLIENT_IMAGE:-onec-benchmark-ui-client:8.5.1.1529-arm64}" .
 
 test-local: download-yaxunit
 	WORKSPACE="$(CURDIR)" IB_DIR="$(CURDIR)/build/ib-local-test" ./tools/scripts/build-and-test.sh --mode ibcmd
@@ -105,19 +106,36 @@ up-postgres:
 test-postgres: download-yaxunit
 	$(COMPOSE) --profile postgres run --rm runner-postgres
 
-ui-screenshot:
-	$(COMPOSE) --profile ibcmd run --rm runner-ibcmd /workspace/tools/scripts/capture-ui-screenshots.sh --mode ibcmd $(SCREENSHOT_ARGS)
-
 ui-screenshot-cluster:
-	DOCKER_PLATFORM=$${DOCKER_PLATFORM:-linux/arm64} docker run --rm \
-		--network $${CLUSTER_NETWORK:-cluster-lic-851-net} \
-		--user onec \
-		-v "$(CURDIR):/workspace" \
+	@set -euo pipefail; \
+	image="$${UI_CLIENT_IMAGE:-onec-benchmark-ui-client:8.5.1.1529-arm64}"; \
+	run_dir="$${SCREENSHOTS_DIR:-}"; \
+	if [ -z "$$run_dir" ]; then \
+		mkdir -p "$(CURDIR)/build/route-ui"; \
+		run_dir=$$(mktemp -d "$(CURDIR)/build/route-ui/client-smoke.XXXXXXXX"); \
+	else \
+		test ! -e "$$run_dir" || { echo "SCREENSHOTS_DIR уже существует; укажите новый каталог" >&2; exit 2; }; \
+		mkdir -p "$$run_dir"; \
+	fi; \
+	run_dir=$$(cd "$$run_dir" && pwd); chmod 0777 "$$run_dir"; \
+	echo "UI_RUN=$$run_dir"; \
+	docker run --rm --platform "$${UI_CLIENT_PLATFORM:-linux/arm64}" \
+		--network docker_default \
+		--user "$${UI_CLIENT_USER:-onec}" \
+		-v "$(CURDIR):/workspace:ro" \
+		-v "$$run_dir:/screenshots" \
 		-w /workspace \
 		-e WORKSPACE=/workspace \
+		-e SCREENSHOTS_DIR=/screenshots \
 		-e SCREEN_RES=$${SCREEN_RES:-1440x900x24} \
-		-e ONEC_SERVER_HOST=$${ONEC_SERVER_HOST:-cluster-lic-851-central-1} \
-		-e ONEC_IB_NAME=$${ONEC_IB_NAME:-Bench086} \
+		-e CLIENT_BIN=$${CLIENT_BIN:-/opt/1cv8/arm64/8.5.1.1529/1cv8c} \
+		-e ONEC_SERVER_HOST=1c-server \
+		-e ONEC_IB_NAME=benchmark_ib \
+		-e PG_HOST=postgres \
+		-e PG_PORT=5432 \
+		-e PG_USER=$${PG_USER:-postgres} \
+		-e PG_PASSWORD=$${PG_PASSWORD:-postgres} \
+		-e PG_DB_NAME=benchmark_ib \
 		-e PROGRESS_SHOT_AFTER_CLICK_SEC=$${PROGRESS_SHOT_AFTER_CLICK_SEC:-} \
 		-e PROGRESS_SHOT_MAX_FRAMES=$${PROGRESS_SHOT_MAX_FRAMES:-} \
 		-e STOP_START_TIMEOUT_SEC=$${STOP_START_TIMEOUT_SEC:-} \
@@ -127,8 +145,8 @@ ui-screenshot-cluster:
 		-e PRIMARY_BTN_Y=$${PRIMARY_BTN_Y:-} \
 		-e PRIMARY_ACTION_WAIT_SEC=$${PRIMARY_ACTION_WAIT_SEC:-} \
 		-v "$(CURDIR)/docker/techlog/logcfg.xml:/opt/1cv8/conf/logcfg.xml:ro" \
-		$${ONEC_IBCMD_IMAGE:-onec-benchmark-ibcmd:latest} \
-		/workspace/tools/scripts/capture-ui-screenshots.sh --mode postgres --wait 25 $(SCREENSHOT_ARGS)
+		"$$image" \
+		/workspace/tools/scripts/capture-ui-screenshots.sh --mode postgres --wait "$${UI_WAIT:-25}" --no-initial-scroll $(SCREENSHOT_ARGS)
 
 native-core:
 	@./native/cpu-frequency/scripts/build-native.sh core
@@ -166,7 +184,12 @@ native-package:
 	python3 native/cpu-frequency/package_component.py --root "$(CURDIR)" $(foreach target,$(NATIVE_TARGETS),--target $(target))
 
 down:
-	$(COMPOSE) --profile edt-export --profile ibcmd --profile postgres down
+	$(COMPOSE) --profile edt-export --profile postgres down
 
 clean:
 	rm -rf build/ib build/xml build/edt-workspace build/edt-workspace-* build/reports build/reports-* build/techlog build/native-*-run.* build/rls083-run.* build/ib-local-test build/screenshots build/docker-shots build/native/test
+
+# Preview only by default. Reports are retained; failed-run IBs need an explicit override.
+clean-run:
+	@test -n "$(RUN_DIR)" || { echo "Укажите RUN_DIR=build/<каталог-прогона>" >&2; exit 2; }
+	python3 tools/scripts/cleanup_build_run.py "$(RUN_DIR)" $(if $(filter 1,$(APPLY)),--apply,) $(if $(filter 1,$(ALLOW_FAILED)),--allow-failed,)

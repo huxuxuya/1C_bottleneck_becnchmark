@@ -1,3 +1,5 @@
+name: onec-benchmark
+
 services:
   # ============================================================================
   # Этап 0 (профиль edt-export): Конвертация 1C:EDT (edt/) -> XML (build/xml/)
@@ -18,46 +20,45 @@ services:
       - EDT_VMARGS=${EDT_VMARGS:--Xmx4g}
 
   # ============================================================================
-  # Вариант 1 (профиль ibcmd): файловая ИБ + ibcmd + тесты YAxUnit
-  # Запуск: docker compose --profile ibcmd run --rm runner-ibcmd
-  # ============================================================================
-  runner-ibcmd:
-    profiles: ["ibcmd"]
-    build:
-      context: ..
-      dockerfile: docker/1c-ibcmd/Dockerfile
-    image: ${ONEC_IBCMD_IMAGE:-onec-benchmark-ibcmd:latest}
-    platform: ${DOCKER_PLATFORM:-linux/amd64}
-    working_dir: /workspace
-    volumes:
-      - ..:/workspace
-      - 1c-licenses:/var/1C/licenses
-    environment:
-      - WORKSPACE=/workspace
-      - XML_DIR=/workspace/build/xml
-      - MODE=ibcmd
-      - YAXUNIT_STARTUP_TIMEOUT=${YAXUNIT_STARTUP_TIMEOUT:-120}
-      - YAXUNIT_IDLE_TIMEOUT=${YAXUNIT_IDLE_TIMEOUT:-0}
-    command: ["/workspace/tools/scripts/build-and-test.sh", "--mode", "ibcmd"]
-
-  # ============================================================================
-  # Вариант 2 (профиль postgres): PostgreSQL + Сервер 1С + раннер тестов
+  # Серверный прогон (профиль postgres): PostgreSQL + кластер 1С + раннер тестов
+  # Кластер должен быть заранее подключён к Rust LicenseService.
   # Запуск: docker compose --profile postgres run --rm runner-postgres
   # ============================================================================
   postgres:
     profiles: ["postgres"]
-    image: ${POSTGRES_1C_IMAGE:-postgres:16-bookworm}
+    # PostgreSQL for 1C (PostgresPro) с mchar и локалью ru_RU.UTF-8 (issue #8).
+    # Образ собирается из docker/postgres/Dockerfile на базе PostgreSQL for 1C.
+    # Приоритет: если задан POSTGRES_1C_IMAGE — compose использует этот тег
+    # (при наличии образа локально сборка не выполняется); база сборки
+    # настраивается POSTGRES_1C_BASE_IMAGE. mchar уже входит в базовый образ.
+    image: ${POSTGRES_1C_IMAGE:-onec-benchmark-postgres:16-mchar}
+    build:
+      context: ..
+      dockerfile: docker/postgres/Dockerfile
+      args:
+        POSTGRES_1C_BASE_IMAGE: ${POSTGRES_1C_BASE_IMAGE:-cluster-lic-postgrespro-1c:16.14-amd64}
     platform: ${PG_PLATFORM:-linux/amd64}
     environment:
       POSTGRES_USER: ${PG_USER:-postgres}
       POSTGRES_PASSWORD: ${PG_PASSWORD:-postgres}
-      # Базу PG_DB создаёт ibcmd с --create-database во время тестового прогона.
+      # postgres — служебная БД СУБД. Единственную тестовую ИБ benchmark_ib
+      # создаёт ibcmd в этом же контейнере.
       POSTGRES_DB: postgres
       POSTGRES_INITDB_ARGS: "--locale=ru_RU.UTF-8 --encoding=UTF8"
+      # trust-auth достаточен для локальных/стендовых соединений (issue #8).
+      POSTGRES_HOST_AUTH_METHOD: ${PG_AUTH_METHOD:-trust}
     ports:
-      - "5432:5432"
+      # Публикация нужна только для отладки с хоста; раннер подключается по внутренней сети (PG_HOST=postgres).
+      # Порт хоста не должен по умолчанию конфликтовать с локальным PostgreSQL на 5432.
+      - "${PG_PUBLISH_PORT:-15432}:5432"
     volumes:
-      - pg-data:/var/lib/postgresql/data
+      # Данные PostgreSQL — на хостовом диске (bind-монтирование), а не в томе VM:
+      # диск VM Docker Desktop ограничен и может быть заполнен другими проектами.
+      # Каталог данных инициализируется entrypoint'ом с --locale=ru_RU.UTF-8
+      # (требуется сервером 1С; старый том pg-data с en_US.utf8 сохранён в Docker
+      # для совместимости, но не используется раннером).
+      # Один постоянный каталог для единственного проектного контейнера PostgreSQL.
+      - ../build/pg-data:/var/lib/pgpro/1c-16/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${PG_USER:-postgres}"]
       interval: 5s
@@ -68,24 +69,101 @@ services:
     profiles: ["postgres"]
     build:
       context: ..
-      dockerfile: docker/1c-server/Dockerfile
-    image: ${ONEC_SERVER_IMAGE:-onec-benchmark-server:latest}
+      dockerfile: docker/1c/Dockerfile
+      args:
+        POSTGRES_1C_BASE_IMAGE: ${POSTGRES_1C_BASE_IMAGE:-cluster-lic-postgrespro-1c:16.14-amd64}
+    image: ${ONEC_IMAGE:-onec-benchmark:latest}
     platform: ${DOCKER_PLATFORM:-linux/amd64}
+    # Persist the cluster's server identity across container recreation; the
+    # Docker-generated short container ID changes and leaves srvinfo stale.
+    hostname: 1c-server
     depends_on:
       postgres:
         condition: service_healthy
+    # Серверная роль: запуск демона ragent/ras из единого образа.
+    command: ["/usr/local/bin/1c-server-start.sh"]
     ports:
-      - "1540-1541:1540-1541"
-      - "1545:1545"
-      - "1560-1591:1560-1591"
+      - "${ONEC_RAGENT_PORT:-1540}:1540"
+      - "${ONEC_RMGR_PORT:-1541}:1541"
+      - "${ONEC_RAS_PORT:-1545}:1545"
+      - "${ONEC_RPHOST_PORT_RANGE:-1560-1591:1560-1591}"
     volumes:
       - ..:/workspace
       - 1c-srvinfo:/var/1C/srvinfo
-      - 1c-licenses:/var/1C/licenses
+
+  # ============================================================================
+  # Rust LicenseService (issue #8): единственная лиценз-служба стенда.
+  # Образ cluster-licsrv-rs:latest собран из origin/main соседнего cluster_lic.
+  # Ключи license context лежат в build/license-keys/{key,iv} (gitignored,
+  # постоянный каталог на хостовом диске; раньше лежали в /private/tmp и
+  # пропадали при перезагрузке).
+  # Алиас issue8-licsrv сохранён намеренно: на него зарегистрирован
+  # additional-менеджер LicenseService в кластере (registration-object-id 5572),
+  # rphost/ragent обращаются к нему по этому имени.
+  # Том cluster-lic-851-runtime (ro) даёт бинарники платформы 1С для rac —
+  # без него licsrv не может выполнить addManager-регистрацию в кластере.
+  # ============================================================================
+  licsrv:
+    profiles: ["postgres"]
+    image: cluster-licsrv-rs:latest
+    platform: linux/arm64
+    hostname: issue8-licsrv
+    restart: unless-stopped
+    ports:
+      # Dashboard и метрики LicenseService, только с localhost хоста.
+      - "127.0.0.1:8080:8080"
+    environment:
+      # Путь к rac из тома cluster-lic-851-runtime (без него licsrv не может
+      # выполнить addManager-регистрацию: «RAC manager assignment is not
+      # ready» и fail после 15 ретраев).
+      LICSRV_RAC_PATH: /opt/1cv8/arm64/8.5.1.1529/rac
+      # RAS в этом стеке работает внутри контейнера 1c-server (порт 1545);
+      # дефолт бинарника ras:1545 здесь не резолвится.
+      LICSRV_RAS_ADDRESS: 1c-server:1545
+      # LICSRV_CLUSTER_GUID не задан намеренно: в кластере один, licsrv
+      # выбирает его автоматически. GUID ротируется при пересоздании тома
+      # srvinfo, поэтому хардкодить его в compose нельзя.
+    depends_on:
+      1c-server:
+        condition: service_started
+    command:
+      - run
+      - --cluster
+      - 1c-server:1541
+      - --agent-port
+      - "1540"
+      - --license-port
+      - "1561"
+      - --advertise-host
+      - issue8-licsrv
+      - --http-port
+      - "8080"
+      - --manager-guid
+      - auto
+      - --registration-object-id
+      - "5572"
+      - --corp
+      - --users
+      - "5"
+      - --server-licenses
+      - "1"
+      - --org
+      - "ООО «Инновационные Технологии»"
+      - --key-file
+      - /run/positive/key
+      - --iv-file
+      - /run/positive/iv
+    volumes:
+      - ../build/license-keys:/run/positive:ro
+      - cluster-lic-851-runtime:/opt/1cv8:ro
+    networks:
+      default:
+        aliases:
+          - issue8-licsrv
 
   runner-postgres:
     profiles: ["postgres"]
-    image: ${ONEC_IBCMD_IMAGE:-onec-benchmark-ibcmd:latest}
+    image: ${ONEC_IMAGE:-onec-benchmark:latest}
     platform: ${DOCKER_PLATFORM:-linux/amd64}
     depends_on:
       postgres:
@@ -95,23 +173,48 @@ services:
     working_dir: /workspace
     volumes:
       - ..:/workspace
-      - 1c-licenses:/var/1C/licenses
     environment:
       - WORKSPACE=/workspace
       - XML_DIR=/workspace/build/xml
+      # Значения по умолчанию сохраняют прежние пути; для отдельного запуска
+      # передавайте REPORTS_DIR/SERVER_DATA_DIR внутри /workspace.
+      - REPORTS_DIR=${REPORTS_DIR:-/workspace/build/reports}
+      - SERVER_DATA_DIR=${SERVER_DATA_DIR:-/workspace/build/ibcmd-server-data/postgres}
       - MODE=postgres
       - YAXUNIT_STARTUP_TIMEOUT=${YAXUNIT_STARTUP_TIMEOUT:-120}
       - YAXUNIT_IDLE_TIMEOUT=${YAXUNIT_IDLE_TIMEOUT:-0}
       - PG_HOST=postgres
-      - PG_PORT=${PG_PORT:-5432}
-      - PG_DB=${PG_DB:-benchmark_ib}
+      - PG_PORT=5432
+      - PG_DB=benchmark_ib
       - PG_USER=${PG_USER:-postgres}
       - PG_PASSWORD=${PG_PASSWORD:-postgres}
       - ONEC_SERVER_HOST=1c-server
-      - ONEC_IB_NAME=${PG_DB:-benchmark_ib}
-    command: ["/workspace/tools/scripts/build-and-test.sh", "--mode", "postgres"]
+      - ONEC_IB_NAME=benchmark_ib
+    # Одна тестовая ИБ не допускает параллельных сбросов и прогонов.
+    # Entrypoint образа — /bin/bash, поэтому команда передаётся через -c:
+    # при command: ["flock", ...] bash трактует первый аргумент как скрипт-файл
+    # и падает с "cannot execute binary file" (проверено в контейнере 18.12.2026).
+    command: ["-c", "exec flock -n /workspace/build/postgres-test.lock /workspace/tools/scripts/build-and-test.sh --mode postgres"]
 
 volumes:
-  pg-data:
+  # Данные PostgreSQL перенесены на хостовый диск (bind-монтирование ../build/pg-data):
+  # диск VM Docker Desktop ограничен. Старые тома (pg-data, pg-data-ru) сохранены
+  # в Docker для совместимости, но compose-проектом больше не используются.
   1c-srvinfo:
-  1c-licenses:
+  # Бинарники платформы 1С (включая rac) из соседнего проекта cluster_lic.
+  # Внешний: том создан и принадлежит стенду cluster-lic-851, compose только
+  # монтирует его в licsrv read-only.
+  cluster-lic-851-runtime:
+    external: true
+
+networks:
+  default:
+    # Стабильное имя нужно также для UI/CS-контейнеров, которые запускаются
+    # отдельными docker run командами. Контейнеры проекта общаются друг с другом,
+    # но без source NAT не могут выходить в интернет. В отличие от internal:true,
+    # это сохраняет опубликованные порты для локального клиента на хосте.
+    name: docker_default
+    driver: bridge
+    enable_ipv6: false
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
