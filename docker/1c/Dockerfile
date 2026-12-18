@@ -73,7 +73,7 @@ RUN chmod 0755 /usr/local/bin/psql
 # только для сброса тестовой БД (build-and-test.sh), протокол PG14-клиента
 # совместим с сервером 1C-16. libpq.so.5 подменяем симлинком на системную,
 # чтобы entrypoint-обёртка (/usr/local/bin/psql) не трогала чужие пути.
-RUN if [ "$TARGETPLATFORM" = "linux/arm64" ]; then \
+RUN if [ "$(uname -m)" = "aarch64" ]; then \
       apt-get update && apt-get install -y --no-install-recommends postgresql-client \
       && rm -f /opt/pgpro/1c-16/bin/psql /opt/pgpro/1c-16/lib/libpq.so.5* \
       && ln -s /usr/bin/psql /opt/pgpro/1c-16/bin/psql \
