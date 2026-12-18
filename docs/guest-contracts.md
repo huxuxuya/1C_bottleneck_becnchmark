@@ -228,11 +228,10 @@ v1, и не притворяется, что плоская строка экс�
 `Тест_Гость13_Проводка` (живой полный прогон с сохранением блока).
 Пин минимума считается суммой `Добавить*Тест` по зарегистрированным
 модулям и равен **216** (215 после волны 13-2 + Гость13) в четырёх местах:
-`test_yaxunit_safe_filter.py`, `test_json_exchange_contract.py`,
-`test_runner_tx_pair_contract.py`, `MIN_YAXUNIT_TESTS` в
-`tools/scripts/build-and-test.sh`. Python-discover зелёный целиком
-(585 тестов, OK, skipped=1); прежняя отсрочка регистрации закрыта,
-раннер вызывает модули 01/03/09/10 и хранилище 05 при сборке блока (§9).
+`test_yaxunit_safe_filter.py`, `MIN_YAXUNIT_TESTS` в
+`tools/scripts/build-and-test.sh`, `tools/yaxunit.json` и `Configuration.mdo`
+BenchmarkTests. Регистрация модулей 01/03/09/10 и хранилища 05 при сборке
+блока подтверждена живым YAxUnit-прогоном (§9).
 
 ## 9. Точки подключения (факт интеграции 13-1, остатки)
 

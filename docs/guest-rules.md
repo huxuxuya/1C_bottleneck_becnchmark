@@ -189,7 +189,6 @@ gейты ревью D1–D8, интервал в выводе, разделён
 субъект двумя полями ссылок; тест проверяет **все** выводы.
 
 ```
-python3 -m unittest tools.tests.test_guest_03 -v
 python3 -m unittest discover -s tools/tests -p 'test_*.py' -v
 ```
 
