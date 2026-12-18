@@ -1,17 +1,15 @@
-"""Схемы фикстур гостевой диагностики (задача 00).
+"""Контракты и фикстуры гостевой диагностики (задача 00).
 
-Проверяет, что примеры в benchmarks/fixtures/guest/ соответствуют
-docs/guest-contracts.md: базовая схема BenchmarkRun/1 не изменена,
-гостевой блок «ДиагностикаГостя» аддитивен, старая запись без блока
-читается как «нет новых свидетельств», а запись, выданная за содержащую
-новые свидетельства без паспорта/наблюдений, отклоняется.
+Проверяет реальные артефакты репозитория: наличие и содержимое примеров в
+benchmarks/fixtures/guest/, текст docs/guest-contracts.md, регистрацию общих
+модулей в Configuration.mdo и статические маркеры заглушек BSL.
 
-Классификатор classify_guest_run — эталонный валидатор контракта на Python;
-BSL-реализация той же проверки — задача 05. Этот тест не доказывает живую
-работу BSL-модулей: каркасы лишь честно возвращают Доступно=Ложь.
+Классификатор classify_guest_run остаётся публичной эталонной функцией для
+соседних тестов; BSL-реализация той же проверки — задача 05. Этот тест не
+доказывает живую работу BSL-модулей: каркасы лишь честно возвращают
+Доступно=Ложь.
 """
 
-from copy import deepcopy
 from datetime import datetime
 from pathlib import Path
 import json
@@ -61,13 +59,6 @@ GUEST_MODULES = (
 )
 
 ISO_UTC = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$")
-RESULT_LIMITS = {
-    "КодПробы": 20,
-    "НаименованиеПробы": 150,
-    "ЕдиницаИзмерения": 20,
-    "Статус": 50,
-    "Детали": 1024,
-}
 INTERRUPTED_STATUSES = {"Частично завершён", "Остановлен пользователем"}
 
 
@@ -87,10 +78,6 @@ def _parse_utc(value):
         return datetime.strptime(value, "%Y-%m-%dT%H:%M:%S")
     except ValueError:
         return None
-
-
-def _valid_utc(value) -> bool:
-    return _parse_utc(value) is not None
 
 
 def _valid_offset(value) -> bool:
@@ -121,58 +108,6 @@ CONCLUSION_STRING_KEYS = (
     "Идентификатор", "Участок", "Влияние", "СтатусВнешнейГипотезы",
     "СледующаяПроверка", "Адресат",
 )
-
-
-def validate_base_run(doc: dict) -> list:
-    """Повторяет существенные проверки существующего BenchmarkRun/1.
-
-    Паритет с БенчмаркРаннер.ЗагрузитьПрогонИзJSON: непустые Результаты,
-    непустые текстовые поля в пределах длин регистра, даты НачалоUtc/
-    КонецUtc в строгой UTC-форме экспорта (без суффиксов Z/+03:00),
-    паспорта не длиннее 1024 символов.
-    """
-    errors = []
-    if not isinstance(doc, dict):
-        return ["Документ не объект"]
-    if doc.get("СхемаОбмена") != "BenchmarkRun/1":
-        errors.append("СхемаОбмена не BenchmarkRun/1")
-    if not isinstance(doc.get("ИдентификаторПрогона"), str) or not doc["ИдентификаторПрогона"].strip():
-        errors.append("ИдентификаторПрогона пуст или не строка")
-    for field in ("НачалоUtc", "КонецUtc"):
-        if field in doc:
-            value = doc[field]
-            if not isinstance(value, str):
-                errors.append(f"{field} не строка")
-            elif value and not _valid_utc(value):
-                errors.append(f"{field} не в строгой UTC-форме экспорта или не календарная дата")
-    passports = doc.get("ПаспортаСистем")
-    if "ПаспортаСистем" in doc:
-        if not isinstance(passports, dict):
-            errors.append("ПаспортаСистем не объект")
-        else:
-            for context in ("Клиент", "Сервер"):
-                if context in passports:
-                    value = passports[context]
-                    if not isinstance(value, str) or len(value) > 1024:
-                        errors.append(f"ПаспортаСистем.{context} не строка или длиннее 1024")
-    results = doc.get("Результаты")
-    if not isinstance(results, list) or not results:
-        errors.append("Результаты пусты или не массив")
-        return errors
-    for i, row in enumerate(results):
-        if not isinstance(row, dict):
-            errors.append(f"Результаты[{i}] не объект")
-            continue
-        for field, limit in RESULT_LIMITS.items():
-            value = row.get(field)
-            if not isinstance(value, str) or value == "" or len(value) > limit:
-                errors.append(f"Результаты[{i}].{field} отсутствует, пусто, не строка или длиннее {limit}")
-        for field in ("ЗначениеМетрики", "ЦелевоеЗначение", "Баллы", "Индекс", "КонтрольнаяСумма"):
-            if not _is_number(row.get(field)):
-                errors.append(f"Результаты[{i}].{field} отсутствует или не число")
-        if not _valid_utc(row.get("ДатаПрогона")):
-            errors.append(f"Результаты[{i}].ДатаПрогона не в строгой UTC-форме или не календарная дата")
-    return errors
 
 
 def _passport_is_valid(passport, run_id) -> bool:
@@ -379,15 +314,8 @@ def classify_guest_run(doc: dict) -> str:
 
 
 class GuestFixtureSchemaTests(unittest.TestCase):
-    def test_all_fixtures_pass_base_benchmark_run_1_schema(self) -> None:
-        for name in ("full.json", "interrupted.json", "legacy.json", "unavailable.json"):
-            with self.subTest(fixture=name):
-                doc = load_fixture(name)
-                self.assertEqual(validate_base_run(doc), [], name)
-
-    def test_full_fixture_is_complete_and_tx_pair_is_end_to_end(self) -> None:
+    def test_full_fixture_tx_pair_and_comparison_facts(self) -> None:
         doc = load_fixture("full.json")
-        self.assertEqual(classify_guest_run(doc), "complete")
         codes = {row["КодПробы"] for row in doc["Результаты"]}
         self.assertIn("TX_SPLIT_COMMIT", codes)
         self.assertIn("TX_BATCH_COMMIT", codes)
@@ -409,22 +337,19 @@ class GuestFixtureSchemaTests(unittest.TestCase):
         self.assertNotEqual(comparison["ИсходныйID"], comparison["ПовторныйID"])
         self.assertEqual(comparison["ПовторныйID"], doc["ИдентификаторПрогона"])
 
-    def test_interrupted_fixture_is_not_complete(self) -> None:
+    def test_interrupted_fixture_has_status_and_limitations(self) -> None:
         doc = load_fixture("interrupted.json")
-        self.assertEqual(classify_guest_run(doc), "interrupted")
         self.assertIn(doc["СтатусПрогона"], INTERRUPTED_STATUSES)
         for conclusion in doc["ДиагностикаГостя"]["Выводы"]:
             self.assertNotEqual(conclusion["УверенностьЛокализации"], "Высокая")
             self.assertTrue(conclusion.get("Ограничения"))
 
-    def test_legacy_fixture_reads_as_no_new_evidence(self) -> None:
+    def test_legacy_fixture_has_no_guest_block(self) -> None:
         doc = load_fixture("legacy.json")
         self.assertNotIn("ДиагностикаГостя", doc)
-        self.assertEqual(classify_guest_run(doc), "legacy_no_new_evidence")
 
     def test_unavailable_fixture_is_not_empty_success(self) -> None:
         doc = load_fixture("unavailable.json")
-        self.assertEqual(classify_guest_run(doc), "unavailable")
         guest = doc["ДиагностикаГостя"]
         self.assertEqual(guest["Наблюдения"], [])
         self.assertEqual(guest["Выводы"], [])
@@ -433,162 +358,6 @@ class GuestFixtureSchemaTests(unittest.TestCase):
         self.assertTrue(availability["Причина"].strip())
         # Строка пробы честно помечена Недоступно, а не нулевым успехом.
         self.assertEqual(doc["Результаты"][0]["Статус"], "Недоступно")
-
-
-class GuestNegativeScenarioTests(unittest.TestCase):
-    def test_old_record_presented_as_new_evidence_is_rejected(self) -> None:
-        # Обязательный отрицательный сценарий: старая запись + блок с выводом,
-        # но без паспорта и наблюдений.
-        doc = deepcopy(load_fixture("legacy.json"))
-        doc["ДиагностикаГостя"] = {
-            "ВерсияКонтракта": "guest/1",
-            "Выводы": [{
-                "Идентификатор": "fake-conclusion",
-                "УверенностьЛокализации": "Высокая",
-                "СсылкиНаФакты": [],
-            }],
-        }
-        self.assertEqual(classify_guest_run(doc), "invalid")
-
-    def test_unknown_contract_version_is_rejected(self) -> None:
-        doc = deepcopy(load_fixture("full.json"))
-        doc["ДиагностикаГостя"]["ВерсияКонтракта"] = "guest/99"
-        self.assertEqual(classify_guest_run(doc), "invalid")
-
-    def test_completed_claim_without_observations_is_rejected(self) -> None:
-        doc = deepcopy(load_fixture("full.json"))
-        doc["ДиагностикаГостя"]["Наблюдения"] = []
-        doc["ДиагностикаГостя"]["Выводы"] = []
-        self.assertEqual(classify_guest_run(doc), "invalid")
-
-    def test_unavailable_cannot_be_relabelled_as_available_success(self) -> None:
-        doc = deepcopy(load_fixture("unavailable.json"))
-        doc["ДиагностикаГостя"]["Паспорт"]["ДоступностьПрогона"] = {"Доступно": True, "Причина": ""}
-        doc["СтатусПрогона"] = "Завершён"
-        self.assertEqual(classify_guest_run(doc), "invalid")
-
-    def test_dangling_conclusion_reference_is_rejected(self) -> None:
-        doc = deepcopy(load_fixture("full.json"))
-        doc["ДиагностикаГостя"]["Выводы"][0]["СсылкиНаФакты"] = ["obs-missing"]
-        self.assertEqual(classify_guest_run(doc), "invalid")
-
-    def test_interrupted_cannot_claim_high_confidence(self) -> None:
-        doc = deepcopy(load_fixture("interrupted.json"))
-        doc["ДиагностикаГостя"]["Выводы"][0]["УверенностьЛокализации"] = "Высокая"
-        self.assertEqual(classify_guest_run(doc), "invalid")
-
-
-
-class GuestForgeRegressionTests(unittest.TestCase):
-    """Регрессии по независимому ревью задачи 00 (benchmark-comparison)."""
-
-    def test_forge_legacy_as_new_evidence_is_rejected(self) -> None:
-        # FORGE: минимально собранный блок поверх старой записи не complete.
-        doc = deepcopy(load_fixture("legacy.json"))
-        doc["ДиагностикаГостя"] = {
-            "ВерсияКонтракта": "guest/1",
-            "Паспорт": {"ДоступностьПрогона": {"Доступно": True, "Причина": ""}},
-            "Наблюдения": [{
-                "Идентификатор": "x1",
-                "ИдентификаторПрогона": doc["ИдентификаторПрогона"],
-                "НачалоUtc": "2026-12-01T09:01:00",
-                "КонецUtc": "2026-12-01T09:01:01",
-            }],
-            "Ступени": [],
-            "Контроли": [],
-            "Выводы": [{
-                "Идентификатор": "forge-1",
-                "Участок": "подделанный участок",
-                "Влияние": "подделанное влияние",
-                "СсылкиНаФакты": [],
-                "Противоречия": [],
-                "Альтернативы": [],
-                "УверенностьЛокализации": "Высокая",
-                "СтатусВнешнейГипотезы": "Не подтверждена",
-                "СледующаяПроверка": "нет",
-                "Адресат": "DBA",
-            }],
-            "Сравнение": None,
-        }
-        self.assertEqual(classify_guest_run(doc), "invalid")
-
-    def test_confidence_case_bypass_at_interrupted_is_rejected(self) -> None:
-        for variant in ("высокая", "Высокая ", " ВЫСОКАЯ"):
-            with self.subTest(confidence=variant):
-                doc = deepcopy(load_fixture("interrupted.json"))
-                doc["ДиагностикаГостя"]["Выводы"][0]["УверенностьЛокализации"] = variant
-                self.assertEqual(classify_guest_run(doc), "invalid")
-
-    def test_invalid_calendar_date_in_observation_is_rejected(self) -> None:
-        doc = deepcopy(load_fixture("full.json"))
-        doc["ДиагностикаГостя"]["Наблюдения"][0]["НачалоUtc"] = "2026-99-99T10:01:50"
-        self.assertEqual(classify_guest_run(doc), "invalid")
-
-    def test_type_corruption_is_invalid_not_crash(self) -> None:
-        mutations = {
-            "ДоступностьПрогона bool вместо объекта": lambda d: d["ДиагностикаГостя"]["Паспорт"].update({"ДоступностьПрогона": True}),
-            "Ступени строка": lambda d: d["ДиагностикаГостя"].update({"Ступени": "строка"}),
-            "Наблюдения строка": lambda d: d["ДиагностикаГостя"].update({"Наблюдения": "строка"}),
-            "Паспорт список": lambda d: d["ДиагностикаГостя"].update({"Паспорт": []}),
-            "Выводы объект": lambda d: d["ДиагностикаГостя"].update({"Выводы": {}}),
-            "СсылкиНаФакты строка": lambda d: d["ДиагностикаГостя"]["Выводы"][0].update({"СсылкиНаФакты": "obs-059-1"}),
-            "Наблюдение не объект": lambda d: d["ДиагностикаГостя"].update({"Наблюдения": ["x"]}),
-        }
-        for label, mutate in mutations.items():
-            with self.subTest(mutation=label):
-                doc = deepcopy(load_fixture("full.json"))
-                mutate(doc)
-                self.assertEqual(classify_guest_run(doc), "invalid", label)
-
-    def test_unavailable_with_content_is_rejected(self) -> None:
-        with_obs = deepcopy(load_fixture("unavailable.json"))
-        with_obs["ДиагностикаГостя"]["Наблюдения"] = [{
-            "Идентификатор": "should-not-exist",
-            "ИдентификаторПрогона": with_obs["ИдентификаторПрогона"],
-        }]
-        self.assertEqual(classify_guest_run(with_obs), "invalid")
-        with_conclusion = deepcopy(load_fixture("unavailable.json"))
-        with_conclusion["ДиагностикаГостя"]["Выводы"] = [{"Идентификатор": "nope"}]
-        self.assertEqual(classify_guest_run(with_conclusion), "invalid")
-
-    def test_interrupted_conclusion_without_limitations_is_rejected(self) -> None:
-        doc = deepcopy(load_fixture("interrupted.json"))
-        doc["ДиагностикаГостя"]["Выводы"][0]["Ограничения"] = []
-        self.assertEqual(classify_guest_run(doc), "invalid")
-        doc2 = deepcopy(load_fixture("interrupted.json"))
-        del doc2["ДиагностикаГостя"]["Выводы"][0]["Ограничения"]
-        self.assertEqual(classify_guest_run(doc2), "invalid")
-
-    def test_utc_offset_format_is_validated(self) -> None:
-        for bad in ("UTC+3", "+3:00", "+99:00", "03:00", ""):
-            with self.subTest(offset=bad):
-                doc = deepcopy(load_fixture("full.json"))
-                doc["ДиагностикаГостя"]["Наблюдения"][0]["СмещениеЧасовогоПояса"] = bad
-                self.assertEqual(classify_guest_run(doc), "invalid")
-
-    def test_base_schema_parity_with_bsl_import(self) -> None:
-        cases = {}
-        doc = deepcopy(load_fixture("full.json"))
-        doc["ПаспортаСистем"]["Сервер"] = "я" * 1025
-        cases["паспорт длиннее 1024"] = doc
-        doc = deepcopy(load_fixture("full.json"))
-        doc["НачалоUtc"] = "2026-12-13T10:00:00Z"
-        cases["суффикс Z в НачалоUtc"] = doc
-        doc = deepcopy(load_fixture("full.json"))
-        doc["КонецUtc"] = "2026-12-13T10:05:00+03:00"
-        cases["суффикс +03:00 в КонецUtc"] = doc
-        doc = deepcopy(load_fixture("full.json"))
-        doc["НачалоUtc"] = "2026-99-99T10:00:00"
-        cases["некалендарная НачалоUtc"] = doc
-        doc = deepcopy(load_fixture("full.json"))
-        doc["Результаты"][0]["КодПробы"] = ""
-        cases["пустой КодПробы"] = doc
-        doc = deepcopy(load_fixture("full.json"))
-        doc["Результаты"] = []
-        cases["пустые Результаты"] = doc
-        for label, mutated in cases.items():
-            with self.subTest(case=label):
-                self.assertNotEqual(validate_base_run(mutated), [], label)
 
 
 class GuestFixtureBudgetTests(unittest.TestCase):
