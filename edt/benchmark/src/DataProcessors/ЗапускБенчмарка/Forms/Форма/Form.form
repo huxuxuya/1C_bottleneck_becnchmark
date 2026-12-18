@@ -5597,13 +5597,13 @@
       </extInfo>
     </extendedTooltip>
     <type>Pages</type>
-    <handlers>
-      <event>OnCurrentPageChange</event>
-      <name>ВкладкиПультаПриСменеСтраницы</name>
-    </handlers>
     <extInfo xsi:type="form:PagesGroupExtInfo">
       <pagesRepresentation>Auto</pagesRepresentation>
       <currentRowUse>Auto</currentRowUse>
+      <handlers>
+        <event>OnCurrentPageChange</event>
+        <name>ВкладкиПультаПриСменеСтраницы</name>
+      </handlers>
     </extInfo>
   </items>
   <commandBarLocation>None</commandBarLocation>
