@@ -114,7 +114,6 @@
   <dataProcessors>DataProcessor.Проба086РаспаковкаОтвета</dataProcessors>
   <dataProcessors>DataProcessor.Проба070ПолосаОдногоСоединения</dataProcessors>
   <dataProcessors>DataProcessor.Проба074ЧувствительностьРазмеруСообщения</dataProcessors>
-  <dataProcessors>DataProcessor.ПроверкаОтображенияФормы</dataProcessors>
   <informationRegisters>InformationRegister.РезультатыПрогонов</informationRegisters>
   <informationRegisters>InformationRegister.ПопыткиПроб</informationRegisters>
   <informationRegisters>InformationRegister.РядыИзмерений</informationRegisters>
