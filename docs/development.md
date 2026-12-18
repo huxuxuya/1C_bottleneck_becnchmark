@@ -8,11 +8,10 @@
 
 | Команда | Где работает 1С | Тип базы | Для чего подходит |
 |---|---|---|---|
-| `make test-local` | На машине разработчика | Файловая ИБ `build/ib-local-test` | Быстрый прогон без Docker |
-| `make test-ibcmd` | В Docker | Файловая ИБ `build/ib` | Изолированный прогон в контейнере |
-| `make test-postgres` | В Docker: клиент, кластер 1С и PostgreSQL | Клиент-серверная ИБ в PostgreSQL | Проверка пути через кластер 1С и СУБД |
+| `make test-local` | На машине разработчика | Файловая ИБ `build/ib-local-test` | Файловый режим с установленной локальной лицензией разработчика |
+| `make test-postgres` | В Docker: клиент, кластер 1С и PostgreSQL | Клиент-серверная ИБ в PostgreSQL | Серверный прогон; кластер должен быть подключён к Rust LicenseService до запуска теста |
 
-Во всех вариантах тестируется конфигурация из XML-экспорта, а не исходники EDT напрямую. После изменения `.bsl`, `.mdo` или `.form` сначала повторите экспорт. Все три варианта запускают YAxUnit пакетно; вручную открывать форму бенчмарка и нажимать кнопку запуска не нужно.
+Поддерживаются только два режима: локальная файловая ИБ на ноутбуке, использующая лицензию разработчика, и серверная ИБ в Docker, лицензируемая Rust LicenseService, зарегистрированным в этом же кластере 1С. Не монтируйте файлы лицензий в Docker и не используйте локальную лицензию ноутбука для серверной ИБ. Во всех прогонах тестируется конфигурация из XML-экспорта, а не исходники EDT напрямую. После изменения `.bsl`, `.mdo` или `.form` повторите экспорт. YAxUnit запускается пакетно; вручную открывать форму бенчмарка и нажимать кнопку запуска не нужно.
 
 ## Обязательное правило завершения доработки
 
@@ -53,7 +52,7 @@ make export-xml
 
 ## 2. Локальный прогон на файловой ИБ
 
-Требуются локальные `ibcmd` и клиент платформы 1С (`1cv8` или `1cv8c`), доступные через `PATH` или каталог `/opt/1cv8`. Если установлены оба клиента, сценарий предпочитает толстый `1cv8`. Версии `ibcmd` и клиента должны быть совместимы. Для запуска клиенту также нужна доступная лицензия 1С.
+Требуются локальные `ibcmd` и клиент платформы 1С (`1cv8` или `1cv8c`), доступные через `PATH` или каталог `/opt/1cv8`. Если установлены оба клиента, сценарий предпочитает толстый `1cv8`. Версии `ibcmd` и клиента должны быть совместимы. Клиент использует установленную на ноутбуке лицензию разработчика.
 
 ```bash
 make export-xml
@@ -64,7 +63,7 @@ make test-local
 
 ### Запуск в уже подготовленной локальной ИБ без `ibcmd`
 
-Это ручной вариант для файловой базы, в которой уже установлены актуальная конфигурация, расширение `BenchmarkTests` и расширение YAxUnit. Он не обновляет конфигурацию и расширения. Если база ещё не подготовлена, используйте `make test-local` или Docker-вариант.
+Это ручной вариант для файловой базы, в которой уже установлены актуальная конфигурация, расширение `BenchmarkTests` и расширение YAxUnit. Он не обновляет конфигурацию и расширения. Клиент использует локальную лицензию разработчика.
 
 Сначала создайте локальный файл настроек запуска YAxUnit, чтобы отчёты записывались в `build/reports/`:
 
@@ -89,71 +88,95 @@ printf 'Строка подключения: <%s>\n' "$CLIENT_CONN"
   "/CRunUnitTests=$PWD/build/reports/yaxunit-existing-run.json"
 ```
 
-После запуска проверьте `build/reports/exitcode.txt` и `build/reports/junit.xml`. Если на машине нет `ibcmd` и нет подготовленной базы, запустите файловый вариант через Docker (`make test-ibcmd`).
+После запуска проверьте `build/reports/exitcode.txt` и `build/reports/junit.xml`. Если локальных `ibcmd` и подготовленной файловой ИБ нет, подготовьте совместимую локальную установку 1С либо используйте серверный режим через кластер Docker с подключённым Rust LicenseService. Docker-вариант файловой ИБ удалён.
 
 Для файловой ИБ фактический аргумент должен выглядеть как `/F/путь/к/ИБ\`. В Bash внутри двойных кавычек этот завершающий обратный слэш записывается двумя символами (`\\` в присваивании `CLIENT_CONN` выше); не пишите один `\` перед закрывающей кавычкой. Если после проверки фактического аргумента ошибка остаётся, проверьте пользователя и режим аутентификации по разделу [запуска клиента вручную в runbook](runbook.md#запуск-клиента-вручную-правильный-формат-f).
 
-## 3. Файловая ИБ в Docker
+## 3. PostgreSQL и кластер 1С в Docker
 
-Этот вариант использует контейнер с `ibcmd` и клиентом 1С, но сама ИБ остаётся файловой. Docker Compose монтирует репозиторий в контейнер как `/workspace`.
+Это единственный клиент-серверный маршрут проекта: один Compose-проект `onec-benchmark`, один PostgreSQL-контейнер `postgres`, один кластер `1c-server` и одна тестовая ИБ `benchmark_ib`. Runner, UI-smoke и CS-гостевые прогоны подключаются к тем же сервисам в сети `docker_default`. Для этой сети Compose выключает IP masquerading и IPv6; это блокирует исходящий интернет-egress контейнера 1С, сохраняя межконтейнерные соединения и опубликованные порты для клиента на хосте. Не подключай сервер 1С к дополнительной сети и не запускай с `network_mode: host`; тестовые и UI-контейнеры должны использовать только `docker_default`. После `make up-postgres` выполни `bash tools/scripts/check-docker-egress-policy.sh`; он проверяет настройки живой сети, отсутствие egress и доступность опубликованного порта. Сценарии на `cluster-lic-851`, `route-ui-i15` и `route-ui-diag` — отдельные исторические стенды, не альтернативные базы проекта. Кластер проекта должен использовать Rust LicenseService, зарегистрированный через RAC именно в `1c-server`; до подтверждения выдачи через `verify-issuance` YAxUnit запускать нельзя. Последняя попытка 18.12.2026 завершилась до YAxUnit сообщением «На сервере 1С:Предприятия не найдена лицензия»; свежих YAxUnit/JUnit-отчётов нет. В актуальном RAC виден только главный менеджер, а `LicenseService` назначен ему; подтверждённой регистрации Rust-менеджера и выдачи пока нет. Поэтому новый прогон запрещён до исправления регистрации и успешного `verify-issuance`. См. [Docker: рабочая схема и текущее состояние](docker-working-smoke.md) и [runbook Rust LicenseService](../../cluster_lic/docs/RUNBOOK_VNC_1C_CLIENT.md).
 
-```bash
-cp .env.example .env
-make export-xml              # или make export-xml-docker
-make build-ibcmd             # собрать образ раннера, если он ещё не собран
-make test-ibcmd
-```
-
-Образ раннера должен содержать платформу 1С, `ibcmd` и клиент. Если `docker/dist/` пуст, базовый образ Ubuntu сам по себе этих компонентов не содержит, и запуск остановится с сообщением об отсутствующей `ibcmd`. После подготовки образа Compose передаёт контейнеру лицензионный volume `1c-licenses`.
-
-**Важно:** сценарий `test-ibcmd` удаляет и заново создаёт каталог `build/ib`. Не храните в нём базу, которую нужно сохранить. Для локального прогона, который не затрагивает этот каталог, используйте `make test-local`.
-
-## 4. PostgreSQL и кластер 1С в Docker
-
-Этот вариант запускает отдельные сервисы PostgreSQL и кластера 1С. Тестовый клиент подключается к ИБ через кластер, а `ibcmd` создаёт ИБ в PostgreSQL. Репозиторий сейчас содержит готовый Compose-сценарий для PostgreSQL; другие СУБД отдельными командами проекта не настроены.
-
-Сначала подготовьте `.env`. `PG_DB` — имя тестовой базы, которую создаст `ibcmd`; контейнер PostgreSQL стартует со служебной базой `postgres`. Не задавайте `PG_DB=postgres`.
+В `.env` задаются архитектура, PostgreSQL credentials, порты единственного кластера и настройки образа. Имя тестовой ИБ и внутренние адреса фиксированы: `benchmark_ib`, `postgres:5432` и `1c-server`. Не задавай отдельный `COMPOSE_PROJECT_NAME`, `PG_DB` или `PG_DATA_DIR`.
 
 ```dotenv
 DOCKER_PLATFORM=linux/amd64
-PG_HOST=postgres
-PG_PORT=5432
-PG_DB=benchmark_ib
+PG_PLATFORM=linux/amd64
 PG_USER=postgres
 PG_PASSWORD=postgres
+PG_PUBLISH_PORT=15432
+ONEC_RAGENT_PORT=1540
+ONEC_RMGR_PORT=1541
+ONEC_RAS_PORT=1545
+ONEC_RPHOST_PORT_RANGE=1560-1591:1560-1591
 ```
 
-Замените тестовый пароль на свой, если это не изолированный локальный стенд. Затем выполните:
+Запускай последовательно из корня репозитория:
 
 ```bash
 make export-xml                  # или make export-xml-docker
-make build-ibcmd                 # образ с ibcmd и клиентом для раннера
-make build-postgres              # образ сервера 1С (ragent/rac)
-make up-postgres                 # запустить PostgreSQL и кластер 1С
-make test-postgres
+make build-postgres              # образы единственной СУБД и общего образа 1С
+make up-postgres                 # единственные postgres и 1c-server
+make test-postgres               # ИБ benchmark_ib и YAxUnit
 ```
 
-`make test-postgres` создаёт PostgreSQL-базу с именем из `PG_DB`, загружает конфигурацию, регистрирует ИБ в кластере и запускает YAxUnit. Имя ИБ в кластере берётся из `PG_DB`. Для опубликованных портов Compose должны быть свободны `5432`, `1540–1541`, `1545` и диапазон `1560–1591`.
+`make` закрепляет Compose project `docker`; не меняй его имя и не запускай параллельно UI-smoke, CS-гостевые тесты и `make test-postgres`: все они используют одну ИБ `benchmark_ib`. Полный прогон через `make test-postgres` снимает её старую регистрацию, удаляет только БД `benchmark_ib` и создаёт её заново из свежего XML; каталог `build/pg-data`, служебная БД `postgres` и прочие данные PostgreSQL не удаляются. Отчёты можно разнести через `REPORTS_DIR`.
 
-Состояние PostgreSQL и кластера хранится в Docker volumes и переживает `make down`. Повторный `make test-postgres` с тем же `PG_DB` не является сбросом базы: `ibcmd --create-database` ожидает, что такой базы ещё нет. Для следующего независимого прогона задайте новое имя `PG_DB` либо сбросьте весь одноразовый стенд:
+Пакеты 1С в `docker/dist/` и `DOCKER_PLATFORM` должны иметь одну архитектуру. Перед запуском проверь, что Rust LicenseService зарегистрирован в проектном кластере через RAC, и подтверди выдачу штатным `verify-issuance`. Не копируй GUID или параметры из внешнего кластера: регистрацию нужно выполнить для `1c-server`.
+
+### Образ PostgreSQL for 1C (mchar)
+
+Контейнер PostgreSQL собирается из `docker/postgres/Dockerfile` на базе PostgreSQL for 1C (PostgresPro), в котором расширение `mchar` уже включено — `.so` из vanilla PostgreSQL не копируется (ABI mismatch). Образ добавляет `docker-entrypoint.sh`, который при первом старте выполняет `initdb` с `--locale=ru_RU.UTF-8 --encoding=UTF8` (из `POSTGRES_INITDB_ARGS`), настраивает trust-auth (`POSTGRES_HOST_AUTH_METHOD=trust`) и `max_prepared_transactions` (по умолчанию 100, `MAX_PREPARED_TRANSACTIONS`); при повторных стартах существующего тома он лишь выравнивает владельца данных и обеспечивает эти параметры. База для 1С при этом создаётся только через 1С (`ibcmd`/`rac` с `--create-database`), не через `psql CREATE DATABASE`.
+
+Данные PostgreSQL хранятся в единственном host bind mount `build/pg-data`, а не в томе Docker. Каталог инициализируется entrypoint'ом с `ru_RU.UTF-8`: сервер 1С отвергает том с порядком сортировки `en_US.utf8` («Порядок сортировки не поддерживается базой данных»). Порядок сортировки задаётся один раз при `initdb` и не меняется на существующих данных; старые Docker volumes `pg-data`/`pg-data-ru` сохранены, но Compose их не использует.
+
+Управление образом:
+
+- `POSTGRES_1C_IMAGE` — тег результата (по умолчанию `onec-benchmark-postgres:16-mchar`). Если вы задали этот тег и образ уже есть локально, Compose использует его без сборки; ваш образ приоритетнее.
+- `POSTGRES_1C_BASE_IMAGE` — базовый образ для сборки (по умолчанию `cluster-lic-postgrespro-1c:16.14-amd64`); должен содержать `mchar` (например, официальный `postgrespro/postgres-pro`).
+- `PG_PUBLISH_PORT` — хостовый порт публикации PostgreSQL для отладки (по умолчанию `15432`; раннер подключается по внутренней сети Compose).
+- `ONEC_RAGENT_PORT`, `ONEC_RMGR_PORT`, `ONEC_RAS_PORT`, `ONEC_RPHOST_PORT_RANGE` — постоянные опубликованные порты единственного проектного кластера.
+- `PG_PLATFORM` — платформа контейнера (по умолчанию `linux/amd64`).
+
+Сборка вручную (эквивалент `make build-postgres` для этого сервиса):
+
+```bash
+docker build --platform "${PG_PLATFORM:-linux/amd64}" \
+  -f docker/postgres/Dockerfile \
+  --build-arg POSTGRES_1C_BASE_IMAGE=cluster-lic-postgrespro-1c:16.14-amd64 \
+  -t onec-benchmark-postgres:16-mchar .
+```
+
+Последний запуск 18.12.2026: `make build-postgres` собрал PostgreSQL и единый 1С-образ, затем `make test-postgres` создал БД `issue8_20261218_review1`, импортировал основную конфигурацию, `BenchmarkTests` и YAxUnit, но остановился на регистрации через RAC с кодом 255: «Не найдено ни одного сервера с размещенным сервисом», `serviceName=ClusterConfigService`. YAxUnit-клиент не запускался; JUnit и `exitcode.txt` не созданы. В созданной БД read-only проверкой подтверждены `max_prepared_transactions=100`, `lc_collate=ru_RU.UTF-8`, `listen_addresses=*`, `mchar` доступен и установлен (2.3). Ошибка лицензии в `build/reports/platform.log` датирована 11:41 MSK, раньше этого запуска, и не является его результатом. Подробности, команда и остаточное состояние — в [Docker: рабочая схема и текущее состояние](docker-working-smoke.md).
+
+Состояние кластера хранится в named volume `docker_1c-srvinfo`; данные PostgreSQL — в `build/pg-data`. Они переживают `make down`. `down -v` удаляет `srvinfo`, но сохраняет PGDATA. ИБ проекта всегда называется `benchmark_ib`; раннер сбрасывает только её перед `ibcmd --create-database`. Ручное удаление всего `build/pg-data` не является способом сброса тестовой ИБ.
 
 ```bash
 docker compose -f docker/docker-compose.yml --profile postgres down -v
 ```
 
-Команда с `-v` удаляет данные PostgreSQL, состояние кластера и сохранённый лицензионный volume. Используйте её только для тестового стенда, данные которого можно удалить. Обычный `make down` останавливает Compose-сервисы, но сохраняет volumes. Флаг `--create-database` создаёт базу только при её отсутствии; повторное создание существующей базы завершается ошибкой. Это поведение описано в [официальном руководстве администратора 1С](https://1c-dn.com/library/tutorials/1c_enterprise_administrator_guide_file_mode_8_3_27/).
+Команда с `-v` удаляет только volume `docker_1c-srvinfo`; она не удаляет `build/pg-data`. Флаг `--create-database` создаёт базу только при её отсутствии; повторное создание существующей базы завершается ошибкой. Поэтому штатный runner сначала удаляет регистрацию `benchmark_ib` через RAC и только эту БД через PostgreSQL, затем создаёт ИБ заново через `ibcmd`. Это поведение `--create-database` описано в [официальном руководстве администратора 1С](https://1c-dn.com/library/tutorials/1c_enterprise_administrator_guide_file_mode_8_3_27/).
 
-Для контейнеров нужна активная лицензия платформы 1С. Кластер и раннер используют volume `1c-licenses`, поэтому `make down` сохраняет лицензию между запусками, а `down -v` удаляет и её.
+### Политика лицензирования
+
+- Файловая ИБ на ноутбуке: запускай локальные `ibcmd`/`1cv8` и используй установленную лицензию разработчика.
+- Клиент на ноутбуке или в UI-контейнере в серверном режиме: подключайся по `/S` к серверу 1С в Docker; лицензия выдаётся только Rust LicenseService, зарегистрированным в целевом кластере.
+- Серверная ИБ в Docker: единственный допустимый источник лицензии — Rust LicenseService, подключённый к этому кластеру через RAC. Файловые лицензии и общие Docker volumes не используются.
+
+Для локального клиентского подключения к опубликованному порту Docker-кластера строка ИБ имеет вид `/Slocalhost\ИмяИБ`. Это серверный режим: лицензия должна быть выдана Rust LicenseService в Docker-кластере.
+
+Compose проекта не запускает и не регистрирует Rust LicenseService. Перед запуском `make test-postgres` проверь RAC-конфигурацию и подтверждённую выдачу через `verify-issuance`. `Up` контейнера и факт регистрации сервиса сами по себе не подтверждают выдачу. Если проверка не проходит, исправь подключение сервиса; не переходи на файловые лицензии.
 
 ### Чек-лист `test-postgres`
 
 Перед прогоном проверьте по пунктам:
 
-1. `POSTGRES_1C_IMAGE` в `.env` указывает на PostgreSQL for 1C (PostgresPro) с расширением `mchar`, а не на дефолтный `postgres:16-bookworm`.
-2. `PG_DB` — новое имя базы (не `postgres`): `ibcmd --create-database` требует, чтобы такой БД ещё не было; повтор с существующей базой завершается ошибкой.
-3. Свободны порты `5432`, `1540–1541`, `1545`, `1560–1591`.
-4. License volume, связанный с этим Compose-проектом, непустой (иначе клиент завершится с `Файл программной лицензии не найден`).
+1. `POSTGRES_1C_IMAGE` указывает на PostgreSQL for 1C (PostgresPro) с расширением `mchar`; проектный Compose использует `onec-benchmark-postgres:16-mchar`, собираемый из локального base image.
+2. Используется только проектная ИБ `benchmark_ib` на единственном сервисе `postgres`; полный прогон сбрасывает и заново создаёт её.
+3. Проектные порты свободны. Не поднимай параллельный Compose-кластер; если порт занят, останови владельца порта перед запуском.
+4. В целевом кластере зарегистрирован Rust LicenseService и `verify-issuance` подтвердил выдачу для тестовой сессии. Если клиент сообщает об отсутствии лицензии, YAxUnit ещё не стартовал: проверь регистрацию и логи Rust-сервиса/RAC, не добавляй файловые лицензии.
 5. После любых правок `edt/` выполнен `make export-xml`.
+6. Внутри server image найдены `ragent`, `ras`, `rac`, `ibcmd` выбранной версии и архитектуры.
+7. Перед YAxUnit сверены `pg_database`, RAC-регистрация и адрес PostgreSQL; после запуска проверены exit code, JUnit и завершённые testcase.
 
 При `extension "mchar" is not available` или ABI mismatch (`Server has ABI "PostgreSQL", library has "PostgreSQL for 1C 16"`) не копируйте `.so` между образами и не создавайте базу через `psql`: это признак неверного образа или прямого создания БД. Требования, команды создания и обход object-lock race — в [runbook, раздел «PostgreSQL-ИБ: создание только через 1С»](runbook.md#postgresql-иб-создание-только-через-1с).
 
@@ -163,9 +186,10 @@ docker compose -f docker/docker-compose.yml --profile postgres down -v
 
 | Путь | Содержимое | Архитектура | Для чего |
 |---|---|---|---|
-| `~/Downloads/server/` | 1С 8.5.1.1529: `common`, `server`, `ws`, `crs` + nls (`.deb`) | arm64 | Серверный образ (`make build-postgres`), RAS/rac |
+| `~/Downloads/server/` | 1С 8.5.1.1529: `common`, `server`, `ws`, `crs` + nls (`.deb`) | arm64 | Серверный образ только при `DOCKER_PLATFORM=linux/arm64` |
 | `~/Downloads/client/` | 1С 8.5.1.1529: `client`, `thin-client` + nls (`.deb`) | arm64 | Клиентский образ (`cluster-lic-client:8.5.1.1529-arm64`), тонкий клиент |
 | `~/Downloads/client_8_5_1_1529/` | 1С 8.5.1.1529: `client`, `thin-client` + nls, `v8-install-deps.sh` | amd64 | Образ раннера для `linux/amd64` |
+| `docker/dist/` | На 18.12.2026: `common`, `client`, `server` и nls `.deb` | amd64 | `make build-postgres`; соответствует `DOCKER_PLATFORM=linux/amd64` |
 | `~/Downloads/client_8_3_25_1286/` | 1С 8.3.25.1286: `client`, `thin-client` + nls, `v8-install-deps.sh` | amd64 | Старая версия платформы; совместимость `ibcmd` с форматом XML проверяйте до использования |
 | `~/Downloads/1c_edt_distr_offline_2026.2.2_21_macos_x86_64.dmg` | 1C:EDT 2026.2.2+21 | macOS x86_64 (через Rosetta) | Локальная EDT для `make export-xml`; для Linux-контейнера `export-xml-docker` не подходит — там нужен EDT `.deb`/`.tar.gz` |
 
@@ -173,19 +197,21 @@ docker compose -f docker/docker-compose.yml --profile postgres down -v
 
 Правила работы с дистрибутивами:
 
-- **Ищите дистрибутивы в `~/Downloads`**, а не ограничивайтесь пустым `docker/dist/`: скопируйте нужные `.deb` в `docker/dist/` перед сборкой образа.
-- **`thin-client` конфликтует с `common` в dpkg**: не кладите оба в один `docker/dist/`. Для образа раннера (`make build-ibcmd`, требуются `ibcmd` и клиент) берите набор `client`, для клиентского образа — `thin-client`.
-- **Архитектура пакетов должна совпадать с `DOCKER_PLATFORM`**: arm64-`.deb` требуют `DOCKER_PLATFORM=linux/arm64`, amd64-`.deb` — `linux/amd64`.
-- **Бинарники не коммитьте**: `docker/dist/` целиком покрыт `.gitignore` (правило `/docker/dist/`), в Git остаются только `.gitkeep`. Workflow: скопировать `.deb` → собрать образ (`make build-ibcmd` / `make build-postgres` / `make build-edt`) → не добавлять бинарники в индекс.
+- **Сверяйте реальные пакеты `docker/dist/` и платформу Compose.** На этом хосте в каталоге сейчас AMD64 набор; arm64 пакеты из `~/Downloads/server/` нельзя смешать с ним или собирать под `linux/amd64`.
+- **`thin-client` конфликтует с `common` в dpkg**: не кладите оба в один `docker/dist/`. Серверному образу проекта нужны `common`, `server` и `client`; UI-клиент собирается отдельно из готового полного клиентского образа.
+- **Архитектура всех 1С `.deb` должна совпадать с `DOCKER_PLATFORM`**: arm64-`.deb` требуют `DOCKER_PLATFORM=linux/arm64`, amd64-`.deb` — `linux/amd64`. PostgreSQL задаётся отдельно через `PG_PLATFORM`.
+- **Бинарники не коммитьте**: `docker/dist/` целиком покрыт `.gitignore` (правило `/docker/dist/`), в Git остаются только `.gitkeep`. Workflow: скопировать `.deb` → собрать образ (`make build-postgres` / `make build-edt`) → не добавлять бинарники в индекс.
 
 ## Результаты и диагностика
 
-После запуска проверяйте:
+После запуска проверяйте. Для `make test-postgres` по умолчанию отчёты лежат в `build/reports/`; если задан `REPORTS_DIR`, он должен быть путём внутри `/workspace`:
 
-- `build/reports/junit.xml` — результаты тестов в JUnit;
-- `build/reports/exitcode.txt` — код завершения YAxUnit (`0` означает успешный прогон);
-- `build/reports/yaxunit.log` — журнал запуска, список тестов и текст ошибок;
-- `build/reports/platform.log` — сообщения платформы из `/Out`, включая маркер фактических значений CPU-пробы.
+- `junit.xml` — результаты тестов в JUnit;
+- `exitcode.txt` — код завершения YAxUnit (`0` означает успешный прогон);
+- `yaxunit.log` — журнал запуска, список тестов и текст ошибок;
+- `platform.log` — сообщения платформы из `/Out`;
+- при стандартной настройке все четыре файла находятся в `build/reports/`;
+- для `make test-local` смотри настроенный `REPORTS_DIR` (по умолчанию `build/reports`); серверный Docker-прогон использует свой каталог `REPORTS_DIR`.
 
 Дополнительные Python-проверки связей формы запускаются отдельно:
 
