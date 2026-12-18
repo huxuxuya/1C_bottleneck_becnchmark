@@ -51,8 +51,7 @@ services:
     volumes:
       # Данные PostgreSQL — на хостовом диске (bind-монтирование), а не в томе VM:
       # диск VM Docker Desktop ограничен и может быть заполнен другими проектами.
-      # Новое расположение для PG15 ARM64. Старый PG16 amd64-каталог нельзя
-      # подключать к PG15 (формат данных несовместим); он сохраняется отдельно.
+      # Единственный актуальный каталог данных PG15 ARM64.
       - ../build/data/pg-data-arm64-15:/var/lib/pgsql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${PG_USER:-postgres}"]
@@ -195,9 +194,8 @@ services:
     command: ["-c", "exec flock -n /workspace/build/runs/postgres-test.lock /workspace/tools/scripts/build-and-test.sh --mode postgres"]
 
 volumes:
-  # Данные PostgreSQL перенесены на хостовый диск (bind-монтирование ../build/data/pg-data):
-  # диск VM Docker Desktop ограничен. Старые тома (pg-data, pg-data-ru) сохранены
-  # в Docker для совместимости, но compose-проектом больше не используются.
+  # Данные PostgreSQL хранятся на хостовом диске в ../build/data/pg-data-arm64-15.
+  # Старых PostgreSQL volumes в проекте нет.
   1c-srvinfo:
   # Бинарники платформы 1С (включая rac) из соседнего проекта cluster_lic.
   # Внешний: том создан и принадлежит стенду cluster-lic-851, compose только

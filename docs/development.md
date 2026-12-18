@@ -94,7 +94,9 @@ printf 'Строка подключения: <%s>\n' "$CLIENT_CONN"
 
 ## 3. PostgreSQL и кластер 1С в Docker
 
-Это единственный клиент-серверный маршрут проекта: один Compose-проект `onec-benchmark`, один PostgreSQL-контейнер `postgres`, один кластер `1c-server` и одна тестовая ИБ `benchmark_ib`. Runner, UI-smoke и CS-гостевые прогоны подключаются к тем же сервисам в сети `docker_default`. Для этой сети Compose выключает IP masquerading и IPv6; это блокирует исходящий интернет-egress контейнера 1С, сохраняя межконтейнерные соединения и опубликованные порты для клиента на хосте. Не подключай сервер 1С к дополнительной сети и не запускай с `network_mode: host`; тестовые и UI-контейнеры должны использовать только `docker_default`. После `make up-postgres` выполни `bash tools/scripts/check-docker-egress-policy.sh`; он проверяет настройки живой сети, отсутствие egress и доступность опубликованного порта. Сценарии на `cluster-lic-851`, `route-ui-i15` и `route-ui-diag` — отдельные исторические стенды, не альтернативные базы проекта. Кластер проекта должен использовать Rust LicenseService, зарегистрированный через RAC именно в `1c-server`; до подтверждения выдачи через `verify-issuance` YAxUnit запускать нельзя. Последняя попытка 18.12.2026 завершилась до YAxUnit сообщением «На сервере 1С:Предприятия не найдена лицензия»; свежих YAxUnit/JUnit-отчётов нет. В актуальном RAC виден только главный менеджер, а `LicenseService` назначен ему; подтверждённой регистрации Rust-менеджера и выдачи пока нет. Поэтому новый прогон запрещён до исправления регистрации и успешного `verify-issuance`. См. [Docker: рабочая схема и текущее состояние](docker-working-smoke.md) и [runbook Rust LicenseService](../../cluster_lic/docs/RUNBOOK_VNC_1C_CLIENT.md).
+Это единственный клиент-серверный маршрут проекта: один Compose-проект `onec-benchmark`, один PostgreSQL-контейнер `postgres`, один кластер `1c-server` и одна тестовая ИБ `benchmark_ib`. Runner, UI-smoke и CS-гостевые прогоны подключаются к тем же сервисам в сети `docker_default`. Для этой сети Compose выключает IP masquerading и IPv6; это блокирует исходящий интернет-egress контейнера 1С, сохраняя межконтейнерные соединения и опубликованные порты для клиента на хосте. Не подключай сервер 1С к дополнительной сети и не запускай с `network_mode: host`; тестовые и UI-контейнеры должны использовать только `docker_default`. После `make up-postgres` выполни `bash tools/scripts/check-docker-egress-policy.sh`; он проверяет настройки живой сети, отсутствие egress и доступность опубликованного порта.
+
+Кластер проекта использует Rust LicenseService, зарегистрированный через RAC в `1c-server`. Клиент 8.5.1.1529 вошёл в `benchmark_ib`, а `verify-issuance` подтвердил клиентскую и серверную лицензии с маршрутом и источником `issue8-licsrv:1561`; RAC пометил привязку сеанса как `detached`. PostgreSQL 15.20 `linux/arm64` хранит единственную проектную ИБ в `build/data/pg-data-arm64-15`. `make test-postgres` завершил 223 теста, но получил 4 ошибки YAxUnit при вызове `ЧислоИзПараметраДеталей` и `ЧислоИзПараметраДеталейКлиент` общего модуля; JUnit содержит 0 failures и 4 errors. Исходники и XML содержат функции, причина отсутствия методов в runtime требует диагностики. `bash tools/scripts/check-docker-egress-policy.sh` прошёл: исходящий TCP из 1С заблокирован, опубликованный порт 1540 доступен с хоста. См. [Docker: рабочая схема и текущее состояние](docker-working-smoke.md) и [runbook Rust LicenseService](../../cluster_lic/docs/RUNBOOK_VNC_1C_CLIENT.md).
 
 В `docker/.env` (каталог compose-файла) задаются архитектура, PostgreSQL credentials, порты единственного кластера и настройки образа. Имя тестовой ИБ и внутренние адреса фиксированы: `benchmark_ib`, `postgres:5432` и `1c-server`. Не задавай отдельный `COMPOSE_PROJECT_NAME`, `PG_DB` или `PG_DATA_DIR`.
 
@@ -128,7 +130,7 @@ make test-postgres               # ИБ benchmark_ib и YAxUnit
 
 `docker-entrypoint.sh` при первом запуске выполняет `initdb` с `--locale=ru_RU.UTF-8 --encoding=UTF8`, включает trust-auth для стенда и задаёт `max_prepared_transactions=100`. При повторном запуске эти параметры выравниваются в конфигурации. База `benchmark_ib` создаётся только средствами 1С (`ibcmd`/`rac` с `--create-database`), не через `psql CREATE DATABASE`.
 
-Данные текущей ARM64/PG15 сборки хранятся в `build/data/pg-data-arm64-15`. Старый каталог от PostgreSQL 16 x86_64 нельзя подключать к PostgreSQL 15 ARM64: формат кластера не совместим; он остаётся отдельной резервной копией до подтверждённого переноса или удаления.
+Данные текущей ARM64/PG15 сборки хранятся в `build/data/pg-data-arm64-15`.
 
 Управление образом:
 
@@ -144,9 +146,11 @@ docker build --platform linux/arm64 \
   -t onec-benchmark-postgres:15-1c-arm64 .
 ```
 
-Последний прогон старого PostgreSQL 16 amd64 от 18.12.2026: `make test-postgres` создал БД `issue8_20261218_review1`, импортировал основную конфигурацию, `BenchmarkTests` и YAxUnit, но остановился на регистрации через RAC с кодом 255: «Не найдено ни одного сервера с размещенным сервисом», `serviceName=ClusterConfigService`. YAxUnit-клиент не запускался; JUnit и `exitcode.txt` не созданы. В той БД read-only проверкой подтверждены `max_prepared_transactions=100`, `lc_collate=ru_RU.UTF-8`, `listen_addresses=*`, `mchar` доступен и установлен (2.3). Это исторический прогон и он не подтверждает ARM64-образ. Подробности — в [Docker: рабочая схема и текущее состояние](docker-working-smoke.md).
+Проверено 18.12.2026: `make build-postgres` завершился с кодом 0. Итоговый образ — `linux/arm64`, 571586782 байт (около 572 MB); первая сборка на этом хосте заняла около 2 мин 37 с и скачала 60.8 MB пакетов. Подтверждены PostgreSQL 15.20, `UTF8`, `ru_RU.UTF-8`, `max_prepared_transactions=100` и `mchar` 2.2.2. Полный `make test-postgres` завершил 223 testcase, но вернул код 1 из-за 4 runtime ошибок обращения к методам общего модуля формы. JUnit лежит в `build/runs/arm64-live-retry/reports/junit.xml`.
 
-Состояние кластера хранится в named volume `docker_1c-srvinfo`; данные ARM64 PostgreSQL 15 — в `build/data/pg-data-arm64-15`. Они переживают `make down`. `down -v` удаляет `srvinfo`, но сохраняет PGDATA. ИБ проекта всегда называется `benchmark_ib`; раннер сбрасывает только её перед `ibcmd --create-database`. Старый каталог PostgreSQL 16 amd64 сохраняется отдельно и не монтируется в текущий контейнер.
+Сборочные особенности ALT p10: адрес FTP из базового образа недоступен из Docker build-сети, поэтому Dockerfile использует HTTPS-зеркало Yandex. Минимальный ALT не содержит CA bundle; его берём из ARM64 Alpine и явно передаём APT для `update` и `install` — без опции для обеих команд загрузка metadata может пройти, а загрузка пакетов упадёт. `glibc-i18ndata` нужен `localedef` для `ru_RU.UTF-8`. В контейнере `su postgres` завершался ошибкой PAM-сессии; entrypoint использует `runuser`.
+
+Состояние кластера хранится в named volume `docker_1c-srvinfo`; данные ARM64 PostgreSQL 15 — в `build/data/pg-data-arm64-15`. Они переживают `make down`. `down -v` удаляет `srvinfo`, но сохраняет PGDATA. ИБ проекта всегда называется `benchmark_ib`; раннер сбрасывает только её перед `ibcmd --create-database`.
 
 ```bash
 docker compose -f docker/docker-compose.yml --profile postgres down -v
@@ -162,7 +166,7 @@ docker compose -f docker/docker-compose.yml --profile postgres down -v
 
 Для локального клиентского подключения к опубликованному порту Docker-кластера строка ИБ имеет вид `/Slocalhost\ИмяИБ`. Это серверный режим: лицензия должна быть выдана Rust LicenseService в Docker-кластере.
 
-Compose проекта не запускает и не регистрирует Rust LicenseService. Перед запуском `make test-postgres` проверь RAC-конфигурацию и подтверждённую выдачу через `verify-issuance`. `Up` контейнера и факт регистрации сервиса сами по себе не подтверждают выдачу. Если проверка не проходит, исправь подключение сервиса; не переходи на файловые лицензии.
+Compose проекта запускает Rust LicenseService и подключает его к проектной сети. Перед `make test-postgres` проверь RAC-конфигурацию и подтверждённую выдачу через `verify-issuance`. `Up` контейнера и факт регистрации сервиса сами по себе не подтверждают выдачу. Если проверка не проходит, исправь подключение сервиса; не переходи на файловые лицензии.
 
 ### Чек-лист `test-postgres`
 
@@ -186,12 +190,8 @@ Compose проекта не запускает и не регистрирует 
 |---|---|---|---|
 | `~/Downloads/server/` | 1С 8.5.1.1529: `common`, `server`, `ws`, `crs` + nls (`.deb`) | arm64 | Серверный образ только при `DOCKER_PLATFORM=linux/arm64` |
 | `~/Downloads/client/` | 1С 8.5.1.1529: `client`, `thin-client` + nls (`.deb`) | arm64 | Клиентский образ (`cluster-lic-client:8.5.1.1529-arm64`), тонкий клиент |
-| `~/Downloads/client_8_5_1_1529/` | 1С 8.5.1.1529: `client`, `thin-client` + nls, `v8-install-deps.sh` | amd64 | Образ раннера для `linux/amd64` |
 | `docker/dist/` | На 18.12.2026: `common`, `client`, `server` и nls `.deb` | arm64 | `make build-postgres`; соответствует `DOCKER_PLATFORM=linux/arm64` |
-| `~/Downloads/client_8_3_25_1286/` | 1С 8.3.25.1286: `client`, `thin-client` + nls, `v8-install-deps.sh` | amd64 | Старая версия платформы; совместимость `ibcmd` с форматом XML проверяйте до использования |
 | `~/Downloads/1c_edt_distr_offline_2026.2.2_21_macos_x86_64.dmg` | 1C:EDT 2026.2.2+21 | macOS x86_64 (через Rosetta) | Локальная EDT для `make export-xml`; для Linux-контейнера `export-xml-docker` не подходит — там нужен EDT `.deb`/`.tar.gz` |
-
-В более ранних отчётах встречался путь `~/Downloads/server-2/` — на 18.12.2026 его нет; полный arm64-набор (включая `server`-`.deb`) лежит в `~/Downloads/server/`.
 
 Правила работы с дистрибутивами:
 
