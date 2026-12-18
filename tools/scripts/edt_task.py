@@ -10,7 +10,7 @@ import time
 from edt_dev import cached, sources
 
 ROOT = Path(__file__).resolve().parents[2]
-BASE = ROOT / 'build/edt-dev'
+BASE = ROOT / 'build/edt/edt-dev'
 PROJECTS = ['benchmark']
 
 

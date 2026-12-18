@@ -7,8 +7,8 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib-1c-bin.sh"
 # file infobase. The restricted test account has an empty password.
 
 WORKSPACE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-XML_DIR="${XML_DIR:-${WORKSPACE}/build/xml}"
-YAXUNIT_CFE="${YAXUNIT_CFE:-${WORKSPACE}/build/deps/YAxUnit.cfe}"
+XML_DIR="${XML_DIR:-${WORKSPACE}/build/exports/xml}"
+YAXUNIT_CFE="${YAXUNIT_CFE:-${WORKSPACE}/build/cache/deps/YAxUnit.cfe}"
 TEST_USER="YAxUnit083"
 
 mkdir -p "${WORKSPACE}/build"

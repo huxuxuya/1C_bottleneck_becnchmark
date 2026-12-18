@@ -30,10 +30,10 @@ if [[ "${MODE}" == "ibcmd" && -f /.dockerenv ]]; then
 fi
 
 WORKSPACE="${WORKSPACE:-/workspace}"
-XML_DIR="${XML_DIR:-${WORKSPACE}/build/xml}"
-IB_DIR="${IB_DIR:-${WORKSPACE}/build/ib}"
-REPORTS_DIR="${REPORTS_DIR:-${WORKSPACE}/build/reports}"
-YAXUNIT_CFE="${YAXUNIT_CFE:-${WORKSPACE}/build/deps/YAxUnit.cfe}"
+XML_DIR="${XML_DIR:-${WORKSPACE}/build/exports/xml}"
+IB_DIR="${IB_DIR:-${WORKSPACE}/build/runs/ib}"
+REPORTS_DIR="${REPORTS_DIR:-${WORKSPACE}/build/runs/reports}"
+YAXUNIT_CFE="${YAXUNIT_CFE:-${WORKSPACE}/build/cache/deps/YAxUnit.cfe}"
 YAXUNIT_CFG="${YAXUNIT_CFG:-${WORKSPACE}/tools/config/yaxunit.json}"
 
 PG_HOST="postgres"
@@ -87,7 +87,7 @@ case "${MODE}" in
     CLIENT_CONN="/F${IB_DIR}\\"
     ;;
   postgres)
-    SERVER_DATA_DIR="${SERVER_DATA_DIR:-${WORKSPACE}/build/ibcmd-server-data/postgres}"
+    SERVER_DATA_DIR="${SERVER_DATA_DIR:-${WORKSPACE}/build/runs/ibcmd-server-data/postgres}"
     mkdir -p "${SERVER_DATA_DIR}"
     DB_ARGS=(
       --data="${SERVER_DATA_DIR}"
@@ -242,7 +242,7 @@ if [[ -f "${REPORTS_DIR}/exitcode.txt" ]]; then
     exit "${TEST_CODE:-1}"
   fi
 
-python3 - "${REPORTS_DIR}/junit.xml" "${REPORTS_DIR}/yaxunit.log" "${MIN_YAXUNIT_TESTS:-221}" <<'PY'
+python3 - "${REPORTS_DIR}/junit.xml" "${REPORTS_DIR}/yaxunit.log" "${MIN_YAXUNIT_TESTS:-223}" <<'PY'
 import sys
 import re
 import xml.etree.ElementTree as ET

@@ -2,13 +2,13 @@
 set -euo pipefail
 
 # Конвертирует проекты 1C:EDT (edt/benchmark и edt/BenchmarkTests)
-# в XML-формат Конфигуратора (build/xml/cf и build/xml/cfe/BenchmarkTests)
+# в XML-формат Конфигуратора (build/exports/xml/cf и build/exports/xml/cfe/BenchmarkTests)
 # для последующей загрузки в ИБ через ibcmd.
 
 WORKSPACE="${WORKSPACE:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
-EDT_WS="${EDT_WS:-${WORKSPACE}/build/edt-workspace}"
+EDT_WS="${EDT_WS:-${WORKSPACE}/build/edt/edt-workspace}"
 EDT_CONFIG_DIR="${EDT_CONFIG_DIR:-${EDT_WS}/.configuration}"
-XML_OUT="${XML_OUT:-${WORKSPACE}/build/xml}"
+XML_OUT="${XML_OUT:-${WORKSPACE}/build/exports/xml}"
 EDT_VMARGS="${EDT_VMARGS:--Xmx4g}"
 EDT_INI_FILE="${EDT_INI_FILE:-}"
 EDT_TIMEOUT="${EDT_TIMEOUT:-150}"

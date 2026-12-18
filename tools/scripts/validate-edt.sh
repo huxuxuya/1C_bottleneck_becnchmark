@@ -10,7 +10,7 @@ set -euo pipefail
 # -file-скрипт отклоняются), поэтому скрипт валидирует проекты по очереди
 # во временные TSV и склеивает их в единый итоговый отчёт.
 #
-# YAxUnit: модули ЮТ* живут в расширении build/deps/YAxUnit.cfe, а не в
+# YAxUnit: модули ЮТ* живут в расширении build/cache/deps/YAxUnit.cfe, а не в
 # проектах edt/. Скрипт пробует подключить его как EDT-библиотеку
 # (library-create-from-cf + library-register). Если это не удаётся (например,
 # .cfe не конвертируется в библиотеку), validate всё равно выполняется, а
@@ -23,7 +23,7 @@ set -euo pipefail
 #   EDT_CLI         путь к 1cedtcli (по умолчанию ищется автоматически)
 #   EDT_WS          workspace для validate (по умолчанию уникальный каталог в build;
 #                   каталог должен быть новым)
-#   YAXUNIT_CFE     путь к YAxUnit.cfe (по умолчанию build/deps/YAxUnit.cfe)
+#   YAXUNIT_CFE     путь к YAxUnit.cfe (по умолчанию build/cache/deps/YAxUnit.cfe)
 #   VALIDATE_OUTPUT путь к TSV (по умолчанию build/edt-validate-<дата-время>.tsv)
 #   EDT_VMARGS      JVM-аргументы (по умолчанию -Xmx4g)
 #   EDT_TIMEOUT     таймаут EDT CLI в секундах (по умолчанию 900)
@@ -33,7 +33,7 @@ set -euo pipefail
 WORKSPACE="${WORKSPACE:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 EDT_WS="${EDT_WS:-${WORKSPACE}/build/edt-validate-ws-$(date +%Y%m%d-%H%M%S)-$$}"
 EDT_CONFIG_DIR="${EDT_WS}/.configuration"
-YAXUNIT_CFE="${YAXUNIT_CFE:-${WORKSPACE}/build/deps/YAxUnit.cfe}"
+YAXUNIT_CFE="${YAXUNIT_CFE:-${WORKSPACE}/build/cache/deps/YAxUnit.cfe}"
 EDT_VMARGS="${EDT_VMARGS:--Xmx4g}"
 EDT_INI_FILE="${EDT_INI_FILE:-}"
 EDT_TIMEOUT="${EDT_TIMEOUT:-900}"

@@ -1,4 +1,4 @@
-.PHONY: bsl-check check-fast quick-route edt-main edt-both help download-yaxunit export-xml validate-edt export-xml-docker build-edt build-ui-client test-local build-postgres up-postgres test-postgres ui-screenshot-cluster native-core native-test native-linux-i386 native-linux-x86_64 native-linux-arm64 native-windows-i386 native-windows-x86_64 native-macos-x86_64 native-macos-arm64 native-package down clean clean-run
+.PHONY: bsl-check check-fast quick-route edt-main edt-both help download-yaxunit export-xml validate-edt export-xml-docker build-edt build-ui-client test-local build-postgres up-postgres test-postgres ui-screenshot-cluster native-core native-test native-linux-i386 native-linux-x86_64 native-linux-arm64 native-windows-i386 native-windows-x86_64 native-macos-x86_64 native-macos-arm64 native-package down clean clean-runs clean-run
 
 # Единственный проектный кластер: одна Compose-сеть и один PostgreSQL.
 # Не задавайте уникальный project name для тестовых запусков.
@@ -15,10 +15,10 @@ help:
 	@echo "  make edt-start          - фоновая проверка основной конфигурации, этап через make edt-status"
 	@echo "  make edt-main           - EDT основной конфигурации с кэшем"
 	@echo "  make edt-both           - EDT обоих проектов с кэшем без библиотеки YAxUnit"
-	@echo "  make download-yaxunit   - Скачать YAxUnit.cfe в build/deps/"
+	@echo "  make download-yaxunit   - Скачать YAxUnit.cfe в build/cache/deps/"
 	@echo "  make ui-export          - изолированный экспорт только основной конфигурации для UI"
-	@echo "  make export-xml         - Экспортировать edt/ -> build/xml/ локальной 1cedtcli/ring"
-	@echo "  make export-xml-docker  - Экспортировать edt/ -> build/xml/ в Docker-контейнере EDT"
+	@echo "  make export-xml         - Экспортировать edt/ -> build/exports/xml/ локальной 1cedtcli/ring"
+	@echo "  make export-xml-docker  - Экспортировать edt/ -> build/exports/xml/ в Docker-контейнере EDT"
 	@echo "  make validate-edt       - Прогнать EDT validate по edt/ в свежий workspace, TSV в build/"
 	@echo "  make build-edt          - Собрать Docker-образ 1C:EDT CLI"
 	@echo "  make build-ui-client    - Собрать ARM64-образ UI-клиента из готовой клиентской базы"
@@ -36,6 +36,7 @@ help:
 	@echo "  make native-package NATIVE_TARGETS=... - Упаковать готовые варианты в ZIP для 1С"
 	@echo "  make down               - Остановить контейнеры"
 	@echo "  make clean              - Удалить артефакты сборки в build/"
+	@echo "  make clean-runs         - Удалить одноразовые артефакты прогонов (build/runs), сохранив data/ и cache/"
 	@echo "  make clean-run RUN_DIR=build/<run> [APPLY=1] [ALLOW_FAILED=1] - убрать ИБ/снимок одного прогона, сохранить отчёты"
 
 bsl-check:
@@ -95,7 +96,7 @@ build-ui-client:
 		-t "$${UI_CLIENT_IMAGE:-onec-benchmark-ui-client:8.5.1.1529-arm64}" .
 
 test-local: download-yaxunit
-	WORKSPACE="$(CURDIR)" IB_DIR="$(CURDIR)/build/ib-local-test" ./tools/scripts/build-and-test.sh --mode ibcmd
+	WORKSPACE="$(CURDIR)" IB_DIR="$(CURDIR)/build/runs/ib-local-test" ./tools/scripts/build-and-test.sh --mode ibcmd
 
 build-postgres:
 	$(COMPOSE) --profile postgres build
@@ -111,8 +112,8 @@ ui-screenshot-cluster:
 	image="$${UI_CLIENT_IMAGE:-onec-benchmark-ui-client:8.5.1.1529-arm64}"; \
 	run_dir="$${SCREENSHOTS_DIR:-}"; \
 	if [ -z "$$run_dir" ]; then \
-		mkdir -p "$(CURDIR)/build/route-ui"; \
-		run_dir=$$(mktemp -d "$(CURDIR)/build/route-ui/client-smoke.XXXXXXXX"); \
+		mkdir -p "$(CURDIR)/build/ui/route-ui"; \
+		run_dir=$$(mktemp -d "$(CURDIR)/build/ui/route-ui/client-smoke.XXXXXXXX"); \
 	else \
 		test ! -e "$$run_dir" || { echo "SCREENSHOTS_DIR уже существует; укажите новый каталог" >&2; exit 2; }; \
 		mkdir -p "$$run_dir"; \
@@ -187,7 +188,12 @@ down:
 	$(COMPOSE) --profile edt-export --profile postgres down
 
 clean:
-	rm -rf build/ib build/xml build/edt-workspace build/edt-workspace-* build/reports build/reports-* build/techlog build/native-*-run.* build/rls083-run.* build/ib-local-test build/screenshots build/docker-shots build/native/test
+	rm -rf build/runs build/exports/xml build/edt/edt-workspace build/edt/edt-workspace-* build/ui/screenshots build/ui/docker-shots build/ui/route-ui build/native/test
+
+# Удаляет только одноразовые артефакты прогонов (build/runs): отчёты, techlog,
+# временные ИБ. Постоянные данные (build/data) и кэш (build/cache) не трогает.
+clean-runs:
+	rm -rf build/runs
 
 # Preview only by default. Reports are retained; failed-run IBs need an explicit override.
 clean-run:

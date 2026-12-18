@@ -7,8 +7,8 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib-1c-bin.sh"
 # Uses a disposable file infobase and a disposable temp directory on the test host.
 
 WORKSPACE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-XML_DIR="${XML_DIR:-${WORKSPACE}/build/xml}"
-YAXUNIT_CFE="${YAXUNIT_CFE:-${WORKSPACE}/build/deps/YAxUnit.cfe}"
+XML_DIR="${XML_DIR:-${WORKSPACE}/build/exports/xml}"
+YAXUNIT_CFE="${YAXUNIT_CFE:-${WORKSPACE}/build/cache/deps/YAxUnit.cfe}"
 MODULE_NAME="Тест_Проба036046_НативноеХранилище"
 
 if ! command -v xvfb-run >/dev/null 2>&1 && [[ "${ALLOW_VISIBLE_UI:-0}" != "1" ]]; then

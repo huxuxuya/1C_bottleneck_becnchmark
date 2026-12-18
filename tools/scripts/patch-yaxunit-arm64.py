@@ -118,7 +118,7 @@ def patch(cfe: Path, ibcmd: str) -> None:
 
 
 def main() -> None:
-    cfe = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "build/deps/YAxUnit.cfe"
+    cfe = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "build/cache/deps/YAxUnit.cfe"
     if not cfe.is_file():
         raise SystemExit(f"Файл не найден: {cfe}")
 

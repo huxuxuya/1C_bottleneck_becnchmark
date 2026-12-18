@@ -2,7 +2,7 @@ name: onec-benchmark
 
 services:
   # ============================================================================
-  # Этап 0 (профиль edt-export): Конвертация 1C:EDT (edt/) -> XML (build/xml/)
+  # Этап 0 (профиль edt-export): Конвертация 1C:EDT (edt/) -> XML (build/exports/xml/)
   # Запуск: docker compose --profile edt-export run --rm edt-export
   # ============================================================================
   edt-export:
@@ -60,7 +60,7 @@ services:
       # (требуется сервером 1С; старый том pg-data с en_US.utf8 сохранён в Docker
       # для совместимости, но не используется раннером).
       # Один постоянный каталог для единственного проектного контейнера PostgreSQL.
-      - ../build/pg-data:/var/lib/pgpro/1c-16/data
+      - ../build/data/pg-data:/var/lib/pgpro/1c-16/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${PG_USER:-postgres}"]
       interval: 5s
@@ -96,7 +96,7 @@ services:
   # ============================================================================
   # Rust LicenseService (issue #8): единственная лиценз-служба стенда.
   # Образ cluster-licsrv-rs:latest собран из origin/main соседнего cluster_lic.
-  # Ключи license context лежат в build/license-keys/{key,iv} (gitignored,
+  # Ключи license context лежат в build/data/license-keys/{key,iv} (gitignored,
   # постоянный каталог на хостовом диске; раньше лежали в /private/tmp и
   # пропадали при перезагрузке).
   # Алиас issue8-licsrv сохранён намеренно: на него зарегистрирован
@@ -156,7 +156,7 @@ services:
       - --iv-file
       - /run/positive/iv
     volumes:
-      - ../build/license-keys:/run/positive:ro
+      - ../build/data/license-keys:/run/positive:ro
       - cluster-lic-851-runtime:/opt/1cv8:ro
     networks:
       default:
@@ -177,11 +177,11 @@ services:
       - ..:/workspace
     environment:
       - WORKSPACE=/workspace
-      - XML_DIR=/workspace/build/xml
+      - XML_DIR=/workspace/build/exports/xml
       # Значения по умолчанию сохраняют прежние пути; для отдельного запуска
       # передавайте REPORTS_DIR/SERVER_DATA_DIR внутри /workspace.
-      - REPORTS_DIR=${REPORTS_DIR:-/workspace/build/reports}
-      - SERVER_DATA_DIR=${SERVER_DATA_DIR:-/workspace/build/ibcmd-server-data/postgres}
+      - REPORTS_DIR=${REPORTS_DIR:-/workspace/build/runs/reports}
+      - SERVER_DATA_DIR=${SERVER_DATA_DIR:-/workspace/build/runs/ibcmd-server-data/postgres}
       - MODE=postgres
       - YAXUNIT_STARTUP_TIMEOUT=${YAXUNIT_STARTUP_TIMEOUT:-120}
       - YAXUNIT_IDLE_TIMEOUT=${YAXUNIT_IDLE_TIMEOUT:-0}
@@ -196,10 +196,10 @@ services:
     # Entrypoint образа — /bin/bash, поэтому команда передаётся через -c:
     # при command: ["flock", ...] bash трактует первый аргумент как скрипт-файл
     # и падает с "cannot execute binary file" (проверено в контейнере 18.12.2026).
-    command: ["-c", "exec flock -n /workspace/build/postgres-test.lock /workspace/tools/scripts/build-and-test.sh --mode postgres"]
+    command: ["-c", "exec flock -n /workspace/build/runs/postgres-test.lock /workspace/tools/scripts/build-and-test.sh --mode postgres"]
 
 volumes:
-  # Данные PostgreSQL перенесены на хостовый диск (bind-монтирование ../build/pg-data):
+  # Данные PostgreSQL перенесены на хостовый диск (bind-монтирование ../build/data/pg-data):
   # диск VM Docker Desktop ограничен. Старые тома (pg-data, pg-data-ru) сохранены
   # в Docker для совместимости, но compose-проектом больше не используются.
   1c-srvinfo:
