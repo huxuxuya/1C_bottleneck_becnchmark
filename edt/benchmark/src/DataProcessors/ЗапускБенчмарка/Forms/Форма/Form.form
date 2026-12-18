@@ -432,6 +432,7 @@
               <key>ru</key>
               <value>Быстрый профиль · один сеанс</value>
             </title>
+            <visible>false</visible>
             <enabled>true</enabled>
             <userVisible>
               <common>true</common>
@@ -453,6 +454,8 @@
             <items xsi:type="form:FormGroup">
               <name>ГруппаМаршрутДерево</name>
               <id>9165</id>
+              <width>59</width>
+              <height>24</height>
               <items xsi:type="form:Table">
                 <name>ДеревоМаршрута</name>
                 <id>9166</id>
@@ -465,6 +468,7 @@
                   <segments>МаршрутДерево</segments>
                 </dataPath>
                 <titleLocation>None</titleLocation>
+                <autoMaxHeight>false</autoMaxHeight>
                 <items xsi:type="form:FormField">
                   <name>МаршрутПредставление</name>
                   <id>9167</id>
@@ -1458,8 +1462,6 @@
                 <key>ru</key>
                 <value>Дерево диагностики</value>
               </title>
-              <width>59</width>
-              <height>24</height>
               <type>UsualGroup</type>
               <extInfo xsi:type="form:UsualGroupExtInfo">
                 <group>Vertical</group>
@@ -5595,6 +5597,10 @@
       </extInfo>
     </extendedTooltip>
     <type>Pages</type>
+    <handlers>
+      <event>OnCurrentPageChange</event>
+      <name>ВкладкиПультаПриСменеСтраницы</name>
+    </handlers>
     <extInfo xsi:type="form:PagesGroupExtInfo">
       <pagesRepresentation>Auto</pagesRepresentation>
       <currentRowUse>Auto</currentRowUse>
