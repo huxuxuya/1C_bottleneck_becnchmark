@@ -89,7 +89,7 @@ root = ET.parse('junit.xml')
 suites = list(root.iter('testsuite'))
 cases = list(root.iter('testcase'))
 bad = sum(int(s.get(k, 0)) for s in suites for k in ('failures','errors','skipped'))
-minimum = {'guest06':7, 'guest13':3, 'safe':221}[profile]
+minimum = {'guest06':7, 'guest13':3, 'safe':223}[profile]
 progress = re.findall(r'\((\d+)/(\d+)\) Завершен тест', Path('yaxunit.log').read_text(errors='replace'))
 print(f'YAxUnit exit={code}, cases={len(cases)}, failures+errors+skipped={bad}, progress={progress[-1:]}')
 if code != '0' or bad or len(cases) < minimum or any(root.find('.//'+tag) is not None for tag in ('failure','error','skipped')):
