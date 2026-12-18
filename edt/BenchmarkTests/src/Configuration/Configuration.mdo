@@ -139,4 +139,6 @@
   <commonModules>CommonModule.Тест_Гость09_План</commonModules>
   <commonModules>CommonModule.Тест_Гость10_Заключение</commonModules>
   <commonModules>CommonModule.Тест_Гость13_Проводка</commonModules>
+  <commonModules>CommonModule.Тест_БенчмаркФормаПредставление_Клиент</commonModules>
+  <commonModules>CommonModule.Тест_БенчмаркФормаПредставление_Сервер</commonModules>
 </mdclass:Configuration>
