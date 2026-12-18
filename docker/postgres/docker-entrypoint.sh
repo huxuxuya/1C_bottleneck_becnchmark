@@ -1,11 +1,11 @@
 #!/bin/bash
-# Issue #8: инициализация тестового стенда PostgreSQL for 1C (PostgresPro 1C).
+# Инициализация тестового стенда PostgreSQL for 1C (ALT Linux p10, ARM64).
 #
 # База данных для 1С создаётся ТОЛЬКО через 1С (ibcmd/rac с --create-database,
 # см. AGENTS.md «PostgreSQL-ИБ: только образ PostgreSQL for 1C и создание через 1С»).
 # Этот entrypoint готовит сам кластер СУБД: initdb с ru_RU.UTF-8/UTF8,
 # trust-auth и max_prepared_transactions (нужно серверу 1С).
-# mchar уже входит в образ PostgreSQL for 1C — .so не копируется.
+# mchar установлен пакетами postgresql15-1C-server/contrib — .so не копируется.
 set -e
 
 # Если контейнеру передана собственная команда (bash, psql и т.п.) — просто выполнить её.
@@ -13,7 +13,7 @@ if [ "$1" != 'postgres' ]; then
     exec "$@"
 fi
 
-: "${PGDATA:=/var/lib/pgpro/1c-16/data}"
+: "${PGDATA:=/var/lib/pgsql/data}"
 
 # initdb и postgres не работают от root; все операции с данными — от пользователя postgres.
 as_postgres() {
@@ -49,9 +49,9 @@ if [ ! -s "$PGDATA/PG_VERSION" ]; then
     as_postgres "initdb -D '$PGDATA' ${initdb_args[*]}"
 fi
 
-# trust-auth для удалённых подключений (issue #8): шаблон PostgresPro при
-# initdb --auth-host=trust добавляет в pg_hba.conf только строки для 127.0.0.1/::1,
-# но раннер и кластер 1С подключаются по TCP из других контейнеров.
+# trust-auth для удалённых подключений (issue #8): initdb --auth-host=trust
+# может создать только loopback-записи, но раннер и кластер 1С подключаются
+# по TCP из других контейнеров.
 # Строка добавляется идемпотентно при КАЖДОМ старте (до запуска postgres).
 if [ "${POSTGRES_HOST_AUTH_METHOD:-}" = "trust" ]; then
     if ! grep -qE '^[[:space:]]*host[[:space:]]+all[[:space:]]+all[[:space:]]+all[[:space:]]+trust[[:space:]]*$' "$PGDATA/pg_hba.conf"; then

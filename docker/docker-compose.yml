@@ -28,18 +28,13 @@ services:
   # ============================================================================
   postgres:
     profiles: ["postgres"]
-    # PostgreSQL for 1C (PostgresPro) с mchar и локалью ru_RU.UTF-8 (issue #8).
-    # Образ собирается из docker/postgres/Dockerfile на базе PostgreSQL for 1C.
-    # Приоритет: если задан POSTGRES_1C_IMAGE — compose использует этот тег
-    # (при наличии образа локально сборка не выполняется); база сборки
-    # настраивается POSTGRES_1C_BASE_IMAGE. mchar уже входит в базовый образ.
-    image: ${POSTGRES_1C_IMAGE:-onec-benchmark-postgres:16-mchar}
+    # Нативный ARM64 PostgreSQL 15 с патчами 1С из ALT p10; mchar приходит
+    # пакетами postgresql15-1C-server/contrib.
+    image: ${POSTGRES_1C_IMAGE:-onec-benchmark-postgres:15-1c-arm64}
     build:
       context: ..
       dockerfile: docker/postgres/Dockerfile
-      args:
-        POSTGRES_1C_BASE_IMAGE: ${POSTGRES_1C_BASE_IMAGE:-cluster-lic-postgrespro-1c:16.14-amd64}
-    platform: ${PG_PLATFORM:-linux/amd64}
+    platform: linux/arm64
     environment:
       POSTGRES_USER: ${PG_USER:-postgres}
       POSTGRES_PASSWORD: ${PG_PASSWORD:-postgres}
@@ -56,11 +51,9 @@ services:
     volumes:
       # Данные PostgreSQL — на хостовом диске (bind-монтирование), а не в томе VM:
       # диск VM Docker Desktop ограничен и может быть заполнен другими проектами.
-      # Каталог данных инициализируется entrypoint'ом с --locale=ru_RU.UTF-8
-      # (требуется сервером 1С; старый том pg-data с en_US.utf8 сохранён в Docker
-      # для совместимости, но не используется раннером).
-      # Один постоянный каталог для единственного проектного контейнера PostgreSQL.
-      - ../build/data/pg-data:/var/lib/pgpro/1c-16/data
+      # Новое расположение для PG15 ARM64. Старый PG16 amd64-каталог нельзя
+      # подключать к PG15 (формат данных несовместим); он сохраняется отдельно.
+      - ../build/data/pg-data-arm64-15:/var/lib/pgsql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${PG_USER:-postgres}"]
       interval: 5s
@@ -72,8 +65,6 @@ services:
     build:
       context: ..
       dockerfile: docker/1c/Dockerfile
-      args:
-        POSTGRES_1C_BASE_IMAGE: ${POSTGRES_1C_BASE_IMAGE:-cluster-lic-postgrespro-1c:16.14-amd64}
     image: ${ONEC_IMAGE:-onec-benchmark:latest}
     platform: ${DOCKER_PLATFORM:-linux/arm64}
     # Persist the cluster's server identity across container recreation; the
@@ -175,8 +166,13 @@ services:
     working_dir: /workspace
     volumes:
       - ..:/workspace
+      # Обход KnownIssue (docs/runbook.md, "rac create blocker"): раннер
+      # временно снимает правило LicenseService и перезапускает licsrv-контейнер
+      # через docker unix socket (docker CLI в образе нет, curl есть).
+      - /var/run/docker.sock:/var/run/docker.sock
     environment:
       - WORKSPACE=/workspace
+      - DOCKER_SOCK=/var/run/docker.sock
       - XML_DIR=/workspace/build/exports/xml
       # Значения по умолчанию сохраняют прежние пути; для отдельного запуска
       # передавайте REPORTS_DIR/SERVER_DATA_DIR внутри /workspace.
