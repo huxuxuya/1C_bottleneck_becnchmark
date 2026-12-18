@@ -467,7 +467,7 @@ make up-postgres
 make test-postgres
 ```
 
-В Compose по умолчанию указан `postgres:16-bookworm`. В проведённой попытке этот образ не содержал `mchar`, поэтому создание базы 1С не завершилось. Перед повтором проверьте, что выбранный `POSTGRES_1C_IMAGE` предоставляет `mchar`; наличие PostgreSQL само по себе не означает совместимость с 1С.
+В Compose по умолчанию указан `postgres:16-bookworm`. В проведённой попытке этот образ не содержал `mchar`, поэтому создание базы 1С не завершилось. Перед повтором проверьте, что выбранный `POSTGRES_1C_IMAGE` предоставляет `mchar`; наличие PostgreSQL само по себе не означает совместимость с 1С. Требования к образу, команды создания и признаки ошибок `mchar`/ABI — в разделе «PostgreSQL-ИБ: создание только через 1С» ниже.
 
 Каждый новый запуск с `ibcmd --create-database` требует свободного имени `PG_DB`. Повтор с уже созданной БД может завершиться ошибкой. Для независимого прогона задайте новое значение `PG_DB`. `docker compose ... down -v` удаляет данные PostgreSQL, `srvinfo` и volume лицензий — используйте его только для одноразового стенда.
 
@@ -484,6 +484,24 @@ make down
 ```
 
 Не используйте `down -v`, если данные тестовой БД или лицензии нужно сохранить.
+
+## PostgreSQL-ИБ: создание только через 1С
+
+ИБ профиля `postgres` создаётся только штатными средствами 1С: `ibcmd infobase create ... --create-database` (именно это делает `build-and-test.sh --mode postgres`) или `rac ... infobase create ... --create-database`. Не создавайте базу через `psql CREATE DATABASE` или ручное создание схемы: в такой БД нет служебных данных 1С, и раннер не сможет зарегистрировать в ней ИБ.
+
+**Образ и локаль:**
+
+- Используйте PostgreSQL for 1C (PostgresPro 1C) с расширением `mchar`. Обычный `postgres:16-bookworm` для создания ИБ через 1С не подходит. Compose берёт образ из `POSTGRES_1C_IMAGE`; по умолчанию там vanilla PostgreSQL, переопределяйте в `.env`.
+- Образ инициализируется с локалью `ru_RU.UTF-8` (это стандарт для PostgresPro 1C); `ibcmd` создаёт ИБ с `--locale=ru`.
+
+**Признаки ошибок:**
+
+- `extension "mchar" is not available` — в образе нет `mchar` для 1С. Это сигнал неверного образа, а не повод ставить `mchar` в vanilla PostgreSQL вручную или копировать `.so` между образами.
+- `Server has ABI "PostgreSQL", library has "PostgreSQL for 1C 16"` (ABI mismatch) — клиентская библиотека СУБД не совпадает с серверной: обычно это смешение `.so` между образами или неверная версия СУБД. Не переносите `.so` между образами — используйте правильный образ PostgreSQL for 1C и создавайте БД штатным путём 1С.
+
+**Обход object-lock race:** при удалённом дополнительном менеджере LicenseService `rac infobase create` может падать на блокировке объекта: блокировка через `IObjectLocksStor` резолвится в `DstClientID=0`, команда завершается с `e88a796d`, хотя лицензирование клиента работает. Главный менеджер резолвит ту же блокировку локально. Обход — скрипт [../../cluster_lic/lab/rac-create-base.sh](../../cluster_lic/lab/rac-create-base.sh) из соседнего `cluster_lic`: он на время создания переводит LicenseService на главный менеджер, затем восстанавливает Rust-менеджер и перезапускает licsrv (повторный `rule apply` может создать новую неактивную запись менеджера, которую `--manager-guid auto` принимает при рестарте). Переменные окружения скрипта (`RAC_CONTAINER`, `RAC_BIN`, `RAS`, `CLUSTER`, `RUST_SERVER`, `MAIN_MANAGER`, `LICSRV_CONTAINER`) задайте под текущий стенд: их значения по умолчанию указывают на контейнеры `licq03h-*`.
+
+**Повтор:** `--create-database` требует, чтобы указанная БД ещё не существовала (см. раздел «Docker» выше и [development.md](development.md#4-postgresql-и-кластер-1с-в-docker)): для независимого прогона задайте новое имя `PG_DB` или сбросьте одноразовый стенд через `down -v`.
 
 ## Native API: сборка и проверка
 
@@ -821,6 +839,21 @@ docker run -d --name cluster-lic-851-license-1 \
 Контроль: запустить `1cv8c ENTERPRISE /Scentral/Bench086` без `/N` и `/P`, проверить появление формы и активной сессии RAC, затем выполнить `verify-issuance` по runbook сервиса. 07.12.2026 клиент открыл форму как `DefUser`; RAC показал `issued-by-server: yes`, `license:1561`, PID 7; `verify-issuance --allow-detached` вернул код 0, `confirmed` для обеих лицензий и `matched` для маршрута и источника. Привязка сессии к процессу была `detached`; её совпадение эта проверка не доказывает. Это лабораторный синтетический провайдер.
 
 Запуск сервиса на момент проверки выполнен Compose с временным `/tmp/cluster-lic-guid-override.yml`; этот файл временный и не является постоянным рецептом. Старый контейнер сохранён как `cluster-lic-851-license-pre-compose-20261207`.
+
+### licsrv: источник истины, GUID из RAC и port=0
+
+- **Источник истины — `origin/main` соседнего репозитория `../cluster_lic`**, а не локальная ветка и не уже собранный образ. Проверка:
+
+  ```bash
+  git -C ../cluster_lic fetch && git -C ../cluster_lic status -sb
+  ```
+
+  Если локальная ветка отстаёт от `origin/main`, или образ `cluster-licsrv-rs:latest` собран раньше коммита с фиксом (сверяйте дату образа с коммитом через `docker image inspect`), пересоберите образ из актуального коммита: `docker build --network=none --pull=false -f Dockerfile.licsrv-rs -t cluster-licsrv-rs:latest .` из корня `../cluster_lic`. Фикс, существующий только в незакоммиченной рабочей копии соседа, не считайте подтверждённым; эти файлы принадлежат соседнему репозиторию — не правьте их отсюда, фиксируйте решения в этом runbook.
+- **GUID берите из RAC, а не из hardcoded defaults.** GUID'ы в разделе «Восстановление лабораторного сервиса лицензий» (`66cbd5a4-…`, `b6dcbdf4-…`) — снимок конкретного стенда. Актуальные значения получите командами `rac <host>:1545 manager list` и `rac <host>:1545 server list` (ID менеджера LicenseService и рабочего сервера) и подставьте в `LICSRV_CENTRAL_MANAGER_GUID` / `LICSRV_WORKING_SERVER_GUID`. Compose-overlay `docker-compose.licsrv-rs.yml` соседнего репозитория умеет находить эти значения из RAC на старте при пустых env; если используете явные GUID — обновляйте их при пересоздании кластера и после restore.
+- **`port=0` и `LICSRV_LICENSE_PORT=1561`.** После рестарта менеджера RAC может показывать LicenseService-менеджер с `port=0` — слушатель ещё не зарегистрирован. Тогда licsrv падает с `RAC LicenseService manager has no valid listener port yet`. Правило для cold start: явно задавайте `LICSRV_LICENSE_PORT=1561` (это fallback в `main.rs` соседнего репозитория).
+- **После `rac rule apply`** может появиться новая неактивная запись менеджера LicenseService — перезапустите licsrv с `--manager-guid auto`, чтобы он принял и опубликовал её. `auto` поддерживают только образы из актуальных исходников; образ от 01.12 требует явный GUID из RAC.
+- **Какие RPC видны в логах:** `IRemoteCreatorService::callPutEventContext` и `IExtNotify` — их отсутствие при живой сессии означает, что вызовы до сервиса лицензий не доходят. `addManager` rejection означает, что центральный менеджер отказался добавить менеджер (неверные GUID или неприменённое правило): перед повторным рестартом сверьте `rac rule list` и `rac service list` на стенде.
+- **Подъём стенда:** ядро (`central`, `postgres`, `ras`, captures) поднимает скрипт `../cluster_lic/lab/up.sh` соседа (он ждёт `pg_isready` и настраивает кластер); сервис лицензий — overlay `docker-compose.licsrv-rs.yml` (команда в его заголовочном комментарии). После подъёма не подменяйте фикс фиктивным успехом: подтвердите новый образ живым прогоном (JUnit/`verify-issuance`) и сессией в RAC, а не только фактом запуска контейнера.
 
 ## Гостевая диагностика (guest/1), этап-1 — проводка задачи 13, волна 1
 
