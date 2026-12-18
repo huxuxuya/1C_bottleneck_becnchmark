@@ -36,11 +36,10 @@ make export-xml-docker
 
 Для Docker-экспорта положите дистрибутив EDT в `docker/dist/edt/` либо используйте образ, в котором доступна `1cedtcli` или `ring`. Для тестов в Docker нужны установленные бинарные файлы платформы 1С: положите необходимые `.deb`-пакеты в `docker/dist/`. Эти дистрибутивы и лицензии в Git не хранятся.
 
-На Apple Silicon используется нативный arm64-образ 1С (`.deb`-пакеты в `docker/dist/` — arm64-набор 8.5.1.1529). Это убирает qemu-эмуляцию x86_64 и SIGILL-краш-луп rphost. PostgreSQL for 1C остаётся amd64 под qemu (стабилен). Compose читает `.env` из каталога compose-файла (`docker/.env`), а не из корня репозитория — локальные overrides кладите именно туда:
+На Apple Silicon используются нативные arm64-образы 1С и PostgreSQL. Пакеты 1С в `docker/dist/` — arm64-набор 8.5.1.1529; PostgreSQL 15 for 1C устанавливается из ALT p10 для aarch64. AMD64 и qemu для этих контейнеров не используются. Compose читает `.env` из каталога compose-файла (`docker/.env`), а не из корня репозитория — локальные overrides кладите именно туда:
 
 ```dotenv
 DOCKER_PLATFORM=linux/arm64
-PG_PLATFORM=linux/amd64
 ```
 
 Для локального EDT CLI на macOS можно указать путь явно. Если EDT запущена через Rosetta, передайте отдельный ini с путём к совместимой JVM:
@@ -101,7 +100,6 @@ printf 'Строка подключения: <%s>\n' "$CLIENT_CONN"
 
 ```dotenv
 DOCKER_PLATFORM=linux/arm64
-PG_PLATFORM=linux/amd64
 PG_USER=postgres
 PG_PASSWORD=postgres
 PG_PUBLISH_PORT=15432
@@ -120,42 +118,41 @@ make up-postgres                 # единственные postgres и 1c-serve
 make test-postgres               # ИБ benchmark_ib и YAxUnit
 ```
 
-`make` закрепляет Compose project `docker`; не меняй его имя и не запускай параллельно UI-smoke, CS-гостевые тесты и `make test-postgres`: все они используют одну ИБ `benchmark_ib`. Полный прогон через `make test-postgres` снимает её старую регистрацию, удаляет только БД `benchmark_ib` и создаёт её заново из свежего XML; каталог `build/pg-data`, служебная БД `postgres` и прочие данные PostgreSQL не удаляются. Отчёты можно разнести через `REPORTS_DIR`.
+`make` закрепляет Compose project `docker`; не меняй его имя и не запускай параллельно UI-smoke, CS-гостевые тесты и `make test-postgres`: все они используют одну ИБ `benchmark_ib`. Полный прогон через `make test-postgres` снимает её старую регистрацию, удаляет только БД `benchmark_ib` и создаёт её заново из свежего XML; служебная БД `postgres` и прочие данные PostgreSQL не удаляются. Отчёты можно разнести через `REPORTS_DIR`.
 
 Пакеты 1С в `docker/dist/` и `DOCKER_PLATFORM` должны иметь одну архитектуру. Перед запуском проверь, что Rust LicenseService зарегистрирован в проектном кластере через RAC, и подтверди выдачу штатным `verify-issuance`. Не копируй GUID или параметры из внешнего кластера: регистрацию нужно выполнить для `1c-server`.
 
-### Образ PostgreSQL for 1C (mchar)
+### Нативный ARM64 PostgreSQL for 1C
 
-Контейнер PostgreSQL собирается из `docker/postgres/Dockerfile` на базе PostgreSQL for 1C (PostgresPro), в котором расширение `mchar` уже включено — `.so` из vanilla PostgreSQL не копируется (ABI mismatch). Образ добавляет `docker-entrypoint.sh`, который при первом старте выполняет `initdb` с `--locale=ru_RU.UTF-8 --encoding=UTF8` (из `POSTGRES_INITDB_ARGS`), настраивает trust-auth (`POSTGRES_HOST_AUTH_METHOD=trust`) и `max_prepared_transactions` (по умолчанию 100, `MAX_PREPARED_TRANSACTIONS`); при повторных стартах существующего тома он лишь выравнивает владельца данных и обеспечивает эти параметры. База для 1С при этом создаётся только через 1С (`ibcmd`/`rac` с `--create-database`), не через `psql CREATE DATABASE`.
+Контейнер собирается из официального ARM64 образа ALT Linux p10. Пакеты `postgresql15-1C-server` и `postgresql15-1C-contrib` берутся из репозитория ALT для aarch64; сборка PostgreSQL включает патчи 1С и `mchar`, поэтому `.so` из другой сборки не копируется. Версия 15 входит в матрицу совместимости 1С для ALT 10 ARM ([требования 1С к PostgreSQL](https://v8.1c.ru/tekhnologii/systemnye-trebovaniya-1s-predpriyatiya-8/subd/subd-postgresql/)); официальный образ ALT публикуется для `arm64v8` ([теги ALT](https://hub.docker.com/_/alt/tags)). Compose закрепляет сервис PostgreSQL на `linux/arm64`.
 
-Данные PostgreSQL хранятся в единственном host bind mount `build/pg-data`, а не в томе Docker. Каталог инициализируется entrypoint'ом с `ru_RU.UTF-8`: сервер 1С отвергает том с порядком сортировки `en_US.utf8` («Порядок сортировки не поддерживается базой данных»). Порядок сортировки задаётся один раз при `initdb` и не меняется на существующих данных; старые Docker volumes `pg-data`/`pg-data-ru` сохранены, но Compose их не использует.
+`docker-entrypoint.sh` при первом запуске выполняет `initdb` с `--locale=ru_RU.UTF-8 --encoding=UTF8`, включает trust-auth для стенда и задаёт `max_prepared_transactions=100`. При повторном запуске эти параметры выравниваются в конфигурации. База `benchmark_ib` создаётся только средствами 1С (`ibcmd`/`rac` с `--create-database`), не через `psql CREATE DATABASE`.
+
+Данные текущей ARM64/PG15 сборки хранятся в `build/data/pg-data-arm64-15`. Старый каталог от PostgreSQL 16 x86_64 нельзя подключать к PostgreSQL 15 ARM64: формат кластера не совместим; он остаётся отдельной резервной копией до подтверждённого переноса или удаления.
 
 Управление образом:
 
-- `POSTGRES_1C_IMAGE` — тег результата (по умолчанию `onec-benchmark-postgres:16-mchar`). Если вы задали этот тег и образ уже есть локально, Compose использует его без сборки; ваш образ приоритетнее.
-- `POSTGRES_1C_BASE_IMAGE` — базовый образ для сборки (по умолчанию `cluster-lic-postgrespro-1c:16.14-amd64`); должен содержать `mchar` (например, официальный `postgrespro/postgres-pro`).
+- `POSTGRES_1C_IMAGE` — тег результата (по умолчанию `onec-benchmark-postgres:15-1c-arm64`). Любой переопределённый образ обязан быть Linux ARM64 и совместимым с 1С; amd64-теги Compose не запускает.
 - `PG_PUBLISH_PORT` — хостовый порт публикации PostgreSQL для отладки (по умолчанию `15432`; раннер подключается по внутренней сети Compose).
 - `ONEC_RAGENT_PORT`, `ONEC_RMGR_PORT`, `ONEC_RAS_PORT`, `ONEC_RPHOST_PORT_RANGE` — постоянные опубликованные порты единственного проектного кластера.
-- `PG_PLATFORM` — платформа контейнера (по умолчанию `linux/amd64`).
 
-Сборка вручную (эквивалент `make build-postgres` для этого сервиса):
+Сборка вручную (эквивалент сборки сервиса PostgreSQL из `make build-postgres`):
 
 ```bash
-docker build --platform "${PG_PLATFORM:-linux/amd64}" \
+docker build --platform linux/arm64 \
   -f docker/postgres/Dockerfile \
-  --build-arg POSTGRES_1C_BASE_IMAGE=cluster-lic-postgrespro-1c:16.14-amd64 \
-  -t onec-benchmark-postgres:16-mchar .
+  -t onec-benchmark-postgres:15-1c-arm64 .
 ```
 
-Последний запуск 18.12.2026: `make build-postgres` собрал PostgreSQL и единый 1С-образ, затем `make test-postgres` создал БД `issue8_20261218_review1`, импортировал основную конфигурацию, `BenchmarkTests` и YAxUnit, но остановился на регистрации через RAC с кодом 255: «Не найдено ни одного сервера с размещенным сервисом», `serviceName=ClusterConfigService`. YAxUnit-клиент не запускался; JUnit и `exitcode.txt` не созданы. В созданной БД read-only проверкой подтверждены `max_prepared_transactions=100`, `lc_collate=ru_RU.UTF-8`, `listen_addresses=*`, `mchar` доступен и установлен (2.3). Ошибка лицензии в `build/reports/platform.log` датирована 11:41 MSK, раньше этого запуска, и не является его результатом. Подробности, команда и остаточное состояние — в [Docker: рабочая схема и текущее состояние](docker-working-smoke.md).
+Последний прогон старого PostgreSQL 16 amd64 от 18.12.2026: `make test-postgres` создал БД `issue8_20261218_review1`, импортировал основную конфигурацию, `BenchmarkTests` и YAxUnit, но остановился на регистрации через RAC с кодом 255: «Не найдено ни одного сервера с размещенным сервисом», `serviceName=ClusterConfigService`. YAxUnit-клиент не запускался; JUnit и `exitcode.txt` не созданы. В той БД read-only проверкой подтверждены `max_prepared_transactions=100`, `lc_collate=ru_RU.UTF-8`, `listen_addresses=*`, `mchar` доступен и установлен (2.3). Это исторический прогон и он не подтверждает ARM64-образ. Подробности — в [Docker: рабочая схема и текущее состояние](docker-working-smoke.md).
 
-Состояние кластера хранится в named volume `docker_1c-srvinfo`; данные PostgreSQL — в `build/pg-data`. Они переживают `make down`. `down -v` удаляет `srvinfo`, но сохраняет PGDATA. ИБ проекта всегда называется `benchmark_ib`; раннер сбрасывает только её перед `ibcmd --create-database`. Ручное удаление всего `build/pg-data` не является способом сброса тестовой ИБ.
+Состояние кластера хранится в named volume `docker_1c-srvinfo`; данные ARM64 PostgreSQL 15 — в `build/data/pg-data-arm64-15`. Они переживают `make down`. `down -v` удаляет `srvinfo`, но сохраняет PGDATA. ИБ проекта всегда называется `benchmark_ib`; раннер сбрасывает только её перед `ibcmd --create-database`. Старый каталог PostgreSQL 16 amd64 сохраняется отдельно и не монтируется в текущий контейнер.
 
 ```bash
 docker compose -f docker/docker-compose.yml --profile postgres down -v
 ```
 
-Команда с `-v` удаляет только volume `docker_1c-srvinfo`; она не удаляет `build/pg-data`. Флаг `--create-database` создаёт базу только при её отсутствии; повторное создание существующей базы завершается ошибкой. Поэтому штатный runner сначала удаляет регистрацию `benchmark_ib` через RAC и только эту БД через PostgreSQL, затем создаёт ИБ заново через `ibcmd`. Это поведение `--create-database` описано в [официальном руководстве администратора 1С](https://1c-dn.com/library/tutorials/1c_enterprise_administrator_guide_file_mode_8_3_27/).
+Команда с `-v` удаляет только volume `docker_1c-srvinfo`; она не удаляет `build/data/pg-data-arm64-15`. Флаг `--create-database` создаёт базу только при её отсутствии; повторное создание существующей базы завершается ошибкой. Поэтому штатный runner сначала удаляет регистрацию `benchmark_ib` через RAC и только эту БД через PostgreSQL, затем создаёт ИБ заново через `ibcmd`. Это поведение `--create-database` описано в [официальном руководстве администратора 1С](https://1c-dn.com/library/tutorials/1c_enterprise_administrator_guide_file_mode_8_3_27/).
 
 ### Политика лицензирования
 
@@ -171,7 +168,7 @@ Compose проекта не запускает и не регистрирует 
 
 Перед прогоном проверьте по пунктам:
 
-1. `POSTGRES_1C_IMAGE` указывает на PostgreSQL for 1C (PostgresPro) с расширением `mchar`; проектный Compose использует `onec-benchmark-postgres:16-mchar`, собираемый из локального base image.
+1. `POSTGRES_1C_IMAGE` указывает на нативный Linux ARM64 PostgreSQL 15 for 1C с `mchar`; стандартный тег — `onec-benchmark-postgres:15-1c-arm64`.
 2. Используется только проектная ИБ `benchmark_ib` на единственном сервисе `postgres`; полный прогон сбрасывает и заново создаёт её.
 3. Проектные порты свободны. Не поднимай параллельный Compose-кластер; если порт занят, останови владельца порта перед запуском.
 4. В целевом кластере зарегистрирован Rust LicenseService и `verify-issuance` подтвердил выдачу для тестовой сессии. Если клиент сообщает об отсутствии лицензии, YAxUnit ещё не стартовал: проверь регистрацию и логи Rust-сервиса/RAC, не добавляй файловые лицензии.
@@ -198,9 +195,9 @@ Compose проекта не запускает и не регистрирует 
 
 Правила работы с дистрибутивами:
 
-- **Сверяйте реальные пакеты `docker/dist/` и платформу Compose.** На этом хосте в каталоге сейчас AMD64 набор; arm64 пакеты из `~/Downloads/server/` нельзя смешать с ним или собирать под `linux/amd64`.
+- **Сверяйте реальные пакеты `docker/dist/` и платформу Compose.** Проверенная команда `file docker/dist/*.deb` показывает набор arm64. Не смешивайте его с amd64-пакетами и не меняйте платформу Compose на amd64.
 - **`thin-client` конфликтует с `common` в dpkg**: не кладите оба в один `docker/dist/`. Серверному образу проекта нужны `common`, `server` и `client`; UI-клиент собирается отдельно из готового полного клиентского образа.
-- **Архитектура всех 1С `.deb` должна совпадать с `DOCKER_PLATFORM`**: arm64-`.deb` требуют `DOCKER_PLATFORM=linux/arm64`, amd64-`.deb` — `linux/amd64`. PostgreSQL задаётся отдельно через `PG_PLATFORM`.
+- **Архитектура всех 1С `.deb` должна совпадать с `DOCKER_PLATFORM=linux/arm64`**. PostgreSQL закреплён на `linux/arm64`; переменной `PG_PLATFORM` больше нет.
 - **Бинарники не коммитьте**: `docker/dist/` целиком покрыт `.gitignore` (правило `/docker/dist/`), в Git остаются только `.gitkeep`. Workflow: скопировать `.deb` → собрать образ (`make build-postgres` / `make build-edt`) → не добавлять бинарники в индекс.
 
 ## Результаты и диагностика

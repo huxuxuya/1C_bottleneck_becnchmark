@@ -76,6 +76,114 @@ for artifact in junit.xml exitcode.txt yaxunit.log platform.log; do
   fi
 done
 
+# Обход KnownIssue (docs/runbook.md, "rac create blocker"): пока правило
+# LicenseService-always указывает на дополнительный менеджер, rac-вызовы
+# infobase create/drop падают с «Ошибка формата потока» или висят. Временно
+# снимаем правило (сервис откатывается на главный менеджер), выполняем
+# административные операции, затем восстанавливаем правило и перезапускаем
+# licsrv, чтобы его `--manager-guid auto` зарегистрировал новую запись
+# менеджера. Перезапуск licsrv выполняется через docker unix socket: у
+# runner-контейнера нет docker CLI, но curl есть всегда.
+ONEC_SERVER_LICSRV="${ONEC_SERVER_LICSRV:-issue8-licsrv}"
+LICSRV_RESTART_CONTAINER="${LICSRV_RESTART_CONTAINER:-onec-benchmark-licsrv-1}"
+LICSRV_RULE_SWITCHED=0
+LICSRV_SERVER_ID=""
+
+postgres_licsrv_rule_switch_away() {
+  local ras="${ONEC_SERVER_HOST}:1545"
+  local main_id lic_mgr srv_id rule matches count
+  main_id="$("${RAC_BIN}" manager list "${ras}" 2>/dev/null | tr -d ' \t' | awk -F: '
+    /^manager:/{m=$2}
+    /^using:/{if ($2 == "main") {print m; exit}}')"
+  lic_mgr="$("${RAC_BIN}" service list "${ras}" --cluster="${CLUSTER_ID}" 2>/dev/null | tr -d ' \t' | awk -F: '
+    /^name:/{n=$2}
+    /^manager:/{if (n == "LicenseService") {print $2; exit}}')"
+  if [[ -z "${main_id}" || -z "${lic_mgr}" || "${lic_mgr}" == "${main_id}" ]]; then
+    return 0
+  fi
+  srv_id="$("${RAC_BIN}" server list "${ras}" --cluster="${CLUSTER_ID}" 2>/dev/null | tr -d ' \t' | awk -F: '
+    /^server:/{s=$2}
+    /^agent-host:/{h=$2}
+    /^using:/{if (h == "'"${ONEC_SERVER_LICSRV}"'") {print s; exit}}')"
+  matches="$("${RAC_BIN}" rule list "${ras}" --cluster="${CLUSTER_ID}" --server="${srv_id}" 2>/dev/null | tr -d ' \t"' | awk -F: '
+    function flush() { if (ot == "LicenseService" && rt == "always") print r; ot=""; rt="" }
+    /^rule:/{ flush(); r=$2 }
+    /^object-type:/{ ot=$2 }
+    /^rule-type:/{ rt=$2 }
+    END { flush() }')"
+  count="$(printf '%s\n' "${matches}" | grep -c . || true)"
+  if [[ "${count}" == "1" && -n "${srv_id}" ]]; then
+    echo "=== Временный перенос LicenseService на главный менеджер (обход rac create/drop) ==="
+    "${RAC_BIN}" rule remove "${ras}" \
+      --cluster="${CLUSTER_ID}" --server="${srv_id}" \
+      --rule="${matches}"
+    "${RAC_BIN}" rule apply "${ras}" --cluster="${CLUSTER_ID}" --full
+    LICSRV_RULE_SWITCHED=1
+    LICSRV_SERVER_ID="${srv_id}"
+  else
+    echo "Предупреждение: не удалось однозначно определить правило LicenseService (найдено: ${count}); пробую без переноса" >&2
+  fi
+}
+
+postgres_register_ib() {
+  local ras="${ONEC_SERVER_HOST}:1545"
+  echo "=== Регистрация ИБ ${ONEC_IB_NAME} в кластере ${ONEC_SERVER_HOST} через rac ==="
+  "${RAC_BIN}" infobase create "${ras}" \
+    --cluster="${CLUSTER_ID}" \
+    --name="${ONEC_IB_NAME}" \
+    --dbms=PostgreSQL \
+    --db-server="${PG_HOST}" \
+    --db-name="${PG_DB}" \
+    --db-user="${PG_USER}" \
+    --db-pwd="${PG_PASSWORD}" \
+    --locale=ru
+}
+
+postgres_restore_licsrv_rule() { # $1=server-id $2=container-name
+  echo "=== Восстановление правила LicenseService на менеджере ${ONEC_SERVER_LICSRV} ==="
+  "${RAC_BIN}" rule insert "${ONEC_SERVER_HOST}:1545" \
+    --cluster="${CLUSTER_ID}" --server="$1" \
+    --position=0 --object-type=LicenseService --rule-type=always
+  "${RAC_BIN}" rule apply "${ONEC_SERVER_HOST}:1545" --cluster="${CLUSTER_ID}" --full
+  local sock="${DOCKER_SOCK:-/var/run/docker.sock}"
+  if [[ -S "${sock}" ]]; then
+    echo "=== Перезапуск licsrv-контейнера ${2} через ${sock} ==="
+    if ! curl --fail --silent --show-error --unix-socket "${sock}" \
+      -X POST "http://localhost/containers/${2}/restart"; then
+      echo "Ошибка: не удалось перезапустить ${2} через ${sock}" >&2
+      return 1
+    fi
+    echo
+  elif command -v docker >/dev/null 2>&1; then
+    echo "=== Перезапуск licsrv через docker CLI ==="
+    docker restart "$2"
+  else
+    echo "Ошибка: нет ни ${sock}, ни docker CLI; licsrv не перезапустится автоматически." >&2
+    echo "Выполните вручную: docker restart ${2} и повторите прогон." >&2
+    return 1
+  fi
+  # Живость licsrv проверяем по записи менеджера: pid должен стать ненулевым.
+  # В блоках manager list поля идут в порядке manager/pid/using/host/descr,
+  # поэтому буферим блок и проверяем его на границе пустой строки.
+  local i mgr_pid
+  for i in $(seq 1 60); do
+    mgr_pid="$("${RAC_BIN}" manager list "${ONEC_SERVER_HOST}:1545" 2>/dev/null | tr -d ' \t' | awk -F: -v host="${ONEC_SERVER_LICSRV}" '
+      BEGIN { p=""; h="" }
+      /^manager:/{ p=""; h="" }
+      /^pid:/{ p=$2 }
+      /^host:/{ h=$2 }
+      /^$/{ if (h == host && p != "") { print p; exit } }
+      END { if (h == host && p != "") print p }')"
+    if [[ -n "${mgr_pid}" && "${mgr_pid}" != "0" ]]; then
+      echo "licsrv зарегистрирован в кластере (pid=${mgr_pid}, ${i}s)"
+      return 0
+    fi
+    sleep 1
+  done
+  echo "Ошибка: licsrv не зарегистрировался в кластере за 60 с; проверьте docker logs ${2}" >&2
+  return 1
+}
+
 case "${MODE}" in
   ibcmd)
     rm -rf "${IB_DIR}"
@@ -112,6 +220,11 @@ case "${MODE}" in
       echo "Ошибка: не найден кластер 1С на ${ONEC_SERVER_HOST}:1545; ИБ не сбрасывалась" >&2
       exit 1
     fi
+
+    # Обход KnownIssue: до любых rac-опросов кластера временно снимаем
+    # правило LicenseService с дополнительного менеджера (иначе drop/create
+    # висят или падают с «Ошибка формата потока»).
+    postgres_licsrv_rule_switch_away
 
     IB_SUMMARY="$("${RAC_BIN}" infobase summary list --cluster="${CLUSTER_ID}" "${ONEC_SERVER_HOST}:1545")"
     EXISTING_IB_IDS="$(printf '%s\n' "${IB_SUMMARY}" | awk -v target="${ONEC_IB_NAME}" '
@@ -188,16 +301,18 @@ echo "=== [4/5] Подключение расширения YAxUnit ==="
 install_extension_from_cfe "YAXUnit" "ЮТ" "${YAXUNIT_CFE}"
 
 if [[ "${MODE}" == "postgres" ]]; then
-  echo "=== Регистрация ИБ ${ONEC_IB_NAME} в кластере ${ONEC_SERVER_HOST} через rac ==="
-  "${RAC_BIN}" infobase create "${ONEC_SERVER_HOST}:1545" \
-    --cluster="${CLUSTER_ID}" \
-    --name="${ONEC_IB_NAME}" \
-    --dbms=PostgreSQL \
-    --db-server="${PG_HOST}" \
-    --db-name="${PG_DB}" \
-    --db-user="${PG_USER}" \
-    --db-pwd="${PG_PASSWORD}" \
-    --locale=ru
+  register_rc=0
+  postgres_register_ib || register_rc=$?
+  if [[ "${register_rc}" != "0" ]]; then
+    if [[ "${LICSRV_RULE_SWITCHED}" == "1" ]]; then
+      echo "Ошибка регистрации ИБ при снятом правиле; восстанавливаю правило" >&2
+      postgres_restore_licsrv_rule "${LICSRV_SERVER_ID}" "${LICSRV_RESTART_CONTAINER}" || true
+    fi
+    exit "${register_rc}"
+  fi
+  if [[ "${LICSRV_RULE_SWITCHED}" == "1" ]]; then
+    postgres_restore_licsrv_rule "${LICSRV_SERVER_ID}" "${LICSRV_RESTART_CONTAINER}"
+  fi
 fi
 
 echo "=== [5/5] Запуск тестов YAxUnit ==="

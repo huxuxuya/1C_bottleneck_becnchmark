@@ -7,13 +7,6 @@
 # НЕ кладите thin-client/thin-client-nls: он конфликтует с common в dpkg
 # (trying to overwrite addin.so) и не даёт ibcmd/rac/ragent — проверено живьём 18.12.
 ARG BASE_IMAGE=ubuntu:22.04
-ARG POSTGRES_1C_BASE_IMAGE=cluster-lic-postgrespro-1c:16.14-amd64
-# Стадия только извлекает файлы (psql/libpq), ничего не исполняет, поэтому
-# platform=linux/amd64: buildkit берёт локальный образ amd64 и не пытится
-# тянуть его из реестра при сборке другой архитектуры (у PostgresPro 1C
-# в repo.postgres.ru нет arm64-пакетов — проверено 18.12).
-FROM --platform=linux/amd64 ${POSTGRES_1C_BASE_IMAGE} AS pg-client
-
 FROM ${BASE_IMAGE}
 ARG INSTALL_OS_DEPENDENCIES=1
 ARG INSTALL_1C_PACKAGES=1
@@ -63,22 +56,14 @@ RUN if [ "${INSTALL_OS_DEPENDENCIES}" = "1" ]; then \
 ENV LANG=ru_RU.UTF-8
 ENV LC_ALL=ru_RU.UTF-8
 
-# psql для сброса тестовой БД берём из того же PostgreSQL for 1C образа. Это
-# исключает отдельную загрузку postgresql-client и гарантирует совпадение libpq.
-COPY --from=pg-client /opt/pgpro/1c-16/bin/psql /opt/pgpro/1c-16/bin/psql
-COPY --from=pg-client /opt/pgpro/1c-16/lib/libpq.so.5* /opt/pgpro/1c-16/lib/
+# Клиент psql нужен runner только для очистки единственной тестовой БД.
+# Устанавливаем его нативной архитектуры из Ubuntu; он не содержит серверных
+# расширений и подключается к PostgreSQL for 1C по стандартному протоколу.
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY docker/1c/psql-entrypoint.sh /usr/local/bin/psql
 RUN chmod 0755 /usr/local/bin/psql
-# На arm64-сборке заменяем amd64-клиент на нативный: psql из PostgresPro нужен
-# только для сброса тестовой БД (build-and-test.sh), протокол PG14-клиента
-# совместим с сервером 1C-16. libpq.so.5 подменяем симлинком на системную,
-# чтобы entrypoint-обёртка (/usr/local/bin/psql) не трогала чужие пути.
-RUN if [ "$(uname -m)" = "aarch64" ]; then \
-      apt-get update && apt-get install -y --no-install-recommends postgresql-client \
-      && rm -f /opt/pgpro/1c-16/bin/psql /opt/pgpro/1c-16/lib/libpq.so.5* \
-      && ln -s /usr/bin/psql /opt/pgpro/1c-16/bin/psql \
-      && ln -s "$(find /usr/lib -name 'libpq.so.5' | head -1)" /opt/pgpro/1c-16/lib/libpq.so.5; \
-    fi
 
 # Установка .deb-пакетов 1С, если они скопированы в docker/dist/.
 # Порядок зависимостей явный: common -> server -> client (dpkg -i не переставляет
