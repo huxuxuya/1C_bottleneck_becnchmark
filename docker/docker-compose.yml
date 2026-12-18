@@ -172,9 +172,9 @@ services:
     environment:
       - WORKSPACE=/workspace
       - DOCKER_SOCK=/var/run/docker.sock
-      - XML_DIR=/workspace/build/exports/xml
-      # Значения по умолчанию сохраняют прежние пути; для отдельного запуска
-      # передавайте REPORTS_DIR/SERVER_DATA_DIR внутри /workspace.
+      - XML_DIR=${XML_DIR:-/workspace/build/exports/xml}
+      # Значения по умолчанию сохраняют прежние пути; для отдельного снимка и
+      # отчётов передавайте XML_DIR/REPORTS_DIR/SERVER_DATA_DIR внутри /workspace.
       - REPORTS_DIR=${REPORTS_DIR:-/workspace/build/runs/reports}
       - SERVER_DATA_DIR=${SERVER_DATA_DIR:-/workspace/build/runs/ibcmd-server-data/postgres}
       - MODE=postgres
