@@ -36,10 +36,11 @@ make export-xml-docker
 
 Для Docker-экспорта положите дистрибутив EDT в `docker/dist/edt/` либо используйте образ, в котором доступна `1cedtcli` или `ring`. Для тестов в Docker нужны установленные бинарные файлы платформы 1С: положите необходимые `.deb`-пакеты в `docker/dist/`. Эти дистрибутивы и лицензии в Git не хранятся.
 
-На Apple Silicon с x86_64-бинарниками 1С задайте в `.env`:
+На Apple Silicon используется нативный arm64-образ 1С (`.deb`-пакеты в `docker/dist/` — arm64-набор 8.5.1.1529). Это убирает qemu-эмуляцию x86_64 и SIGILL-краш-луп rphost. PostgreSQL for 1C остаётся amd64 под qemu (стабилен). Compose читает `.env` из каталога compose-файла (`docker/.env`), а не из корня репозитория — локальные overrides кладите именно туда:
 
 ```dotenv
-DOCKER_PLATFORM=linux/amd64
+DOCKER_PLATFORM=linux/arm64
+PG_PLATFORM=linux/amd64
 ```
 
 Для локального EDT CLI на macOS можно указать путь явно. Если EDT запущена через Rosetta, передайте отдельный ini с путём к совместимой JVM:
@@ -96,10 +97,10 @@ printf 'Строка подключения: <%s>\n' "$CLIENT_CONN"
 
 Это единственный клиент-серверный маршрут проекта: один Compose-проект `onec-benchmark`, один PostgreSQL-контейнер `postgres`, один кластер `1c-server` и одна тестовая ИБ `benchmark_ib`. Runner, UI-smoke и CS-гостевые прогоны подключаются к тем же сервисам в сети `docker_default`. Для этой сети Compose выключает IP masquerading и IPv6; это блокирует исходящий интернет-egress контейнера 1С, сохраняя межконтейнерные соединения и опубликованные порты для клиента на хосте. Не подключай сервер 1С к дополнительной сети и не запускай с `network_mode: host`; тестовые и UI-контейнеры должны использовать только `docker_default`. После `make up-postgres` выполни `bash tools/scripts/check-docker-egress-policy.sh`; он проверяет настройки живой сети, отсутствие egress и доступность опубликованного порта. Сценарии на `cluster-lic-851`, `route-ui-i15` и `route-ui-diag` — отдельные исторические стенды, не альтернативные базы проекта. Кластер проекта должен использовать Rust LicenseService, зарегистрированный через RAC именно в `1c-server`; до подтверждения выдачи через `verify-issuance` YAxUnit запускать нельзя. Последняя попытка 18.12.2026 завершилась до YAxUnit сообщением «На сервере 1С:Предприятия не найдена лицензия»; свежих YAxUnit/JUnit-отчётов нет. В актуальном RAC виден только главный менеджер, а `LicenseService` назначен ему; подтверждённой регистрации Rust-менеджера и выдачи пока нет. Поэтому новый прогон запрещён до исправления регистрации и успешного `verify-issuance`. См. [Docker: рабочая схема и текущее состояние](docker-working-smoke.md) и [runbook Rust LicenseService](../../cluster_lic/docs/RUNBOOK_VNC_1C_CLIENT.md).
 
-В `.env` задаются архитектура, PostgreSQL credentials, порты единственного кластера и настройки образа. Имя тестовой ИБ и внутренние адреса фиксированы: `benchmark_ib`, `postgres:5432` и `1c-server`. Не задавай отдельный `COMPOSE_PROJECT_NAME`, `PG_DB` или `PG_DATA_DIR`.
+В `docker/.env` (каталог compose-файла) задаются архитектура, PostgreSQL credentials, порты единственного кластера и настройки образа. Имя тестовой ИБ и внутренние адреса фиксированы: `benchmark_ib`, `postgres:5432` и `1c-server`. Не задавай отдельный `COMPOSE_PROJECT_NAME`, `PG_DB` или `PG_DATA_DIR`.
 
 ```dotenv
-DOCKER_PLATFORM=linux/amd64
+DOCKER_PLATFORM=linux/arm64
 PG_PLATFORM=linux/amd64
 PG_USER=postgres
 PG_PASSWORD=postgres
@@ -189,7 +190,7 @@ Compose проекта не запускает и не регистрирует 
 | `~/Downloads/server/` | 1С 8.5.1.1529: `common`, `server`, `ws`, `crs` + nls (`.deb`) | arm64 | Серверный образ только при `DOCKER_PLATFORM=linux/arm64` |
 | `~/Downloads/client/` | 1С 8.5.1.1529: `client`, `thin-client` + nls (`.deb`) | arm64 | Клиентский образ (`cluster-lic-client:8.5.1.1529-arm64`), тонкий клиент |
 | `~/Downloads/client_8_5_1_1529/` | 1С 8.5.1.1529: `client`, `thin-client` + nls, `v8-install-deps.sh` | amd64 | Образ раннера для `linux/amd64` |
-| `docker/dist/` | На 18.12.2026: `common`, `client`, `server` и nls `.deb` | amd64 | `make build-postgres`; соответствует `DOCKER_PLATFORM=linux/amd64` |
+| `docker/dist/` | На 18.12.2026: `common`, `client`, `server` и nls `.deb` | arm64 | `make build-postgres`; соответствует `DOCKER_PLATFORM=linux/arm64` |
 | `~/Downloads/client_8_3_25_1286/` | 1С 8.3.25.1286: `client`, `thin-client` + nls, `v8-install-deps.sh` | amd64 | Старая версия платформы; совместимость `ibcmd` с форматом XML проверяйте до использования |
 | `~/Downloads/1c_edt_distr_offline_2026.2.2_21_macos_x86_64.dmg` | 1C:EDT 2026.2.2+21 | macOS x86_64 (через Rosetta) | Локальная EDT для `make export-xml`; для Linux-контейнера `export-xml-docker` не подходит — там нужен EDT `.deb`/`.tar.gz` |
 
