@@ -52,9 +52,9 @@
 Из корня на хосте используй `bash tools/scripts/run-cs-guest.sh check`. Для уже импортированной ИБ выбери одну команду по задаче.
 
 ```bash
-bash tools/scripts/run-cs-guest.sh guest06 benchmark_ib_guest2
-bash tools/scripts/run-cs-guest.sh guest13 benchmark_ib_guest
-bash tools/scripts/run-cs-guest.sh safe benchmark_ib_guest2
+bash tools/scripts/run-cs-guest.sh guest06 benchmark_ib
+bash tools/scripts/run-cs-guest.sh guest13 benchmark_ib
+bash tools/scripts/run-cs-guest.sh safe benchmark_ib
 ```
 
 После 45 с тишины YAxUnit с момента последней записи после старта модуля хост с python3 один раз проверяет последние 2000 строк общего журнала license за окно тишины. Смотри stall.txt и launcher.status в reports. При Unsupported binary RPC сопоставь время, сессию rphost и состояние транзакции нужной ИБ. Если серверный вызов заблокирован, зафиксируй блокер и передай владельцу стенда. Не повторяй тот же запуск и не увеличивай idle без новых данных. После 124 серверный вызов может продолжаться. До повтора guest06 или safe см. [инцидент DBPoint](docs/runbook.md#гость06-завис-при-записи-dbpoint). Подсказка сама по себе не доказывает причину и не заменяет проверку JUnit.
@@ -125,6 +125,18 @@ python3 /workspace/tools/scripts/watch_1c.py \
 ## PostgreSQL-ИБ: только образ PostgreSQL for 1C и создание через 1С
 
 Для профиля `postgres` используй PostgreSQL for 1C (PostgresPro) с расширением `mchar` и локалью `ru_RU.UTF-8`. Базу создавай только через 1С (`rac ... infobase create --create-database` или `ibcmd infobase create --dbms=PostgreSQL --create-database`), не через `psql CREATE DATABASE`. Ошибки `extension "mchar" is not available` и ABI mismatch — сигнал неверного образа или прямого создания базы: не копируй `.so` между образами и не ставь `mchar` в vanilla PostgreSQL. Подробности и команды — в docs/runbook.md, раздел «PostgreSQL-ИБ: создание только через 1С».
+
+## Docker: выбирать нужный маршрут и не смешивать стенды
+
+- Все Docker-команды запускай из корня репозитория; команды `make` управляют Docker на этой машине, а процессы 1С работают внутри Linux-контейнеров.
+- Поддерживаемые режимы лицензирования: файловая ИБ на ноутбуке с локальной лицензией разработчика; серверная ИБ — только через Rust LicenseService, зарегистрированный через RAC в целевом кластере. Локальный/UI-клиент в серверном режиме подключается к Docker-кластеру по `/S`. `make test-local` проверяет файловую ИБ; `make test-postgres` — клиент-серверный прогон. UI-smoke запускается через Xvfb (`make ui-screenshot-cluster`) и требует ARM64 UI image, сеть и ИБ в кластере с Rust LicenseService. UI-smoke не подтверждает текущий XML или YAxUnit.
+- Архитектура платформенных `.deb` должна совпадать с `DOCKER_PLATFORM` и образом клиента/сервера. Не запускать AMD64 `onec-benchmark-ibcmd` как ARM64 и не монтировать server runtime вместо полного client runtime.
+- Для любого клиент-серверного сценария проекта используй один Compose-кластер (`docker_default`), один контейнер PostgreSQL (`postgres`) и одну ИБ `benchmark_ib` на постоянном `build/pg-data`. В сети `docker_default` должны быть `enable_ipv6: false` и `com.docker.network.bridge.enable_ip_masquerade: "false"`: это блокирует исходящий интернет-egress и сохраняет опубликованные порты для клиентских подключений с хоста. Не подключай сервер 1С к дополнительной сети и не используй `network_mode: host`. После `make up-postgres` проверяй политику командой `bash tools/scripts/check-docker-egress-policy.sh`; до успешной проверки не запускай серверные тесты. `make test-postgres`, UI-smoke и CS-гостевые прогоны подключаются к сервисам внутри этой сети; внешний `cluster-lic-851` не является базой или кластером тестов этого проекта. Все такие прогоны последовательные: не запускай второй прогон, пока первый использует единственную ИБ. Отчёты и журналы могут иметь отдельные каталоги прогона; PostgreSQL и имя ИБ остаются постоянными.
+- В текущем Compose `make build-postgres` собирает PostgreSQL и единый 1С-образ `${ONEC_IMAGE}` из `docker/1c/Dockerfile`; `runner-postgres` использует тот же `${ONEC_IMAGE}` и отдельной секции `build` у него нет. `make test-postgres` сам образ не собирает. Старые `docker/1c-ibcmd/Dockerfile`, `docker/1c-server/Dockerfile` и тег `onec-benchmark-ibcmd:latest` не являются источником runner-образа этого Compose.
+- Не монтируй в Docker локальные файлы лицензий и не используй license volumes. В server-mode лицензия должна приходить только от Rust LicenseService, зарегистрированного в целевом кластере; GUID бери из RAC этого кластера.
+- `make test-postgres` по умолчанию пишет отчёты в `build/reports/`, а данные ibcmd — в `build/ibcmd-server-data/postgres`. Для отдельных каталогов явно передай одинаковые `REPORTS_DIR=/workspace/build/docker-runs/<run>/reports` и `SERVER_DATA_DIR=/workspace/build/docker-runs/<run>/server-data` каждой команде Compose; один `COMPOSE_RUN_ID` пути не меняет. `build/pg-data/`, `build/docker-runs/` и `build/ibcmd-server-data/` содержат сохраняемые данные и не должны попадать под общую очистку.
+- Перед YAxUnit проверяй фактический состав image, архитектуру, регистрацию Rust LicenseService через RAC, подтверждённую выдачу (`verify-issuance`), PostgreSQL DB, регистрацию ИБ и server logs. Статус `Up` сам по себе не подтверждает готовность. После прогона проверяй актуальные exit code, JUnit и завершённые testcase; сверяй timestamp и не принимай `*.prev` за текущий результат.
+- Если Docker storage исчерпано, не запускай `docker system prune`, `docker volume prune` или `down -v` без проверки владельцев и сохранности данных. Актуальный снимок среды — `docs/docker-working-smoke.md`.
 
 ## Соседние проекты: сверяй с origin/main
 
