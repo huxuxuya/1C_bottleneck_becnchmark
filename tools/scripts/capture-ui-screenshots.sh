@@ -172,9 +172,9 @@ fi
 
 
 WORKSPACE="${WORKSPACE:-/workspace}"
-XML_DIR="${XML_DIR:-${WORKSPACE}/build/xml}"
-IB_DIR="${IB_DIR:-${WORKSPACE}/build/ib-ui}"
-SCREENSHOTS_DIR="${SCREENSHOTS_DIR:-${WORKSPACE}/build/screenshots}"
+XML_DIR="${XML_DIR:-${WORKSPACE}/build/exports/xml}"
+IB_DIR="${IB_DIR:-${WORKSPACE}/build/runs/ib-ui}"
+SCREENSHOTS_DIR="${SCREENSHOTS_DIR:-${WORKSPACE}/build/ui/screenshots}"
 
 if [[ -n "$UI_PLAN" ]]; then
   if [[ ! -s "$UI_PLAN" || "$MODE" != postgres ]] ||

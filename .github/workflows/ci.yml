@@ -56,5 +56,5 @@ jobs:
         if: always()
         with:
           name: YAxUnit (ibcmd)
-          path: build/reports/junit.xml
+          path: build/runs/reports/junit.xml
           reporter: java-junit

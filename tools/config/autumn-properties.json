@@ -1,13 +1,13 @@
 {
   "$schema": "https://github.com/vanessa-opensource/vanessa-runner/releases/latest/download/vrunner-settings-schema.json",
   "vrunner": {
-    "ibconnection": "/F./build/ib\\",
+    "ibconnection": "/F./build/runs/ib\\",
     "test": {
       "yaxunit": {
         "report-format": [
           "junit"
         ],
-        "report-path": "./build/reports/junit.xml",
+        "report-path": "./build/runs/reports/junit.xml",
         "extension": "YAXUnit",
         "config": "./tools/config/yaxunit.json"
       }

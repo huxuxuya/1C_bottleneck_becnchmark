@@ -8,8 +8,8 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib-1c-bin.sh"
 # and network 071-072 (loopback endpoints).
 
 WORKSPACE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-XML_DIR="${XML_DIR:-${WORKSPACE}/build/xml}"
-YAXUNIT_CFE="${YAXUNIT_CFE:-${WORKSPACE}/build/deps/YAxUnit.cfe}"
+XML_DIR="${XML_DIR:-${WORKSPACE}/build/exports/xml}"
+YAXUNIT_CFE="${YAXUNIT_CFE:-${WORKSPACE}/build/cache/deps/YAxUnit.cfe}"
 TCP_PORT="${TCP_PORT:-8765}"
 LOADED_RTT_PORT="${LOADED_RTT_PORT:-8766}"
 

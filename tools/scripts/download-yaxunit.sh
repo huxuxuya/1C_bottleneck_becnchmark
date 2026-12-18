@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Скачивает скомпилированное расширение YAxUnit.cfe из официальных релизов GitHub.
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-DEPS_DIR="${ROOT_DIR}/build/deps"
+DEPS_DIR="${ROOT_DIR}/build/cache/deps"
 TARGET_FILE="${DEPS_DIR}/YAxUnit.cfe"
 YAXUNIT_VERSION="${YAXUNIT_VERSION:-25.04}"
 
