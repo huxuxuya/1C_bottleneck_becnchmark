@@ -66,7 +66,7 @@ WORKSPACE="${WORKSPACE}" \
 XML_DIR="${XML_DIR}" \
 IB_DIR="${IB_DIR}" \
 REPORTS_DIR="${BOOTSTRAP_REPORTS}" \
-YAXUNIT_CFG="${WORKSPACE}/tools/yaxunit-083-bootstrap.json" \
+YAXUNIT_CFG="${WORKSPACE}/tools/config/yaxunit-083-bootstrap.json" \
 YAXUNIT_CFE="${YAXUNIT_CFE}" \
 CLIENT_BIN="${CLIENT_BIN}" \
 MIN_YAXUNIT_TESTS=1 \
@@ -76,7 +76,7 @@ YAXUNIT_RUN_CFG="${RESTRICTED_REPORTS}/yaxunit-run.json"
 sed \
   -e "s|/workspace/build/reports|${RESTRICTED_REPORTS}|g" \
   -e "s|/workspace|${WORKSPACE}|g" \
-  "${WORKSPACE}/tools/yaxunit-083.json" > "${YAXUNIT_RUN_CFG}"
+  "${WORKSPACE}/tools/config/yaxunit-083.json" > "${YAXUNIT_RUN_CFG}"
 
 echo "=== Focused YAxUnit от пользователя ${TEST_USER} (пароль пустой) ==="
 CLIENT_ARGS=(

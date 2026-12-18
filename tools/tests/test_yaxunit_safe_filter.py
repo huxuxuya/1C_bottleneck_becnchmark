@@ -9,7 +9,7 @@ from unicodedata import normalize
 
 ROOT = Path(__file__).resolve().parents[2]
 TEST_MODULES = ROOT / "edt/BenchmarkTests/src/CommonModules"
-YAXUNIT_CONFIG = ROOT / "tools/yaxunit.json"
+YAXUNIT_CONFIG = ROOT / "tools/config/yaxunit.json"
 BUILD_SCRIPT = ROOT / "tools/scripts/build-and-test.sh"
 
 

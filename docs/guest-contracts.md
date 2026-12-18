@@ -101,7 +101,7 @@
    указывать на существующий идентификатор внутри того же документа.
 5. `ИдентификаторПрогона` каждого наблюдения равен верхнеуровневому.
 
-Примеры: `benchmarks/fixtures/guest/{full,interrupted,legacy,unavailable}.json`
+Примеры: `tools/tests/fixtures/guest/{full,interrupted,legacy,unavailable}.json`
 (эталонные файлы для потребителей; фикстуры `full` и `interrupted` несут блок
 `guest/1`, `legacy` — без блока, `unavailable` — блок с
 `Паспорт.ДоступностьПрогона = {Доступно: ложь, Причина: …}`).
@@ -231,12 +231,12 @@ v1, и не притворяется, что плоская строка экс�
 В `BenchmarkTests` продуктивные модули 01–10 не живут (это расширение
 тестов), но их YAxUnit-модули `Тест_Гость01_*` … `Тест_Гость10_*` **все
 зарегистрированы**: запись в `Configuration.mdo` BenchmarkTests и в
-`tools/yaxunit.json` (волны 13-2, 13-4), плюс интеграционный
+`tools/config/yaxunit.json` (волны 13-2, 13-4), плюс интеграционный
 `Тест_Гость13_Проводка` (живой полный прогон с сохранением блока).
 Пин минимума считается суммой `Добавить*Тест` по зарегистрированным
 модулям safe-профиля и равен **221** в двух местах: `MIN_YAXUNIT_TESTS:-221`
 в `tools/scripts/build-and-test.sh` и `assertEqual(expected, 221)` в
-`tools/tests/test_yaxunit_safe_filter.py` (профиль `tools/yaxunit.json`
+`tools/tests/test_yaxunit_safe_filter.py` (профиль `tools/config/yaxunit.json`
 задаёт список из 95 модулей, от которого пин и вычисляется тестом).
 Регистрация модулей 01/03/09/10 и хранилища 05 при сборке
 блока подтверждена живым YAxUnit-прогоном (§9).
