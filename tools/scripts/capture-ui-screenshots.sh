@@ -155,7 +155,7 @@ if [[ "${PRIMARY_ACTION}" -eq 1 && "${INTERACTIVE}" -ne 1 ]]; then
 fi
 
 if [[ "${VERIFY_PASSPORT}" -eq 1 && "${MODE}" != postgres ]]; then
-  echo "Ошибка: --verify-passport поддерживает только режим postgres (Bench086)." >&2
+  echo "Ошибка: --verify-passport поддерживает только режим postgres (benchmark_ib)." >&2
   exit 2
 fi
 
@@ -165,7 +165,7 @@ if [[ "${STOP_RUN}" -eq 1 ]]; then
     exit 2
   fi
   if [[ "${MODE}" != postgres ]]; then
-    echo "Ошибка: --stop-run поддерживает только режим postgres (Bench086)." >&2
+    echo "Ошибка: --stop-run поддерживает только режим postgres (benchmark_ib)." >&2
     exit 2
   fi
 fi
@@ -189,14 +189,13 @@ if [[ -n "$UI_PLAN" ]]; then
   echo "Каталог плана: $SCREENSHOTS_DIR"
 fi
 
-PG_HOST="${PG_HOST:-cluster-lic-851-postgres-1}"
-PG_PORT="${PG_PORT:-5432}"
-PG_DB="${PG_DB:-benchmark_ib}"
-PG_USER="${PG_USER:-onecadmin}"
-PG_PASSWORD="${PG_PASSWORD:-lab-1c-pg-password}"
-PG_DB_NAME="${PG_DB_NAME:-bench086}"
+PG_HOST="postgres"
+PG_PORT="5432"
+PG_USER="${PG_USER:-postgres}"
+PG_PASSWORD="${PG_PASSWORD:-postgres}"
+PG_DB_NAME="benchmark_ib"
 
-# Число сохранённых строк регистра на стенде Bench086.
+# Число сохранённых строк регистра в единственной проектной ИБ benchmark_ib.
 # Таблицы специфичны для данной базы; ошибку подключения нельзя считать нулём.
 # Аргумент: имя таблицы регистра (по умолчанию _inforg105 — результаты прогонов).
 run_result_count() {
@@ -328,8 +327,8 @@ except Exception:
     sys.exit(1)
 PYEOF
 }
-ONEC_SERVER_HOST="${ONEC_SERVER_HOST:-1c-server}"
-ONEC_IB_NAME="${ONEC_IB_NAME:-benchmark_ib}"
+ONEC_SERVER_HOST="1c-server"
+ONEC_IB_NAME="benchmark_ib"
 
 
 CLIENT_BIN="${CLIENT_BIN:-$(find_1c_bin 1cv8c || find_1c_bin 1cv8 || true)}"
@@ -340,7 +339,7 @@ fi
 
 for cmd in Xvfb openbox scrot xdotool timeout; do
   if ! command -v "${cmd}" >/dev/null 2>&1; then
-    echo "Ошибка: не найдена утилита ${cmd}. Пересоберите Docker-образ: make build-ibcmd" >&2
+    echo "Ошибка: не найдена утилита ${cmd}. Пересоберите UI Docker-образ: make build-ui-client" >&2
     exit 1
   fi
 done
@@ -573,7 +572,7 @@ if [[ "${STOP_RUN}" -eq 1 ]]; then
     echo "Ошибка: для проверки «Стоп» нужно окно формы." >&2
     exit 1
   fi
-  BASE_COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов Bench086 (_inforg105)." >&2; exit 1; }
+  BASE_COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов benchmark_ib (_inforg105)." >&2; exit 1; }
   echo "Строк результатов до запуска: ${BASE_COUNT}"
   xdotool windowactivate --sync "${WIN_ID}"
   ui_click "${DIAG_BTN_X:-109}" "${DIAG_BTN_Y:-253}"
@@ -654,10 +653,10 @@ fi
 
 if [[ "${INTERACTIVE}" -eq 1 ]]; then
   if [[ "${MODE}" != postgres || -z "${WIN_ID}" ]]; then
-    echo "Ошибка: интерактивная проверка поддерживается для Bench086 в postgres и требует окно формы." >&2
+    echo "Ошибка: интерактивная проверка поддерживается для benchmark_ib в postgres и требует окно формы." >&2
     exit 1
   fi
-  BASE_COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов Bench086 (_inforg105)." >&2; exit 1; }
+  BASE_COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов benchmark_ib (_inforg105)." >&2; exit 1; }
   # Старые кадры прогона удаляем: иначе md5-отчёт засчитает их и завысит
   # количество уникальных кадров относительно текущего прогона.
   rm -f "${SCREENSHOTS_DIR}"/02b-progress-mid-*.png 2>/dev/null || true
@@ -764,14 +763,14 @@ fi
 
 if [[ "${VERIFY_CLASSIFICATION}" -eq 1 ]]; then
   if [[ "${MODE}" != postgres ]]; then
-    echo "Ошибка: --verify-classification поддерживает только режим postgres (Bench086)." >&2
+    echo "Ошибка: --verify-classification поддерживает только режим postgres (benchmark_ib)." >&2
     exit 1
   fi
   if [[ -z "${WIN_ID}" ]]; then
     echo "Ошибка: для проверки классификации нужно окно формы." >&2
     exit 1
   fi
-  BASE_COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов Bench086 (_inforg105)." >&2; exit 1; }
+  BASE_COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов benchmark_ib (_inforg105)." >&2; exit 1; }
   echo "Строк результатов до проверки: ${BASE_COUNT}"
   xdotool windowactivate --sync "${WIN_ID}"
   # Кнопка «Полная диагностика + индекс» по умолчанию — те же координаты, что в интерактивном режиме.
@@ -809,7 +808,7 @@ if [[ "${VERIFY_PASSPORT}" -eq 1 ]]; then
     exit 1
   fi
   # Паспорт хранится в _inforg207 (единственный пустой регистр с timestamp-колонкой ДатаСбора).
-  BASE_PASSPORTS="$(run_result_count _inforg207)" || { echo "Ошибка чтения регистра паспортов Bench086 (_inforg207)." >&2; exit 1; }
+  BASE_PASSPORTS="$(run_result_count _inforg207)" || { echo "Ошибка чтения регистра паспортов benchmark_ib (_inforg207)." >&2; exit 1; }
   echo "Строк паспортов до запуска: ${BASE_PASSPORTS}"
   xdotool windowactivate --sync "${WIN_ID}"
   # 1. Раскрыть сворачиваемую группу «Дополнительные замеры» (заголовок-ссылка в шапке).

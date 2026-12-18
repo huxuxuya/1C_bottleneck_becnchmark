@@ -18,10 +18,10 @@ case "$profile" in
   # check stays 60: preflight runs /bin/true under the watcher, not a client test.
   check) idle=60 ;;
   safe) idle=0 ;;
-  *) echo "Usage: $0 check|guest06|guest13|safe [benchmark_ib_guest2|benchmark_ib_guest]" >&2; exit 2 ;;
+  *) echo "Usage: $0 check|guest06|guest13|safe [benchmark_ib]" >&2; exit 2 ;;
 esac
-ib=${2:-benchmark_ib_guest2}
-case "$ib" in benchmark_ib_guest|benchmark_ib_guest2) ;; *) echo "Unknown guest DB" >&2; exit 2 ;; esac
+ib=${2:-benchmark_ib}
+case "$ib" in benchmark_ib) ;; *) echo "Client-server tests use only the project infobase benchmark_ib" >&2; exit 2 ;; esac
 default_image=pg-amd64-client:8.5.1.1529-watch
 image=${CS_CLIENT_IMAGE:-$default_image}
 platform=${CS_CLIENT_PLATFORM:-linux/amd64}
@@ -32,7 +32,7 @@ if [[ "$image" == "$default_image" ]] && ! docker image inspect "$image" >/dev/n
 fi
 mkdir -p build
 out=$(mktemp -d "$PWD/build/cs-$profile.XXXXXXXX")
-echo "CS $profile central/$ib idle=$idle reports=$out"
+echo "CS $profile 1c-server/$ib idle=$idle reports=$out"
 started=$(date +%s)
 observer=
 finish_cs() {
@@ -49,7 +49,7 @@ if [[ $profile != check ]] && command -v python3 >/dev/null; then
   python3 tools/scripts/cs_stall.py "$out" "$started" &
   observer=$!
 fi
-docker run --rm -i --platform "$platform" --network cluster-lic-851-net \
+docker run --rm -i --platform "$platform" --network docker_default \
   -v "$PWD/tools:/tools:ro" -v "$out:/reports" \
   -e YAXUNIT_IDLE_TIMEOUT="$idle" -e YAXUNIT_STARTUP_TIMEOUT=120 \
   -e CS_CLIENT_BIN="$client_bin" -e CS_CLIENT_LIBSTDCXX="$client_libstdcxx" \
@@ -57,7 +57,7 @@ docker run --rm -i --platform "$platform" --network cluster-lic-851-net \
 set -o pipefail
 bin=${CS_CLIENT_BIN:-/opt/1cv8/x86_64/8.5.1.1529/1cv8c}
 test -x "$bin"
-getent hosts central
+  getent hosts 1c-server
 python3 --version
 export LD_PRELOAD=${CS_CLIENT_LIBSTDCXX:-/usr/lib/x86_64-linux-gnu/libstdc++.so.6}
 if [[ $1 == check ]]; then
@@ -77,7 +77,7 @@ Path('run.json').write_text(json.dumps(cfg, ensure_ascii=False, indent=2))
 PY
 timeout -k 10 1800 xvfb-run -a -s '-screen 0 1280x800x24' \
   python3 /tools/scripts/watch_1c.py /reports/yaxunit.log /reports/platform.log \
-  "$bin" ENTERPRISE "/Scentral\\$2" /Out /reports/platform.log -NoTruncate \
+  "$bin" ENTERPRISE "/S1c-server\\$2" /Out /reports/platform.log -NoTruncate \
   /DisableStartupDialogs /DisableStartupMessages /CRunUnitTests=/reports/run.json
 python3 - "$1" <<'PY'
 import json, sys, re

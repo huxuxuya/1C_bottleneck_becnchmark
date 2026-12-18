@@ -22,6 +22,13 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+# File-mode licensing is supported only on the developer's host, where the
+# installed developer license is available. Do not silently run it in Docker.
+if [[ "${MODE}" == "ibcmd" && -f /.dockerenv ]]; then
+  echo "Файловый режим в Docker отключён. Используйте make test-local на ноутбуке с лицензией разработчика или серверный режим с Rust LicenseService в целевом кластере." >&2
+  exit 2
+fi
+
 WORKSPACE="${WORKSPACE:-/workspace}"
 XML_DIR="${XML_DIR:-${WORKSPACE}/build/xml}"
 IB_DIR="${IB_DIR:-${WORKSPACE}/build/ib}"
@@ -29,13 +36,13 @@ REPORTS_DIR="${REPORTS_DIR:-${WORKSPACE}/build/reports}"
 YAXUNIT_CFE="${YAXUNIT_CFE:-${WORKSPACE}/build/deps/YAxUnit.cfe}"
 YAXUNIT_CFG="${YAXUNIT_CFG:-${WORKSPACE}/tools/config/yaxunit.json}"
 
-PG_HOST="${PG_HOST:-postgres}"
-PG_PORT="${PG_PORT:-5432}"
-PG_DB="${PG_DB:-benchmark_ib}"
+PG_HOST="postgres"
+PG_PORT="5432"
+PG_DB="benchmark_ib"
 PG_USER="${PG_USER:-postgres}"
 PG_PASSWORD="${PG_PASSWORD:-postgres}"
-ONEC_SERVER_HOST="${ONEC_SERVER_HOST:-1c-server}"
-ONEC_IB_NAME="${ONEC_IB_NAME:-benchmark_ib}"
+ONEC_SERVER_HOST="1c-server"
+ONEC_IB_NAME="benchmark_ib"
 
 
 IBCMD_BIN="$(find_1c_bin ibcmd || true)"
@@ -80,7 +87,7 @@ case "${MODE}" in
     CLIENT_CONN="/F${IB_DIR}\\"
     ;;
   postgres)
-    SERVER_DATA_DIR="${WORKSPACE}/build/ibcmd-server-data/postgres"
+    SERVER_DATA_DIR="${SERVER_DATA_DIR:-${WORKSPACE}/build/ibcmd-server-data/postgres}"
     mkdir -p "${SERVER_DATA_DIR}"
     DB_ARGS=(
       --data="${SERVER_DATA_DIR}"
@@ -92,6 +99,48 @@ case "${MODE}" in
     )
     CREATE_EXTRA=(--create-database)
     CLIENT_CONN="/S${ONEC_SERVER_HOST}\\${ONEC_IB_NAME}"
+
+    # Keep one named server infobase for every client-server workflow. Remove
+    # only its old RAC registration/database, then recreate it from fresh XML.
+    RAC_BIN="$(find_1c_bin rac || true)"
+    if [[ -z "${RAC_BIN}" ]]; then
+      echo "Ошибка: rac не найден; нельзя безопасно сбросить регистрацию ${ONEC_IB_NAME}" >&2
+      exit 1
+    fi
+    CLUSTER_ID="$("${RAC_BIN}" cluster list "${ONEC_SERVER_HOST}:1545" | awk -F': ' '/^cluster[[:space:]]*:/ {print $2; exit}' | tr -d '[:space:]')"
+    if [[ -z "${CLUSTER_ID}" ]]; then
+      echo "Ошибка: не найден кластер 1С на ${ONEC_SERVER_HOST}:1545; ИБ не сбрасывалась" >&2
+      exit 1
+    fi
+
+    IB_SUMMARY="$("${RAC_BIN}" infobase summary list --cluster="${CLUSTER_ID}" "${ONEC_SERVER_HOST}:1545")"
+    EXISTING_IB_IDS="$(printf '%s\n' "${IB_SUMMARY}" | awk -v target="${ONEC_IB_NAME}" '
+      /^[[:space:]]*infobase[[:space:]]*:/ {
+        id=$0; sub(/^[^:]*:[[:space:]]*/, "", id)
+      }
+      /^[[:space:]]*name[[:space:]]*:/ {
+        name=$0; sub(/^[^:]*:[[:space:]]*/, "", name)
+        if (name == target && id != "") print id
+      }
+    ' | sort -u)"
+    if [[ -n "${EXISTING_IB_IDS}" ]]; then
+      if [[ "$(printf '%s\n' "${EXISTING_IB_IDS}" | wc -l | tr -d '[:space:]')" != "1" ]]; then
+        echo "Ошибка: в кластере найдено несколько регистраций ИБ ${ONEC_IB_NAME}; сброс остановлен" >&2
+        exit 1
+      fi
+      echo "=== Удаление прежней регистрации ИБ ${ONEC_IB_NAME} в целевом кластере ==="
+      "${RAC_BIN}" infobase --cluster="${CLUSTER_ID}" drop \
+        --infobase="${EXISTING_IB_IDS}" "${ONEC_SERVER_HOST}:1545"
+    fi
+
+    if ! command -v psql >/dev/null 2>&1; then
+      echo "Ошибка: psql не найден; невозможно удалить оставшуюся тестовую БД ${PG_DB}" >&2
+      exit 1
+    fi
+    echo "=== Сброс только PostgreSQL-ИБ ${PG_DB} (служебная БД postgres сохраняется) ==="
+    PGPASSWORD="${PG_PASSWORD}" psql --no-psqlrc --set ON_ERROR_STOP=1 \
+      --host="${PG_HOST}" --port="${PG_PORT}" --username="${PG_USER}" \
+      --dbname=postgres --command="DROP DATABASE IF EXISTS \"${PG_DB}\" WITH (FORCE);"
     ;;
   *)
     echo "Неподдерживаемый режим: ${MODE} (ожидается ibcmd или postgres)" >&2
@@ -139,25 +188,16 @@ echo "=== [4/5] Подключение расширения YAxUnit ==="
 install_extension_from_cfe "YAXUnit" "ЮТ" "${YAXUNIT_CFE}"
 
 if [[ "${MODE}" == "postgres" ]]; then
-  RAC_BIN="$(find_1c_bin rac || true)"
-  if [[ -n "${RAC_BIN}" ]]; then
-    echo "=== Регистрация ИБ ${ONEC_IB_NAME} в кластере ${ONEC_SERVER_HOST} через rac ==="
-    CLUSTER_ID="$("${RAC_BIN}" cluster list "${ONEC_SERVER_HOST}:1545" | awk -F': ' '/^cluster/{print $2; exit}' | tr -d '[:space:]')"
-    if [[ -n "${CLUSTER_ID}" ]]; then
-      EXISTING_IB="$("${RAC_BIN}" infobase summary list --cluster="${CLUSTER_ID}" "${ONEC_SERVER_HOST}:1545" | grep -E "name[[:space:]]*:[[:space:]]*${ONEC_IB_NAME}$" || true)"
-      if [[ -z "${EXISTING_IB}" ]]; then
-        "${RAC_BIN}" infobase create "${ONEC_SERVER_HOST}:1545" \
-          --cluster="${CLUSTER_ID}" \
-          --name="${ONEC_IB_NAME}" \
-          --dbms=PostgreSQL \
-          --db-server="${PG_HOST}" \
-          --db-name="${PG_DB}" \
-          --db-user="${PG_USER}" \
-          --db-pwd="${PG_PASSWORD}" \
-          --locale=ru
-      fi
-    fi
-  fi
+  echo "=== Регистрация ИБ ${ONEC_IB_NAME} в кластере ${ONEC_SERVER_HOST} через rac ==="
+  "${RAC_BIN}" infobase create "${ONEC_SERVER_HOST}:1545" \
+    --cluster="${CLUSTER_ID}" \
+    --name="${ONEC_IB_NAME}" \
+    --dbms=PostgreSQL \
+    --db-server="${PG_HOST}" \
+    --db-name="${PG_DB}" \
+    --db-user="${PG_USER}" \
+    --db-pwd="${PG_PASSWORD}" \
+    --locale=ru
 fi
 
 echo "=== [5/5] Запуск тестов YAxUnit ==="
