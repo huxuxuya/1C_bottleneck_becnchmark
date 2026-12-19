@@ -83,6 +83,8 @@ jobs:
 
       - name: EDT Validate
         run: |
+          $env:JAVA_HOME = $null
+          $env:PATH = ($env:PATH -split ';' | Where-Object { $_ -notmatch 'zulu-17' }) -join ';'
           $root = $PWD.Path
           foreach ($proj in @("benchmark", "BenchmarkTests")) {
             $tsv = Join-Path $env:RUN_DIR "reports\edt-validate-$proj.tsv"
@@ -111,6 +113,8 @@ jobs:
 
       - name: EDT Export to XML
         run: |
+          $env:JAVA_HOME = $null
+          $env:PATH = ($env:PATH -split ';' | Where-Object { $_ -notmatch 'zulu-17' }) -join ';'
           $root = $PWD.Path
           Push-Location (Split-Path $env:EDT_CLI)
           & $env:EDT_CLI -data "$($env:EDT_WS)" -command export `
