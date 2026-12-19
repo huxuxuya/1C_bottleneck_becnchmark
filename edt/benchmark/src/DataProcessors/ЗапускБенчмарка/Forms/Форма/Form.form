@@ -82,11 +82,13 @@
             <editMode>Enter</editMode>
             <showInHeader>true</showInHeader>
             <extInfo xsi:type="form:InputFieldExtInfo">
-              <width>20</width>
+              <width>26</width>
               <autoMaxWidth>false</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
               <wrap>false</wrap>
-              <textEdit>true</textEdit>
+              <dropListButton>true</dropListButton>
+              <listChoiceMode>true</listChoiceMode>
+              <textEdit>false</textEdit>
             </extInfo>
           </items>
           <items xsi:type="form:Button">
@@ -1204,6 +1206,7 @@
                 <verticalStretch>true</verticalStretch>
                 <searchStringLocation>None</searchStringLocation>
                 <searchControlLocation>None</searchControlLocation>
+                <commandBarLocation>None</commandBarLocation>
               </items>
               <items xsi:type="form:FormGroup">
                 <name>ГруппаМаршрутФильтрСтрока</name>
@@ -1795,12 +1798,12 @@
                 </extendedTooltip>
                 <type>UsualGroup</type>
                 <extInfo xsi:type="form:UsualGroupExtInfo">
-                  <group>Auto</group>
+                  <group>AlwaysHorizontal</group>
                   <behavior>Auto</behavior>
-                  <representation>Auto</representation>
-                  <showLeftMargin>true</showLeftMargin>
+                  <representation>None</representation>
+                  <showLeftMargin>false</showLeftMargin>
                   <united>true</united>
-                  <showTitle>auto</showTitle>
+                  <showTitle>false</showTitle>
                   <throughAlign>Auto</throughAlign>
                   <currentRowUse>Auto</currentRowUse>
                 </extInfo>
@@ -2246,13 +2249,14 @@
                 </userVisible>
                 <title>
                   <key>ru</key>
-                  <value>Ещё</value>
+                  <value>Паспорт среды и прочие проверки</value>
                 </title>
                 <type>UsualGroup</type>
                 <extInfo xsi:type="form:UsualGroupExtInfo">
                   <group>Vertical</group>
                   <behavior>Collapsible</behavior>
                   <collapsed>true</collapsed>
+                  <representation>None</representation>
                   <united>true</united>
                   <showTitle>true</showTitle>
                   <throughAlign>Auto</throughAlign>
@@ -2833,6 +2837,8 @@
             <group>Vertical</group>
             <behavior>Collapsible</behavior>
             <collapsed>true</collapsed>
+            <representation>None</representation>
+            <showLeftMargin>false</showLeftMargin>
             <united>true</united>
             <showTitle>true</showTitle>
             <throughAlign>Auto</throughAlign>
@@ -3888,6 +3894,8 @@
             <group>Vertical</group>
             <behavior>Collapsible</behavior>
             <collapsed>true</collapsed>
+            <representation>None</representation>
+            <showLeftMargin>false</showLeftMargin>
             <united>true</united>
             <showTitle>true</showTitle>
             <throughAlign>Auto</throughAlign>
@@ -4761,7 +4769,7 @@
           <id>48</id>
           <title>
             <key>ru</key>
-            <value>Проверить файловый ввод-вывод (042)</value>
+            <value>Проверить диск сервера</value>
           </title>
           <visible>true</visible>
           <enabled>true</enabled>
@@ -4780,6 +4788,7 @@
           </extendedTooltip>
           <type>UsualButton</type>
           <commandName>Form.Command.ВыполнитьПробу042</commandName>
+          <buttonImportance>Normal</buttonImportance>
         </items>
         <items xsi:type="form:FormField">
           <name>ПолеИдентификаторПрогона042</name>
