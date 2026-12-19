@@ -29,6 +29,9 @@ jobs:
         shell: powershell
 
     steps:
+      - name: Enable Git longpaths on Windows
+        run: git config --global core.longpaths true
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
