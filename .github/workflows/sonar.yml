@@ -289,9 +289,13 @@ jobs:
                 foreach ($iss in $issueList) {
                   $file = ($iss.component -replace "^$([regex]::Escape($projKey)):", '')
                   $loc = if ($iss.line) { "${file}:$($iss.line)" } else { $file }
+                  $encFile = (($file -split '/') | ForEach-Object { [uri]::EscapeDataString($_) }) -join '/'
+                  $ghUrl = "https://github.com/${{ github.repository }}/blob/${{ github.sha }}/$encFile"
+                  if ($iss.line) { $ghUrl += "#L$($iss.line)" }
+                  $locCell = "[``$loc``]($ghUrl)"
                   $msg = ($iss.message -replace '\|', '\|' -replace "`r?`n", ' ')
                   if ($msg.Length -gt 120) { $msg = $msg.Substring(0, 117) + "..." }
-                  $out += "| ``$($iss.severity)`` | ``$($iss.type)`` | ``$loc`` | ``$($iss.rule)`` | $msg |"
+                  $out += "| ``$($iss.severity)`` | ``$($iss.type)`` | $locCell | ``$($iss.rule)`` | $msg |"
                 }
               } else {
                 $out += $emptyText
@@ -395,8 +399,9 @@ jobs:
             function Format-Num([string]$v) {
               if (-not $v) { return '-' }
               $n = [double]$v
-              if ($n -ge 1000) { return ("{0:N1}k" -f ($n / 1000)) }
-              return ("{0:N0}" -f $n)
+              $ic = [cultureinfo]::InvariantCulture
+              if ($n -ge 1000) { return [string]::Format($ic, "{0:N1}k", ($n / 1000)) }
+              return [string]::Format($ic, "{0:N0}", $n)
             }
 
             $relR = Get-RatingLetter $mMap['reliability_rating']
@@ -404,7 +409,7 @@ jobs:
             $mntR = Get-RatingLetter $mMap['sqale_rating']
             $debtTxt = Format-Debt $mMap['sqale_index']
             $debtBadge = [uri]::EscapeDataString($debtTxt)
-            $dupVal = if ($mMap['duplicated_lines_density']) { ("{0:N1}%" -f [double]$mMap['duplicated_lines_density']) } else { '-' }
+            $dupVal = if ($mMap['duplicated_lines_density']) { [string]::Format([cultureinfo]::InvariantCulture, "{0:N1}%", [double]$mMap['duplicated_lines_density']) } else { '-' }
             $dupBadge = [uri]::EscapeDataString($dupVal)
             $locTxt = Format-Num $mMap['ncloc']
             $locBadge = [uri]::EscapeDataString($locTxt)
@@ -423,14 +428,14 @@ jobs:
             $newColor = if ($new.total -eq 0) { 'brightgreen' } elseif ([int]$newSev['BLOCKER'] -gt 0 -or [int]$newSev['CRITICAL'] -gt 0) { 'red' } else { 'yellow' }
 
             $badgeBar = @(
-              "![Quality Gate](https://img.shields.io/badge/Quality_Gate-$qgShort-$qgColor?style=flat-square)",
-              "![New Issues](https://img.shields.io/badge/New_Issues-$($new.total)-$newColor?style=flat-square)",
-              "![Reliability](https://img.shields.io/badge/Reliability-$relR-$(Get-RatingColor $relR)?style=flat-square)",
-              "![Security](https://img.shields.io/badge/Security-$secR-$(Get-RatingColor $secR)?style=flat-square)",
-              "![Maintainability](https://img.shields.io/badge/Maintainability-$mntR-$(Get-RatingColor $mntR)?style=flat-square)",
-              "![Tech Debt](https://img.shields.io/badge/Tech_Debt-$debtBadge-blue?style=flat-square)",
-              "![Duplications](https://img.shields.io/badge/Duplications-$dupBadge-informational?style=flat-square)",
-              "![LOC](https://img.shields.io/badge/LOC-$locBadge-lightgrey?style=flat-square)"
+              "![Quality Gate](https://img.shields.io/badge/Quality_Gate-${qgShort}-${qgColor}?style=flat-square)",
+              "![New Issues](https://img.shields.io/badge/New_Issues-$($new.total)-${newColor}?style=flat-square)",
+              "![Reliability](https://img.shields.io/badge/Reliability-${relR}-$(Get-RatingColor $relR)?style=flat-square)",
+              "![Security](https://img.shields.io/badge/Security-${secR}-$(Get-RatingColor $secR)?style=flat-square)",
+              "![Maintainability](https://img.shields.io/badge/Maintainability-${mntR}-$(Get-RatingColor $mntR)?style=flat-square)",
+              "![Tech Debt](https://img.shields.io/badge/Tech_Debt-${debtBadge}-blue?style=flat-square)",
+              "![Duplications](https://img.shields.io/badge/Duplications-${dupBadge}-informational?style=flat-square)",
+              "![LOC](https://img.shields.io/badge/LOC-${locBadge}-lightgrey?style=flat-square)"
             ) -join ' '
 
             $vDelta = if ($trend['violations']) { $trend['violations'] } else { "-" }
