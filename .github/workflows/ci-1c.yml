@@ -145,20 +145,19 @@ jobs:
           $ib = "$($env:RUN_DIR)\ib"
           $log = "$($env:RUN_DIR)\reports\designer.log"
 
-          & $env:V8_EXE CREATEINFOBASE "File=`"$ib`";" /Out "$log"
-          if ($LASTEXITCODE -ne 0) { Get-Content $log -ErrorAction SilentlyContinue; throw "CREATEINFOBASE failed ($LASTEXITCODE)" }
+          function Invoke-1C([string[]]$v8Args, [string]$label) {
+            $p = Start-Process -FilePath $env:V8_EXE -ArgumentList $v8Args -Wait -PassThru -NoNewWindow
+            if ($p.ExitCode -ne 0) {
+              Get-Content $log -ErrorAction SilentlyContinue | Write-Host
+              throw "$label failed (exit=$($p.ExitCode))"
+            }
+          }
 
-          & $env:V8_EXE DESIGNER /F "$ib" /LoadConfigFromFiles "$($env:RUN_DIR)\xml\cf" /Out "$log" -NoTruncate
-          if ($LASTEXITCODE -ne 0) { Get-Content $log -ErrorAction SilentlyContinue; throw "LoadConfigFromFiles cf failed ($LASTEXITCODE)" }
-
-          & $env:V8_EXE DESIGNER /F "$ib" /LoadConfigFromFiles "$($env:RUN_DIR)\xml\BenchmarkTests" -Extension BenchmarkTests /Out "$log" -NoTruncate
-          if ($LASTEXITCODE -ne 0) { Get-Content $log -ErrorAction SilentlyContinue; throw "LoadConfigFromFiles BenchmarkTests failed ($LASTEXITCODE)" }
-
-          & $env:V8_EXE DESIGNER /F "$ib" /LoadCfg "$($env:YAXUNIT_CFE)" -Extension YAxUnit /Out "$log" -NoTruncate
-          if ($LASTEXITCODE -ne 0) { Get-Content $log -ErrorAction SilentlyContinue; throw "LoadCfg YAxUnit failed ($LASTEXITCODE)" }
-
-          & $env:V8_EXE DESIGNER /F "$ib" /UpdateDBCfg /Out "$log" -NoTruncate
-          if ($LASTEXITCODE -ne 0) { Get-Content $log -ErrorAction SilentlyContinue; throw "UpdateDBCfg failed ($LASTEXITCODE)" }
+          Invoke-1C @("CREATEINFOBASE", "File=`"$ib`";", "/Out", "`"$log`"") "CREATEINFOBASE"
+          Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/LoadConfigFromFiles", "`"$($env:RUN_DIR)\xml\cf`"", "/Out", "`"$log`"", "-NoTruncate") "LoadConfigFromFiles cf"
+          Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/LoadConfigFromFiles", "`"$($env:RUN_DIR)\xml\BenchmarkTests`"", "-Extension", "BenchmarkTests", "/Out", "`"$log`"", "-NoTruncate") "LoadConfigFromFiles BenchmarkTests"
+          Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/LoadCfg", "`"$($env:YAXUNIT_CFE)`"", "-Extension", "YAxUnit", "/Out", "`"$log`"", "-NoTruncate") "LoadCfg YAxUnit"
+          Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/UpdateDBCfg", "/Out", "`"$log`"", "-NoTruncate") "UpdateDBCfg"
 
       - name: Run YAxUnit Tests
         run: |
@@ -189,8 +188,8 @@ jobs:
           $cfgPath = Join-Path $reports "yaxunit-ci.json"
           $cfg | Out-File -FilePath $cfgPath -Encoding utf8
 
-          & $env:V8_EXE ENTERPRISE /F "$ib" /RunUnitTests="$cfgPath" /Out "$platformLog"
-          $v8Exit = $LASTEXITCODE
+          $p = Start-Process -FilePath $env:V8_EXE -ArgumentList @("ENTERPRISE", "/F", "`"$ib`"", "/RunUnitTests=`"$cfgPath`"", "/Out", "`"$platformLog`"") -Wait -PassThru -NoNewWindow
+          $v8Exit = $p.ExitCode
           Write-Host "1cv8 ENTERPRISE exit code: $v8Exit"
           if (Test-Path $exitFile) {
             $yaxExit = (Get-Content $exitFile -Raw).Trim()
