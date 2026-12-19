@@ -267,21 +267,13 @@ jobs:
           $yaxLog = Join-Path $reports "yaxunit.log"
           $platformLog = Join-Path $reports "platform.log"
 
-          $cfgObj = Get-Content (Join-Path $PWD "tools\config\yaxunit.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+          $scope = "${{ github.event.inputs.test_scope || 'smoke' }}"
+          $cfgFile = if ($scope -eq 'all') { "yaxunit.json" } else { "yaxunit-smoke.json" }
+          Write-Host "Test scope: $scope ($cfgFile)"
+          $cfgObj = Get-Content (Join-Path $PWD "tools\config\$cfgFile") -Raw -Encoding UTF8 | ConvertFrom-Json
           $cfgObj.reportPath = $junit
           $cfgObj.exitCode = $exitFile
           $cfgObj.logging.file = $yaxLog
-          $scope = "${{ github.event.inputs.test_scope || 'smoke' }}"
-          Write-Host "Test scope: $scope"
-          if ($scope -eq 'smoke') {
-            $cfgObj.filter.modules = @(
-              "Тест_ВыполнитьТестовыйРасчет_КорректнаяСумма",
-              "Тест_ГенераторИПроведениеДокумента_ДвиженияИОчистка",
-              "Тест_ОбменJSON_КруговойПеренос",
-              "Тест_Раннер_ОценкаПоказателяИБаллы",
-              "Тест_Гость01_ПаспортСреды"
-            )
-          }
           $cfg = $cfgObj | ConvertTo-Json -Depth 6
           $cfgPath = Join-Path $reports "yaxunit-ci.json"
           [System.IO.File]::WriteAllText($cfgPath, $cfg, [System.Text.UTF8Encoding]::new($false))
