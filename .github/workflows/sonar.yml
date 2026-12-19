@@ -1,0 +1,223 @@
+name: 1C SonarQube Analysis
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'edt/**'
+      - 'sonar-project.properties'
+      - '.bsl-language-server.json'
+      - 'tools/scripts/edt_tsv_to_sonar.py'
+      - '.github/workflows/sonar.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'edt/**'
+      - 'sonar-project.properties'
+      - '.bsl-language-server.json'
+      - 'tools/scripts/edt_tsv_to_sonar.py'
+      - '.github/workflows/sonar.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sonar:
+    name: BSL LS & SonarQube Scan
+    runs-on: [self-hosted, Windows, X64, palit]
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: powershell
+
+    steps:
+      - name: Enable Git longpaths on Windows
+        run: git config --global core.longpaths true
+
+      - name: Checkout repository (full history for New Code / blame)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check SonarQube availability
+        env:
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL || 'http://127.0.0.1:9000' }}
+        run: |
+          $url = "$($env:SONAR_HOST_URL.TrimEnd('/'))/api/system/status"
+          $up = $false
+          try {
+            $resp = Invoke-RestMethod -Uri $url -TimeoutSec 5
+            if ($resp.status -eq 'UP') {
+              Write-Host "SonarQube status: $($resp.status), version: $($resp.version)"
+              $up = $true
+            }
+          } catch {}
+          if (-not $up) {
+            Write-Host "SonarQube not UP at $url - checking Docker..."
+            $ErrorActionPreference = 'Continue'
+            $null = docker info --format "{{.ServerVersion}}" 2>&1
+            if ($LASTEXITCODE -ne 0) {
+              throw "Docker daemon is not running on the runner. Start Docker Desktop first so SonarQube can run."
+            }
+            if (Test-Path "docker\sonarqube\docker-compose.yml") {
+              docker compose -f docker/sonarqube/docker-compose.yml up -d
+            }
+            $ErrorActionPreference = 'Stop'
+            $sw = [Diagnostics.Stopwatch]::StartNew()
+            while ($sw.Elapsed.TotalSeconds -lt 180) {
+              try {
+                $resp = Invoke-RestMethod -Uri $url -TimeoutSec 5
+                if ($resp.status -eq 'UP') {
+                  Write-Host ("SonarQube UP ({0}) in {1:N0}s" -f $resp.version, $sw.Elapsed.TotalSeconds)
+                  $up = $true
+                  break
+                }
+              } catch {}
+              Start-Sleep -Seconds 5
+            }
+            if (-not $up) {
+              throw "SonarQube did not reach UP at $url within 180s"
+            }
+          }
+
+      - name: Run BSL Language Server report via Docker
+        run: |
+          New-Item -ItemType Directory -Force -Path "build\sonar", "C:\ci-cache\deps" | Out-Null
+          $ver = "1.0.7"
+          $jarPath = "C:\ci-cache\deps\bsl-language-server-$ver-exec.jar"
+          if (-not (Test-Path $jarPath)) {
+            $url = "https://github.com/1c-syntax/bsl-language-server/releases/download/v$ver/bsl-language-server-$ver-exec.jar"
+            Write-Host "Downloading $url ..."
+            Invoke-WebRequest -Uri $url -OutFile "$jarPath.tmp"
+            Move-Item "$jarPath.tmp" $jarPath
+          }
+          $work = ($PWD.Path -replace '\\', '/')
+          # Uses .bsl-language-server.json from repo root and writes build/sonar/bsl-json.json
+          docker run --rm `
+            -e LANG=C.UTF-8 `
+            -e LC_ALL=C.UTF-8 `
+            -v "${work}:/usr/src" `
+            -v "C:/ci-cache/deps:/deps:ro" `
+            eclipse-temurin:21-jre `
+            java "-Dfile.encoding=UTF-8" "-Dsun.jnu.encoding=UTF-8" -jar "/deps/bsl-language-server-$ver-exec.jar" `
+            -a -s /usr/src/edt/benchmark/src -o /usr/src/build/sonar -r json -c /usr/src/.bsl-language-server.json
+          if ($LASTEXITCODE -ne 0) {
+            throw "BSL Language Server failed with exit code $LASTEXITCODE"
+          }
+          if (-not (Test-Path "build\sonar\bsl-json.json")) {
+            throw "Expected report build\sonar\bsl-json.json was not produced"
+          }
+
+      - name: Run sonar-scanner via Docker
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL || 'http://127.0.0.1:9000' }}
+        run: |
+          if (-not $env:SONAR_TOKEN) {
+            throw "Missing SONAR_TOKEN repository secret"
+          }
+          $work = ($PWD.Path -replace '\\', '/')
+          $scannerArgs = @(
+            "-Dsonar.host.url=http://sonarqube:9000",
+            "-Dsonar.token=$($env:SONAR_TOKEN)",
+            "-Dsonar.externalIssuesReportPaths="
+          )
+          if ("${{ github.event_name }}" -eq "pull_request") {
+            $scannerArgs += "-Dsonar.pullrequest.key=${{ github.event.pull_request.number }}"
+            $scannerArgs += "-Dsonar.pullrequest.branch=${{ github.head_ref }}"
+            $scannerArgs += "-Dsonar.pullrequest.base=${{ github.base_ref }}"
+          } else {
+            $scannerArgs += "-Dsonar.branch.name=${{ github.ref_name }}"
+          }
+          docker run --rm `
+            --network benchmark-1c-sonar_default `
+            -e LANG=C.UTF-8 `
+            -e LC_ALL=C.UTF-8 `
+            -v "${work}:/usr/src" `
+            -w /usr/src `
+            sonarsource/sonar-scanner-cli:latest `
+            @scannerArgs
+          if ($LASTEXITCODE -ne 0) {
+            throw "sonar-scanner failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Publish SonarQube Summary Report
+        if: always()
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL || 'http://127.0.0.1:9000' }}
+        run: |
+          $base = $env:SONAR_HOST_URL.TrimEnd('/')
+          $projKey = "1c_bottleneck_benchmark"
+          $headers = @{ Authorization = "Bearer $($env:SONAR_TOKEN)" }
+
+          try {
+            $ce = $null
+            for ($i = 0; $i -lt 24; $i++) {
+              $ce = Invoke-RestMethod -Uri "$base/api/ce/component?component=$projKey" -Headers $headers -TimeoutSec 10
+              if (-not $ce.queue -or $ce.queue.Count -eq 0) {
+                if ($ce.current -and $ce.current.status -in @("SUCCESS", "FAILED", "CANCELED")) { break }
+              }
+              Start-Sleep -Seconds 5
+            }
+
+            $q = "componentKeys=$projKey&ps=1&facets=severities,types"
+            $qNew = "$q&inNewCodePeriod=true"
+            $qgUrl = "$base/api/qualitygates/project_status?projectKey=$projKey"
+            $dashUrl = "$base/dashboard?id=$projKey"
+            if ("${{ github.event_name }}" -eq "pull_request") {
+              $pr = "${{ github.event.pull_request.number }}"
+              $q += "&pullRequest=$pr"
+              $qNew += "&pullRequest=$pr"
+              $qgUrl += "&pullRequest=$pr"
+              $dashUrl += "&pullRequest=$pr"
+            } else {
+              $br = "${{ github.ref_name }}"
+              $q += "&branch=$br"
+              $qNew += "&branch=$br"
+              $qgUrl += "&branch=$br"
+              $dashUrl += "&branch=$br"
+            }
+
+            $all = Invoke-RestMethod -Uri "$base/api/issues/search?$q" -Headers $headers -TimeoutSec 15
+            $new = Invoke-RestMethod -Uri "$base/api/issues/search?$qNew" -Headers $headers -TimeoutSec 15
+            $qg = Invoke-RestMethod -Uri $qgUrl -Headers $headers -TimeoutSec 15
+
+            $sevRow = ($all.facets | Where-Object { $_.property -eq 'severities' }).values | ForEach-Object { "$($_.val): **$($_.count)**" }
+            $typeRow = ($all.facets | Where-Object { $_.property -eq 'types' }).values | ForEach-Object { "$($_.val): **$($_.count)**" }
+            $newSevRow = ($new.facets | Where-Object { $_.property -eq 'severities' }).values | ForEach-Object { "$($_.val): **$($_.count)**" }
+
+            $md = @(
+              "## SonarQube Report: ``$projKey``",
+              "",
+              "- **Quality Gate:** ``$($qg.projectStatus.status)``",
+              "- **CE Status:** ``$($ce.current.status)``",
+              "- **Total Issues (Overall Code):** **$($all.total)**",
+              "- **New Issues (New Code Period):** **$($new.total)**",
+              "- **Dashboard:** $dashUrl",
+              "",
+              "### Overall Code Breakdown",
+              "- **Severities:** $($sevRow -join ' | ')",
+              "- **Types:** $($typeRow -join ' | ')",
+              "",
+              "### New Code Breakdown",
+              "- **Severities:** $(if ($newSevRow) { $newSevRow -join ' | ' } else { 'none' })"
+            ) -join "`n"
+
+            $md | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+            Write-Host $md
+          } catch {
+            Write-Host "Could not fetch full SonarQube report via API: $_"
+            "## SonarQube Report`nCould not query API using SONAR_TOKEN (global analysis tokens may lack browse permission): $_`nDashboard: $base/dashboard?id=$projKey" |
+              Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          }
+
+      - name: Upload BSL LS JSON report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sonar-bsl-report
+          path: build/sonar/bsl-json.json
+          if-no-files-found: ignore
