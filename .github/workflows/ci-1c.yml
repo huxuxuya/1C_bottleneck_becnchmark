@@ -54,6 +54,17 @@ jobs:
           $wsDir = Join-Path $runDir "ws"
           New-Item -ItemType Directory -Force -Path $runDir, $wsDir, "$runDir\xml\cf", "$runDir\xml\BenchmarkTests", "$runDir\ib", "$runDir\reports" | Out-Null
 
+          $java25 = Get-ChildItem "C:\Program Files\1C\1CE\components" -Recurse -Filter "java.exe" -ErrorAction SilentlyContinue |
+            Where-Object { (& $_.FullName -version 2>&1) -match 'version "25' } | Select-Object -First 1
+          if ($java25) {
+            $jHome = Split-Path (Split-Path $java25.FullName)
+            "JAVA_HOME=$jHome" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+            Write-Host "Java 25: $($java25.FullName)"
+          } else {
+            Write-Host "Java 25 not found in 1C\1CE\components; available java.exe:"
+            Get-ChildItem "C:\Program Files" -Depth 3 -Filter "java.exe" -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "  $($_.FullName)" }
+          }
+
           "EDT_CLI=$edtCli" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "EDT_WS=$wsDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "V8_EXE=$v8Exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
@@ -83,8 +94,6 @@ jobs:
 
       - name: EDT Validate
         run: |
-          $env:JAVA_HOME = $null
-          $env:PATH = ($env:PATH -split ';' | Where-Object { $_ -notmatch 'zulu-17' }) -join ';'
           $root = $PWD.Path
           foreach ($proj in @("benchmark", "BenchmarkTests")) {
             $tsv = Join-Path $env:RUN_DIR "reports\edt-validate-$proj.tsv"
@@ -113,8 +122,6 @@ jobs:
 
       - name: EDT Export to XML
         run: |
-          $env:JAVA_HOME = $null
-          $env:PATH = ($env:PATH -split ';' | Where-Object { $_ -notmatch 'zulu-17' }) -join ';'
           $root = $PWD.Path
           Push-Location (Split-Path $env:EDT_CLI)
           & $env:EDT_CLI -data "$($env:EDT_WS)" -command export `
