@@ -667,20 +667,6 @@ def build_summary_markdown(
     lines.append("")
 
     # Mermaid charts (render natively in GitHub Summary & PR comments!)
-    if junit["present"] and junit["total"] > 0:
-        lines.append("### Распределение тестов YAxUnit")
-        lines.append("```mermaid")
-        lines.append("pie showData")
-        lines.append(f'    "Passed" : {junit["passed"]}')
-        if junit["failures"] > 0:
-            lines.append(f'    "Failed" : {junit["failures"]}')
-        if junit["errors"] > 0:
-            lines.append(f'    "Errors" : {junit["errors"]}')
-        if junit["skipped"] > 0:
-            lines.append(f'    "Skipped" : {junit["skipped"]}')
-        lines.append("```")
-        lines.append("")
-
     if timings:
         top_steps = [t for t in timings if t["seconds"] >= 1][:10]
         if top_steps:
