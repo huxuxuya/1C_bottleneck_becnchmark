@@ -1,0 +1,47 @@
+name: Windows Runner Probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ chore/ci-windows-runner ]
+
+jobs:
+  probe:
+    name: Inspect DESKTOP-RFSJ0CE capabilities
+    runs-on: [self-hosted, Windows, X64, palit]
+    timeout-minutes: 5
+    steps:
+      - name: Check OS, CPU, RAM, Disk
+        shell: pwsh
+        run: |
+          Write-Host "Host: $env:COMPUTERNAME"
+          Write-Host "OS: $([System.Environment]::OSVersion.VersionString)"
+          Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors | Format-List
+          Get-CimInstance Win32_OperatingSystem | ForEach-Object {
+            "RAM Total GB: $([math]::Round($_.TotalVisibleMemorySize / 1MB, 1))"
+            "RAM Free GB:  $([math]::Round($_.FreePhysicalMemory / 1MB, 1))"
+          }
+          Get-PSDrive -PSProvider FileSystem | Select-Object Name, @{N='FreeGB';E={[math]::Round($_.Free/1GB,1)}}, @{N='UsedGB';E={[math]::Round($_.Used/1GB,1)}} | Format-Table -AutoSize
+
+      - name: Check installed tools (Docker, WSL, Git, Python, CMake, 1C, EDT)
+        shell: pwsh
+        run: |
+          foreach ($cmd in @("docker", "wsl", "git", "python", "python3", "cmake", "make", "gh")) {
+            $found = Get-Command $cmd -ErrorAction SilentlyContinue
+            if ($found) {
+              Write-Host "[OK] $cmd -> $($found.Source)"
+            } else {
+              Write-Host "[NO] $cmd"
+            }
+          }
+          Write-Host "--- Docker info ---"
+          if (Get-Command docker -ErrorAction SilentlyContinue) {
+            docker info --format "ServerVersion={{.ServerVersion}} OSType={{.OSType}} Arch={{.Architecture}} CPUs={{.NCPU}} Mem={{.MemTotal}}" 2>&1
+          }
+          Write-Host "--- 1C & EDT paths ---"
+          foreach ($path in @("C:\Program Files\1cv8", "C:\Program Files (x86)\1cv8", "C:\Program Files\1C")) {
+            if (Test-Path $path) {
+              Write-Host "[FOUND] $path"
+              Get-ChildItem $path -Depth 2 -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
+            }
+          }
