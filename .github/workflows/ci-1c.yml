@@ -83,8 +83,8 @@ jobs:
         run: |
           $tsv = Join-Path $env:RUN_DIR "reports\edt-validate.tsv"
           & $env:EDT_CLI -data "$($env:RUN_DIR)\ws" -command validate `
-            --project-list "$PWD\edt\benchmark" "$PWD\edt\BenchmarkTests" `
-            --file "$tsv"
+            --file "$tsv" `
+            --project-list "$PWD\edt\benchmark" "$PWD\edt\BenchmarkTests"
           if ($LASTEXITCODE -ne 0) { throw "EDT validate failed with exit code $LASTEXITCODE" }
           if (Test-Path $tsv) {
             $errors = Get-Content $tsv | Where-Object { $_ -match "`tERROR`t" }
