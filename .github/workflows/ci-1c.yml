@@ -468,6 +468,7 @@ jobs:
           }
 
       - name: Generate CI Dashboard, Charts & Annotations
+        id: dash
         if: always()
         shell: powershell
         env:
@@ -475,8 +476,13 @@ jobs:
           TEST_SCOPE: ${{ github.event.inputs.test_scope || 'all' }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
           ENABLE_PAGES_DASHBOARD: ${{ vars.ENABLE_PAGES_DASHBOARD || 'false' }}
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: 'utf-8'
         run: |
+          [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
           $reports = Join-Path $env:RUN_DIR "reports"
+          $hasJunit = Test-Path (Join-Path $reports "junit-windows.xml")
+          "has_junit=$($hasJunit.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           $dashDir = Join-Path $reports "dashboard"
           New-Item -ItemType Directory -Force -Path $dashDir | Out-Null
 
@@ -611,7 +617,7 @@ jobs:
           }
 
       - name: Publish YAxUnit Test Report (Checks UI)
-        if: always()
+        if: always() && steps.dash.outputs.has_junit == 'true'
         continue-on-error: true
         uses: dorny/test-reporter@v1
         with:

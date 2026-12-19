@@ -543,10 +543,14 @@ def emit_github_annotations(edt: dict[str, Any], junit: dict[str, Any], max_item
         if emitted >= max_items:
             break
         sev = item["severity"]
-        is_err = sev in ("BLOCKER", "CRITICAL", "ERROR")
         if edt.get("has_baseline"):
-            is_warn = sev in ("MAJOR", "WARNING") and item.get("diff_status") == "new"
+            # Do not spam old pre-existing EDT tech debt on unrelated PRs
+            if item.get("diff_status") != "new":
+                continue
+            is_err = sev in ("BLOCKER", "CRITICAL", "ERROR")
+            is_warn = sev in ("MAJOR", "WARNING")
         else:
+            is_err = sev in ("BLOCKER", "CRITICAL", "ERROR")
             is_warn = sev in ("MAJOR", "WARNING") and item.get("in_changed")
         if not (is_err or is_warn):
             continue
@@ -1504,6 +1508,11 @@ def build_metrics(edt: dict[str, Any], junit: dict[str, Any], timings: list[dict
 
 
 def main(argv: list[str] | None = None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        try:
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        except (OSError, ValueError):
+            pass
     parser = argparse.ArgumentParser(description="Generate rich GitHub Actions CI reports for 1C Benchmark")
     parser.add_argument("--junit", type=Path, default=None, help="Path to YAxUnit JUnit XML")
     parser.add_argument("--edt-tsv", type=Path, action="append", default=[], help="Path(s) to EDT validate TSV")
