@@ -97,7 +97,14 @@ jobs:
                 throw "EDT validation ($proj) reported $($errors.Count) ERROR(s)"
               }
             }
-            if ($rc -ne 0) { throw "EDT validate ($proj) failed with exit code $rc" }
+            if ($rc -ne 0) {
+              $metaLog = Join-Path $env:EDT_WS ".metadata\.log"
+              if (Test-Path $metaLog) {
+                Write-Host "--- .metadata/.log (tail 40) ---"
+                Get-Content $metaLog -Tail 40 | Write-Host
+              }
+              throw "EDT validate ($proj) failed with exit code $rc"
+            }
           }
 
       - name: EDT Export to XML
