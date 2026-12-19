@@ -130,12 +130,14 @@ jobs:
           Push-Location (Split-Path $env:EDT_CLI)
           & $env:EDT_CLI -data "$($env:EDT_WS)" -command export `
             --project "$root\edt\benchmark" `
-            --configuration-files "$($env:RUN_DIR)\xml\cf"
+            --configuration-files "$($env:RUN_DIR)\xml\cf" `
+            --format 2.18
           if ($LASTEXITCODE -ne 0) { Pop-Location; throw "EDT export benchmark failed ($LASTEXITCODE)" }
 
           & $env:EDT_CLI -data "$($env:EDT_WS)" -command export `
             --project "$root\edt\BenchmarkTests" `
-            --configuration-files "$($env:RUN_DIR)\xml\BenchmarkTests"
+            --configuration-files "$($env:RUN_DIR)\xml\BenchmarkTests" `
+            --format 2.18
           $rc = $LASTEXITCODE
           Pop-Location
           if ($rc -ne 0) { throw "EDT export BenchmarkTests failed ($rc)" }
