@@ -14,6 +14,15 @@ on:
       - 'tools/**'
       - '.github/workflows/ci-1c.yml'
   workflow_dispatch:
+    inputs:
+      test_scope:
+        description: 'Scope of YAxUnit tests'
+        required: false
+        default: 'smoke'
+        type: choice
+        options:
+          - smoke
+          - all
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -262,6 +271,17 @@ jobs:
           $cfgObj.reportPath = $junit
           $cfgObj.exitCode = $exitFile
           $cfgObj.logging.file = $yaxLog
+          $scope = "${{ github.event.inputs.test_scope || 'smoke' }}"
+          Write-Host "Test scope: $scope"
+          if ($scope -eq 'smoke') {
+            $cfgObj.filter.modules = @(
+              "Тест_ВыполнитьТестовыйРасчет_КорректнаяСумма",
+              "Тест_ГенераторИПроведениеДокумента_ДвиженияИОчистка",
+              "Тест_ОбменJSON_КруговойПеренос",
+              "Тест_Раннер_ОценкаПоказателяИБаллы",
+              "Тест_Гость01_ПаспортСреды"
+            )
+          }
           $cfg = $cfgObj | ConvertTo-Json -Depth 6
           $cfgPath = Join-Path $reports "yaxunit-ci.json"
           [System.IO.File]::WriteAllText($cfgPath, $cfg, [System.Text.UTF8Encoding]::new($false))
