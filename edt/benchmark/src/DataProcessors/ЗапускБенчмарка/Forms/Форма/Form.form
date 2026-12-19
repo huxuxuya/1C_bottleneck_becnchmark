@@ -53,7 +53,7 @@
             <height>10.0</height>
           </font>
           <extInfo xsi:type="form:LabelDecorationExtInfo">
-            <horizontalAlign>Left</horizontalAlign>
+            <horizontalAlign>Right</horizontalAlign>
           </extInfo>
         </items>
         <visible>true</visible>
@@ -5347,94 +5347,6 @@
   <autoCommandBar>
     <name>ФормаКоманднаяПанель</name>
     <id>-1</id>
-    <items xsi:type="form:Button">
-      <name>КнопкаВыполнитьПрогон</name>
-      <id>6</id>
-      <visible>true</visible>
-      <enabled>true</enabled>
-      <userVisible>
-        <common>true</common>
-      </userVisible>
-      <extendedTooltip>
-        <name>КнопкаВыполнитьПрогонРасширеннаяПодсказка</name>
-        <id>7</id>
-        <title>
-          <key>ru</key>
-          <value>Проверит основные операции и покажет, что вышло за бюджет и где искать следующий сигнал.</value>
-        </title>
-        <type>Label</type>
-        <autoMaxWidth>true</autoMaxWidth>
-        <autoMaxHeight>true</autoMaxHeight>
-        <extInfo xsi:type="form:LabelDecorationExtInfo">
-          <horizontalAlign>Left</horizontalAlign>
-        </extInfo>
-      </extendedTooltip>
-      <commandName>Form.Command.ВыполнитьПрогон</commandName>
-      <defaultButton>true</defaultButton>
-      <buttonImportance>Main</buttonImportance>
-      <representation>PictureAndText</representation>
-      <autoMaxWidth>true</autoMaxWidth>
-      <horizontalStretch>false</horizontalStretch>
-      <locationInCommandBar>InCommandBar</locationInCommandBar>
-    </items>
-    <items xsi:type="form:Button">
-      <name>КнопкаОстановитьПрогон</name>
-      <id>2360</id>
-      <title>
-        <key>ru</key>
-        <value>Остановить прогон</value>
-      </title>
-      <visible>false</visible>
-      <enabled>false</enabled>
-      <userVisible>
-        <common>true</common>
-      </userVisible>
-      <extendedTooltip>
-        <name>КнопкаОстановитьПрогонРасширеннаяПодсказка</name>
-        <id>2361</id>
-        <title>
-          <key>ru</key>
-          <value>Прервать прогон: раннер честно завершится на текущей пробе и сохранит частичные результаты.</value>
-        </title>
-        <type>Label</type>
-        <autoMaxWidth>true</autoMaxWidth>
-        <autoMaxHeight>true</autoMaxHeight>
-        <extInfo xsi:type="form:LabelDecorationExtInfo">
-          <horizontalAlign>Left</horizontalAlign>
-        </extInfo>
-      </extendedTooltip>
-      <commandName>Form.Command.ОстановитьПрогон</commandName>
-      <buttonImportance>Normal</buttonImportance>
-      <autoMaxWidth>true</autoMaxWidth>
-      <horizontalStretch>false</horizontalStretch>
-      <locationInCommandBar>InCommandBar</locationInCommandBar>
-    </items>
-    <items xsi:type="form:Button">
-      <name>КнопкаПроверитьСостояниеПрогона</name>
-      <id>2420</id>
-      <visible>false</visible>
-      <enabled>true</enabled>
-      <userVisible>
-        <common>true</common>
-      </userVisible>
-      <extendedTooltip>
-        <name>КнопкаПроверитьСостояниеПрогонаРасширеннаяПодсказка</name>
-        <id>2421</id>
-        <title>
-          <key>ru</key>
-          <value>Заново проверить состояние только текущего ID прогона и UUID фонового задания. Новое задание не запускается.</value>
-        </title>
-        <type>Label</type>
-        <autoMaxWidth>true</autoMaxWidth>
-        <autoMaxHeight>true</autoMaxHeight>
-        <extInfo xsi:type="form:LabelDecorationExtInfo">
-          <horizontalAlign>Left</horizontalAlign>
-        </extInfo>
-      </extendedTooltip>
-      <commandName>Form.Command.ПроверитьСостояниеПрогона</commandName>
-      <buttonImportance>Normal</buttonImportance>
-      <locationInCommandBar>InCommandBar</locationInCommandBar>
-    </items>
     <items xsi:type="form:FormGroup">
       <name>ГруппаКомандНавигации</name>
       <id>9465</id>
@@ -5497,6 +5409,94 @@
       <extInfo xsi:type="form:ButtonGroupExtInfo">
         <representation>Compact</representation>
       </extInfo>
+    </items>
+    <items xsi:type="form:Button">
+      <name>КнопкаПроверитьСостояниеПрогона</name>
+      <id>2420</id>
+      <visible>false</visible>
+      <enabled>true</enabled>
+      <userVisible>
+        <common>true</common>
+      </userVisible>
+      <extendedTooltip>
+        <name>КнопкаПроверитьСостояниеПрогонаРасширеннаяПодсказка</name>
+        <id>2421</id>
+        <title>
+          <key>ru</key>
+          <value>Заново проверить состояние только текущего ID прогона и UUID фонового задания. Новое задание не запускается.</value>
+        </title>
+        <type>Label</type>
+        <autoMaxWidth>true</autoMaxWidth>
+        <autoMaxHeight>true</autoMaxHeight>
+        <extInfo xsi:type="form:LabelDecorationExtInfo">
+          <horizontalAlign>Left</horizontalAlign>
+        </extInfo>
+      </extendedTooltip>
+      <commandName>Form.Command.ПроверитьСостояниеПрогона</commandName>
+      <buttonImportance>Normal</buttonImportance>
+      <locationInCommandBar>InCommandBar</locationInCommandBar>
+    </items>
+    <items xsi:type="form:Button">
+      <name>КнопкаОстановитьПрогон</name>
+      <id>2360</id>
+      <title>
+        <key>ru</key>
+        <value>Остановить прогон</value>
+      </title>
+      <visible>false</visible>
+      <enabled>false</enabled>
+      <userVisible>
+        <common>true</common>
+      </userVisible>
+      <extendedTooltip>
+        <name>КнопкаОстановитьПрогонРасширеннаяПодсказка</name>
+        <id>2361</id>
+        <title>
+          <key>ru</key>
+          <value>Прервать прогон: раннер честно завершится на текущей пробе и сохранит частичные результаты.</value>
+        </title>
+        <type>Label</type>
+        <autoMaxWidth>true</autoMaxWidth>
+        <autoMaxHeight>true</autoMaxHeight>
+        <extInfo xsi:type="form:LabelDecorationExtInfo">
+          <horizontalAlign>Left</horizontalAlign>
+        </extInfo>
+      </extendedTooltip>
+      <commandName>Form.Command.ОстановитьПрогон</commandName>
+      <buttonImportance>Normal</buttonImportance>
+      <autoMaxWidth>true</autoMaxWidth>
+      <horizontalStretch>false</horizontalStretch>
+      <locationInCommandBar>InCommandBar</locationInCommandBar>
+    </items>
+    <items xsi:type="form:Button">
+      <name>КнопкаВыполнитьПрогон</name>
+      <id>6</id>
+      <visible>true</visible>
+      <enabled>true</enabled>
+      <userVisible>
+        <common>true</common>
+      </userVisible>
+      <extendedTooltip>
+        <name>КнопкаВыполнитьПрогонРасширеннаяПодсказка</name>
+        <id>7</id>
+        <title>
+          <key>ru</key>
+          <value>Проверит основные операции и покажет, что вышло за бюджет и где искать следующий сигнал.</value>
+        </title>
+        <type>Label</type>
+        <autoMaxWidth>true</autoMaxWidth>
+        <autoMaxHeight>true</autoMaxHeight>
+        <extInfo xsi:type="form:LabelDecorationExtInfo">
+          <horizontalAlign>Left</horizontalAlign>
+        </extInfo>
+      </extendedTooltip>
+      <commandName>Form.Command.ВыполнитьПрогон</commandName>
+      <defaultButton>true</defaultButton>
+      <buttonImportance>Main</buttonImportance>
+      <representation>PictureAndText</representation>
+      <autoMaxWidth>true</autoMaxWidth>
+      <horizontalStretch>false</horizontalStretch>
+      <locationInCommandBar>InCommandBar</locationInCommandBar>
     </items>
     <horizontalAlign>Right</horizontalAlign>
     <autoFill>false</autoFill>
