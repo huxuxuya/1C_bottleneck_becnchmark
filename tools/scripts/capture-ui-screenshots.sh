@@ -855,10 +855,10 @@ if [[ "${CAPTURE_TABS}" -eq 1 ]]; then
     exit 1
   fi
   xdotool windowactivate --sync "${WIN_ID}"
-  ui_click "${TAB_DETAILS_X:-195}" "${TAB_DETAILS_Y:-255}"
+  ui_click "${TAB_DETAILS_X:-150}" "${TAB_DETAILS_Y:-290}"
   sleep 2
   scrot -o "${SCREENSHOTS_DIR}/04-details.png"
-  ui_click "${TAB_FILES_X:-360}" "${TAB_FILES_Y:-255}"
+  ui_click "${TAB_FILES_X:-270}" "${TAB_FILES_Y:-290}"
   sleep 2
   scrot -o "${SCREENSHOTS_DIR}/05-files-native.png"
   echo "Сохранены снимки вкладок: 04-details.png, 05-files-native.png"
