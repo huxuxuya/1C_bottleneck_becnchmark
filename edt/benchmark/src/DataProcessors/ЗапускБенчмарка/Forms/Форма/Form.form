@@ -16,7 +16,7 @@
             <key>ru</key>
             <value>Диагностика производительности</value>
           </title>
-          <visible>true</visible>
+          <visible>false</visible>
           <enabled>true</enabled>
           <userVisible>
             <common>true</common>
@@ -122,10 +122,9 @@
                 <horizontalAlign>Left</horizontalAlign>
               </extInfo>
             </extendedTooltip>
-            <type>UsualButton</type>
+            <type>Hyperlink</type>
             <commandName>Form.Command.ОткрытьИсториюПрогонов</commandName>
-            <width>10</width>
-            <autoMaxWidth>false</autoMaxWidth>
+            <autoMaxWidth>true</autoMaxWidth>
             <horizontalStretch>false</horizontalStretch>
             <buttonImportance>Normal</buttonImportance>
           </items>
@@ -141,10 +140,9 @@
             <userVisible>
               <common>true</common>
             </userVisible>
-            <type>UsualButton</type>
+            <type>Hyperlink</type>
             <commandName>Form.Command.СравнитьВыбраннуюМетрику</commandName>
-            <width>12</width>
-            <autoMaxWidth>false</autoMaxWidth>
+            <autoMaxWidth>true</autoMaxWidth>
             <horizontalStretch>false</horizontalStretch>
             <buttonImportance>Normal</buttonImportance>
           </items>
@@ -173,11 +171,10 @@
             <type>UsualButton</type>
             <commandName>Form.Command.ВыполнитьПрогон</commandName>
             <defaultButton>true</defaultButton>
-            <width>24</width>
-            <autoMaxWidth>false</autoMaxWidth>
+            <autoMaxWidth>true</autoMaxWidth>
             <horizontalStretch>false</horizontalStretch>
             <font xsi:type="core:FontDef">
-              <height>12.0</height>
+              <height>10.0</height>
               <bold>true</bold>
             </font>
           </items>
