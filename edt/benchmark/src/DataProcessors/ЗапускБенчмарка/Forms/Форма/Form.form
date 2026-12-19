@@ -141,6 +141,8 @@
             </extendedTooltip>
             <type>UsualButton</type>
             <commandName>Form.Command.ОткрытьИсториюПрогонов</commandName>
+            <autoMaxWidth>true</autoMaxWidth>
+            <horizontalStretch>false</horizontalStretch>
             <buttonImportance>Normal</buttonImportance>
           </items>
           <items xsi:type="form:Button">
@@ -157,6 +159,8 @@
             </userVisible>
             <type>UsualButton</type>
             <commandName>Form.Command.СравнитьВыбраннуюМетрику</commandName>
+            <autoMaxWidth>true</autoMaxWidth>
+            <horizontalStretch>false</horizontalStretch>
             <buttonImportance>Normal</buttonImportance>
           </items>
           <items xsi:type="form:Button">
@@ -184,6 +188,8 @@
             <type>UsualButton</type>
             <commandName>Form.Command.ВыполнитьПрогон</commandName>
             <defaultButton>true</defaultButton>
+            <autoMaxWidth>true</autoMaxWidth>
+            <horizontalStretch>false</horizontalStretch>
             <font xsi:type="core:FontDef">
               <height>12.0</height>
               <bold>true</bold>
@@ -217,6 +223,8 @@
             </extendedTooltip>
             <type>UsualButton</type>
             <commandName>Form.Command.ОстановитьПрогон</commandName>
+            <autoMaxWidth>true</autoMaxWidth>
+            <horizontalStretch>false</horizontalStretch>
           </items>
           <items xsi:type="form:Button">
             <name>КнопкаПроверитьСостояниеПрогона</name>
@@ -247,6 +255,7 @@
           <userVisible>
             <common>true</common>
           </userVisible>
+          <horizontalStretch>false</horizontalStretch>
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>AlwaysHorizontal</group>
@@ -4335,7 +4344,8 @@
           <showInHeader>true</showInHeader>
           <headerHorizontalAlign>Left</headerHorizontalAlign>
           <extInfo xsi:type="form:InputFieldExtInfo">
-            <autoMaxWidth>true</autoMaxWidth>
+            <width>22</width>
+            <autoMaxWidth>false</autoMaxWidth>
             <autoMaxHeight>true</autoMaxHeight>
             <wrap>true</wrap>
             <chooseType>true</chooseType>
@@ -4367,7 +4377,8 @@
           <showInHeader>true</showInHeader>
           <headerHorizontalAlign>Left</headerHorizontalAlign>
           <extInfo xsi:type="form:InputFieldExtInfo">
-            <autoMaxWidth>true</autoMaxWidth>
+            <width>22</width>
+            <autoMaxWidth>false</autoMaxWidth>
             <autoMaxHeight>true</autoMaxHeight>
             <wrap>true</wrap>
             <chooseType>true</chooseType>
@@ -4935,12 +4946,26 @@
         <id>2317</id>
         <title>
           <key>ru</key>
-          <value>Проба 042 пишет 64 МиБ псевдослучайных данных во временный каталог сервера и читает обратно. Показывает путь temp на сервере; не заменяет fio/fsync и не проверяет разделение томов.</value>
+          <value>Проба 042 измеряет запись и чтение 64 МиБ во временный каталог сервера 1С.</value>
         </title>
         <visible>true</visible>
         <userVisible>
           <common>true</common>
         </userVisible>
+        <extendedTooltip>
+          <name>Пояснение042РасширеннаяПодсказка</name>
+          <id>9464</id>
+          <title>
+            <key>ru</key>
+            <value>Показывает путь temp на сервере; не заменяет fio/fsync и не проверяет разделение томов.</value>
+          </title>
+          <type>Label</type>
+          <autoMaxWidth>true</autoMaxWidth>
+          <autoMaxHeight>true</autoMaxHeight>
+          <extInfo xsi:type="form:LabelDecorationExtInfo">
+            <horizontalAlign>Left</horizontalAlign>
+          </extInfo>
+        </extendedTooltip>
         <type>Label</type>
         <autoMaxWidth>true</autoMaxWidth>
         <autoMaxHeight>true</autoMaxHeight>
