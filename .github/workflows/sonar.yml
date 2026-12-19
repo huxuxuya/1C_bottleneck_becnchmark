@@ -77,7 +77,7 @@ jobs:
             "mode=diff" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
             "skip=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
             "run_bsl_ls=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-            "## ✅ SonarQube (diff-режим)`nИзменённых файлов ``.bsl`` / ``.os`` в PR нет — анализ пропущен." |
+            "## SonarQube (diff mode)`nNo changed ``.bsl`` / ``.os`` files in PR - analysis skipped." |
               Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
             return
           }
@@ -269,54 +269,55 @@ jobs:
             $topFiles = ($all.facets | Where-Object { $_.property -eq 'files' }).values | Select-Object -First 10
 
             $qgBadge = switch ($qg.projectStatus.status) {
-              'OK'    { '✅ PASSED (`OK`)' }
-              'ERROR' { '❌ FAILED (`ERROR`)' }
-              default { "⚠️ ``$($qg.projectStatus.status)``" }
+              'OK'    { 'PASSED (`OK`)' }
+              'ERROR' { 'FAILED (`ERROR`)' }
+              default { "``$($qg.projectStatus.status)``" }
             }
 
             $lines = @(
               "<!-- sonar-bsl-report -->",
-              "## 🔍 Отчёт SonarQube: ``$projKey``",
+              "## SonarQube Report: ``$projKey``",
               "",
-              "| Показатель | Значение |",
+              "| Metric | Value |",
               "|---|---|",
               "| **Quality Gate** | $qgBadge |",
               "| **Compute Engine** | ``$($ce.current.status)`` |",
-              "| **Новые замечания (New Code)** | **$($new.total)** |",
-              "| **Всего замечаний (Overall Code)** | **$($all.total)** |",
-              "| **Дашборд** | $dashUrl |",
+              "| **Scan Mode** | ``${{ steps.diff.outputs.mode }}`` |",
+              "| **New Issues (New Code)** | **$($new.total)** |",
+              "| **Total Issues (Overall Code)** | **$($all.total)** |",
+              "| **Dashboard** | $dashUrl |",
               ""
             )
 
             if ($qg.projectStatus.conditions -and $qg.projectStatus.conditions.Count -gt 0) {
-              $lines += "### Условия Quality Gate"
-              $lines += "| Метрика | Факт | Порог | Статус |"
+              $lines += "### Quality Gate Conditions"
+              $lines += "| Metric | Actual | Threshold | Status |"
               $lines += "|---|---|---|---|"
               foreach ($c in $qg.projectStatus.conditions) {
-                $icon = if ($c.status -eq 'OK') { '✅ OK' } else { '❌ ' + $c.status }
-                $lines += "| ``$($c.metricKey)`` | $($c.actualValue) | $($c.comparator) $($c.errorThreshold) | $icon |"
+                $st = if ($c.status -eq 'OK') { 'OK' } else { "**$($c.status)**" }
+                $lines += "| ``$($c.metricKey)`` | $($c.actualValue) | $($c.comparator) $($c.errorThreshold) | $st |"
               }
               $lines += ""
             }
 
-            $lines += "### Сводка: новые vs всего"
-            $lines += "| Критичность | Новые | Всего |"
+            $lines += "### Summary: New vs Overall"
+            $lines += "| Severity | New | Overall |"
             $lines += "|---|---:|---:|"
             foreach ($s in @('BLOCKER', 'CRITICAL', 'MAJOR', 'MINOR', 'INFO')) {
               $lines += "| ``$s`` | $([int]$newSev[$s]) | $([int]$allSev[$s]) |"
             }
             $lines += ""
-            $lines += "| Тип | Новые | Всего |"
+            $lines += "| Type | New | Overall |"
             $lines += "|---|---:|---:|"
             foreach ($t in @('BUG', 'VULNERABILITY', 'CODE_SMELL')) {
               $lines += "| ``$t`` | $([int]$newType[$t]) | $([int]$allType[$t]) |"
             }
             $lines += ""
 
-            $lines += "### Новые замечания (New Code)"
+            $lines += "### New Issues (New Code)"
             if ($new.issues -and $new.issues.Count -gt 0) {
               $lines += ""
-              $lines += "| Критичность | Тип | Файл:строка | Правило | Сообщение |"
+              $lines += "| Severity | Type | File:Line | Rule | Message |"
               $lines += "|---|---|---|---|---|"
               foreach ($iss in $new.issues) {
                 $file = ($iss.component -replace "^$([regex]::Escape($projKey)):", '')
@@ -326,14 +327,14 @@ jobs:
                 $lines += "| ``$($iss.severity)`` | ``$($iss.type)`` | ``$loc`` | ``$($iss.rule)`` | $msg |"
               }
             } else {
-              $lines += "✅ Новых замечаний в периоде New Code не найдено."
+              $lines += "No new issues found in the New Code period."
             }
 
             if ($topFiles -and $topFiles.Count -gt 0) {
               $lines += ""
-              $lines += "<details><summary>Топ-10 файлов по числу замечаний (всего)</summary>"
+              $lines += "<details><summary>Top 10 files by issue count (overall)</summary>"
               $lines += ""
-              $lines += "| Файл | Замечаний |"
+              $lines += "| File | Issues |"
               $lines += "|---|---:|"
               foreach ($f in $topFiles) {
                 $fn = ($f.val -replace "^$([regex]::Escape($projKey)):", '')
@@ -345,9 +346,9 @@ jobs:
 
             if ($topRules -and $topRules.Count -gt 0) {
               $lines += ""
-              $lines += "<details><summary>Топ-10 правил (всего)</summary>"
+              $lines += "<details><summary>Top 10 rules (overall)</summary>"
               $lines += ""
-              $lines += "| Правило | Кол-во |"
+              $lines += "| Rule | Count |"
               $lines += "|---|---:|"
               foreach ($r in $topRules) {
                 $lines += "| ``$($r.val)`` | $($r.count) |"
@@ -405,16 +406,10 @@ jobs:
             $rows = foreach ($s in $j.jobs[0].steps) {
               if ($s.started_at -and $s.completed_at) {
                 $sec = [int](([datetime]$s.completed_at) - ([datetime]$s.started_at)).TotalSeconds
-                $icon = switch ($s.conclusion) {
-                  'success' { '✅ success' }
-                  'failure' { '❌ failure' }
-                  'skipped' { '⏭️ skipped' }
-                  default   { $s.conclusion }
-                }
-                "| $($s.name) | $icon | ${sec}s |"
+                "| $($s.name) | $($s.conclusion) | ${sec}s |"
               }
             }
-            $md = "`n### ⏱️ Время выполнения этапов`n| Этап | Результат | Время |`n|---|---|---:|`n" + ($rows -join "`n")
+            $md = "`n### Step timings`n| Step | Result | Time |`n|---|---|---:|`n" + ($rows -join "`n")
             $md | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
             Write-Host $md
           } catch { Write-Host "timing summary unavailable: $_" }
