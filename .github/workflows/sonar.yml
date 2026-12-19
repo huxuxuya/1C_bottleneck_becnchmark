@@ -189,34 +189,73 @@ jobs:
               $dashUrl += "&branch=$br"
             }
 
-            $all = Invoke-SonarJson "$base/api/issues/search?componentKeys=$projKey&ps=1&facets=severities,types,rules$scopeParam"
-            $new = Invoke-SonarJson "$base/api/issues/search?componentKeys=$projKey&ps=20&s=SEVERITY&asc=false&inNewCodePeriod=true&facets=severities$scopeParam"
+            $all = Invoke-SonarJson "$base/api/issues/search?componentKeys=$projKey&ps=1&facets=severities,types,rules,files$scopeParam"
+            $new = Invoke-SonarJson "$base/api/issues/search?componentKeys=$projKey&ps=20&s=SEVERITY&asc=false&inNewCodePeriod=true&facets=severities,types$scopeParam"
             $qg = Invoke-SonarJson $qgUrl
 
-            $sevRow = ($all.facets | Where-Object { $_.property -eq 'severities' }).values | ForEach-Object { "$($_.val): **$($_.count)**" }
-            $typeRow = ($all.facets | Where-Object { $_.property -eq 'types' }).values | ForEach-Object { "$($_.val): **$($_.count)**" }
-            $newSevRow = ($new.facets | Where-Object { $_.property -eq 'severities' }).values | ForEach-Object { "$($_.val): **$($_.count)**" }
+            function Get-FacetMap($resp, [string]$prop) {
+              $m = @{}
+              $f = $resp.facets | Where-Object { $_.property -eq $prop } | Select-Object -First 1
+              if ($f) { foreach ($v in $f.values) { $m[$v.val] = [int]$v.count } }
+              return $m
+            }
+
+            $allSev = Get-FacetMap $all 'severities'
+            $newSev = Get-FacetMap $new 'severities'
+            $allType = Get-FacetMap $all 'types'
+            $newType = Get-FacetMap $new 'types'
             $topRules = ($all.facets | Where-Object { $_.property -eq 'rules' }).values | Select-Object -First 10
+            $topFiles = ($all.facets | Where-Object { $_.property -eq 'files' }).values | Select-Object -First 10
+
+            $qgBadge = switch ($qg.projectStatus.status) {
+              'OK'    { '✅ PASSED (`OK`)' }
+              'ERROR' { '❌ FAILED (`ERROR`)' }
+              default { "⚠️ ``$($qg.projectStatus.status)``" }
+            }
 
             $lines = @(
               "<!-- sonar-bsl-report -->",
-              "## SonarQube Report: ``$projKey``",
+              "## 🔍 Отчёт SonarQube: ``$projKey``",
               "",
-              "| Metric | Value |",
+              "| Показатель | Значение |",
               "|---|---|",
-              "| Quality Gate | ``$($qg.projectStatus.status)`` |",
-              "| CE Status | ``$($ce.current.status)`` |",
-              "| **New Issues (New Code)** | **$($new.total)** |",
-              "| Total Issues (Overall Code) | **$($all.total)** |",
-              "| Dashboard | $dashUrl |",
-              "",
-              "### New Code Breakdown",
-              "- **Severities:** $(if ($newSevRow) { $newSevRow -join ' | ' } else { 'none' })"
+              "| **Quality Gate** | $qgBadge |",
+              "| **Compute Engine** | ``$($ce.current.status)`` |",
+              "| **Новые замечания (New Code)** | **$($new.total)** |",
+              "| **Всего замечаний (Overall Code)** | **$($all.total)** |",
+              "| **Дашборд** | $dashUrl |",
+              ""
             )
 
+            if ($qg.projectStatus.conditions -and $qg.projectStatus.conditions.Count -gt 0) {
+              $lines += "### Условия Quality Gate"
+              $lines += "| Метрика | Факт | Порог | Статус |"
+              $lines += "|---|---|---|---|"
+              foreach ($c in $qg.projectStatus.conditions) {
+                $icon = if ($c.status -eq 'OK') { '✅ OK' } else { '❌ ' + $c.status }
+                $lines += "| ``$($c.metricKey)`` | $($c.actualValue) | $($c.comparator) $($c.errorThreshold) | $icon |"
+              }
+              $lines += ""
+            }
+
+            $lines += "### Сводка: новые vs всего"
+            $lines += "| Критичность | Новые | Всего |"
+            $lines += "|---|---:|---:|"
+            foreach ($s in @('BLOCKER', 'CRITICAL', 'MAJOR', 'MINOR', 'INFO')) {
+              $lines += "| ``$s`` | $([int]$newSev[$s]) | $([int]$allSev[$s]) |"
+            }
+            $lines += ""
+            $lines += "| Тип | Новые | Всего |"
+            $lines += "|---|---:|---:|"
+            foreach ($t in @('BUG', 'VULNERABILITY', 'CODE_SMELL')) {
+              $lines += "| ``$t`` | $([int]$newType[$t]) | $([int]$allType[$t]) |"
+            }
+            $lines += ""
+
+            $lines += "### Новые замечания (New Code)"
             if ($new.issues -and $new.issues.Count -gt 0) {
               $lines += ""
-              $lines += "| Severity | Type | File:Line | Rule | Message |"
+              $lines += "| Критичность | Тип | Файл:строка | Правило | Сообщение |"
               $lines += "|---|---|---|---|---|"
               foreach ($iss in $new.issues) {
                 $file = ($iss.component -replace "^$([regex]::Escape($projKey)):", '')
@@ -225,19 +264,30 @@ jobs:
                 if ($msg.Length -gt 120) { $msg = $msg.Substring(0, 117) + "..." }
                 $lines += "| ``$($iss.severity)`` | ``$($iss.type)`` | ``$loc`` | ``$($iss.rule)`` | $msg |"
               }
+            } else {
+              $lines += "✅ Новых замечаний в периоде New Code не найдено."
             }
 
-            $lines += ""
-            $lines += "### Overall Code Breakdown"
-            $lines += "- **Severities:** $($sevRow -join ' | ')"
-            $lines += "- **Types:** $($typeRow -join ' | ')"
+            if ($topFiles -and $topFiles.Count -gt 0) {
+              $lines += ""
+              $lines += "<details><summary>Топ-10 файлов по числу замечаний (всего)</summary>"
+              $lines += ""
+              $lines += "| Файл | Замечаний |"
+              $lines += "|---|---:|"
+              foreach ($f in $topFiles) {
+                $fn = ($f.val -replace "^$([regex]::Escape($projKey)):", '')
+                $lines += "| ``$fn`` | $($f.count) |"
+              }
+              $lines += ""
+              $lines += "</details>"
+            }
 
             if ($topRules -and $topRules.Count -gt 0) {
               $lines += ""
-              $lines += "<details><summary>Top 10 rules (overall code)</summary>"
+              $lines += "<details><summary>Топ-10 правил (всего)</summary>"
               $lines += ""
-              $lines += "| Rule | Count |"
-              $lines += "|---|---|"
+              $lines += "| Правило | Кол-во |"
+              $lines += "|---|---:|"
               foreach ($r in $topRules) {
                 $lines += "| ``$($r.val)`` | $($r.count) |"
               }
@@ -282,3 +332,28 @@ jobs:
           name: sonar-bsl-report
           path: build/sonar/bsl-json.json
           if-no-files-found: ignore
+
+      - name: Timing summary
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          try {
+            $h = @{ Authorization = "Bearer $env:GH_TOKEN"; "User-Agent" = "sonar-ci" }
+            $j = Invoke-RestMethod -Headers $h -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/attempts/$env:GITHUB_RUN_ATTEMPT/jobs"
+            $rows = foreach ($s in $j.jobs[0].steps) {
+              if ($s.started_at -and $s.completed_at) {
+                $sec = [int](([datetime]$s.completed_at) - ([datetime]$s.started_at)).TotalSeconds
+                $icon = switch ($s.conclusion) {
+                  'success' { '✅ success' }
+                  'failure' { '❌ failure' }
+                  'skipped' { '⏭️ skipped' }
+                  default   { $s.conclusion }
+                }
+                "| $($s.name) | $icon | ${sec}s |"
+              }
+            }
+            $md = "`n### ⏱️ Время выполнения этапов`n| Этап | Результат | Время |`n|---|---|---:|`n" + ($rows -join "`n")
+            $md | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+            Write-Host $md
+          } catch { Write-Host "timing summary unavailable: $_" }
