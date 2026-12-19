@@ -1,4 +1,4 @@
-.PHONY: bsl-check check-fast quick-route edt-main edt-both help download-yaxunit export-xml validate-edt export-xml-docker build-edt build-ui-client test-local build-postgres up-postgres test-postgres ui-screenshot-cluster native-core native-test native-linux-i386 native-linux-x86_64 native-linux-arm64 native-windows-i386 native-windows-x86_64 native-macos-x86_64 native-macos-arm64 native-package down clean clean-runs clean-run
+.PHONY: bsl-check check-fast quick-route edt-main edt-both help download-yaxunit export-xml validate-edt export-xml-docker build-edt build-ui-client test-local test-fast build-postgres up-postgres test-postgres ui-screenshot-cluster native-core native-test native-linux-i386 native-linux-x86_64 native-linux-arm64 native-windows-i386 native-windows-x86_64 native-macos-x86_64 native-macos-arm64 native-package down clean clean-runs clean-run
 
 # Единственный проектный кластер: одна Compose-сеть и один PostgreSQL.
 # Не задавайте уникальный project name для тестовых запусков.
@@ -23,6 +23,7 @@ help:
 	@echo "  make build-edt          - Собрать Docker-образ 1C:EDT CLI"
 	@echo "  make build-ui-client    - Собрать ARM64-образ UI-клиента из готовой клиентской базы"
 	@echo "  make test-local         - Создать файловую ИБ и прогнать тесты локальной платформой 1С с лицензией разработчика"
+	@echo "  make test-fast          - Быстро прогнать выбранные YAxUnit-модули на существующей файловой ИБ"
 	@echo "  make build-postgres     - Собрать Docker-образы для профиля postgres"
 	@echo "  make up-postgres        - Поднять PostgreSQL и Сервер 1С в фоне"
 	@echo "  make test-postgres      - Создать серверную ИБ и прогнать YAxUnit (нужен Rust LicenseService в кластере)"

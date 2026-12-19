@@ -12,12 +12,17 @@ set -euo pipefail
 #   MODULES     - список модулей через запятую для адресного прогона
 
 WORKSPACE="${WORKSPACE:-$(cd "$(dirname "$0")/../.." && pwd)}"
-XML_DIR="${XML_DIR:-${WORKSPACE}/build/xml}"
+XML_DIR="${XML_DIR:-${WORKSPACE}/build/exports/xml}"
 IB_DIR="${IB_DIR:-${WORKSPACE}/build/runs/ib-local-test}"
 REPORTS_DIR="${REPORTS_DIR:-${WORKSPACE}/build/runs/reports-fast}"
 YAXUNIT_CFG="${YAXUNIT_CFG:-${WORKSPACE}/tools/config/yaxunit.json}"
 UPDATE="${UPDATE:-tests}"
 MODULES_FILTER="${MODULES:-${MODULE:-}}"
+
+case "${UPDATE}" in
+  tests|cf|all|none) ;;
+  *) echo "Ошибка: UPDATE должен быть tests, cf, all или none" >&2; exit 2 ;;
+esac
 
 if [[ ! -f "${IB_DIR}/1Cv8.1CD" ]]; then
   echo "Подготовленная ИБ ${IB_DIR} не найдена — выполняю первичную сборку через build-and-test.sh..."
@@ -33,6 +38,17 @@ if [[ -z "${IBCMD_BIN}" || -z "${CLIENT_BIN}" ]]; then
   echo "Ошибка: не найдены ibcmd или 1cv8/1cv8c" >&2
   exit 1
 fi
+if [[ ! -f "${XML_DIR}/cf/Configuration.xml" || ! -f "${XML_DIR}/cfe/BenchmarkTests/Configuration.xml" ]]; then
+  echo "Ошибка: в ${XML_DIR} нет экспорта cf и cfe/BenchmarkTests; выполните make export-xml." >&2
+  exit 1
+fi
+if [[ ! -f "${YAXUNIT_CFG}" ]]; then
+  echo "Ошибка: конфигурация YAxUnit не найдена: ${YAXUNIT_CFG}" >&2
+  exit 1
+fi
+WORKSPACE="${WORKSPACE}" XML_DIR="${XML_DIR}" \
+  "${WORKSPACE}/tools/scripts/check-edt-export-freshness.sh"
+command -v python3 >/dev/null || { echo "Ошибка: python3 не найден" >&2; exit 1; }
 
 DB_ARGS=(--db-path="${IB_DIR}" --data="${IB_DIR}/server-data")
 
@@ -49,7 +65,11 @@ if [[ "${UPDATE}" == "tests" || "${UPDATE}" == "all" ]]; then
 fi
 
 mkdir -p "${REPORTS_DIR}"
-rm -f "${REPORTS_DIR}/junit.xml" "${REPORTS_DIR}/exitcode.txt" "${REPORTS_DIR}/yaxunit.log" "${REPORTS_DIR}/platform.log"
+for artifact in junit.xml exitcode.txt yaxunit.log platform.log yaxunit-run.json; do
+  if [[ -f "${REPORTS_DIR}/${artifact}" ]]; then
+    mv -f "${REPORTS_DIR}/${artifact}" "${REPORTS_DIR}/${artifact}.prev"
+  fi
+done
 
 YAXUNIT_RUN_CFG="${REPORTS_DIR}/yaxunit-run.json"
 python3 - "${YAXUNIT_CFG}" "${YAXUNIT_RUN_CFG}" "${REPORTS_DIR}" "${WORKSPACE}" "${MODULES_FILTER}" <<'PY'
@@ -59,7 +79,7 @@ from pathlib import Path
 
 src_cfg, dst_cfg, reports_dir, workspace, modules_filter = sys.argv[1:]
 text = Path(src_cfg).read_text(encoding="utf-8")
-text = text.replace("/workspace/build/runs/reports", reports_dir).replace("/workspace", workspace)
+text = text.replace("/workspace/build/runs/reports", reports_dir).replace("/workspace/build/reports", reports_dir).replace("/workspace", workspace)
 data = json.loads(text)
 if modules_filter.strip():
     data.setdefault("filter", {})["modules"] = [m.strip() for m in modules_filter.split(",") if m.strip()]
@@ -68,7 +88,7 @@ PY
 
 CLIENT_ARGS=(
   ENTERPRISE
-  "/F${IB_DIR}"
+  "/F${IB_DIR}\\"
   /Out "${REPORTS_DIR}/platform.log" -NoTruncate
   /DisableStartupDialogs
   /DisableStartupMessages
@@ -85,3 +105,20 @@ echo "YAxUnit exitcode: ${TEST_CODE:-нет}"
 if [[ -z "${TEST_CODE}" || "${TEST_CODE}" != "0" ]]; then
   exit "${TEST_CODE:-1}"
 fi
+
+python3 - "${REPORTS_DIR}/junit.xml" <<'PY'
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+report = Path(sys.argv[1])
+if not report.is_file():
+    raise SystemExit(f"Ошибка: JUnit не создан: {report}")
+root = ET.parse(report).getroot()
+cases = list(root.iter("testcase"))
+failures = sum(len(list(case.iter("failure"))) for case in cases)
+errors = sum(len(list(case.iter("error"))) for case in cases)
+print(f"JUnit: {len(cases)} testcase, failures={failures}, errors={errors}")
+if not cases or failures or errors:
+    raise SystemExit(1)
+PY
