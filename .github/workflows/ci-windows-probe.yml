@@ -36,7 +36,21 @@ jobs:
           }
           Write-Host "--- Docker info ---"
           if (Get-Command docker -ErrorAction SilentlyContinue) {
-            docker info --format "ServerVersion={{.ServerVersion}} OSType={{.OSType}} Arch={{.Architecture}} CPUs={{.NCPU}} Mem={{.MemTotal}}" 2>&1
+            $prevEAP = $ErrorActionPreference
+            $ErrorActionPreference = 'Continue'
+            try {
+              $out = docker info --format "ServerVersion={{.ServerVersion}} OSType={{.OSType}} Arch={{.Architecture}} CPUs={{.NCPU}} Mem={{.MemTotal}}" 2>&1
+              if ($LASTEXITCODE -eq 0) {
+                $out | Out-String | Write-Host
+              } else {
+                Write-Host "[WARN] Docker daemon not running (exit $LASTEXITCODE): $($out | Out-String)"
+              }
+            } catch {
+              Write-Host "[WARN] Docker info failed: $_"
+            } finally {
+              $ErrorActionPreference = $prevEAP
+              $global:LASTEXITCODE = 0
+            }
           }
           Write-Host "--- 1C & EDT paths ---"
           foreach ($path in @("C:\Program Files\1cv8", "C:\Program Files (x86)\1cv8", "C:\Program Files\1C")) {
