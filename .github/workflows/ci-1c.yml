@@ -82,9 +82,14 @@ jobs:
       - name: EDT Validate
         run: |
           $tsv = Join-Path $env:RUN_DIR "reports\edt-validate.tsv"
-          & $env:EDT_CLI -data "$($env:RUN_DIR)\ws" -command validate `
-            --file "$tsv" `
-            --project-list "$PWD\edt\benchmark" "$PWD\edt\BenchmarkTests"
+          $root = $PWD.Path
+          $edtArgs = @(
+            "-data", "$($env:RUN_DIR)\ws",
+            "-command", "validate",
+            "--file", $tsv,
+            "--project-list", "$root\edt\benchmark", "$root\edt\BenchmarkTests"
+          )
+          & $env:EDT_CLI @edtArgs
           if ($LASTEXITCODE -ne 0) { throw "EDT validate failed with exit code $LASTEXITCODE" }
           if (Test-Path $tsv) {
             $errors = Get-Content $tsv | Where-Object { $_ -match "`tERROR`t" }
