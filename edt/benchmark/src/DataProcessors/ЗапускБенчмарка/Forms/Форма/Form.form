@@ -26,28 +26,9 @@
           <autoMaxHeight>true</autoMaxHeight>
           <textColor xsi:type="core:ColorDef"/>
           <font xsi:type="core:FontDef">
-            <height>15.0</height>
+            <height>14.0</height>
             <bold>true</bold>
           </font>
-          <extInfo xsi:type="form:LabelDecorationExtInfo">
-            <horizontalAlign>Left</horizontalAlign>
-          </extInfo>
-        </items>
-        <items xsi:type="form:Decoration">
-          <name>ПолеМаршрутШапкаРаспорка</name>
-          <id>9402</id>
-          <title>
-            <key>ru</key>
-            <value></value>
-          </title>
-          <visible>true</visible>
-          <enabled>true</enabled>
-          <userVisible>
-            <common>true</common>
-          </userVisible>
-          <type>Label</type>
-          <autoMaxHeight>true</autoMaxHeight>
-          <horizontalStretch>true</horizontalStretch>
           <extInfo xsi:type="form:LabelDecorationExtInfo">
             <horizontalAlign>Left</horizontalAlign>
           </extInfo>
@@ -69,10 +50,10 @@
           <autoMaxHeight>true</autoMaxHeight>
           <textColor xsi:type="core:ColorDef"/>
           <font xsi:type="core:FontDef">
-            <height>11.0</height>
+            <height>10.0</height>
           </font>
           <extInfo xsi:type="form:LabelDecorationExtInfo">
-            <horizontalAlign>Right</horizontalAlign>
+            <horizontalAlign>Left</horizontalAlign>
           </extInfo>
         </items>
         <visible>true</visible>
@@ -80,36 +61,38 @@
         <userVisible>
           <common>true</common>
         </userVisible>
+        <horizontalStretch>false</horizontalStretch>
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
-          <group>AlwaysHorizontal</group>
+          <group>Vertical</group>
+          <verticalSpacing>None</verticalSpacing>
           <united>true</united>
           <throughAlign>Auto</throughAlign>
           <currentRowUse>Auto</currentRowUse>
         </extInfo>
       </items>
+      <items xsi:type="form:Decoration">
+        <name>ПолеМаршрутШапкаРаспорка</name>
+        <id>9402</id>
+        <title>
+          <key>ru</key>
+          <value></value>
+        </title>
+        <visible>true</visible>
+        <enabled>true</enabled>
+        <userVisible>
+          <common>true</common>
+        </userVisible>
+        <type>Label</type>
+        <autoMaxHeight>true</autoMaxHeight>
+        <horizontalStretch>true</horizontalStretch>
+        <extInfo xsi:type="form:LabelDecorationExtInfo">
+          <horizontalAlign>Left</horizontalAlign>
+        </extInfo>
+      </items>
       <items xsi:type="form:FormGroup">
         <name>ГруппаШапкаКоманды</name>
         <id>9403</id>
-        <items xsi:type="form:Decoration">
-          <name>ПолеМаршрутКомандыРаспорка</name>
-          <id>9408</id>
-          <title>
-            <key>ru</key>
-            <value></value>
-          </title>
-          <visible>true</visible>
-          <enabled>true</enabled>
-          <userVisible>
-            <common>true</common>
-          </userVisible>
-          <type>Label</type>
-          <autoMaxHeight>true</autoMaxHeight>
-          <horizontalStretch>true</horizontalStretch>
-          <extInfo xsi:type="form:LabelDecorationExtInfo">
-            <horizontalAlign>Left</horizontalAlign>
-          </extInfo>
-        </items>
         <items xsi:type="form:FormGroup">
           <name>ГруппаКнопкаПроверка</name>
           <id>2316</id>
@@ -272,6 +255,7 @@
         <userVisible>
           <common>true</common>
         </userVisible>
+        <horizontalStretch>false</horizontalStretch>
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
           <group>AlwaysHorizontal</group>
@@ -297,8 +281,8 @@
       </extendedTooltip>
       <type>UsualGroup</type>
       <extInfo xsi:type="form:UsualGroupExtInfo">
-        <group>Vertical</group>
-        <verticalSpacing>None</verticalSpacing>
+        <group>AlwaysHorizontal</group>
+        <verticalAlign>Center</verticalAlign>
         <united>true</united>
         <throughAlign>Auto</throughAlign>
         <currentRowUse>Auto</currentRowUse>
