@@ -51,7 +51,7 @@ jobs:
           if (-not (Test-Path $v8Exe)) { throw "1cv8.exe not found at $v8Exe" }
 
           $runDir = Join-Path $env:RUNNER_TEMP "ci-1c-$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
-          $wsDir = Join-Path $runDir "ws"
+          $wsDir = Join-Path $env:LOCALAPPDATA "1c-ci-edt-ws"
           New-Item -ItemType Directory -Force -Path $runDir, $wsDir, "$runDir\xml\cf", "$runDir\xml\BenchmarkTests", "$runDir\ib", "$runDir\reports" | Out-Null
 
           $prevEAP = $ErrorActionPreference
@@ -130,17 +130,21 @@ jobs:
           Push-Location (Split-Path $env:EDT_CLI)
           & $env:EDT_CLI -data "$($env:EDT_WS)" -command export `
             --project "$root\edt\benchmark" `
-            --configuration-files "$($env:RUN_DIR)\xml\cf" `
-            --format 2.18
+            --configuration-files "$($env:RUN_DIR)\xml\cf"
           if ($LASTEXITCODE -ne 0) { Pop-Location; throw "EDT export benchmark failed ($LASTEXITCODE)" }
 
           & $env:EDT_CLI -data "$($env:EDT_WS)" -command export `
             --project "$root\edt\BenchmarkTests" `
-            --configuration-files "$($env:RUN_DIR)\xml\BenchmarkTests" `
-            --format 2.18
+            --configuration-files "$($env:RUN_DIR)\xml\BenchmarkTests"
           $rc = $LASTEXITCODE
           Pop-Location
           if ($rc -ne 0) { throw "EDT export BenchmarkTests failed ($rc)" }
+
+          foreach ($cfgXml in @("$($env:RUN_DIR)\xml\cf\Configuration.xml", "$($env:RUN_DIR)\xml\BenchmarkTests\Configuration.xml")) {
+            if (Test-Path $cfgXml) {
+              (Get-Content $cfgXml -Raw) -replace 'format="2\.(19|2[0-9])"', 'format="2.18"' | Set-Content $cfgXml -Encoding utf8 -NoNewline
+            }
+          }
 
       - name: Create File IB and Load Configurations
         run: |
