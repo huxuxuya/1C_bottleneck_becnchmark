@@ -30,7 +30,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
   pull-requests: write
   checks: write
   actions: read
@@ -231,6 +231,8 @@ jobs:
             return
           }
 
+          $srvData = Join-Path $env:RUN_DIR "server-data"
+          New-Item -ItemType Directory -Force -Path $srvData | Out-Null
           $log = "$($env:RUN_DIR)\reports\designer.log"
 
           function Invoke-1C([string[]]$v8Args, [string]$label) {
@@ -241,14 +243,34 @@ jobs:
             }
           }
 
-          Invoke-1C @("CREATEINFOBASE", "File=`"$ib`";", "/DisableStartupDialogs", "/Out", "`"$log`"") "CREATEINFOBASE"
-          Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/LoadConfigFromFiles", "`"$($env:RUN_DIR)\xml\cf`"", "/Out", "`"$log`"", "-NoTruncate") "LoadConfigFromFiles cf"
-          Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/LoadConfigFromFiles", "`"$($env:RUN_DIR)\xml\BenchmarkTests`"", "-Extension", "BenchmarkTests", "/Out", "`"$log`"", "-NoTruncate") "LoadConfigFromFiles BenchmarkTests"
-          Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/LoadCfg", "`"$($env:YAXUNIT_CFE)`"", "-Extension", "YAxUnit", "/Out", "`"$log`"", "-NoTruncate") "LoadCfg YAxUnit"
-          Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/UpdateDBCfg", "/Out", "`"$log`"", "-NoTruncate") "UpdateDBCfg"
+          $ibSw = [Diagnostics.Stopwatch]::StartNew()
+          $usedIbcmd = $false
+          try {
+            & $env:IBCMD_EXE infobase create --db-path="$ib" --data="$srvData" --force
+            if ($LASTEXITCODE -ne 0) { throw "ibcmd infobase create failed ($LASTEXITCODE)" }
+            & $env:IBCMD_EXE infobase config import --db-path="$ib" --data="$srvData" "$($env:RUN_DIR)\xml\cf"
+            if ($LASTEXITCODE -ne 0) { throw "ibcmd import cf failed ($LASTEXITCODE)" }
+            & $env:IBCMD_EXE infobase config apply --db-path="$ib" --data="$srvData" --force
+            if ($LASTEXITCODE -ne 0) { throw "ibcmd apply cf failed ($LASTEXITCODE)" }
+            & $env:IBCMD_EXE infobase config import --db-path="$ib" --data="$srvData" --extension="BenchmarkTests" "$($env:RUN_DIR)\xml\BenchmarkTests"
+            if ($LASTEXITCODE -ne 0) { throw "ibcmd import BenchmarkTests failed ($LASTEXITCODE)" }
+            & $env:IBCMD_EXE infobase config load --db-path="$ib" --data="$srvData" --extension="YAxUnit" "$($env:YAXUNIT_CFE)"
+            if ($LASTEXITCODE -ne 0) { throw "ibcmd load YAxUnit failed ($LASTEXITCODE)" }
+            $usedIbcmd = $true
+            Write-Host ("ibcmd fast IB build succeeded in {0:N1}s" -f $ibSw.Elapsed.TotalSeconds)
+          } catch {
+            Write-Host "ibcmd fast path failed ($_), falling back to 1cv8 DESIGNER..."
+            Get-ChildItem $ib -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+            New-Item -ItemType Directory -Force -Path $ib | Out-Null
+            $global:LASTEXITCODE = 0
+            Invoke-1C @("CREATEINFOBASE", "File=`"$ib`";", "/DisableStartupDialogs", "/Out", "`"$log`"") "CREATEINFOBASE"
+            Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/LoadConfigFromFiles", "`"$($env:RUN_DIR)\xml\cf`"", "/Out", "`"$log`"", "-NoTruncate") "LoadConfigFromFiles cf"
+            Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/LoadConfigFromFiles", "`"$($env:RUN_DIR)\xml\BenchmarkTests`"", "-Extension", "BenchmarkTests", "/Out", "`"$log`"", "-NoTruncate") "LoadConfigFromFiles BenchmarkTests"
+            Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/LoadCfg", "`"$($env:YAXUNIT_CFE)`"", "-Extension", "YAxUnit", "/Out", "`"$log`"", "-NoTruncate") "LoadCfg YAxUnit"
+            Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/UpdateDBCfg", "/Out", "`"$log`"", "-NoTruncate") "UpdateDBCfg"
+            Write-Host ("DESIGNER fallback finished in {0:N1}s" -f $ibSw.Elapsed.TotalSeconds)
+          }
 
-          $srvData = Join-Path $env:RUN_DIR "server-data"
-          New-Item -ItemType Directory -Force -Path $srvData | Out-Null
           foreach ($ext in @("BenchmarkTests", "YAxUnit")) {
             & $env:IBCMD_EXE infobase config extension update --db-path="$ib" --data="$srvData" --name="$ext" --safe-mode=no --unsafe-action-protection=no
             if ($LASTEXITCODE -ne 0) { throw "ibcmd extension update $ext failed ($LASTEXITCODE)" }
@@ -280,12 +302,18 @@ jobs:
             $prevEAP = $ErrorActionPreference
             $ErrorActionPreference = 'Continue'
             git fetch --quiet --depth=1 origin "${{ github.base_ref }}" *>$null
-            $changed = @(git diff --name-only "$baseRef...HEAD" 2>$null)
+            $changed = @(git -c core.quotepath=false diff --name-only "$baseRef...HEAD" 2>$null)
+            if ($changed.Count -eq 0) {
+              $changed = @(git -c core.quotepath=false diff --name-only $baseRef HEAD 2>$null)
+            }
             $ErrorActionPreference = $prevEAP
             $global:LASTEXITCODE = 0
+            Write-Host "Scope check changed files ($($changed.Count)): $($changed -join ', ')"
             if ($changed.Count -gt 0) {
-              $onlyLayout = ($changed | Where-Object { $_ -notmatch '(^edt/.*/Forms/.*/Form\.form$|^docs/|\.md$|\.png$)' }).Count -eq 0
-              $onlyForms  = ($changed | Where-Object { $_ -notmatch '(^edt/benchmark/src/.*/Forms/|^docs/|\.md$|\.png$)' }).Count -eq 0
+              $ignorePattern = '(^edt/.*/Forms/.*/Form\.form$|^docs/|\.md$|\.png$|^\.github/workflows/|^tools/scripts/(ci_report\.py|capture-form-windows\.ps1)$|^tools/tests/test_ci_report\.py$)'
+              $formsPattern  = '(^edt/benchmark/src/.*/Forms/|^docs/|\.md$|\.png$|^\.github/workflows/|^tools/scripts/(ci_report\.py|capture-form-windows\.ps1)$|^tools/tests/test_ci_report\.py$)'
+              $onlyLayout = ($changed | Where-Object { $_ -notmatch $ignorePattern }).Count -eq 0
+              $onlyForms  = ($changed | Where-Object { $_ -notmatch $formsPattern }).Count -eq 0
               if ($onlyLayout) {
                 $scope = 'skip'
               } elseif ($onlyForms) {
@@ -360,8 +388,14 @@ jobs:
           $shotDir = Join-Path $env:RUN_DIR "reports\screenshots"
           $shouldCapture = ($env:GITHUB_EVENT_NAME -eq 'push' -and $env:GITHUB_REF -eq 'refs/heads/main') -or ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch')
           if (-not $shouldCapture -and $env:BASE_SHA) {
-            $changed = git diff --name-only "$($env:BASE_SHA)...HEAD"
-            if ($changed | Where-Object { $_ -match '\.form$' }) {
+            $prevEAP = $ErrorActionPreference
+            $ErrorActionPreference = 'Continue'
+            git fetch --quiet --depth=1 origin $env:BASE_SHA *>$null
+            $changed = @(git -c core.quotepath=false diff --name-only $env:BASE_SHA HEAD 2>$null)
+            $ErrorActionPreference = $prevEAP
+            $global:LASTEXITCODE = 0
+            Write-Host "Changed files ($($changed.Count)): $($changed -join ', ')"
+            if ($changed | Where-Object { $_ -match '\.form"?$' }) {
               $shouldCapture = $true
             }
           }
@@ -375,7 +409,66 @@ jobs:
           }
           & "$PWD\tools\scripts\capture-form-windows.ps1" -V8Exe $env:V8_EXE -IbPath $ib -OutDir $shotDir -Sizes @("1280x720", "1440x900") -CaptureTabs
 
+      - name: Publish PR Screenshot Previews (ci-previews branch)
+        id: previews
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUM: ${{ github.event.pull_request.number }}
+        run: |
+          $shotDir = Join-Path $env:RUN_DIR "reports\screenshots"
+          $pngs = @(Get-ChildItem $shotDir -Filter "form-*.png" -ErrorAction SilentlyContinue)
+          if ($pngs.Count -eq 0) {
+            Write-Host "No form-*.png screenshots to publish."
+            return
+          }
+          $prevDir = Join-Path $env:RUN_DIR "ci-previews-work"
+          if (Test-Path $prevDir) { Remove-Item $prevDir -Recurse -Force }
+          New-Item -ItemType Directory -Force -Path $prevDir | Out-Null
+
+          $remote = "https://x-access-token:$($env:GH_TOKEN)@github.com/$($env:GITHUB_REPOSITORY).git"
+          $prevEAP = $ErrorActionPreference
+          $ErrorActionPreference = 'Continue'
+          Push-Location $prevDir
+          try {
+            git init -q
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git remote add origin $remote
+            git fetch --quiet --depth=1 origin ci-previews *>$null
+            if ($LASTEXITCODE -eq 0) {
+              git checkout -q -b ci-previews FETCH_HEAD
+            } else {
+              $global:LASTEXITCODE = 0
+              git checkout -q --orphan ci-previews
+            }
+            $dst = Join-Path $prevDir "pr-$($env:PR_NUM)"
+            New-Item -ItemType Directory -Force -Path $dst | Out-Null
+            foreach ($f in $pngs) {
+              Copy-Item $f.FullName (Join-Path $dst $f.Name) -Force
+            }
+            git add "pr-$($env:PR_NUM)"
+            git commit -q -m "ci(previews): update screenshots for PR #$($env:PR_NUM)" 2>$null
+            if ($LASTEXITCODE -eq 0) {
+              git push --quiet -f origin ci-previews
+            }
+            if ($LASTEXITCODE -eq 0) {
+              $baseUrl = "https://raw.githubusercontent.com/$($env:GITHUB_REPOSITORY)/ci-previews/pr-$($env:PR_NUM)"
+              "PREVIEW_BASE_URL=$baseUrl" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+              Write-Host "Published $($pngs.Count) preview PNGs: $baseUrl"
+            } else {
+              Write-Host "Could not push ci-previews branch (non-fatal)"
+            }
+          } finally {
+            Pop-Location
+            $ErrorActionPreference = $prevEAP
+            $global:LASTEXITCODE = 0
+          }
+
       - name: Generate CI Dashboard, Charts & Annotations
+        id: dash
         if: always()
         shell: powershell
         env:
@@ -383,8 +476,13 @@ jobs:
           TEST_SCOPE: ${{ github.event.inputs.test_scope || 'all' }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
           ENABLE_PAGES_DASHBOARD: ${{ vars.ENABLE_PAGES_DASHBOARD || 'false' }}
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: 'utf-8'
         run: |
+          [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
           $reports = Join-Path $env:RUN_DIR "reports"
+          $hasJunit = Test-Path (Join-Path $reports "junit-windows.xml")
+          "has_junit=$($hasJunit.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           $dashDir = Join-Path $reports "dashboard"
           New-Item -ItemType Directory -Force -Path $dashDir | Out-Null
 
@@ -408,9 +506,15 @@ jobs:
           $changedPath = Join-Path $reports "changed-files.txt"
           $hasFormOrImgChanges = $false
           if ($env:BASE_SHA) {
-            git diff --name-only "$($env:BASE_SHA)...HEAD" | Out-File -FilePath $changedPath -Encoding utf8
-            if (Test-Path $changedPath) {
-              $hasFormOrImgChanges = [bool](Get-Content $changedPath | Where-Object { $_ -match '\.form$' -or $_ -match '^docs/images/.*\.(png|jpg|jpeg|webp)$' })
+            $prevEAP = $ErrorActionPreference
+            $ErrorActionPreference = 'Continue'
+            git fetch --quiet --depth=1 origin $env:BASE_SHA *>$null
+            $changedList = @(git -c core.quotepath=false diff --name-only $env:BASE_SHA HEAD 2>$null)
+            $ErrorActionPreference = $prevEAP
+            $global:LASTEXITCODE = 0
+            $changedList | Out-File -FilePath $changedPath -Encoding utf8
+            if ($changedList.Count -gt 0) {
+              $hasFormOrImgChanges = [bool]($changedList | Where-Object { $_ -match '\.form"?$' -or $_ -match '^docs/images/.*\.(png|jpg|jpeg|webp)"?$' })
             }
           }
 
@@ -472,6 +576,7 @@ jobs:
             "--screenshots-dir", $reports
           )
           if ($pagesUrl) { $argsList += @("--report-url", $pagesUrl) }
+          if ($env:PREVIEW_BASE_URL) { $argsList += @("--preview-base-url", $env:PREVIEW_BASE_URL) }
           if ($usePairs) {
             $argsList += @("--baseline-screenshots-dir", $baseShotsDir, "--current-screenshots-dir", $currShotsDir)
           }
@@ -512,7 +617,7 @@ jobs:
           }
 
       - name: Publish YAxUnit Test Report (Checks UI)
-        if: always()
+        if: always() && steps.dash.outputs.has_junit == 'true'
         continue-on-error: true
         uses: dorny/test-reporter@v1
         with:

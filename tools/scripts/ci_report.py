@@ -543,10 +543,14 @@ def emit_github_annotations(edt: dict[str, Any], junit: dict[str, Any], max_item
         if emitted >= max_items:
             break
         sev = item["severity"]
-        is_err = sev in ("BLOCKER", "CRITICAL", "ERROR")
         if edt.get("has_baseline"):
-            is_warn = sev in ("MAJOR", "WARNING") and item.get("diff_status") == "new"
+            # Do not spam old pre-existing EDT tech debt on unrelated PRs
+            if item.get("diff_status") != "new":
+                continue
+            is_err = sev in ("BLOCKER", "CRITICAL", "ERROR")
+            is_warn = sev in ("MAJOR", "WARNING")
         else:
+            is_err = sev in ("BLOCKER", "CRITICAL", "ERROR")
             is_warn = sev in ("MAJOR", "WARNING") and item.get("in_changed")
         if not (is_err or is_warn):
             continue
@@ -803,6 +807,34 @@ def build_summary_markdown(
                 lines.append(f"| `{p['name']}` | {status_map.get(p['status'], p['status'])} | {b_sha} → {a_sha} |")
             lines.append("")
             lines.append("*Интерактивный слайдер «Было / Стало» и режим Side-by-side доступны внутри `report.html`.*")
+        lines.append("")
+
+    preview_base = (meta.get("preview_base_url") or "").rstrip("/")
+    preview_names = [s["name"] for s in screenshots if s["name"].lower().startswith("form-")]
+    if not preview_names and screenshot_pairs:
+        preview_names = [p["name"] for p in screenshot_pairs if p.get("after")]
+    if preview_base and preview_names:
+        v_tag = (meta.get("sha") or "latest")[:8]
+        # Deduplicate while preserving order, put 1280x720 first
+        seen: set[str] = set()
+        ordered: list[str] = []
+        for nm in sorted(preview_names, key=lambda n: (0 if "1280x720" in n else 1, n)):
+            if nm not in seen:
+                seen.add(nm)
+                ordered.append(nm)
+        lines.append("### 📸 Скриншоты формы")
+        first = ordered[0]
+        lines.append(f"**`{first}`**")
+        lines.append(f"![{first}]({preview_base}/{first}?v={v_tag})")
+        if len(ordered) > 1:
+            lines.append("")
+            lines.append(f"<details><summary>Другие экраны ({len(ordered) - 1})</summary>")
+            lines.append("")
+            for nm in ordered[1:]:
+                lines.append(f"**`{nm}`**")
+                lines.append(f"![{nm}]({preview_base}/{nm}?v={v_tag})")
+                lines.append("")
+            lines.append("</details>")
         lines.append("")
 
     lines.append("---")
@@ -1476,6 +1508,11 @@ def build_metrics(edt: dict[str, Any], junit: dict[str, Any], timings: list[dict
 
 
 def main(argv: list[str] | None = None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        try:
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        except (OSError, ValueError):
+            pass
     parser = argparse.ArgumentParser(description="Generate rich GitHub Actions CI reports for 1C Benchmark")
     parser.add_argument("--junit", type=Path, default=None, help="Path to YAxUnit JUnit XML")
     parser.add_argument("--edt-tsv", type=Path, action="append", default=[], help="Path(s) to EDT validate TSV")
@@ -1499,6 +1536,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sha", default=os.environ.get("GITHUB_SHA", ""))
     parser.add_argument("--run-url", default="")
     parser.add_argument("--report-url", default="", help="Optional published URL for live report.html (e.g. GitHub Pages)")
+    parser.add_argument("--preview-base-url", default="", help="Optional raw URL prefix for inline PR screenshot previews")
     args = parser.parse_args(argv)
 
     changed_files: set[str] | None = None
@@ -1528,6 +1566,7 @@ def main(argv: list[str] | None = None) -> int:
         "sha": args.sha,
         "run_url": args.run_url,
         "report_url": args.report_url,
+        "preview_base_url": args.preview_base_url,
     }
     verdict = compute_verdict(edt, junit, timings)
     metrics = build_metrics(edt, junit, timings, meta)

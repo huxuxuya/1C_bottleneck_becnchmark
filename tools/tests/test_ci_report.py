@@ -156,16 +156,20 @@ class TestCiReport(unittest.TestCase):
                 "--baseline-screenshots-dir", str(b_dir),
                 "--current-screenshots-dir", str(a_dir),
                 "--changed-files", str(changed),
+                "--preview-base-url", "https://raw.githubusercontent.com/org/repo/ci-previews/pr-38",
+                "--sha", "deadbeef1234",
             ])
             self.assertEqual(rc, 0)
             html_doc = (out / "report.html").read_text(encoding="utf-8")
             summary = (out / "summary.md").read_text(encoding="utf-8")
+            pr_comment = (out / "pr-comment.md").read_text(encoding="utf-8")
             self.assertIn("ba-slider", html_doc)
             self.assertIn("Сравнение форм: Было / Стало", html_doc)
             self.assertIn("Form.form", summary)
             self.assertIn("ui-main.png", summary)
             self.assertIn("изменился", summary)
             self.assertIn("добавлен", summary)
+            self.assertIn("![ui-main.png](https://raw.githubusercontent.com/org/repo/ci-previews/pr-38/ui-main.png?v=deadbeef)", pr_comment)
 
     def test_edt_exact_diff_and_history_trend(self):
         with tempfile.TemporaryDirectory() as td:

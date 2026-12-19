@@ -50,6 +50,9 @@ public static class Win32Shot {
   public static extern bool SetForegroundWindow(IntPtr hWnd);
 
   [DllImport("user32.dll")]
+  public static extern bool PrintWindow(IntPtr hWnd, IntPtr hdcBlt, uint nFlags);
+
+  [DllImport("user32.dll")]
   public static extern bool SetCursorPos(int X, int Y);
 
   [DllImport("user32.dll")]
@@ -58,6 +61,7 @@ public static class Win32Shot {
   public const int SW_RESTORE = 9;
   public const uint SWP_NOZORDER = 0x0004;
   public const uint SWP_SHOWWINDOW = 0x0040;
+  public const uint PW_RENDERFULLCONTENT = 0x00000002;
   public const uint MOUSEEVENTF_LEFTDOWN = 0x0002;
   public const uint MOUSEEVENTF_LEFTUP = 0x0004;
 
@@ -96,9 +100,21 @@ function Save-WindowScreenshot([IntPtr]$hwnd, [int]$width, [int]$height, [string
   $bmp = New-Object System.Drawing.Bitmap $capW, $capH
   $g = [System.Drawing.Graphics]::FromImage($bmp)
   try {
-    $g.CopyFromScreen($capX, $capY, 0, 0, $bmp.Size)
+    $hdc = $g.GetHdc()
+    $printed = $false
+    try {
+      # PrintWindow captures the 1C window itself even when cmd.exe sits on top
+      $printed = [Win32Shot]::PrintWindow($hwnd, $hdc, [Win32Shot]::PW_RENDERFULLCONTENT)
+    } finally {
+      $g.ReleaseHdc($hdc)
+    }
+    if (-not $printed) {
+      Write-Host "PrintWindow returned false; falling back to CopyFromScreen"
+      $g.CopyFromScreen($capX, $capY, 0, 0, $bmp.Size)
+    }
     $bmp.Save($filePath, [System.Drawing.Imaging.ImageFormat]::Png)
-    Write-Host "Saved screenshot: $filePath (${capW}x${capH})"
+    $mode = if ($printed) { "PrintWindow" } else { "CopyFromScreen" }
+    Write-Host "Saved screenshot: $filePath (${capW}x${capH}, $mode)"
   } finally {
     $g.Dispose()
     $bmp.Dispose()
@@ -158,10 +174,10 @@ try {
     Start-Sleep -Seconds 1
     $rect = New-Object Win32Shot+RECT
     [void][Win32Shot]::GetWindowRect($hwnd, [ref]$rect)
-    # Approximate positions of native tab headers ("Детали проверок", "Файлы замеров") on 1440x900 1C form
+    # Measured positions of native tab headers ("Детали проверок", "Файлы замеров") on 1440x900 single-row header
     $tabs = @(
-      @{ name = "details"; x = $rect.Left + 100; y = $rect.Top + 216 },
-      @{ name = "files";   x = $rect.Left + 215; y = $rect.Top + 216 }
+      @{ name = "details"; x = $rect.Left + 146; y = $rect.Top + 295 },
+      @{ name = "files";   x = $rect.Left + 265; y = $rect.Top + 295 }
     )
     foreach ($t in $tabs) {
       try {
