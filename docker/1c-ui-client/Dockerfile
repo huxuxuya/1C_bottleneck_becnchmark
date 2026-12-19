@@ -13,4 +13,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     scrot \
     && rm -rf /var/lib/apt/lists/*
 
+# Some supported client runtime bases (including the project ARM64 image) do
+# not define the non-root account used by the UI screenshot runner.
+RUN if ! getent passwd onec >/dev/null; then \
+      if ! getent group onec >/dev/null; then groupadd --system onec; fi; \
+      useradd --system --gid onec --create-home --home-dir /home/onec \
+        --shell /bin/bash onec; \
+    fi
+
 USER onec

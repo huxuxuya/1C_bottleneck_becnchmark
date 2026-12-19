@@ -128,10 +128,69 @@ postgres_licsrv_rule_switch_away() {
   fi
 }
 
+# RAC иногда выполняет admin-операцию, но теряет ответ RAS после изменения
+# кластера. Ограничиваем ожидание, затем вызывающий код сверяет фактическое
+# состояние до решения о повторе или отказе.
+run_rac_admin() {
+  local timeout_seconds="${RAC_ADMIN_TIMEOUT_SEC:-120}"
+  if [[ "$#" -gt 0 && "$1" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+    timeout_seconds="$1"
+    shift
+  fi
+  if [[ "$#" -eq 0 ]]; then
+    echo "Ошибка: run_rac_admin ожидает команду RAC" >&2
+    return 2
+  fi
+  python3 - "${timeout_seconds}" "$@" <<'PY'
+import signal
+import subprocess
+import sys
+
+timeout_seconds = float(sys.argv[1])
+command = sys.argv[2:]
+process = subprocess.Popen(command)
+try:
+    result = process.wait(timeout=timeout_seconds)
+except subprocess.TimeoutExpired:
+    print(
+        f"RAC admin timed out after {timeout_seconds:g}s: {' '.join(command)}",
+        file=sys.stderr,
+        flush=True,
+    )
+    process.send_signal(signal.SIGINT)
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        process.terminate()
+        try:
+            process.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
+    raise SystemExit(124)
+raise SystemExit(result)
+PY
+}
+
+postgres_existing_ib_ids() {
+  "${RAC_BIN}" infobase summary list --cluster="${CLUSTER_ID}" \
+    "${ONEC_SERVER_HOST}:1545" | awk -v target="${ONEC_IB_NAME}" '
+    /^[[:space:]]*infobase[[:space:]]*:/ {
+      id=$0; sub(/^[^:]*:[[:space:]]*/, "", id)
+    }
+    /^[[:space:]]*name[[:space:]]*:/ {
+      name=$0; sub(/^[^:]*:[[:space:]]*/, "", name)
+      if (name == target && id != "") print id
+    }
+  ' | sort -u
+}
+
 postgres_register_ib() {
   local ras="${ONEC_SERVER_HOST}:1545"
+  local register_rc=0 existing_ids
   echo "=== Регистрация ИБ ${ONEC_IB_NAME} в кластере ${ONEC_SERVER_HOST} через rac ==="
-  "${RAC_BIN}" infobase create "${ras}" \
+  run_rac_admin "${RAC_ADMIN_TIMEOUT_SEC:-120}" \
+    "${RAC_BIN}" infobase create "${ras}" \
     --cluster="${CLUSTER_ID}" \
     --name="${ONEC_IB_NAME}" \
     --dbms=PostgreSQL \
@@ -140,7 +199,15 @@ postgres_register_ib() {
     --db-user="${PG_USER}" \
     --db-pwd="${PG_PASSWORD}" \
     --locale=ru \
-    --license-distribution=allow
+    --license-distribution=allow || register_rc=$?
+  if [[ "${register_rc}" != "0" ]]; then
+    existing_ids="$(postgres_existing_ib_ids)"
+    if [[ -n "${existing_ids}" && "$(printf '%s\n' "${existing_ids}" | wc -l | tr -d '[:space:]')" == "1" ]]; then
+      echo "Предупреждение: RAC create вернул ${register_rc}, но регистрация ${ONEC_IB_NAME} уже существует; продолжаю по состоянию кластера." >&2
+      return 0
+    fi
+    return "${register_rc}"
+  fi
 }
 
 postgres_restore_licsrv_rule() { # $1=server-id $2=container-name
@@ -230,16 +297,7 @@ case "${MODE}" in
     # висят или падают с «Ошибка формата потока»).
     postgres_licsrv_rule_switch_away
 
-    IB_SUMMARY="$("${RAC_BIN}" infobase summary list --cluster="${CLUSTER_ID}" "${ONEC_SERVER_HOST}:1545")"
-    EXISTING_IB_IDS="$(printf '%s\n' "${IB_SUMMARY}" | awk -v target="${ONEC_IB_NAME}" '
-      /^[[:space:]]*infobase[[:space:]]*:/ {
-        id=$0; sub(/^[^:]*:[[:space:]]*/, "", id)
-      }
-      /^[[:space:]]*name[[:space:]]*:/ {
-        name=$0; sub(/^[^:]*:[[:space:]]*/, "", name)
-        if (name == target && id != "") print id
-      }
-    ' | sort -u)"
+    EXISTING_IB_IDS="$(postgres_existing_ib_ids)"
     if [[ -n "${EXISTING_IB_IDS}" ]]; then
       if [[ "$(printf '%s\n' "${EXISTING_IB_IDS}" | wc -l | tr -d '[:space:]')" != "1" ]]; then
         echo "Ошибка: в кластере найдено несколько регистраций ИБ ${ONEC_IB_NAME}; сброс остановлен" >&2
@@ -247,8 +305,16 @@ case "${MODE}" in
       fi
       echo "=== Удаление прежней регистрации ИБ ${ONEC_IB_NAME} в целевом кластере ==="
       drop_rc=0
-      "${RAC_BIN}" infobase --cluster="${CLUSTER_ID}" drop \
+      run_rac_admin "${RAC_ADMIN_TIMEOUT_SEC:-120}" \
+        "${RAC_BIN}" infobase --cluster="${CLUSTER_ID}" drop \
         --infobase="${EXISTING_IB_IDS}" "${ONEC_SERVER_HOST}:1545" || drop_rc=$?
+      if [[ "${drop_rc}" != "0" ]]; then
+        REMAINING_IB_IDS="$(postgres_existing_ib_ids)"
+        if [[ -z "${REMAINING_IB_IDS}" ]]; then
+          echo "Предупреждение: RAC drop вернул ${drop_rc}, но регистрация ${ONEC_IB_NAME} уже удалена; продолжаю со сбросом той же PostgreSQL-БД." >&2
+          drop_rc=0
+        fi
+      fi
       if [[ "${drop_rc}" != "0" ]]; then
         if [[ "${LICSRV_RULE_SWITCHED}" == "1" ]]; then
           postgres_restore_licsrv_rule "${LICSRV_SERVER_ID}" "${LICSRV_RESTART_CONTAINER}"
