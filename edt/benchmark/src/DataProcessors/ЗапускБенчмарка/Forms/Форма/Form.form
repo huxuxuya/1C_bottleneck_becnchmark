@@ -82,7 +82,7 @@
             <editMode>Enter</editMode>
             <showInHeader>true</showInHeader>
             <extInfo xsi:type="form:InputFieldExtInfo">
-              <width>26</width>
+              <width>29</width>
               <autoMaxWidth>false</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
               <wrap>false</wrap>
@@ -278,7 +278,7 @@
                   <id>9168</id>
                   <title>
                     <key>ru</key>
-                    <value>Результат</value>
+                    <value>Статус</value>
                   </title>
                   <visible>true</visible>
                   <enabled>true</enabled>
@@ -3921,7 +3921,7 @@
       </userVisible>
       <title>
         <key>ru</key>
-        <value>Диагноз</value>
+        <value>Обзор</value>
       </title>
       <extendedTooltip>
         <name>СтраницаДиагнозРасширеннаяПодсказка</name>
@@ -4072,7 +4072,7 @@
           <id>2211</id>
           <title>
             <key>ru</key>
-            <value>Звено</value>
+            <value>Компонент</value>
           </title>
           <visible>true</visible>
           <enabled>true</enabled>
@@ -4396,7 +4396,7 @@
             <key>ru</key>
             <value>Баллы</value>
           </title>
-          <visible>true</visible>
+          <visible>false</visible>
           <enabled>true</enabled>
           <userVisible>
             <common>true</common>
@@ -4667,7 +4667,7 @@
       </userVisible>
       <title>
         <key>ru</key>
-        <value>Детали проверок</value>
+        <value>Результаты проверок</value>
       </title>
       <extendedTooltip>
         <name>СтраницаПроверкиРасширеннаяПодсказка</name>
@@ -4866,7 +4866,7 @@
           <id>57</id>
           <title>
             <key>ru</key>
-            <value>Точка</value>
+            <value>Этап</value>
           </title>
           <visible>true</visible>
           <enabled>true</enabled>
@@ -5078,7 +5078,7 @@
           <id>72</id>
           <title>
             <key>ru</key>
-            <value>Длительность, мс</value>
+            <value>Время, мс</value>
           </title>
           <visible>true</visible>
           <enabled>true</enabled>
@@ -5253,7 +5253,7 @@
       </userVisible>
       <title>
         <key>ru</key>
-        <value>Файлы замеров</value>
+        <value>Диск сервера</value>
       </title>
       <extendedTooltip>
         <name>СтраницаСпецпробыРасширеннаяПодсказка</name>
