@@ -1,0 +1,177 @@
+name: 1C EDT & YAxUnit CI (Windows)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'edt/**'
+      - 'tools/**'
+      - '.github/workflows/ci-1c.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'edt/**'
+      - 'tools/**'
+      - '.github/workflows/ci-1c.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  edt-and-yaxunit:
+    name: EDT Validate, Export & YAxUnit (File IB)
+    runs-on: [self-hosted, Windows, X64, palit]
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: powershell
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Locate 1C, Ring and prepare workspace
+        id: env
+        run: |
+          $ring = Get-ChildItem "C:\Program Files\1C\1CE\components\1c-enterprise-ring-*" -Directory -ErrorAction SilentlyContinue |
+            Sort-Object Name -Descending | Select-Object -First 1
+          if (-not $ring) { throw "1C Ring not found in C:\Program Files\1C\1CE\components" }
+          $ringBin = Join-Path $ring.FullName "ring.cmd"
+          if (-not (Test-Path $ringBin)) { $ringBin = Join-Path $ring.FullName "ring.exe" }
+          if (-not (Test-Path $ringBin)) { throw "ring.cmd/ring.exe not found in $($ring.FullName)" }
+
+          $v8 = Get-ChildItem "C:\Program Files\1cv8\8.3.*" -Directory -ErrorAction SilentlyContinue |
+            Sort-Object Name -Descending | Select-Object -First 1
+          if (-not $v8) { throw "1C:Enterprise 8.3.x (x64) not found in C:\Program Files\1cv8" }
+          $v8Exe = Join-Path $v8.FullName "bin\1cv8.exe"
+          if (-not (Test-Path $v8Exe)) { throw "1cv8.exe not found at $v8Exe" }
+
+          $runDir = Join-Path $env:RUNNER_TEMP "ci-1c-$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
+          New-Item -ItemType Directory -Force -Path $runDir, "$runDir\ws", "$runDir\xml\cf", "$runDir\xml\BenchmarkTests", "$runDir\ib", "$runDir\reports" | Out-Null
+
+          "RING_BIN=$ringBin" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "V8_EXE=$v8Exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "RUN_DIR=$runDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+          Write-Host "Ring: $ringBin"
+          Write-Host "1cv8: $v8Exe"
+          Write-Host "RunDir: $runDir"
+
+      - name: Download YAxUnit.cfe
+        run: |
+          $depsDir = Join-Path $PWD "build\cache\deps"
+          New-Item -ItemType Directory -Force -Path $depsDir | Out-Null
+          $cfePath = Join-Path $depsDir "YAxUnit.cfe"
+          if (-not (Test-Path $cfePath)) {
+            $releases = Invoke-RestMethod -Uri "https://api.github.com/repos/bia-technologies/yaxunit/releases" -Headers @{ "User-Agent" = "GitHubActions" }
+            $asset = $releases | ForEach-Object { $_.assets } | Where-Object { $_.name -like "*.cfe" -and ($_.browser_download_url -match "25\.04|YAxUnit") } | Select-Object -First 1
+            if (-not $asset) {
+              $asset = $releases | ForEach-Object { $_.assets } | Where-Object { $_.name -like "*.cfe" } | Select-Object -First 1
+            }
+            if (-not $asset) { throw "YAxUnit .cfe asset not found in GitHub releases" }
+            Write-Host "Downloading $($asset.browser_download_url)..."
+            Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $cfePath
+          }
+          Write-Host "YAxUnit.cfe ready: $cfePath"
+          "YAXUNIT_CFE=$cfePath" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: EDT Validate
+        run: |
+          $tsv = Join-Path $env:RUN_DIR "reports\edt-validate.tsv"
+          & $env:RING_BIN edt workspace validate `
+            --workspace-location "$($env:RUN_DIR)\ws" `
+            --project-list "$PWD\edt\benchmark" "$PWD\edt\BenchmarkTests" `
+            --file "$tsv"
+          if ($LASTEXITCODE -ne 0) { throw "EDT validate failed with exit code $LASTEXITCODE" }
+          if (Test-Path $tsv) {
+            $errors = Get-Content $tsv | Where-Object { $_ -match "`tERROR`t" }
+            Write-Host "EDT validate lines: $((Get-Content $tsv).Count), ERRORs: $($errors.Count)"
+            if ($errors.Count -gt 0) {
+              $errors | Select-Object -First 20 | Write-Host
+              throw "EDT validation reported $($errors.Count) ERROR(s)"
+            }
+          }
+
+      - name: EDT Export to XML
+        run: |
+          & $env:RING_BIN edt workspace export `
+            --workspace-location "$($env:RUN_DIR)\ws" `
+            --project "$PWD\edt\benchmark" `
+            --configuration-files "$($env:RUN_DIR)\xml\cf"
+          if ($LASTEXITCODE -ne 0) { throw "EDT export benchmark failed ($LASTEXITCODE)" }
+
+          & $env:RING_BIN edt workspace export `
+            --workspace-location "$($env:RUN_DIR)\ws" `
+            --project "$PWD\edt\BenchmarkTests" `
+            --configuration-files "$($env:RUN_DIR)\xml\BenchmarkTests"
+          if ($LASTEXITCODE -ne 0) { throw "EDT export BenchmarkTests failed ($LASTEXITCODE)" }
+
+      - name: Create File IB and Load Configurations
+        run: |
+          $ib = "$($env:RUN_DIR)\ib"
+          $log = "$($env:RUN_DIR)\reports\designer.log"
+
+          & $env:V8_EXE CREATEINFOBASE "File=`"$ib`";" /Out "$log"
+          if ($LASTEXITCODE -ne 0) { Get-Content $log -ErrorAction SilentlyContinue; throw "CREATEINFOBASE failed ($LASTEXITCODE)" }
+
+          & $env:V8_EXE DESIGNER /F "$ib" /LoadConfigFromFiles "$($env:RUN_DIR)\xml\cf" /Out "$log" -NoTruncate
+          if ($LASTEXITCODE -ne 0) { Get-Content $log -ErrorAction SilentlyContinue; throw "LoadConfigFromFiles cf failed ($LASTEXITCODE)" }
+
+          & $env:V8_EXE DESIGNER /F "$ib" /LoadConfigFromFiles "$($env:RUN_DIR)\xml\BenchmarkTests" -Extension BenchmarkTests /Out "$log" -NoTruncate
+          if ($LASTEXITCODE -ne 0) { Get-Content $log -ErrorAction SilentlyContinue; throw "LoadConfigFromFiles BenchmarkTests failed ($LASTEXITCODE)" }
+
+          & $env:V8_EXE DESIGNER /F "$ib" /LoadCfg "$($env:YAXUNIT_CFE)" -Extension YAxUnit /Out "$log" -NoTruncate
+          if ($LASTEXITCODE -ne 0) { Get-Content $log -ErrorAction SilentlyContinue; throw "LoadCfg YAxUnit failed ($LASTEXITCODE)" }
+
+          & $env:V8_EXE DESIGNER /F "$ib" /UpdateDBCfg /Out "$log" -NoTruncate
+          if ($LASTEXITCODE -ne 0) { Get-Content $log -ErrorAction SilentlyContinue; throw "UpdateDBCfg failed ($LASTEXITCODE)" }
+
+      - name: Run YAxUnit Tests
+        run: |
+          $ib = "$($env:RUN_DIR)\ib"
+          $reports = "$($env:RUN_DIR)\reports"
+          $junit = Join-Path $reports "junit-windows.xml"
+          $exitFile = Join-Path $reports "yaxunit-exit.txt"
+          $yaxLog = Join-Path $reports "yaxunit.log"
+          $platformLog = Join-Path $reports "platform.log"
+
+          $cfg = @{
+            reportPath = $junit
+            reportFormat = "jUnit"
+            closeAfterTests = $true
+            exitCode = $exitFile
+            logging = @{
+              file = $yaxLog
+              console = $false
+              level = "info"
+            }
+            filter = @{
+              tests = @()
+              modules = @()
+              tags = @()
+              excludeTags = @("Slow", "Benchmark")
+            }
+          } | ConvertTo-Json -Depth 4
+          $cfgPath = Join-Path $reports "yaxunit-ci.json"
+          $cfg | Out-File -FilePath $cfgPath -Encoding utf8
+
+          & $env:V8_EXE ENTERPRISE /F "$ib" /RunUnitTests="$cfgPath" /Out "$platformLog"
+          $v8Exit = $LASTEXITCODE
+          Write-Host "1cv8 ENTERPRISE exit code: $v8Exit"
+          if (Test-Path $exitFile) {
+            $yaxExit = (Get-Content $exitFile -Raw).Trim()
+            Write-Host "YAxUnit exit code: $yaxExit"
+            if ($yaxExit -ne "0") { throw "YAxUnit tests failed (exit=$yaxExit)" }
+          } elseif ($v8Exit -ne 0) {
+            throw "1cv8 ENTERPRISE failed (exit=$v8Exit) without yaxunit-exit.txt"
+          }
+
+      - name: Upload 1C CI Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 1c-windows-reports
+          path: ${{ env.RUN_DIR }}/reports/
+          if-no-files-found: ignore

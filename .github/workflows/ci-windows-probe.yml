@@ -2,8 +2,6 @@ name: Windows Runner Probe
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ chore/ci-windows-runner ]
 
 jobs:
   probe:
