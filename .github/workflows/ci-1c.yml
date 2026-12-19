@@ -74,13 +74,25 @@ jobs:
           "V8_EXE=$v8Exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "RUN_DIR=$runDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
+          # Persistent cache outside checkout/_work. Key = git tree hash of edt/ + EDT version + cache schema.
+          $cacheDir = "C:\ci-cache"
+          New-Item -ItemType Directory -Force -Path $cacheDir | Out-Null
+          $edtTree = (git rev-parse HEAD:edt).Trim()
+          if ($LASTEXITCODE -ne 0 -or -not $edtTree) { throw "cannot compute git tree hash of edt/" }
+          $cacheKey = "$edtTree-$($edtDir.Name)-v1"
+          "CI_CACHE=$cacheDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "CI_CACHE_KEY=$cacheKey" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "Cache key: $cacheKey"
+          # Drop old exports (keep 3 newest)
+          Get-ChildItem $cacheDir -Directory -Filter "xml-*" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 3 | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+
           Write-Host "EDT CLI: $edtCli"
           Write-Host "1cv8: $v8Exe"
           Write-Host "RunDir: $runDir"
 
       - name: Download YAxUnit.cfe
         run: |
-          $depsDir = Join-Path $PWD "build\cache\deps"
+          $depsDir = Join-Path $env:CI_CACHE "deps"
           New-Item -ItemType Directory -Force -Path $depsDir | Out-Null
           $cfePath = Join-Path $depsDir "YAxUnit.cfe"
           if (-not (Test-Path $cfePath)) {
@@ -96,7 +108,17 @@ jobs:
           Write-Host "YAxUnit.cfe ready: $cfePath"
           "YAXUNIT_CFE=$cfePath" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
+      - name: Check EDT cache
+        id: cache
+        run: |
+          $xmlCache = Join-Path $env:CI_CACHE "xml-$($env:CI_CACHE_KEY)"
+          $hit = Test-Path (Join-Path $xmlCache ".complete")
+          "XML_CACHE=$xmlCache" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "CACHE_HIT=$($hit.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "EDT cache hit: $hit ($xmlCache)"
+
       - name: EDT Validate
+        if: env.CACHE_HIT != 'true'
         run: |
           $root = $PWD.Path
           foreach ($proj in @("benchmark", "BenchmarkTests")) {
@@ -124,7 +146,18 @@ jobs:
             }
           }
 
+      - name: Restore XML from cache
+        if: env.CACHE_HIT == 'true'
+        run: |
+          foreach ($d in @("cf", "BenchmarkTests")) {
+            robocopy "$($env:XML_CACHE)\$d" "$($env:RUN_DIR)\xml\$d" /E /NFL /NDL /NJH /NJS /NP | Out-Null
+            if ($LASTEXITCODE -ge 8) { throw "robocopy restore $d failed ($LASTEXITCODE)" }
+          }
+          $global:LASTEXITCODE = 0
+          (Get-Date) | ForEach-Object { (Get-Item $env:XML_CACHE).LastWriteTime = $_ }
+
       - name: EDT Export to XML
+        if: env.CACHE_HIT != 'true'
         run: |
           $root = $PWD.Path
           Push-Location (Split-Path $env:EDT_CLI)
@@ -148,6 +181,20 @@ jobs:
               }
             }
           }
+
+      - name: Save XML to cache
+        if: env.CACHE_HIT != 'true'
+        run: |
+          $tmp = "$($env:XML_CACHE).tmp"
+          if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
+          foreach ($d in @("cf", "BenchmarkTests")) {
+            robocopy "$($env:RUN_DIR)\xml\$d" "$tmp\$d" /E /NFL /NDL /NJH /NJS /NP | Out-Null
+            if ($LASTEXITCODE -ge 8) { throw "robocopy save $d failed ($LASTEXITCODE)" }
+          }
+          "ok" | Out-File (Join-Path $tmp ".complete") -Encoding ascii
+          if (Test-Path $env:XML_CACHE) { Remove-Item $env:XML_CACHE -Recurse -Force }
+          Move-Item $tmp $env:XML_CACHE
+          $global:LASTEXITCODE = 0
 
       - name: Create File IB and Load Configurations
         run: |
