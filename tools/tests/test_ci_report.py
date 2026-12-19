@@ -115,9 +115,9 @@ class TestCiReport(unittest.TestCase):
             html_doc = (out / "report.html").read_text(encoding="utf-8")
             metrics = json.loads((out / "metrics.json").read_text(encoding="utf-8"))
 
-            self.assertIn("```mermaid", summary)
             self.assertNotIn("pie showData", summary)
-            self.assertIn("xychart-beta", summary)
+            self.assertIn("Таймлайн шагов", summary)
+            self.assertIn("██", summary)
             self.assertIn("TestFail", summary)
             self.assertIn("IB hit", summary)
             self.assertIn(ci_report.COMMENT_MARKER, pr_comment)

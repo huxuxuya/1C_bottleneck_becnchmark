@@ -666,21 +666,21 @@ def build_summary_markdown(
     )
     lines.append("")
 
-    # Mermaid charts (render natively in GitHub Summary & PR comments!)
     if timings:
-        top_steps = [t for t in timings if t["seconds"] >= 1][:10]
+        top_steps = sorted([t for t in timings if t["seconds"] >= 1], key=lambda x: -x["seconds"])[:8]
         if top_steps:
-            max_sec = max(int(t["seconds"]) for t in top_steps) + 5
-            x_labels = ", ".join(f'"{sanitize_mermaid_label(t["name"], 18)}"' for t in top_steps)
-            y_vals = ", ".join(str(int(round(t["seconds"]))) for t in top_steps)
-            lines.append("### Таймлайн шагов (сек)")
-            lines.append("```mermaid")
-            lines.append("xychart-beta")
-            lines.append('    title "Длительность шагов CI"')
-            lines.append(f"    x-axis [{x_labels}]")
-            lines.append(f'    y-axis "сек" 0 --> {max_sec}')
-            lines.append(f"    bar [{y_vals}]")
-            lines.append("```")
+            total_s = sum(t["seconds"] for t in timings) or 1.0
+            max_s = max(t["seconds"] for t in top_steps) or 1.0
+            lines.append(f"### ⏱️ Таймлайн шагов ({fmt_duration(total_s)})")
+            lines.append("| Шаг | Время | Доля | |")
+            lines.append("|---|---:|---:|---|")
+            for t in top_steps:
+                pct = (t["seconds"] / total_s) * 100.0
+                pct_txt = "<1%" if pct < 1.0 else f"{pct:.0f}%"
+                blocks = int(round((t["seconds"] / max_s) * 20))
+                bar = ("█" * blocks) if blocks > 0 else "▏"
+                name = t["name"].replace("|", "\\|")
+                lines.append(f"| {name} | `{t['seconds']:.0f}s` | `{pct_txt}` | `{bar}` |")
             lines.append("")
 
     if history and len(history) >= 2:
