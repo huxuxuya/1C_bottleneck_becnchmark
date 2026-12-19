@@ -434,7 +434,7 @@ if [[ -f "${REPORTS_DIR}/exitcode.txt" ]]; then
     exit "${TEST_CODE:-1}"
   fi
 
-python3 - "${REPORTS_DIR}/junit.xml" "${REPORTS_DIR}/yaxunit.log" "${MIN_YAXUNIT_TESTS:-202}" <<'PY'
+python3 - "${REPORTS_DIR}/junit.xml" "${REPORTS_DIR}/yaxunit.log" "${MIN_YAXUNIT_TESTS:-203}" <<'PY'
 import sys
 import re
 import xml.etree.ElementTree as ET
