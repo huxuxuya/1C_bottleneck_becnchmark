@@ -54,15 +54,19 @@ jobs:
           $wsDir = Join-Path $runDir "ws"
           New-Item -ItemType Directory -Force -Path $runDir, $wsDir, "$runDir\xml\cf", "$runDir\xml\BenchmarkTests", "$runDir\ib", "$runDir\reports" | Out-Null
 
+          $prevEAP = $ErrorActionPreference
+          $ErrorActionPreference = 'Continue'
           $java25 = Get-ChildItem "C:\Program Files\1C\1CE\components" -Recurse -Filter "java.exe" -ErrorAction SilentlyContinue |
-            Where-Object { (& $_.FullName -version 2>&1) -match 'version "25' } | Select-Object -First 1
+            Where-Object { (& $_.FullName -version 2>&1 | Out-String) -match 'version "25' } | Select-Object -First 1
+          $ErrorActionPreference = $prevEAP
           if ($java25) {
-            $jHome = Split-Path (Split-Path $java25.FullName)
+            $jBin = Split-Path $java25.FullName
+            $jHome = Split-Path $jBin
             "JAVA_HOME=$jHome" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+            $jBin | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
             Write-Host "Java 25: $($java25.FullName)"
           } else {
-            Write-Host "Java 25 not found in 1C\1CE\components; available java.exe:"
-            Get-ChildItem "C:\Program Files" -Depth 3 -Filter "java.exe" -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "  $($_.FullName)" }
+            throw "Java 25 not found in C:\Program Files\1C\1CE\components"
           }
 
           "EDT_CLI=$edtCli" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
