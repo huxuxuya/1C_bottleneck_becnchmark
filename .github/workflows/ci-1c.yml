@@ -258,23 +258,11 @@ jobs:
           $yaxLog = Join-Path $reports "yaxunit.log"
           $platformLog = Join-Path $reports "platform.log"
 
-          $cfg = @{
-            reportPath = $junit
-            reportFormat = "jUnit"
-            closeAfterTests = $true
-            exitCode = $exitFile
-            logging = @{
-              file = $yaxLog
-              console = $false
-              level = "info"
-            }
-            filter = @{
-              tests = @()
-              modules = @()
-              tags = @()
-              excludeTags = @("Slow", "Benchmark")
-            }
-          } | ConvertTo-Json -Depth 4
+          $cfgObj = Get-Content (Join-Path $PWD "tools\config\yaxunit.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+          $cfgObj.reportPath = $junit
+          $cfgObj.exitCode = $exitFile
+          $cfgObj.logging.file = $yaxLog
+          $cfg = $cfgObj | ConvertTo-Json -Depth 6
           $cfgPath = Join-Path $reports "yaxunit-ci.json"
           [System.IO.File]::WriteAllText($cfgPath, $cfg, [System.Text.UTF8Encoding]::new($false))
 
