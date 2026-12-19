@@ -140,9 +140,12 @@ jobs:
           Pop-Location
           if ($rc -ne 0) { throw "EDT export BenchmarkTests failed ($rc)" }
 
-          foreach ($cfgXml in @("$($env:RUN_DIR)\xml\cf\Configuration.xml", "$($env:RUN_DIR)\xml\BenchmarkTests\Configuration.xml")) {
-            if (Test-Path $cfgXml) {
-              (Get-Content $cfgXml -Raw) -replace 'format="2\.(19|2[0-9])"', 'format="2.18"' | Set-Content $cfgXml -Encoding utf8 -NoNewline
+          foreach ($dir in @("$($env:RUN_DIR)\xml\cf", "$($env:RUN_DIR)\xml\BenchmarkTests")) {
+            foreach ($name in @("Configuration.xml", "ConfigDumpInfo.xml")) {
+              $f = Join-Path $dir $name
+              if (Test-Path $f) {
+                (Get-Content $f -Raw) -replace 'format="2\.(19|2[0-9])"', 'format="2.18"' | Set-Content $f -Encoding utf8 -NoNewline
+              }
             }
           }
 
@@ -159,11 +162,11 @@ jobs:
             }
           }
 
-          Invoke-1C @("CREATEINFOBASE", "File=`"$ib`";", "/Out", "`"$log`"") "CREATEINFOBASE"
-          Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/LoadConfigFromFiles", "`"$($env:RUN_DIR)\xml\cf`"", "/Out", "`"$log`"", "-NoTruncate") "LoadConfigFromFiles cf"
-          Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/LoadConfigFromFiles", "`"$($env:RUN_DIR)\xml\BenchmarkTests`"", "-Extension", "BenchmarkTests", "/Out", "`"$log`"", "-NoTruncate") "LoadConfigFromFiles BenchmarkTests"
-          Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/LoadCfg", "`"$($env:YAXUNIT_CFE)`"", "-Extension", "YAxUnit", "/Out", "`"$log`"", "-NoTruncate") "LoadCfg YAxUnit"
-          Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/UpdateDBCfg", "/Out", "`"$log`"", "-NoTruncate") "UpdateDBCfg"
+          Invoke-1C @("CREATEINFOBASE", "File=`"$ib`";", "/DisableStartupDialogs", "/Out", "`"$log`"") "CREATEINFOBASE"
+          Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/LoadConfigFromFiles", "`"$($env:RUN_DIR)\xml\cf`"", "/Out", "`"$log`"", "-NoTruncate") "LoadConfigFromFiles cf"
+          Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/LoadConfigFromFiles", "`"$($env:RUN_DIR)\xml\BenchmarkTests`"", "-Extension", "BenchmarkTests", "/Out", "`"$log`"", "-NoTruncate") "LoadConfigFromFiles BenchmarkTests"
+          Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/LoadCfg", "`"$($env:YAXUNIT_CFE)`"", "-Extension", "YAxUnit", "/Out", "`"$log`"", "-NoTruncate") "LoadCfg YAxUnit"
+          Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/UpdateDBCfg", "/Out", "`"$log`"", "-NoTruncate") "UpdateDBCfg"
 
       - name: Run YAxUnit Tests
         run: |
@@ -194,7 +197,7 @@ jobs:
           $cfgPath = Join-Path $reports "yaxunit-ci.json"
           $cfg | Out-File -FilePath $cfgPath -Encoding utf8
 
-          $p = Start-Process -FilePath $env:V8_EXE -ArgumentList @("ENTERPRISE", "/F", "`"$ib`"", "/RunUnitTests=`"$cfgPath`"", "/Out", "`"$platformLog`"") -Wait -PassThru -NoNewWindow
+          $p = Start-Process -FilePath $env:V8_EXE -ArgumentList @("ENTERPRISE", "/F", "`"$ib`"", "/DisableStartupDialogs", "/RunUnitTests=`"$cfgPath`"", "/Out", "`"$platformLog`"") -Wait -PassThru -NoNewWindow
           $v8Exit = $p.ExitCode
           Write-Host "1cv8 ENTERPRISE exit code: $v8Exit"
           if (Test-Path $exitFile) {
