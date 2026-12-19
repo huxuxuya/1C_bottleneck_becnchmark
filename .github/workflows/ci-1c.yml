@@ -81,22 +81,18 @@ jobs:
 
       - name: EDT Validate
         run: |
-          $tsv = Join-Path $env:RUN_DIR "reports\edt-validate.tsv"
           $root = $PWD.Path
-          $edtArgs = @(
-            "-data", "$($env:RUN_DIR)\ws",
-            "-command", "validate",
-            "--file", $tsv,
-            "--project-list", "$root\edt\benchmark", "$root\edt\BenchmarkTests"
-          )
-          & $env:EDT_CLI @edtArgs
-          if ($LASTEXITCODE -ne 0) { throw "EDT validate failed with exit code $LASTEXITCODE" }
-          if (Test-Path $tsv) {
-            $errors = Get-Content $tsv | Where-Object { $_ -match "`tERROR`t" }
-            Write-Host "EDT validate lines: $((Get-Content $tsv).Count), ERRORs: $($errors.Count)"
-            if ($errors.Count -gt 0) {
-              $errors | Select-Object -First 20 | Write-Host
-              throw "EDT validation reported $($errors.Count) ERROR(s)"
+          foreach ($proj in @("benchmark", "BenchmarkTests")) {
+            $tsv = Join-Path $env:RUN_DIR "reports\edt-validate-$proj.tsv"
+            & $env:EDT_CLI -data "$($env:RUN_DIR)\ws" -command validate --file $tsv --project-list "$root\edt\$proj"
+            if ($LASTEXITCODE -ne 0) { throw "EDT validate ($proj) failed with exit code $LASTEXITCODE" }
+            if (Test-Path $tsv) {
+              $errors = Get-Content $tsv | Where-Object { $_ -match "`tERROR`t" }
+              Write-Host "EDT validate ($proj) lines: $((Get-Content $tsv).Count), ERRORs: $($errors.Count)"
+              if ($errors.Count -gt 0) {
+                $errors | Select-Object -First 20 | Write-Host
+                throw "EDT validation ($proj) reported $($errors.Count) ERROR(s)"
+              }
             }
           }
 
