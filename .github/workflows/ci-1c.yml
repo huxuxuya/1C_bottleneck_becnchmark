@@ -1,0 +1,348 @@
+name: 1C EDT & YAxUnit CI (Windows)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'edt/**'
+      - 'tools/**'
+      - '.github/workflows/ci-1c.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'edt/**'
+      - 'tools/**'
+      - '.github/workflows/ci-1c.yml'
+  workflow_dispatch:
+    inputs:
+      test_scope:
+        description: 'Scope of YAxUnit tests'
+        required: false
+        default: 'smoke'
+        type: choice
+        options:
+          - smoke
+          - all
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  edt-and-yaxunit:
+    name: EDT Validate, Export & YAxUnit (File IB)
+    runs-on: [self-hosted, Windows, X64, palit]
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: powershell
+
+    steps:
+      - name: Enable Git longpaths on Windows
+        run: git config --global core.longpaths true
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Locate 1C, EDT CLI and prepare workspace
+        id: env
+        run: |
+          $edtDir = Get-ChildItem "C:\Program Files\1C\1CE\components\1c-edt-20*" -Directory -ErrorAction SilentlyContinue |
+            Sort-Object Name -Descending | Select-Object -First 1
+          if (-not $edtDir) { throw "1C:EDT not found in C:\Program Files\1C\1CE\components" }
+          $edtCli = Join-Path $edtDir.FullName "1cedtcli.exe"
+          if (-not (Test-Path $edtCli)) { throw "1cedtcli.exe not found in $($edtDir.FullName)" }
+
+          $v8 = Get-ChildItem "C:\Program Files\1cv8\8.*" -Directory -ErrorAction SilentlyContinue |
+            Sort-Object Name -Descending | Select-Object -First 1
+          if (-not $v8) { throw "1C:Enterprise 8.x (x64) not found in C:\Program Files\1cv8" }
+          $v8Exe = Join-Path $v8.FullName "bin\1cv8.exe"
+          if (-not (Test-Path $v8Exe)) { throw "1cv8.exe not found at $v8Exe" }
+          $ibcmdExe = Join-Path $v8.FullName "bin\ibcmd.exe"
+          if (-not (Test-Path $ibcmdExe)) { throw "ibcmd.exe not found at $ibcmdExe" }
+
+          $runDir = Join-Path $env:RUNNER_TEMP "ci-1c-$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
+          $wsDir = Join-Path $env:LOCALAPPDATA "1c-ci-edt-ws"
+          New-Item -ItemType Directory -Force -Path $runDir, $wsDir, "$runDir\xml\cf", "$runDir\xml\BenchmarkTests", "$runDir\ib", "$runDir\reports" | Out-Null
+
+          $prevEAP = $ErrorActionPreference
+          $ErrorActionPreference = 'Continue'
+          $java25 = Get-ChildItem "C:\Program Files\1C\1CE\components" -Recurse -Filter "java.exe" -ErrorAction SilentlyContinue |
+            Where-Object { (& $_.FullName -version 2>&1 | Out-String) -match 'version "25' } | Select-Object -First 1
+          $ErrorActionPreference = $prevEAP
+          if ($java25) {
+            $jBin = Split-Path $java25.FullName
+            $jHome = Split-Path $jBin
+            "JAVA_HOME=$jHome" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+            $jBin | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+            Write-Host "Java 25: $($java25.FullName)"
+          } else {
+            throw "Java 25 not found in C:\Program Files\1C\1CE\components"
+          }
+
+          "EDT_CLI=$edtCli" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "EDT_WS=$wsDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "V8_EXE=$v8Exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "V8_VER=$($v8.Name)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "IBCMD_EXE=$ibcmdExe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "RUN_DIR=$runDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+          # Persistent cache outside checkout/_work. Key = git tree hash of edt/ + EDT version + cache schema.
+          $cacheDir = "C:\ci-cache"
+          New-Item -ItemType Directory -Force -Path $cacheDir | Out-Null
+          $edtTree = (git rev-parse HEAD:edt).Trim()
+          if ($LASTEXITCODE -ne 0 -or -not $edtTree) { throw "cannot compute git tree hash of edt/" }
+          $cacheKey = "$edtTree-$($edtDir.Name)-v1"
+          "CI_CACHE=$cacheDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "CI_CACHE_KEY=$cacheKey" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "Cache key: $cacheKey"
+          # Drop old exports and cached IBs (keep 3 newest)
+          Get-ChildItem $cacheDir -Directory -Filter "xml-*" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 3 | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+          Get-ChildItem $cacheDir -Directory -Filter "ib-*" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 3 | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+
+          Write-Host "EDT CLI: $edtCli"
+          Write-Host "1cv8: $v8Exe"
+          Write-Host "RunDir: $runDir"
+
+      - name: Download YAxUnit.cfe
+        run: |
+          $depsDir = Join-Path $env:CI_CACHE "deps"
+          New-Item -ItemType Directory -Force -Path $depsDir | Out-Null
+          $ver = "25.04"  # same default as tools/scripts/download-yaxunit.sh
+          $cfePath = Join-Path $depsDir "YAxUnit-$ver.cfe"
+          if (-not (Test-Path $cfePath)) {
+            $url = "https://github.com/bia-technologies/yaxunit/releases/download/$ver/YAxUnit-$ver.cfe"
+            Write-Host "Downloading $url ..."
+            Invoke-WebRequest -Uri $url -OutFile "$cfePath.tmp"
+            if ((Get-Item "$cfePath.tmp").Length -lt 1000000) { Remove-Item "$cfePath.tmp"; throw "YAxUnit-$ver.cfe looks too small (wrong asset?)" }
+            Move-Item "$cfePath.tmp" $cfePath
+          }
+          Write-Host "YAxUnit.cfe ready: $cfePath"
+          "YAXUNIT_CFE=$cfePath" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Check EDT cache
+        id: cache
+        run: |
+          $xmlCache = Join-Path $env:CI_CACHE "xml-$($env:CI_CACHE_KEY)"
+          $ibCache = Join-Path $env:CI_CACHE "ib-$($env:CI_CACHE_KEY)-$($env:V8_VER)-yax25.04-v1"
+          $ibHit = Test-Path (Join-Path $ibCache ".complete")
+          $hit = $ibHit -or (Test-Path (Join-Path $xmlCache ".complete"))
+          "XML_CACHE=$xmlCache" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "IB_CACHE=$ibCache" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "CACHE_HIT=$($hit.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "IB_CACHE_HIT=$($ibHit.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "EDT cache hit: $hit (IB cache hit: $ibHit)"
+
+      - name: EDT Validate & Export to XML
+        if: env.CACHE_HIT != 'true'
+        run: |
+          $root = ($PWD.Path -replace '\\', '/')
+          $runFwd = ($env:RUN_DIR -replace '\\', '/')
+          $tsv1 = "$runFwd/reports/edt-validate-benchmark.tsv"
+          $tsv2 = "$runFwd/reports/edt-validate-BenchmarkTests.tsv"
+          $batchFile = Join-Path $env:RUN_DIR "edt-batch.txt"
+          $log = Join-Path $env:RUN_DIR "reports\edt-batch.log"
+
+          $cmds = @(
+            "validate --file $tsv1 --project-list $root/edt/benchmark",
+            "validate --file $tsv2 --project-list $root/edt/BenchmarkTests",
+            "export --project $root/edt/benchmark --configuration-files $runFwd/xml/cf",
+            "export --project $root/edt/BenchmarkTests --configuration-files $runFwd/xml/BenchmarkTests"
+          )
+          [System.IO.File]::WriteAllText($batchFile, (($cmds -join "`n") + "`n"), [System.Text.UTF8Encoding]::new($false))
+
+          Push-Location (Split-Path $env:EDT_CLI)
+          & $env:EDT_CLI -data "$($env:EDT_WS)" -timeout 1800 -file $batchFile *>&1 | Tee-Object -FilePath $log
+          $rc = $LASTEXITCODE
+          Pop-Location
+
+          foreach ($proj in @("benchmark", "BenchmarkTests")) {
+            $tsv = Join-Path $env:RUN_DIR "reports\edt-validate-$proj.tsv"
+            if (Test-Path $tsv) {
+              $errors = Get-Content $tsv | Where-Object { $_ -match "`tERROR`t" }
+              Write-Host "EDT validate ($proj) lines: $((Get-Content $tsv).Count), ERRORs: $($errors.Count)"
+              if ($errors.Count -gt 0) {
+                $errors | Select-Object -First 20 | Write-Host
+                throw "EDT validation ($proj) reported $($errors.Count) ERROR(s)"
+              }
+            }
+          }
+          if ($rc -ne 0) {
+            $metaLog = Join-Path $env:EDT_WS ".metadata\.log"
+            if (Test-Path $metaLog) {
+              Write-Host "--- .metadata/.log (tail 40) ---"
+              Get-Content $metaLog -Tail 40 | Write-Host
+            }
+            throw "EDT batch (validate+export) failed with exit code $rc"
+          }
+
+          foreach ($dir in @("$($env:RUN_DIR)\xml\cf", "$($env:RUN_DIR)\xml\BenchmarkTests")) {
+            if (-not (Test-Path (Join-Path $dir "Configuration.xml"))) {
+              throw "EDT export did not produce Configuration.xml in $dir"
+            }
+            foreach ($name in @("Configuration.xml", "ConfigDumpInfo.xml")) {
+              $f = Join-Path $dir $name
+              if (Test-Path $f) {
+                (Get-Content $f -Raw) -replace 'format="2\.(19|2[0-9])"', 'format="2.18"' | Set-Content $f -Encoding utf8 -NoNewline
+              }
+            }
+          }
+
+      - name: Restore XML from cache
+        if: env.CACHE_HIT == 'true' && env.IB_CACHE_HIT != 'true'
+        run: |
+          foreach ($d in @("cf", "BenchmarkTests")) {
+            robocopy "$($env:XML_CACHE)\$d" "$($env:RUN_DIR)\xml\$d" /E /NFL /NDL /NJH /NJS /NP | Out-Null
+            if ($LASTEXITCODE -ge 8) { throw "robocopy restore $d failed ($LASTEXITCODE)" }
+          }
+          $global:LASTEXITCODE = 0
+          (Get-Date) | ForEach-Object { (Get-Item $env:XML_CACHE).LastWriteTime = $_ }
+
+      - name: Save XML to cache
+        if: env.CACHE_HIT != 'true'
+        run: |
+          $tmp = "$($env:XML_CACHE).tmp"
+          if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
+          foreach ($d in @("cf", "BenchmarkTests")) {
+            robocopy "$($env:RUN_DIR)\xml\$d" "$tmp\$d" /E /NFL /NDL /NJH /NJS /NP | Out-Null
+            if ($LASTEXITCODE -ge 8) { throw "robocopy save $d failed ($LASTEXITCODE)" }
+          }
+          "ok" | Out-File (Join-Path $tmp ".complete") -Encoding ascii
+          if (Test-Path $env:XML_CACHE) { Remove-Item $env:XML_CACHE -Recurse -Force }
+          Move-Item $tmp $env:XML_CACHE
+          $global:LASTEXITCODE = 0
+
+      - name: Create File IB and Load Configurations
+        run: |
+          $ib = "$($env:RUN_DIR)\ib"
+          if ($env:IB_CACHE_HIT -eq 'true') {
+            Write-Host "Restoring File IB from cache: $($env:IB_CACHE)"
+            robocopy "$($env:IB_CACHE)" "$ib" /E /XF .complete /NFL /NDL /NJH /NJS /NP | Out-Null
+            if ($LASTEXITCODE -ge 8) { throw "robocopy restore IB failed ($LASTEXITCODE)" }
+            $global:LASTEXITCODE = 0
+            (Get-Item $env:IB_CACHE).LastWriteTime = Get-Date
+            return
+          }
+
+          $log = "$($env:RUN_DIR)\reports\designer.log"
+
+          function Invoke-1C([string[]]$v8Args, [string]$label) {
+            $p = Start-Process -FilePath $env:V8_EXE -ArgumentList $v8Args -Wait -PassThru -NoNewWindow
+            if ($p.ExitCode -ne 0) {
+              Get-Content $log -ErrorAction SilentlyContinue | Write-Host
+              throw "$label failed (exit=$($p.ExitCode))"
+            }
+          }
+
+          Invoke-1C @("CREATEINFOBASE", "File=`"$ib`";", "/DisableStartupDialogs", "/Out", "`"$log`"") "CREATEINFOBASE"
+          Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/LoadConfigFromFiles", "`"$($env:RUN_DIR)\xml\cf`"", "/Out", "`"$log`"", "-NoTruncate") "LoadConfigFromFiles cf"
+          Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/LoadConfigFromFiles", "`"$($env:RUN_DIR)\xml\BenchmarkTests`"", "-Extension", "BenchmarkTests", "/Out", "`"$log`"", "-NoTruncate") "LoadConfigFromFiles BenchmarkTests"
+          Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/LoadCfg", "`"$($env:YAXUNIT_CFE)`"", "-Extension", "YAxUnit", "/Out", "`"$log`"", "-NoTruncate") "LoadCfg YAxUnit"
+          Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/UpdateDBCfg", "/Out", "`"$log`"", "-NoTruncate") "UpdateDBCfg"
+
+          $srvData = Join-Path $env:RUN_DIR "server-data"
+          New-Item -ItemType Directory -Force -Path $srvData | Out-Null
+          foreach ($ext in @("BenchmarkTests", "YAxUnit")) {
+            & $env:IBCMD_EXE infobase config extension update --db-path="$ib" --data="$srvData" --name="$ext" --safe-mode=no --unsafe-action-protection=no
+            if ($LASTEXITCODE -ne 0) { throw "ibcmd extension update $ext failed ($LASTEXITCODE)" }
+            & $env:IBCMD_EXE infobase config apply --db-path="$ib" --data="$srvData" --extension="$ext" --force
+            if ($LASTEXITCODE -ne 0) { throw "ibcmd extension apply $ext failed ($LASTEXITCODE)" }
+          }
+
+          $ibTmp = "$($env:IB_CACHE).tmp"
+          if (Test-Path $ibTmp) { Remove-Item $ibTmp -Recurse -Force }
+          robocopy "$ib" "$ibTmp" /E /NFL /NDL /NJH /NJS /NP | Out-Null
+          if ($LASTEXITCODE -ge 8) { throw "robocopy save IB failed ($LASTEXITCODE)" }
+          "ok" | Out-File (Join-Path $ibTmp ".complete") -Encoding ascii
+          if (Test-Path $env:IB_CACHE) { Remove-Item $env:IB_CACHE -Recurse -Force }
+          Move-Item $ibTmp $env:IB_CACHE
+          $global:LASTEXITCODE = 0
+
+      - name: Run YAxUnit Tests
+        run: |
+          $ib = "$($env:RUN_DIR)\ib"
+          $reports = "$($env:RUN_DIR)\reports"
+          $junit = Join-Path $reports "junit-windows.xml"
+          $exitFile = Join-Path $reports "yaxunit-exit.txt"
+          $yaxLog = Join-Path $reports "yaxunit.log"
+          $platformLog = Join-Path $reports "platform.log"
+
+          $scope = "${{ github.event.inputs.test_scope || 'smoke' }}"
+          $cfgFile = if ($scope -eq 'all') { "yaxunit.json" } else { "yaxunit-smoke.json" }
+          Write-Host "Test scope: $scope ($cfgFile)"
+          $cfgObj = Get-Content (Join-Path $PWD "tools\config\$cfgFile") -Raw -Encoding UTF8 | ConvertFrom-Json
+          $cfgObj.reportPath = $junit
+          $cfgObj.exitCode = $exitFile
+          $cfgObj.logging.file = $yaxLog
+          $cfg = $cfgObj | ConvertTo-Json -Depth 6
+          $cfgPath = Join-Path $reports "yaxunit-ci.json"
+          [System.IO.File]::WriteAllText($cfgPath, $cfg, [System.Text.UTF8Encoding]::new($false))
+
+          $p = Start-Process -FilePath $env:V8_EXE -ArgumentList @("ENTERPRISE", "/F", "`"$ib`"", "/DisableStartupDialogs", "/DisableStartupMessages", "/CRunUnitTests=$cfgPath", "/Out", "`"$platformLog`"") -PassThru -NoNewWindow
+          $null = $p.Handle
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          $shot = $false
+          while (-not $p.WaitForExit(5000)) {
+            $started = Test-Path $yaxLog
+            if (-not $started -and -not $shot -and $sw.Elapsed.TotalSeconds -ge 45) {
+              $shot = $true
+              Write-Host "YAxUnit has not started after 45s - capturing diagnostics"
+              Get-Process | Where-Object { $_.Name -like "1cv8*" } | ForEach-Object { Write-Host ("proc {0} pid={1} window='{2}'" -f $_.Name, $_.Id, $_.MainWindowTitle) }
+              try {
+                Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+                $vs = [System.Windows.Forms.SystemInformation]::VirtualScreen
+                $bmp = New-Object System.Drawing.Bitmap $vs.Width, $vs.Height
+                $g = [System.Drawing.Graphics]::FromImage($bmp)
+                $g.CopyFromScreen($vs.Left, $vs.Top, 0, 0, $bmp.Size)
+                $bmp.Save((Join-Path $reports "screen-1c-hang.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+                $g.Dispose(); $bmp.Dispose()
+              } catch { Write-Host "screenshot failed: $_" }
+            }
+            if (-not $started -and $sw.Elapsed.TotalSeconds -ge 180) {
+              Stop-Process -Id $p.Id -Force
+              throw "YAxUnit did not start within 180s (no yaxunit.log); 1cv8 killed. See screen-1c-hang.png in artifact"
+            }
+            if ($sw.Elapsed.TotalSeconds -ge 900) {
+              Stop-Process -Id $p.Id -Force
+              Get-Content $yaxLog -ErrorAction SilentlyContinue | Select-Object -Last 30 | Write-Host
+              throw "1cv8 ENTERPRISE did not finish in 15 min (killed)"
+            }
+          }
+          Write-Host ("1cv8 ENTERPRISE ran {0:N0}s" -f $sw.Elapsed.TotalSeconds)
+          $v8Exit = $p.ExitCode
+          Write-Host "1cv8 ENTERPRISE exit code: $v8Exit"
+          if (-not (Test-Path $exitFile)) {
+            Get-Content $yaxLog -ErrorAction SilentlyContinue | Write-Host
+            Get-Content $platformLog -ErrorAction SilentlyContinue | Write-Host
+            throw "yaxunit-exit.txt was not created (1cv8 exit=$v8Exit) - YAxUnit did not run"
+          }
+          $yaxExit = (Get-Content $exitFile -Raw).Trim()
+          Write-Host "YAxUnit exit code: $yaxExit"
+          if ($yaxExit -ne "0") { throw "YAxUnit tests failed (exit=$yaxExit)" }
+
+      - name: Upload 1C CI Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 1c-windows-reports
+          path: ${{ env.RUN_DIR }}/reports/
+          if-no-files-found: ignore
+
+      - name: Timing summary
+        if: always()
+        run: |
+          try {
+            $h = @{ Authorization = "Bearer $env:GH_TOKEN"; "User-Agent" = "ci" }
+            $j = Invoke-RestMethod -Headers $h -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/attempts/$env:GITHUB_RUN_ATTEMPT/jobs"
+            $rows = foreach ($s in $j.jobs[0].steps) {
+              if ($s.started_at -and $s.completed_at) {
+                $sec = [int](([datetime]$s.completed_at) - ([datetime]$s.started_at)).TotalSeconds
+                "| $($s.name) | $($s.conclusion) | ${sec}s |"
+              }
+            }
+            $md = "### Step timings`n| Step | Result | Time |`n|---|---|---|`n" + ($rows -join "`n")
+            $md | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+            Write-Host $md
+          } catch { Write-Host "timing summary unavailable: $_" }
+        env:
+          GH_TOKEN: ${{ github.token }}
