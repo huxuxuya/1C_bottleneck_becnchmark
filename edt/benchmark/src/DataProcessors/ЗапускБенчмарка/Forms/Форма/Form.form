@@ -4,117 +4,363 @@
     <name>ГруппаШапка</name>
     <id>2300</id>
     <items xsi:type="form:FormGroup">
-      <name>ГруппаПараметры</name>
-      <id>1</id>
+      <name>ГруппаШапкаСтрока</name>
+      <id>9400</id>
+      <items xsi:type="form:Decoration">
+        <name>ПолеМаршрутЗаголовокЭкрана</name>
+        <id>9401</id>
+        <title>
+          <key>ru</key>
+          <value>Диагностика производительности</value>
+        </title>
+        <visible>false</visible>
+        <enabled>true</enabled>
+        <userVisible>
+          <common>true</common>
+        </userVisible>
+        <type>Label</type>
+        <autoMaxWidth>true</autoMaxWidth>
+        <autoMaxHeight>true</autoMaxHeight>
+        <textColor xsi:type="core:ColorDef"/>
+        <font xsi:type="core:FontDef">
+          <height>14.0</height>
+          <bold>true</bold>
+        </font>
+        <extInfo xsi:type="form:LabelDecorationExtInfo">
+          <horizontalAlign>Left</horizontalAlign>
+        </extInfo>
+      </items>
       <items xsi:type="form:FormGroup">
-        <name>ГруппаШапкаСтрока</name>
-        <id>9400</id>
-        <items xsi:type="form:Decoration">
-          <name>ПолеМаршрутЗаголовокЭкрана</name>
-          <id>9401</id>
+        <name>ГруппаГостьПрофильВыбора</name>
+        <id>9126</id>
+        <items xsi:type="form:FormField">
+          <name>ПолеГостьКодПрофиля</name>
+          <id>9127</id>
           <title>
             <key>ru</key>
-            <value>Диагностика производительности</value>
+            <value>Профиль</value>
           </title>
-          <visible>false</visible>
-          <enabled>true</enabled>
-          <userVisible>
-            <common>true</common>
-          </userVisible>
-          <type>Label</type>
-          <autoMaxWidth>true</autoMaxWidth>
-          <autoMaxHeight>true</autoMaxHeight>
-          <textColor xsi:type="core:ColorDef"/>
-          <font xsi:type="core:FontDef">
-            <height>14.0</height>
-            <bold>true</bold>
-          </font>
-          <extInfo xsi:type="form:LabelDecorationExtInfo">
-            <horizontalAlign>Left</horizontalAlign>
-          </extInfo>
-        </items>
-        <items xsi:type="form:Decoration">
-          <name>ПолеГостьОбщийСтатус</name>
-          <id>9102</id>
-          <title>
-            <key>ru</key>
-            <value>План быстрой проверки · Один сеанс</value>
-          </title>
+          <titleLocation>None</titleLocation>
           <visible>true</visible>
           <enabled>true</enabled>
           <userVisible>
             <common>true</common>
           </userVisible>
-          <type>Label</type>
-          <autoMaxHeight>true</autoMaxHeight>
-          <horizontalStretch>true</horizontalStretch>
-          <textColor xsi:type="core:ColorDef"/>
-          <font xsi:type="core:FontDef">
-            <height>10.0</height>
-          </font>
-          <extInfo xsi:type="form:LabelDecorationExtInfo">
-            <horizontalAlign>Left</horizontalAlign>
+          <dataPath xsi:type="form:DataPath">
+            <segments>ГостьКодПрофиля</segments>
+          </dataPath>
+          <handlers>
+            <event>OnChange</event>
+            <name>ПолеГостьКодПрофиляПриИзменении</name>
+          </handlers>
+          <type>InputField</type>
+          <editMode>Enter</editMode>
+          <showInHeader>true</showInHeader>
+          <extInfo xsi:type="form:InputFieldExtInfo">
+            <width>26</width>
+            <autoMaxWidth>false</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <wrap>false</wrap>
+            <dropListButton>true</dropListButton>
+            <listChoiceMode>true</listChoiceMode>
+            <textEdit>false</textEdit>
+            <inputHint>
+              <key>ru</key>
+              <value>Профиль проверки</value>
+            </inputHint>
           </extInfo>
         </items>
-        <items xsi:type="form:FormGroup">
-          <name>ГруппаГостьПрофильВыбора</name>
-          <id>9126</id>
-          <items xsi:type="form:FormField">
-            <name>ПолеГостьКодПрофиля</name>
-            <id>9127</id>
+        <items xsi:type="form:Button">
+          <name>КнопкаГостьПодтвердитьТяжёлыйПрофиль</name>
+          <id>9128</id>
+          <visible>false</visible>
+          <enabled>true</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <type>UsualButton</type>
+          <commandName>Form.Command.ПодтвердитьГостевойТяжёлыйПрофиль</commandName>
+          <buttonImportance>Normal</buttonImportance>
+        </items>
+        <visible>true</visible>
+        <enabled>true</enabled>
+        <userVisible>
+          <common>true</common>
+        </userVisible>
+        <horizontalStretch>false</horizontalStretch>
+        <type>UsualGroup</type>
+        <extInfo xsi:type="form:UsualGroupExtInfo">
+          <group>AlwaysHorizontal</group>
+          <verticalAlign>Center</verticalAlign>
+          <united>true</united>
+          <throughAlign>DontUse</throughAlign>
+          <currentRowUse>Auto</currentRowUse>
+        </extInfo>
+      </items>
+      <items xsi:type="form:FormGroup">
+        <name>ПанельКомандЗапуска</name>
+        <id>9467</id>
+        <items xsi:type="form:Button">
+          <name>КнопкаВыполнитьПрогон</name>
+          <id>6</id>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <extendedTooltip>
+            <name>КнопкаВыполнитьПрогонРасширеннаяПодсказка</name>
+            <id>7</id>
             <title>
               <key>ru</key>
-              <value>Профиль</value>
+              <value>Проверит основные операции и покажет, что вышло за бюджет и где искать следующий сигнал.</value>
+            </title>
+            <type>Label</type>
+            <autoMaxWidth>true</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </extendedTooltip>
+          <commandName>Form.Command.ВыполнитьПрогон</commandName>
+          <defaultButton>true</defaultButton>
+          <buttonImportance>Main</buttonImportance>
+          <representation>PictureAndText</representation>
+          <autoMaxWidth>true</autoMaxWidth>
+          <horizontalStretch>false</horizontalStretch>
+          <locationInCommandBar>InCommandBar</locationInCommandBar>
+        </items>
+        <items xsi:type="form:Button">
+          <name>КнопкаОстановитьПрогон</name>
+          <id>2360</id>
+          <title>
+            <key>ru</key>
+            <value>Остановить прогон</value>
+          </title>
+          <visible>false</visible>
+          <enabled>false</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <extendedTooltip>
+            <name>КнопкаОстановитьПрогонРасширеннаяПодсказка</name>
+            <id>2361</id>
+            <title>
+              <key>ru</key>
+              <value>Прервать прогон: раннер честно завершится на текущей пробе и сохранит частичные результаты.</value>
+            </title>
+            <type>Label</type>
+            <autoMaxWidth>true</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </extendedTooltip>
+          <commandName>Form.Command.ОстановитьПрогон</commandName>
+          <buttonImportance>Normal</buttonImportance>
+          <autoMaxWidth>true</autoMaxWidth>
+          <horizontalStretch>false</horizontalStretch>
+          <locationInCommandBar>InCommandBar</locationInCommandBar>
+        </items>
+        <items xsi:type="form:Button">
+          <name>КнопкаПроверитьСостояниеПрогона</name>
+          <id>2420</id>
+          <visible>false</visible>
+          <enabled>true</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <extendedTooltip>
+            <name>КнопкаПроверитьСостояниеПрогонаРасширеннаяПодсказка</name>
+            <id>2421</id>
+            <title>
+              <key>ru</key>
+              <value>Заново проверить состояние только текущего ID прогона и UUID фонового задания. Новое задание не запускается.</value>
+            </title>
+            <type>Label</type>
+            <autoMaxWidth>true</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </extendedTooltip>
+          <commandName>Form.Command.ПроверитьСостояниеПрогона</commandName>
+          <buttonImportance>Normal</buttonImportance>
+          <locationInCommandBar>InCommandBar</locationInCommandBar>
+        </items>
+        <visible>true</visible>
+        <enabled>true</enabled>
+        <userVisible>
+          <common>true</common>
+        </userVisible>
+        <horizontalStretch>false</horizontalStretch>
+        <type>CommandBar</type>
+        <extInfo xsi:type="form:CommandBarExtInfo">
+          <horizontalAlign>Left</horizontalAlign>
+        </extInfo>
+      </items>
+      <items xsi:type="form:Decoration">
+        <name>ПолеГостьОбщийСтатус</name>
+        <id>9102</id>
+        <title>
+          <key>ru</key>
+          <value>○ Не запускалась</value>
+        </title>
+        <visible>true</visible>
+        <enabled>true</enabled>
+        <userVisible>
+          <common>true</common>
+        </userVisible>
+        <type>Label</type>
+        <autoMaxHeight>true</autoMaxHeight>
+        <horizontalStretch>true</horizontalStretch>
+        <textColor xsi:type="core:ColorDef"/>
+        <font xsi:type="core:FontDef">
+          <height>10.0</height>
+        </font>
+        <extInfo xsi:type="form:LabelDecorationExtInfo">
+          <horizontalAlign>Left</horizontalAlign>
+        </extInfo>
+      </items>
+      <items xsi:type="form:FormGroup">
+        <name>ПанельКомандНавигации</name>
+        <id>9468</id>
+        <items xsi:type="form:FormGroup">
+          <name>ГруппаКомандНавигации</name>
+          <id>9465</id>
+          <items xsi:type="form:Button">
+            <name>КнопкаОткрытьИсториюПрогонов</name>
+            <id>9201</id>
+            <title>
+              <key>ru</key>
+              <value>История</value>
             </title>
             <visible>true</visible>
             <enabled>true</enabled>
             <userVisible>
               <common>true</common>
             </userVisible>
-            <dataPath xsi:type="form:DataPath">
-              <segments>ГостьКодПрофиля</segments>
-            </dataPath>
-            <handlers>
-              <event>OnChange</event>
-              <name>ПолеГостьКодПрофиляПриИзменении</name>
-            </handlers>
-            <type>InputField</type>
-            <editMode>Enter</editMode>
-            <showInHeader>true</showInHeader>
-            <extInfo xsi:type="form:InputFieldExtInfo">
-              <width>29</width>
-              <autoMaxWidth>false</autoMaxWidth>
+            <extendedTooltip>
+              <name>КнопкаОткрытьИсториюПрогоновРасширеннаяПодсказка</name>
+              <id>9344</id>
+              <title>
+                <key>ru</key>
+                <value>Открывает последний сохранённый прогон.</value>
+              </title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
-              <wrap>false</wrap>
-              <dropListButton>true</dropListButton>
-              <listChoiceMode>true</listChoiceMode>
-              <textEdit>false</textEdit>
-            </extInfo>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <commandName>Form.Command.ОткрытьИсториюПрогонов</commandName>
+            <buttonImportance>Normal</buttonImportance>
+            <autoMaxWidth>true</autoMaxWidth>
+            <horizontalStretch>false</horizontalStretch>
+            <locationInCommandBar>InCommandBar</locationInCommandBar>
           </items>
           <items xsi:type="form:Button">
-            <name>КнопкаГостьПодтвердитьТяжёлыйПрофиль</name>
-            <id>9128</id>
-            <visible>false</visible>
+            <name>КнопкаМаршрутСравнить</name>
+            <id>9202</id>
+            <title>
+              <key>ru</key>
+              <value>Сравнение</value>
+            </title>
+            <visible>true</visible>
             <enabled>true</enabled>
             <userVisible>
               <common>true</common>
             </userVisible>
-            <type>UsualButton</type>
-            <commandName>Form.Command.ПодтвердитьГостевойТяжёлыйПрофиль</commandName>
+            <commandName>Form.Command.СравнитьВыбраннуюМетрику</commandName>
             <buttonImportance>Normal</buttonImportance>
+            <autoMaxWidth>true</autoMaxWidth>
+            <horizontalStretch>false</horizontalStretch>
+            <locationInCommandBar>InCommandBar</locationInCommandBar>
           </items>
           <visible>true</visible>
           <enabled>true</enabled>
           <userVisible>
             <common>true</common>
           </userVisible>
-          <horizontalStretch>false</horizontalStretch>
-          <type>UsualGroup</type>
-          <extInfo xsi:type="form:UsualGroupExtInfo">
-            <group>AlwaysHorizontal</group>
-            <united>true</united>
-            <throughAlign>Auto</throughAlign>
-            <currentRowUse>Auto</currentRowUse>
+          <type>ButtonGroup</type>
+          <extInfo xsi:type="form:ButtonGroupExtInfo">
+            <representation>Compact</representation>
+          </extInfo>
+        </items>
+        <items xsi:type="form:FormGroup">
+          <name>ГруппаМенюЕщё</name>
+          <id>9466</id>
+          <title>
+            <key>ru</key>
+            <value>Файл</value>
+          </title>
+          <items xsi:type="form:Button">
+            <name>КнопкаЭкспортJSON</name>
+            <id>2362</id>
+            <title>
+              <key>ru</key>
+              <value>Сохранить прогон в файл…</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <extendedTooltip>
+              <name>КнопкаЭкспортJSONРасширеннаяПодсказка</name>
+              <id>2363</id>
+              <title>
+                <key>ru</key>
+                <value>Сохранить результаты последнего прогона в JSON-файл на диске клиента — для переноса прогона на другой стенд.</value>
+              </title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <commandName>Form.Command.ЭкспортироватьПрогонВJSON</commandName>
+            <locationInCommandBar>InCommandBar</locationInCommandBar>
+          </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаИмпортJSON</name>
+            <id>2364</id>
+            <title>
+              <key>ru</key>
+              <value>Загрузить прогон из файла…</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <extendedTooltip>
+              <name>КнопкаИмпортJSONРасширеннаяПодсказка</name>
+              <id>2365</id>
+              <title>
+                <key>ru</key>
+                <value>Загрузить результаты прогона из JSON-файла на диске клиента и показать их в таблице. Прогон с тем же идентификатором не перезаписывается.</value>
+              </title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <commandName>Form.Command.ИмпортироватьПрогонИзJSON</commandName>
+            <locationInCommandBar>InCommandBar</locationInCommandBar>
+          </items>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <type>Popup</type>
+          <extInfo xsi:type="form:PopupGroupExtInfo">
+            <representation>Text</representation>
           </extInfo>
         </items>
         <visible>true</visible>
@@ -122,14 +368,10 @@
         <userVisible>
           <common>true</common>
         </userVisible>
-        <horizontalStretch>true</horizontalStretch>
-        <type>UsualGroup</type>
-        <extInfo xsi:type="form:UsualGroupExtInfo">
-          <group>AlwaysHorizontal</group>
-          <verticalAlign>Center</verticalAlign>
-          <united>true</united>
-          <throughAlign>Auto</throughAlign>
-          <currentRowUse>Auto</currentRowUse>
+        <horizontalStretch>false</horizontalStretch>
+        <type>CommandBar</type>
+        <extInfo xsi:type="form:CommandBarExtInfo">
+          <horizontalAlign>Right</horizontalAlign>
         </extInfo>
       </items>
       <visible>true</visible>
@@ -137,22 +379,13 @@
       <userVisible>
         <common>true</common>
       </userVisible>
-      <extendedTooltip>
-        <name>ГруппаПараметрыРасширеннаяПодсказка</name>
-        <id>2</id>
-        <type>Label</type>
-        <autoMaxWidth>true</autoMaxWidth>
-        <autoMaxHeight>true</autoMaxHeight>
-        <extInfo xsi:type="form:LabelDecorationExtInfo">
-          <horizontalAlign>Left</horizontalAlign>
-        </extInfo>
-      </extendedTooltip>
+      <horizontalStretch>true</horizontalStretch>
       <type>UsualGroup</type>
       <extInfo xsi:type="form:UsualGroupExtInfo">
         <group>AlwaysHorizontal</group>
         <verticalAlign>Center</verticalAlign>
         <united>true</united>
-        <throughAlign>Auto</throughAlign>
+        <throughAlign>DontUse</throughAlign>
         <currentRowUse>Auto</currentRowUse>
       </extInfo>
     </items>
@@ -186,10 +419,10 @@
     <type>UsualGroup</type>
     <extInfo xsi:type="form:UsualGroupExtInfo">
       <group>Vertical</group>
-      <representation>WeakSeparation</representation>
+      <representation>None</representation>
       <verticalSpacing>Half</verticalSpacing>
       <united>true</united>
-      <throughAlign>Auto</throughAlign>
+      <throughAlign>DontUse</throughAlign>
       <currentRowUse>Auto</currentRowUse>
     </extInfo>
   </items>
@@ -5296,236 +5529,10 @@
       </handlers>
     </extInfo>
   </items>
-  <commandBarLocation>Top</commandBarLocation>
+  <commandBarLocation>None</commandBarLocation>
   <autoCommandBar>
     <name>ФормаКоманднаяПанель</name>
     <id>-1</id>
-    <items xsi:type="form:FormGroup">
-      <name>ГруппаКомандНавигации</name>
-      <id>9465</id>
-      <items xsi:type="form:Button">
-        <name>КнопкаОткрытьИсториюПрогонов</name>
-        <id>9201</id>
-        <title>
-          <key>ru</key>
-          <value>История</value>
-        </title>
-        <visible>true</visible>
-        <enabled>true</enabled>
-        <userVisible>
-          <common>true</common>
-        </userVisible>
-        <extendedTooltip>
-          <name>КнопкаОткрытьИсториюПрогоновРасширеннаяПодсказка</name>
-          <id>9344</id>
-          <title>
-            <key>ru</key>
-            <value>Открывает последний сохранённый прогон.</value>
-          </title>
-          <type>Label</type>
-          <autoMaxWidth>true</autoMaxWidth>
-          <autoMaxHeight>true</autoMaxHeight>
-          <extInfo xsi:type="form:LabelDecorationExtInfo">
-            <horizontalAlign>Left</horizontalAlign>
-          </extInfo>
-        </extendedTooltip>
-        <commandName>Form.Command.ОткрытьИсториюПрогонов</commandName>
-        <buttonImportance>Normal</buttonImportance>
-        <autoMaxWidth>true</autoMaxWidth>
-        <horizontalStretch>false</horizontalStretch>
-        <locationInCommandBar>InCommandBar</locationInCommandBar>
-      </items>
-      <items xsi:type="form:Button">
-        <name>КнопкаМаршрутСравнить</name>
-        <id>9202</id>
-        <title>
-          <key>ru</key>
-          <value>Сравнение</value>
-        </title>
-        <visible>true</visible>
-        <enabled>true</enabled>
-        <userVisible>
-          <common>true</common>
-        </userVisible>
-        <commandName>Form.Command.СравнитьВыбраннуюМетрику</commandName>
-        <buttonImportance>Normal</buttonImportance>
-        <autoMaxWidth>true</autoMaxWidth>
-        <horizontalStretch>false</horizontalStretch>
-        <locationInCommandBar>InCommandBar</locationInCommandBar>
-      </items>
-      <visible>true</visible>
-      <enabled>true</enabled>
-      <userVisible>
-        <common>true</common>
-      </userVisible>
-      <type>ButtonGroup</type>
-      <extInfo xsi:type="form:ButtonGroupExtInfo">
-        <representation>Compact</representation>
-      </extInfo>
-    </items>
-    <items xsi:type="form:FormGroup">
-      <name>ГруппаМенюЕщё</name>
-      <id>9466</id>
-      <title>
-        <key>ru</key>
-        <value>Ещё</value>
-      </title>
-      <items xsi:type="form:Button">
-        <name>КнопкаЭкспортJSON</name>
-        <id>2362</id>
-        <title>
-          <key>ru</key>
-          <value>Сохранить прогон в файл…</value>
-        </title>
-        <visible>true</visible>
-        <enabled>true</enabled>
-        <userVisible>
-          <common>true</common>
-        </userVisible>
-        <extendedTooltip>
-          <name>КнопкаЭкспортJSONРасширеннаяПодсказка</name>
-          <id>2363</id>
-          <title>
-            <key>ru</key>
-            <value>Сохранить результаты последнего прогона в JSON-файл на диске клиента — для переноса прогона на другой стенд.</value>
-          </title>
-          <type>Label</type>
-          <autoMaxWidth>true</autoMaxWidth>
-          <autoMaxHeight>true</autoMaxHeight>
-          <extInfo xsi:type="form:LabelDecorationExtInfo">
-            <horizontalAlign>Left</horizontalAlign>
-          </extInfo>
-        </extendedTooltip>
-        <commandName>Form.Command.ЭкспортироватьПрогонВJSON</commandName>
-        <locationInCommandBar>InCommandBar</locationInCommandBar>
-      </items>
-      <items xsi:type="form:Button">
-        <name>КнопкаИмпортJSON</name>
-        <id>2364</id>
-        <title>
-          <key>ru</key>
-          <value>Загрузить прогон из файла…</value>
-        </title>
-        <visible>true</visible>
-        <enabled>true</enabled>
-        <userVisible>
-          <common>true</common>
-        </userVisible>
-        <extendedTooltip>
-          <name>КнопкаИмпортJSONРасширеннаяПодсказка</name>
-          <id>2365</id>
-          <title>
-            <key>ru</key>
-            <value>Загрузить результаты прогона из JSON-файла на диске клиента и показать их в таблице. Прогон с тем же идентификатором не перезаписывается.</value>
-          </title>
-          <type>Label</type>
-          <autoMaxWidth>true</autoMaxWidth>
-          <autoMaxHeight>true</autoMaxHeight>
-          <extInfo xsi:type="form:LabelDecorationExtInfo">
-            <horizontalAlign>Left</horizontalAlign>
-          </extInfo>
-        </extendedTooltip>
-        <commandName>Form.Command.ИмпортироватьПрогонИзJSON</commandName>
-        <locationInCommandBar>InCommandBar</locationInCommandBar>
-      </items>
-      <visible>true</visible>
-      <enabled>true</enabled>
-      <userVisible>
-        <common>true</common>
-      </userVisible>
-      <type>Popup</type>
-      <extInfo xsi:type="form:PopupGroupExtInfo">
-        <representation>Text</representation>
-      </extInfo>
-    </items>
-    <items xsi:type="form:Button">
-      <name>КнопкаПроверитьСостояниеПрогона</name>
-      <id>2420</id>
-      <visible>false</visible>
-      <enabled>true</enabled>
-      <userVisible>
-        <common>true</common>
-      </userVisible>
-      <extendedTooltip>
-        <name>КнопкаПроверитьСостояниеПрогонаРасширеннаяПодсказка</name>
-        <id>2421</id>
-        <title>
-          <key>ru</key>
-          <value>Заново проверить состояние только текущего ID прогона и UUID фонового задания. Новое задание не запускается.</value>
-        </title>
-        <type>Label</type>
-        <autoMaxWidth>true</autoMaxWidth>
-        <autoMaxHeight>true</autoMaxHeight>
-        <extInfo xsi:type="form:LabelDecorationExtInfo">
-          <horizontalAlign>Left</horizontalAlign>
-        </extInfo>
-      </extendedTooltip>
-      <commandName>Form.Command.ПроверитьСостояниеПрогона</commandName>
-      <buttonImportance>Normal</buttonImportance>
-      <locationInCommandBar>InCommandBar</locationInCommandBar>
-    </items>
-    <items xsi:type="form:Button">
-      <name>КнопкаОстановитьПрогон</name>
-      <id>2360</id>
-      <title>
-        <key>ru</key>
-        <value>Остановить прогон</value>
-      </title>
-      <visible>false</visible>
-      <enabled>false</enabled>
-      <userVisible>
-        <common>true</common>
-      </userVisible>
-      <extendedTooltip>
-        <name>КнопкаОстановитьПрогонРасширеннаяПодсказка</name>
-        <id>2361</id>
-        <title>
-          <key>ru</key>
-          <value>Прервать прогон: раннер честно завершится на текущей пробе и сохранит частичные результаты.</value>
-        </title>
-        <type>Label</type>
-        <autoMaxWidth>true</autoMaxWidth>
-        <autoMaxHeight>true</autoMaxHeight>
-        <extInfo xsi:type="form:LabelDecorationExtInfo">
-          <horizontalAlign>Left</horizontalAlign>
-        </extInfo>
-      </extendedTooltip>
-      <commandName>Form.Command.ОстановитьПрогон</commandName>
-      <buttonImportance>Normal</buttonImportance>
-      <autoMaxWidth>true</autoMaxWidth>
-      <horizontalStretch>false</horizontalStretch>
-      <locationInCommandBar>InCommandBar</locationInCommandBar>
-    </items>
-    <items xsi:type="form:Button">
-      <name>КнопкаВыполнитьПрогон</name>
-      <id>6</id>
-      <visible>true</visible>
-      <enabled>true</enabled>
-      <userVisible>
-        <common>true</common>
-      </userVisible>
-      <extendedTooltip>
-        <name>КнопкаВыполнитьПрогонРасширеннаяПодсказка</name>
-        <id>7</id>
-        <title>
-          <key>ru</key>
-          <value>Проверит основные операции и покажет, что вышло за бюджет и где искать следующий сигнал.</value>
-        </title>
-        <type>Label</type>
-        <autoMaxWidth>true</autoMaxWidth>
-        <autoMaxHeight>true</autoMaxHeight>
-        <extInfo xsi:type="form:LabelDecorationExtInfo">
-          <horizontalAlign>Left</horizontalAlign>
-        </extInfo>
-      </extendedTooltip>
-      <commandName>Form.Command.ВыполнитьПрогон</commandName>
-      <defaultButton>true</defaultButton>
-      <buttonImportance>Main</buttonImportance>
-      <representation>PictureAndText</representation>
-      <autoMaxWidth>true</autoMaxWidth>
-      <horizontalStretch>false</horizontalStretch>
-      <locationInCommandBar>InCommandBar</locationInCommandBar>
-    </items>
     <horizontalAlign>Right</horizontalAlign>
     <autoFill>false</autoFill>
   </autoCommandBar>
