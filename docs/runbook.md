@@ -14,6 +14,14 @@ make export-xml
 make test-local
 ```
 
+Для быстрой итерации на уже подготовленной ИБ (`build/runs/ib-local-test`) без пересоздания базы и переустановки `YAXUnit.cfe`:
+
+```bash
+make test-fast                          # обновить только BenchmarkTests и прогнать все тесты
+make test-fast UPDATE=none MODULE=Тест_АдреснаяПараФиксации  # прогнать один модуль без импорта
+make test-fast UPDATE=all               # обновить и cf, и BenchmarkTests
+```
+
 `make export-xml` переносит проекты EDT в XML. `make test-local` пересоздаёт файловую ИБ в `build/ib-local-test`, устанавливает расширения тестов и запускает YAxUnit пакетно. Сейчас `tools/config/yaxunit.json` выбирает **216 тестов** и пропускает восемь `Тест_CPU_*` и один тест формы: эти девять сценариев явно вызывают установку Native API-компоненты и могут показывать интерактивное подтверждение. Отдельный Native API модуль 071/072 также запускается только focused-скриптом. Focused admin-bootstrap и restricted-user тест 083 тоже исключены из общего профиля; status-only контракт 083 остаётся в безопасном профиле. Offline-контракты 035 и 089 входят в общий пакет. Отчёты появятся в `build/reports/`. CS focused факт (14.12.2026): на клиент-серверной ИБ `benchmark_ib_guest2` focused-прогон Гость10+Гость13 (6 тестов) под `watch_1c.py` зелёный (`build/cs-guest06/cs-final-focused/junit-final-focused.xml`).
 
 **18.12.2026, фактическое состояние Docker:** Docker VM заполнена: filesystem показывает 37G всего, 35G занято и 0 свободно. Из-за `No space left on device` PostgreSQL не смог завершить WAL recovery и `docker-postgres-1` сейчас остановлен. Server image пересобран в 08:30 UTC из AMD64 `.deb`; внутри есть `ragent`/`ras`/`rac`/`ibcmd`, но его контейнер пока `Created`, а клиент-серверный прогон не проверен. Сборка ARM64 UI image упёрлась в ту же нехватку места. Подробности и топология — в [Docker: рабочая схема и текущее состояние](docker-working-smoke.md). Не считать `make test-postgres` проверенным, пока Docker storage не освобождён, PostgreSQL и кластер не подняты, а YAxUnit не завершил тесты с JUnit.
@@ -374,6 +382,14 @@ ARM64 клиентский образ проверен в одноразовом
 set -e
 make export-xml
 make test-local
+```
+
+Для быстрой итерации на уже подготовленной ИБ (`build/runs/ib-local-test`) без пересоздания базы и переустановки `YAXUnit.cfe`:
+
+```bash
+make test-fast                          # обновить только BenchmarkTests и прогнать все тесты
+make test-fast UPDATE=none MODULE=Тест_АдреснаяПараФиксации  # прогнать один модуль без импорта
+make test-fast UPDATE=all               # обновить и cf, и BenchmarkTests
 ```
 
 Обычная команда `make test-local` каждый раз удаляет и заново создаёт только `build/ib-local-test`. Если эту папку нужно сохранить или требуется изолированный прогон, задайте отдельные каталоги:

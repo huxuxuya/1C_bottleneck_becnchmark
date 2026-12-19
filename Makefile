@@ -98,6 +98,9 @@ build-ui-client:
 test-local: download-yaxunit
 	WORKSPACE="$(CURDIR)" IB_DIR="$(CURDIR)/build/runs/ib-local-test" ./tools/scripts/build-and-test.sh --mode ibcmd
 
+test-fast:
+	WORKSPACE="$(CURDIR)" ./tools/scripts/run-yaxunit-fast.sh
+
 build-postgres:
 	$(COMPOSE) --profile postgres build
 
