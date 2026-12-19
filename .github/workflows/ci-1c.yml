@@ -231,6 +231,8 @@ jobs:
             return
           }
 
+          $srvData = Join-Path $env:RUN_DIR "server-data"
+          New-Item -ItemType Directory -Force -Path $srvData | Out-Null
           $log = "$($env:RUN_DIR)\reports\designer.log"
 
           function Invoke-1C([string[]]$v8Args, [string]$label) {
@@ -241,14 +243,34 @@ jobs:
             }
           }
 
-          Invoke-1C @("CREATEINFOBASE", "File=`"$ib`";", "/DisableStartupDialogs", "/Out", "`"$log`"") "CREATEINFOBASE"
-          Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/LoadConfigFromFiles", "`"$($env:RUN_DIR)\xml\cf`"", "/Out", "`"$log`"", "-NoTruncate") "LoadConfigFromFiles cf"
-          Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/LoadConfigFromFiles", "`"$($env:RUN_DIR)\xml\BenchmarkTests`"", "-Extension", "BenchmarkTests", "/Out", "`"$log`"", "-NoTruncate") "LoadConfigFromFiles BenchmarkTests"
-          Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/LoadCfg", "`"$($env:YAXUNIT_CFE)`"", "-Extension", "YAxUnit", "/Out", "`"$log`"", "-NoTruncate") "LoadCfg YAxUnit"
-          Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/UpdateDBCfg", "/Out", "`"$log`"", "-NoTruncate") "UpdateDBCfg"
+          $ibSw = [Diagnostics.Stopwatch]::StartNew()
+          $usedIbcmd = $false
+          try {
+            & $env:IBCMD_EXE infobase create --db-path="$ib" --data="$srvData" --force
+            if ($LASTEXITCODE -ne 0) { throw "ibcmd infobase create failed ($LASTEXITCODE)" }
+            & $env:IBCMD_EXE infobase config import --db-path="$ib" --data="$srvData" "$($env:RUN_DIR)\xml\cf"
+            if ($LASTEXITCODE -ne 0) { throw "ibcmd import cf failed ($LASTEXITCODE)" }
+            & $env:IBCMD_EXE infobase config apply --db-path="$ib" --data="$srvData" --force
+            if ($LASTEXITCODE -ne 0) { throw "ibcmd apply cf failed ($LASTEXITCODE)" }
+            & $env:IBCMD_EXE infobase config import --db-path="$ib" --data="$srvData" --extension="BenchmarkTests" "$($env:RUN_DIR)\xml\BenchmarkTests"
+            if ($LASTEXITCODE -ne 0) { throw "ibcmd import BenchmarkTests failed ($LASTEXITCODE)" }
+            & $env:IBCMD_EXE infobase config load --db-path="$ib" --data="$srvData" --extension="YAxUnit" "$($env:YAXUNIT_CFE)"
+            if ($LASTEXITCODE -ne 0) { throw "ibcmd load YAxUnit failed ($LASTEXITCODE)" }
+            $usedIbcmd = $true
+            Write-Host ("ibcmd fast IB build succeeded in {0:N1}s" -f $ibSw.Elapsed.TotalSeconds)
+          } catch {
+            Write-Host "ibcmd fast path failed ($_), falling back to 1cv8 DESIGNER..."
+            Get-ChildItem $ib -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+            New-Item -ItemType Directory -Force -Path $ib | Out-Null
+            $global:LASTEXITCODE = 0
+            Invoke-1C @("CREATEINFOBASE", "File=`"$ib`";", "/DisableStartupDialogs", "/Out", "`"$log`"") "CREATEINFOBASE"
+            Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/LoadConfigFromFiles", "`"$($env:RUN_DIR)\xml\cf`"", "/Out", "`"$log`"", "-NoTruncate") "LoadConfigFromFiles cf"
+            Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/LoadConfigFromFiles", "`"$($env:RUN_DIR)\xml\BenchmarkTests`"", "-Extension", "BenchmarkTests", "/Out", "`"$log`"", "-NoTruncate") "LoadConfigFromFiles BenchmarkTests"
+            Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/LoadCfg", "`"$($env:YAXUNIT_CFE)`"", "-Extension", "YAxUnit", "/Out", "`"$log`"", "-NoTruncate") "LoadCfg YAxUnit"
+            Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/UpdateDBCfg", "/Out", "`"$log`"", "-NoTruncate") "UpdateDBCfg"
+            Write-Host ("DESIGNER fallback finished in {0:N1}s" -f $ibSw.Elapsed.TotalSeconds)
+          }
 
-          $srvData = Join-Path $env:RUN_DIR "server-data"
-          New-Item -ItemType Directory -Force -Path $srvData | Out-Null
           foreach ($ext in @("BenchmarkTests", "YAxUnit")) {
             & $env:IBCMD_EXE infobase config extension update --db-path="$ib" --data="$srvData" --name="$ext" --safe-mode=no --unsafe-action-protection=no
             if ($LASTEXITCODE -ne 0) { throw "ibcmd extension update $ext failed ($LASTEXITCODE)" }
@@ -363,10 +385,11 @@ jobs:
             $prevEAP = $ErrorActionPreference
             $ErrorActionPreference = 'Continue'
             git fetch --quiet --depth=1 origin $env:BASE_SHA *>$null
-            $changed = @(git diff --name-only $env:BASE_SHA HEAD 2>$null)
+            $changed = @(git -c core.quotepath=false diff --name-only $env:BASE_SHA HEAD 2>$null)
             $ErrorActionPreference = $prevEAP
             $global:LASTEXITCODE = 0
-            if ($changed | Where-Object { $_ -match '\.form$' }) {
+            Write-Host "Changed files ($($changed.Count)): $($changed -join ', ')"
+            if ($changed | Where-Object { $_ -match '\.form"?$' }) {
               $shouldCapture = $true
             }
           }
@@ -416,12 +439,12 @@ jobs:
             $prevEAP = $ErrorActionPreference
             $ErrorActionPreference = 'Continue'
             git fetch --quiet --depth=1 origin $env:BASE_SHA *>$null
-            $changedList = @(git diff --name-only $env:BASE_SHA HEAD 2>$null)
+            $changedList = @(git -c core.quotepath=false diff --name-only $env:BASE_SHA HEAD 2>$null)
             $ErrorActionPreference = $prevEAP
             $global:LASTEXITCODE = 0
             $changedList | Out-File -FilePath $changedPath -Encoding utf8
             if ($changedList.Count -gt 0) {
-              $hasFormOrImgChanges = [bool]($changedList | Where-Object { $_ -match '\.form$' -or $_ -match '^docs/images/.*\.(png|jpg|jpeg|webp)$' })
+              $hasFormOrImgChanges = [bool]($changedList | Where-Object { $_ -match '\.form"?$' -or $_ -match '^docs/images/.*\.(png|jpg|jpeg|webp)"?$' })
             }
           }
 
