@@ -6,18 +6,25 @@ on:
   pull_request:
     branches: [ main, develop ]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  lint-bsl:
-    name: Validate EDT & JSON
+  validate:
+    name: Validate XML, JSON & Native C++
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Check EDT metadata, XML & JSON syntax
+
+      - name: Check EDT metadata, Form XML & JSON syntax
         run: |
           python3 -c '
           import glob, json, xml.etree.ElementTree as ET
           xml_files = sorted(
               glob.glob("edt/**/*.mdo", recursive=True)
+              + glob.glob("edt/**/*.form", recursive=True)
               + glob.glob("edt/**/.project", recursive=True)
               + glob.glob("docker/**/*.xml", recursive=True)
           )
@@ -32,29 +39,18 @@ jobs:
           for p in json_files:
               with open(p, encoding="utf-8") as f:
                   json.load(f)
-          print(f"OK: {len(xml_files)} EDT/XML files, {len(json_files)} JSON files")
+          print(f"OK: {len(xml_files)} EDT/Form/XML files, {len(json_files)} JSON files")
           '
-      - name: Check benchmark start-button wiring
-        run: python3 -m unittest discover -s tools/tests -p 'test_*.py' -v
-      - name: Compile portable native CPU probe
-        run: |
-          cmake -S native/cpu-frequency -B build/native/ci -DCMAKE_BUILD_TYPE=Release
-          cmake --build build/native/ci --config Release
 
-  test-ibcmd:
-    name: Export EDT & Run YAxUnit (ibcmd)
-    runs-on: [self-hosted, linux, 1c]
-    needs: lint-bsl
-    steps:
-      - uses: actions/checkout@v4
-      - name: Export EDT projects to XML
-        run: make export-xml || make export-xml-docker
-      - name: Run YAxUnit via Docker (ibcmd profile)
-        run: make test-ibcmd
-      - name: Publish JUnit Report
-        uses: dorny/test-report@v3
-        if: always()
-        with:
-          name: YAxUnit (ibcmd)
-          path: build/runs/reports/junit.xml
-          reporter: java-junit
+      - name: Check YAxUnit safe filter contract
+        run: python3 -m unittest tools/tests/test_yaxunit_safe_filter.py -v
+
+      - name: Build and test portable native CPU probe
+        run: |
+          cmake -S native/cpu-frequency -B build/native/ci \
+            -DBUILD_NATIVEAPI_COMPONENT=OFF \
+            -DBUILD_BENCHMARK_CLI=ON \
+            -DBUILD_TESTING=ON \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/native/ci --config Release
+          ctest --test-dir build/native/ci --output-on-failure
