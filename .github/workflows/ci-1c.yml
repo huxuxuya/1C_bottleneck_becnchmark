@@ -133,17 +133,31 @@ jobs:
           "IB_CACHE_HIT=$($ibHit.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           Write-Host "EDT cache hit: $hit (IB cache hit: $ibHit)"
 
-      - name: EDT Validate
+      - name: EDT Validate & Export to XML
         if: env.CACHE_HIT != 'true'
         run: |
-          $root = $PWD.Path
+          $root = ($PWD.Path -replace '\\', '/')
+          $runFwd = ($env:RUN_DIR -replace '\\', '/')
+          $tsv1 = "$runFwd/reports/edt-validate-benchmark.tsv"
+          $tsv2 = "$runFwd/reports/edt-validate-BenchmarkTests.tsv"
+          $batchFile = Join-Path $env:RUN_DIR "edt-batch.txt"
+          $log = Join-Path $env:RUN_DIR "reports\edt-batch.log"
+
+          $cmds = @(
+            "validate --file $tsv1 --project-list $root/edt/benchmark",
+            "validate --file $tsv2 --project-list $root/edt/BenchmarkTests",
+            "export --project $root/edt/benchmark --configuration-files $runFwd/xml/cf",
+            "export --project $root/edt/BenchmarkTests --configuration-files $runFwd/xml/BenchmarkTests"
+          )
+          [System.IO.File]::WriteAllText($batchFile, (($cmds -join "`n") + "`n"), [System.Text.UTF8Encoding]::new($false))
+
+          Push-Location (Split-Path $env:EDT_CLI)
+          & $env:EDT_CLI -data "$($env:EDT_WS)" -timeout 1800 -file $batchFile *>&1 | Tee-Object -FilePath $log
+          $rc = $LASTEXITCODE
+          Pop-Location
+
           foreach ($proj in @("benchmark", "BenchmarkTests")) {
             $tsv = Join-Path $env:RUN_DIR "reports\edt-validate-$proj.tsv"
-            $log = Join-Path $env:RUN_DIR "reports\edt-validate-$proj.log"
-            Push-Location (Split-Path $env:EDT_CLI)
-            & $env:EDT_CLI -data "$($env:EDT_WS)" -command validate --file $tsv --project-list "$root\edt\$proj" *>&1 | Tee-Object -FilePath $log
-            $rc = $LASTEXITCODE
-            Pop-Location
             if (Test-Path $tsv) {
               $errors = Get-Content $tsv | Where-Object { $_ -match "`tERROR`t" }
               Write-Host "EDT validate ($proj) lines: $((Get-Content $tsv).Count), ERRORs: $($errors.Count)"
@@ -152,13 +166,25 @@ jobs:
                 throw "EDT validation ($proj) reported $($errors.Count) ERROR(s)"
               }
             }
-            if ($rc -ne 0) {
-              $metaLog = Join-Path $env:EDT_WS ".metadata\.log"
-              if (Test-Path $metaLog) {
-                Write-Host "--- .metadata/.log (tail 40) ---"
-                Get-Content $metaLog -Tail 40 | Write-Host
+          }
+          if ($rc -ne 0) {
+            $metaLog = Join-Path $env:EDT_WS ".metadata\.log"
+            if (Test-Path $metaLog) {
+              Write-Host "--- .metadata/.log (tail 40) ---"
+              Get-Content $metaLog -Tail 40 | Write-Host
+            }
+            throw "EDT batch (validate+export) failed with exit code $rc"
+          }
+
+          foreach ($dir in @("$($env:RUN_DIR)\xml\cf", "$($env:RUN_DIR)\xml\BenchmarkTests")) {
+            if (-not (Test-Path (Join-Path $dir "Configuration.xml"))) {
+              throw "EDT export did not produce Configuration.xml in $dir"
+            }
+            foreach ($name in @("Configuration.xml", "ConfigDumpInfo.xml")) {
+              $f = Join-Path $dir $name
+              if (Test-Path $f) {
+                (Get-Content $f -Raw) -replace 'format="2\.(19|2[0-9])"', 'format="2.18"' | Set-Content $f -Encoding utf8 -NoNewline
               }
-              throw "EDT validate ($proj) failed with exit code $rc"
             }
           }
 
@@ -171,32 +197,6 @@ jobs:
           }
           $global:LASTEXITCODE = 0
           (Get-Date) | ForEach-Object { (Get-Item $env:XML_CACHE).LastWriteTime = $_ }
-
-      - name: EDT Export to XML
-        if: env.CACHE_HIT != 'true'
-        run: |
-          $root = $PWD.Path
-          Push-Location (Split-Path $env:EDT_CLI)
-          & $env:EDT_CLI -data "$($env:EDT_WS)" -command export `
-            --project "$root\edt\benchmark" `
-            --configuration-files "$($env:RUN_DIR)\xml\cf"
-          if ($LASTEXITCODE -ne 0) { Pop-Location; throw "EDT export benchmark failed ($LASTEXITCODE)" }
-
-          & $env:EDT_CLI -data "$($env:EDT_WS)" -command export `
-            --project "$root\edt\BenchmarkTests" `
-            --configuration-files "$($env:RUN_DIR)\xml\BenchmarkTests"
-          $rc = $LASTEXITCODE
-          Pop-Location
-          if ($rc -ne 0) { throw "EDT export BenchmarkTests failed ($rc)" }
-
-          foreach ($dir in @("$($env:RUN_DIR)\xml\cf", "$($env:RUN_DIR)\xml\BenchmarkTests")) {
-            foreach ($name in @("Configuration.xml", "ConfigDumpInfo.xml")) {
-              $f = Join-Path $dir $name
-              if (Test-Path $f) {
-                (Get-Content $f -Raw) -replace 'format="2\.(19|2[0-9])"', 'format="2.18"' | Set-Content $f -Encoding utf8 -NoNewline
-              }
-            }
-          }
 
       - name: Save XML to cache
         if: env.CACHE_HIT != 'true'
