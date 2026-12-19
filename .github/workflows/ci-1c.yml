@@ -21,12 +21,19 @@ on:
         default: 'all'
         type: choice
         options:
+          - skip
           - smoke
           - all
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+  actions: read
 
 jobs:
   edt-and-yaxunit:
@@ -268,6 +275,24 @@ jobs:
           $platformLog = Join-Path $reports "platform.log"
 
           $scope = "${{ github.event.inputs.test_scope || 'all' }}"
+          if ("${{ github.event_name }}" -eq "pull_request" -and -not "${{ github.event.inputs.test_scope }}") {
+            $baseRef = "origin/${{ github.base_ref }}"
+            git fetch --depth=1 origin "${{ github.base_ref }}" 2>$null | Out-Null
+            $changed = @(git diff --name-only "$baseRef...HEAD" 2>$null)
+            if ($changed.Count -gt 0) {
+              $onlyLayout = ($changed | Where-Object { $_ -notmatch '(^edt/.*/Forms/.*/Form\.form$|^docs/|\.md$|\.png$)' }).Count -eq 0
+              $onlyForms  = ($changed | Where-Object { $_ -notmatch '(^edt/benchmark/src/.*/Forms/|^docs/|\.md$|\.png$)' }).Count -eq 0
+              if ($onlyLayout) {
+                $scope = 'skip'
+              } elseif ($onlyForms) {
+                $scope = 'smoke'
+              }
+            }
+          }
+          if ($scope -eq 'skip') {
+            Write-Host "Test scope: skip (layout/docs-only change or manual skip)"
+            exit 0
+          }
           $cfgFile = if ($scope -eq 'all') { "yaxunit.json" } else { "yaxunit-smoke.json" }
           Write-Host "Test scope: $scope ($cfgFile)"
           $cfgObj = Get-Content (Join-Path $PWD "tools\config\$cfgFile") -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -320,6 +345,189 @@ jobs:
           Write-Host "YAxUnit exit code: $yaxExit"
           if ($yaxExit -ne "0") { throw "YAxUnit tests failed (exit=$yaxExit)" }
 
+      - name: Capture Form Screenshots (Windows)
+        if: always()
+        continue-on-error: true
+        shell: powershell
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
+        run: |
+          $ib = "$($env:RUN_DIR)\ib"
+          $shotDir = Join-Path $env:RUN_DIR "reports\screenshots"
+          $shouldCapture = ($env:GITHUB_EVENT_NAME -eq 'push' -and $env:GITHUB_REF -eq 'refs/heads/main') -or ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch')
+          if (-not $shouldCapture -and $env:BASE_SHA) {
+            $changed = git diff --name-only "$($env:BASE_SHA)...HEAD"
+            if ($changed | Where-Object { $_ -match '\.form$' }) {
+              $shouldCapture = $true
+            }
+          }
+          if (-not $shouldCapture) {
+            Write-Host "No *.form changes detected; skipping live Windows form screenshot capture."
+            return
+          }
+          if (-not (Test-Path $ib)) {
+            Write-Host "File IB not found at $ib; skipping screenshot capture."
+            return
+          }
+          & "$PWD\tools\scripts\capture-form-windows.ps1" -V8Exe $env:V8_EXE -IbPath $ib -OutDir $shotDir -Sizes @("1280x720", "1440x900") -CaptureTabs
+
+      - name: Generate CI Dashboard, Charts & Annotations
+        if: always()
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TEST_SCOPE: ${{ github.event.inputs.test_scope || 'all' }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
+          ENABLE_PAGES_DASHBOARD: ${{ vars.ENABLE_PAGES_DASHBOARD || 'false' }}
+        run: |
+          $reports = Join-Path $env:RUN_DIR "reports"
+          $dashDir = Join-Path $reports "dashboard"
+          New-Item -ItemType Directory -Force -Path $dashDir | Out-Null
+
+          $timingsPath = Join-Path $reports "timings.json"
+          try {
+            $h = @{ Authorization = "Bearer $env:GH_TOKEN"; "User-Agent" = "ci" }
+            $j = Invoke-RestMethod -Headers $h -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/attempts/$env:GITHUB_RUN_ATTEMPT/jobs"
+            $rows = foreach ($s in $j.jobs[0].steps) {
+              if ($s.started_at -and $s.completed_at) {
+                $sec = [math]::Round((([datetime]$s.completed_at) - ([datetime]$s.started_at)).TotalSeconds, 1)
+                $conc = if ($s.conclusion) { $s.conclusion } else { "running" }
+                @{ name = $s.name; conclusion = $conc; seconds = $sec }
+              }
+            }
+            $json = @($rows) | ConvertTo-Json -Depth 3
+            [System.IO.File]::WriteAllText($timingsPath, $json, [System.Text.UTF8Encoding]::new($false))
+          } catch {
+            Write-Host "timing fetch unavailable: $_"
+          }
+
+          $changedPath = Join-Path $reports "changed-files.txt"
+          $hasFormOrImgChanges = $false
+          if ($env:BASE_SHA) {
+            git diff --name-only "$($env:BASE_SHA)...HEAD" | Out-File -FilePath $changedPath -Encoding utf8
+            if (Test-Path $changedPath) {
+              $hasFormOrImgChanges = [bool](Get-Content $changedPath | Where-Object { $_ -match '\.form$' -or $_ -match '^docs/images/.*\.(png|jpg|jpeg|webp)$' })
+            }
+          }
+
+          $baseShotsDir = Join-Path $reports "baseline-shots"
+          $currShotsDir = Join-Path $reports "screenshots"
+          $hasLiveShots = (Test-Path $currShotsDir) -and ([bool](Get-ChildItem $currShotsDir -Filter "*.png" -ErrorAction SilentlyContinue))
+          $cachedBaseShots = if ($env:CI_CACHE) { Join-Path $env:CI_CACHE "screenshots-main" } else { "" }
+          $usePairs = $false
+          if ($hasLiveShots -and $cachedBaseShots -and (Test-Path $cachedBaseShots)) {
+            $baseShotsDir = $cachedBaseShots
+            $usePairs = $true
+          } elseif ($hasFormOrImgChanges -and $env:BASE_SHA) {
+            New-Item -ItemType Directory -Force -Path $baseShotsDir | Out-Null
+            $baseImgs = git ls-tree --name-only "$($env:BASE_SHA):docs/images" 2>$null
+            foreach ($img in $baseImgs) {
+              if ($img -match '\.(png|jpg|jpeg|webp)$') {
+                $outImg = Join-Path $baseShotsDir $img
+                cmd /c "git show $($env:BASE_SHA):docs/images/$img > `"$outImg`"" 2>$null
+              }
+            }
+            if (-not $hasLiveShots -and (Test-Path "docs/images")) {
+              $currShotsDir = (Resolve-Path "docs/images").Path
+            }
+            $usePairs = (Test-Path $baseShotsDir) -and (Test-Path $currShotsDir)
+          }
+
+          $baselinePath = if ($env:CI_CACHE) { Join-Path $env:CI_CACHE "metrics-main.json" } else { "" }
+          $historyPath = if ($env:CI_CACHE) { Join-Path $env:CI_CACHE "metrics-history.json" } else { "" }
+          $edtBaseDir = if ($env:CI_CACHE) { Join-Path $env:CI_CACHE "edt-baseline" } else { "" }
+          $py = Get-Command python -ErrorAction SilentlyContinue
+          if (-not $py) { $py = Get-Command python3 -ErrorAction SilentlyContinue }
+          if (-not $py) {
+            Write-Host "python not found on runner; skipping rich dashboard generation"
+            return
+          }
+
+          $v8Ver = if ($env:V8_VER) { $env:V8_VER } else { "" }
+          $xmlHit = if ($env:CACHE_HIT) { $env:CACHE_HIT } else { "false" }
+          $ibHit = if ($env:IB_CACHE_HIT) { $env:IB_CACHE_HIT } else { "false" }
+          $pagesUrl = if ($env:ENABLE_PAGES_DASHBOARD -eq 'true') {
+            $owner = $env:GITHUB_REPOSITORY_OWNER
+            $repoName = ($env:GITHUB_REPOSITORY -split '/')[1]
+            "https://$owner.github.io/$repoName/"
+          } else { "" }
+          $argsList = @(
+            "tools/scripts/ci_report.py",
+            "--out-dir", $dashDir,
+            "--summary-file", $env:GITHUB_STEP_SUMMARY,
+            "--emit-annotations",
+            "--scope", $env:TEST_SCOPE,
+            "--v8-ver", $v8Ver,
+            "--xml-cache-hit", $xmlHit,
+            "--ib-cache-hit", $ibHit,
+            "--run-url", "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID",
+            "--junit", (Join-Path $reports "junit-windows.xml"),
+            "--edt-tsv", (Join-Path $reports "edt-validate-benchmark.tsv"),
+            "--edt-tsv", (Join-Path $reports "edt-validate-BenchmarkTests.tsv"),
+            "--log-file", (Join-Path $reports "yaxunit.log"),
+            "--screenshots-dir", $reports
+          )
+          if ($pagesUrl) { $argsList += @("--report-url", $pagesUrl) }
+          if ($usePairs) {
+            $argsList += @("--baseline-screenshots-dir", $baseShotsDir, "--current-screenshots-dir", $currShotsDir)
+          }
+          if (Test-Path $timingsPath) { $argsList += @("--timings-json", $timingsPath) }
+          if (Test-Path $changedPath) { $argsList += @("--changed-files", $changedPath) }
+          if ($baselinePath -and (Test-Path $baselinePath)) { $argsList += @("--baseline-json", $baselinePath) }
+          if ($historyPath -and (Test-Path $historyPath)) { $argsList += @("--history-json", $historyPath) }
+          if ($edtBaseDir -and (Test-Path $edtBaseDir)) {
+            foreach ($bf in @("edt-validate-benchmark.tsv", "edt-validate-BenchmarkTests.tsv")) {
+              $bp = Join-Path $edtBaseDir $bf
+              if (Test-Path $bp) { $argsList += @("--baseline-edt-tsv", $bp) }
+            }
+          }
+
+          & $py.Source @argsList
+          if ($LASTEXITCODE -ne 0) { Write-Host "ci_report.py exited with $LASTEXITCODE (non-fatal)" }
+
+          if ($env:GITHUB_EVENT_NAME -eq 'push' -and $env:GITHUB_REF -eq 'refs/heads/main' -and $env:CI_CACHE) {
+            $newMetrics = Join-Path $dashDir "metrics.json"
+            if (Test-Path $newMetrics) {
+              Copy-Item $newMetrics $baselinePath -Force
+            }
+            $newHistory = Join-Path $dashDir "history.json"
+            if (Test-Path $newHistory) {
+              Copy-Item $newHistory $historyPath -Force
+            }
+            if ($edtBaseDir) {
+              New-Item -ItemType Directory -Force -Path $edtBaseDir | Out-Null
+              foreach ($bf in @("edt-validate-benchmark.tsv", "edt-validate-BenchmarkTests.tsv")) {
+                $src = Join-Path $reports $bf
+                if (Test-Path $src) { Copy-Item $src (Join-Path $edtBaseDir $bf) -Force }
+              }
+            }
+            if ($hasLiveShots) {
+              New-Item -ItemType Directory -Force -Path $cachedBaseShots | Out-Null
+              Copy-Item (Join-Path $currShotsDir "*.png") $cachedBaseShots -Force
+            }
+          }
+
+      - name: Publish YAxUnit Test Report (Checks UI)
+        if: always()
+        continue-on-error: true
+        uses: dorny/test-reporter@v1
+        with:
+          name: YAxUnit Tests (Windows File IB)
+          path: ${{ env.RUN_DIR }}/reports/junit-windows.xml
+          reporter: java-junit
+          fail-on-error: false
+
+      - name: Upload Interactive HTML Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-html-report
+          path: |
+            ${{ env.RUN_DIR }}/reports/dashboard/report.html
+            ${{ env.RUN_DIR }}/reports/dashboard/metrics.json
+            ${{ env.RUN_DIR }}/reports/dashboard/summary.md
+          if-no-files-found: ignore
+
       - name: Upload 1C CI Reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -328,21 +536,59 @@ jobs:
           path: ${{ env.RUN_DIR }}/reports/
           if-no-files-found: ignore
 
-      - name: Timing summary
-        if: always()
-        run: |
-          try {
-            $h = @{ Authorization = "Bearer $env:GH_TOKEN"; "User-Agent" = "ci" }
-            $j = Invoke-RestMethod -Headers $h -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/attempts/$env:GITHUB_RUN_ATTEMPT/jobs"
-            $rows = foreach ($s in $j.jobs[0].steps) {
-              if ($s.started_at -and $s.completed_at) {
-                $sec = [int](([datetime]$s.completed_at) - ([datetime]$s.started_at)).TotalSeconds
-                "| $($s.name) | $($s.conclusion) | ${sec}s |"
-              }
+      - name: Post Sticky PR Comment
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const commentFile = path.join(process.env.RUN_DIR, 'reports', 'dashboard', 'pr-comment.md');
+            if (!fs.existsSync(commentFile)) {
+              core.info('pr-comment.md not found, skipping PR comment');
+              return;
             }
-            $md = "### Step timings`n| Step | Result | Time |`n|---|---|---|`n" + ($rows -join "`n")
-            $md | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
-            Write-Host $md
-          } catch { Write-Host "timing summary unavailable: $_" }
-        env:
-          GH_TOKEN: ${{ github.token }}
+            const body = fs.readFileSync(commentFile, 'utf8');
+            const marker = '<!-- 1c-benchmark-ci-report -->';
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number, per_page: 100 });
+            const existing = comments.find(c => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+              core.info(`Updated sticky PR comment #${existing.id}`);
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+              core.info('Created sticky PR comment');
+            }
+
+  publish-dashboard:
+    name: Publish Live Dashboard (GitHub Pages)
+    needs: edt-and-yaxunit
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_PAGES_DASHBOARD == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download HTML report artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ci-html-report
+          path: public-dashboard
+      - name: Prepare Pages index.html
+        run: |
+          if [ -f public-dashboard/report.html ]; then
+            cp public-dashboard/report.html public-dashboard/index.html
+          fi
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public-dashboard
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

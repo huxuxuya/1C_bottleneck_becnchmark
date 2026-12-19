@@ -1,0 +1,1610 @@
+#!/usr/bin/env python3
+"""Generate rich GitHub Actions PR reports from 1C EDT TSV, YAxUnit JUnit XML,
+step timings, and optional screenshots.
+
+Outputs (written into --out-dir):
+  - summary.md      : Rich Markdown for GITHUB_STEP_SUMMARY (with Mermaid charts)
+  - pr-comment.md   : Compact sticky PR comment Markdown (with marker)
+  - report.html     : Self-contained offline HTML dashboard (inline SVG charts,
+                      interactive search/filters, EDT explorer, screenshots)
+  - metrics.json    : Lightweight machine-readable snapshot for baseline diffs
+
+Also emits GitHub workflow annotations (::error / ::warning) to stdout when
+--emit-annotations is passed.
+
+Zero external dependencies (Python 3 stdlib only).
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import datetime as dt
+import hashlib
+import html
+import json
+import os
+import re
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from typing import Any
+
+COMMENT_MARKER = "<!-- 1c-benchmark-ci-report -->"
+
+SEVERITY_RANK = {
+    "BLOCKER": 5,
+    "CRITICAL": 4,
+    "ERROR": 4,
+    "MAJOR": 3,
+    "WARNING": 2,
+    "MINOR": 1,
+    "INFO": 0,
+    "TRIVIAL": 0,
+}
+
+SEVERITY_RU_MAP = {
+    "блокирующая": "BLOCKER",
+    "критическая": "CRITICAL",
+    "ошибка": "ERROR",
+    "error": "ERROR",
+    "значительная": "MAJOR",
+    "серьезная": "MAJOR",
+    "серьёзная": "MAJOR",
+    "предупреждение": "WARNING",
+    "warning": "WARNING",
+    "незначительная": "MINOR",
+    "minor": "MINOR",
+    "тривиальная": "TRIVIAL",
+    "trivial": "TRIVIAL",
+    "информация": "INFO",
+    "info": "INFO",
+    "blocker": "BLOCKER",
+    "critical": "CRITICAL",
+    "major": "MAJOR",
+}
+
+LINE_RE = re.compile(r"(?:строка|line)\s+(\d+)", re.IGNORECASE)
+
+
+def normalize_severity(raw: str) -> str:
+    key = (raw or "").strip().lower()
+    if key in SEVERITY_RU_MAP:
+        return SEVERITY_RU_MAP[key]
+    upper = (raw or "").strip().upper()
+    return upper if upper in SEVERITY_RANK else "INFO"
+
+
+def parse_line_number(raw: str) -> int | None:
+    m = LINE_RE.search(raw or "")
+    if m:
+        return int(m.group(1))
+    digits = re.search(r"(\d+)", raw or "")
+    return int(digits.group(1)) if digits else None
+
+
+def guess_repo_file_from_object(project: str, obj_loc: str) -> str | None:
+    """Best-effort mapping of 1C metadata object name to EDT path for annotations."""
+    if not obj_loc:
+        return None
+    parts = obj_loc.split(".")
+    if len(parts) < 2:
+        return None
+    kind, name = parts[0], parts[1]
+    base = f"edt/{project}"
+    if kind == "ОбщийМодуль":
+        return f"{base}/src/CommonModules/{name}/Module.bsl"
+    if kind == "Обработка":
+        if "Форма" in parts:
+            idx = parts.index("Форма")
+            if idx + 1 < len(parts):
+                form_name = parts[idx + 1]
+                return f"{base}/src/DataProcessors/{name}/Forms/{form_name}/Module.bsl"
+        return f"{base}/src/DataProcessors/{name}/ObjectModule.bsl"
+    if kind == "Справочник":
+        return f"{base}/src/Catalogs/{name}/ObjectModule.bsl"
+    if kind == "Документ":
+        return f"{base}/src/Documents/{name}/ObjectModule.bsl"
+    if kind == "РегистрСведений":
+        return f"{base}/src/InformationRegisters/{name}/RecordSetModule.bsl"
+    return None
+
+
+def _edt_fingerprint(item: dict[str, Any], include_line: bool = False) -> tuple[str, ...]:
+    base = (item["project"], item["rule_id"], item["object"], item["message"])
+    if include_line:
+        return base + (str(item["line"] or ""),)
+    return base
+
+
+def parse_edt_tsv(
+    paths: list[Path],
+    changed_files: set[str] | None = None,
+    baseline_paths: list[Path] | None = None,
+) -> dict[str, Any]:
+    """Parse one or more EDT validate TSV files (8-column Russian or English)."""
+    baseline_fps: set[tuple[str, ...]] = set()
+    has_baseline = False
+    if baseline_paths:
+        base_res = parse_edt_tsv(baseline_paths, changed_files=None, baseline_paths=None)
+        if base_res["files_read"]:
+            has_baseline = True
+            for bi in base_res["items"]:
+                baseline_fps.add(_edt_fingerprint(bi, include_line=False))
+
+    items: list[dict[str, Any]] = []
+    by_severity: dict[str, int] = {}
+    by_project: dict[str, int] = {}
+    files_read: list[str] = []
+
+    for p in paths:
+        if not p.is_file():
+            continue
+        files_read.append(p.name)
+        text = p.read_text(encoding="utf-8", errors="replace")
+        for line in text.splitlines():
+            if not line.strip():
+                continue
+            cols = line.split("\t")
+            if len(cols) < 5:
+                continue
+            if len(cols) >= 8:
+                ts, sev_raw, category, project, rule_id, obj_loc, line_raw, message = (
+                    cols[0],
+                    cols[1],
+                    cols[2],
+                    cols[3],
+                    cols[4],
+                    cols[5],
+                    cols[6],
+                    "\t".join(cols[7:]),
+                )
+            elif len(cols) >= 6:
+                ts, sev_raw, category, project, rule_id = cols[0], cols[1], cols[2], cols[3], cols[4]
+                obj_loc, line_raw, message = cols[5], "", ""
+            else:
+                continue
+
+            sev = normalize_severity(sev_raw)
+            line_no = parse_line_number(line_raw)
+            repo_file = guess_repo_file_from_object(project, obj_loc)
+            in_changed = False
+            if changed_files:
+                if repo_file and repo_file in changed_files:
+                    in_changed = True
+                elif any(obj_loc and obj_loc in cf for cf in changed_files):
+                    in_changed = True
+
+            rec = {
+                "timestamp": ts.strip(),
+                "severity": sev,
+                "severity_raw": sev_raw.strip(),
+                "category": category.strip(),
+                "project": project.strip(),
+                "rule_id": rule_id.strip(),
+                "object": obj_loc.strip(),
+                "line": line_no,
+                "line_raw": line_raw.strip(),
+                "message": message.strip(),
+                "repo_file": repo_file,
+                "in_changed": in_changed,
+                "diff_status": "existing",
+            }
+            if has_baseline:
+                fp = _edt_fingerprint(rec, include_line=False)
+                rec["diff_status"] = "existing" if fp in baseline_fps else "new"
+            items.append(rec)
+            by_severity[sev] = by_severity.get(sev, 0) + 1
+            by_project[project.strip()] = by_project.get(project.strip(), 0) + 1
+
+    items.sort(
+        key=lambda x: (
+            -SEVERITY_RANK.get(x["severity"], 0),
+            x["diff_status"] != "new",
+            not x["in_changed"],
+            x["project"],
+            x["object"],
+        )
+    )
+    errors = sum(by_severity.get(k, 0) for k in ("BLOCKER", "CRITICAL", "ERROR"))
+    warnings = sum(by_severity.get(k, 0) for k in ("MAJOR", "WARNING"))
+    minor_info = sum(by_severity.get(k, 0) for k in ("MINOR", "TRIVIAL", "INFO"))
+    changed_count = sum(1 for x in items if x["in_changed"])
+    new_count = sum(1 for x in items if x["diff_status"] == "new") if has_baseline else 0
+    resolved_count = 0
+    if has_baseline:
+        curr_fps = {_edt_fingerprint(x, include_line=False) for x in items}
+        resolved_count = len(baseline_fps - curr_fps)
+
+    return {
+        "files_read": files_read,
+        "total": len(items),
+        "errors": errors,
+        "warnings": warnings,
+        "minor_info": minor_info,
+        "in_changed_count": changed_count,
+        "has_baseline": has_baseline,
+        "new_count": new_count,
+        "resolved_count": resolved_count,
+        "by_severity": by_severity,
+        "by_project": by_project,
+        "items": items,
+    }
+
+
+def parse_junit_xml(path: Path | None) -> dict[str, Any]:
+    """Parse YAxUnit JUnit XML report."""
+    empty: dict[str, Any] = {
+        "present": False,
+        "total": 0,
+        "passed": 0,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "time_s": 0.0,
+        "properties": {},
+        "suites": [],
+        "cases": [],
+    }
+    if not path or not path.is_file():
+        return empty
+
+    tree = ET.parse(path)
+    root = tree.getroot()
+    props: dict[str, str] = {}
+    for prop in root.findall("./properties/property"):
+        name = prop.attrib.get("name", "")
+        val = prop.attrib.get("value", "")
+        if name:
+            props[name] = val
+
+    if root.tag == "testsuites":
+        suite_nodes = root.findall("testsuite")
+    elif root.tag == "testsuite":
+        suite_nodes = [root]
+    else:
+        suite_nodes = root.findall(".//testsuite")
+
+    cases: list[dict[str, Any]] = []
+    suites: list[dict[str, Any]] = []
+    total_time = 0.0
+
+    for sn in suite_nodes:
+        s_name = sn.attrib.get("name", "Suite")
+        s_class = sn.attrib.get("classname", "")
+        s_time = float(sn.attrib.get("time", "0") or 0)
+        s_context = sn.attrib.get("context", "")
+        s_cases_count = 0
+        s_fail = 0
+        s_err = 0
+        s_skip = 0
+
+        for tc in sn.findall("testcase"):
+            c_name = tc.attrib.get("name", "")
+            c_class = tc.attrib.get("classname", s_class)
+            c_time = float(tc.attrib.get("time", "0") or 0)
+            c_context = tc.attrib.get("context", s_context)
+
+            failure_el = tc.find("failure")
+            error_el = tc.find("error")
+            skipped_el = tc.find("skipped")
+
+            if failure_el is not None:
+                status = "failed"
+                msg = (failure_el.attrib.get("message") or "").strip()
+                detail = (failure_el.text or "").strip()
+                s_fail += 1
+            elif error_el is not None:
+                status = "error"
+                msg = (error_el.attrib.get("message") or "").strip()
+                detail = (error_el.text or "").strip()
+                s_err += 1
+            elif skipped_el is not None:
+                status = "skipped"
+                msg = (skipped_el.attrib.get("message") or "").strip()
+                detail = (skipped_el.text or "").strip()
+                s_skip += 1
+            else:
+                status = "passed"
+                msg = ""
+                detail = ""
+
+            s_cases_count += 1
+            cases.append(
+                {
+                    "suite": s_name,
+                    "name": c_name,
+                    "classname": c_class,
+                    "context": c_context,
+                    "time_s": round(c_time, 3),
+                    "status": status,
+                    "message": msg,
+                    "detail": detail,
+                }
+            )
+
+        total_time += s_time
+        suites.append(
+            {
+                "name": s_name,
+                "classname": s_class,
+                "context": s_context,
+                "tests": s_cases_count,
+                "failures": s_fail,
+                "errors": s_err,
+                "skipped": s_skip,
+                "time_s": round(s_time, 3),
+            }
+        )
+
+    total = len(cases)
+    failures = sum(1 for c in cases if c["status"] == "failed")
+    errors = sum(1 for c in cases if c["status"] == "error")
+    skipped = sum(1 for c in cases if c["status"] == "skipped")
+    passed = total - failures - errors - skipped
+    if total_time == 0.0 and cases:
+        total_time = sum(c["time_s"] for c in cases)
+
+    return {
+        "present": True,
+        "total": total,
+        "passed": passed,
+        "failures": failures,
+        "errors": errors,
+        "skipped": skipped,
+        "time_s": round(total_time, 2),
+        "properties": props,
+        "suites": suites,
+        "cases": cases,
+    }
+
+
+def parse_timings(path: Path | None) -> list[dict[str, Any]]:
+    if not path or not path.is_file():
+        return []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8", errors="replace"))
+    except (json.JSONDecodeError, OSError):
+        return []
+    if not isinstance(data, list):
+        return []
+    out: list[dict[str, Any]] = []
+    for row in data:
+        if not isinstance(row, dict):
+            continue
+        name = str(row.get("name", "")).strip()
+        if not name:
+            continue
+        try:
+            sec = float(row.get("seconds", 0) or 0)
+        except (TypeError, ValueError):
+            sec = 0.0
+        out.append(
+            {
+                "name": name,
+                "conclusion": str(row.get("conclusion") or "unknown").lower(),
+                "seconds": round(sec, 1),
+            }
+        )
+    return out
+
+
+def parse_baseline(path: Path | None) -> dict[str, Any] | None:
+    if not path or not path.is_file():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8", errors="replace"))
+    except (json.JSONDecodeError, OSError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def read_tail(path: Path | None, lines: int = 30) -> str:
+    if not path or not path.is_file():
+        return ""
+    try:
+        content = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+    all_lines = content.splitlines()
+    return "\n".join(all_lines[-lines:])
+
+
+def _encode_image(path: Path, max_bytes_inline: int = 1_500_000) -> dict[str, Any]:
+    raw = path.read_bytes()
+    size = len(raw)
+    mime = "image/png" if path.suffix.lower() == ".png" else "image/jpeg"
+    if path.suffix.lower() == ".webp":
+        mime = "image/webp"
+    data_uri = ""
+    if size <= max_bytes_inline:
+        data_uri = f"data:{mime};base64,{base64.b64encode(raw).decode('ascii')}"
+    return {
+        "name": path.name,
+        "label": path.stem.replace("_", " ").replace("-", " "),
+        "size_kb": round(size / 1024, 1),
+        "sha256": hashlib.sha256(raw).hexdigest()[:12],
+        "data_uri": data_uri,
+        "path": str(path),
+    }
+
+
+def collect_screenshots(dirs: list[Path], max_bytes_inline: int = 1_500_000) -> list[dict[str, Any]]:
+    images: list[dict[str, Any]] = []
+    for d in dirs:
+        if not d:
+            continue
+        if d.is_file() and d.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
+            files = [d]
+        elif d.is_dir():
+            files = sorted(
+                p for p in d.rglob("*") if p.is_file() and p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")
+            )
+        else:
+            continue
+        for f in files[:12]:
+            images.append(_encode_image(f, max_bytes_inline=max_bytes_inline))
+    return images
+
+
+def collect_screenshot_pairs(
+    baseline_dir: Path | None,
+    current_dir: Path | None,
+    max_bytes_inline: int = 1_500_000,
+) -> list[dict[str, Any]]:
+    """Pair screenshots by filename between baseline (before) and current (after)."""
+    if not baseline_dir or not current_dir or not baseline_dir.is_dir() or not current_dir.is_dir():
+        return []
+    exts = (".png", ".jpg", ".jpeg", ".webp")
+    base_map = {p.name: p for p in sorted(baseline_dir.iterdir()) if p.is_file() and p.suffix.lower() in exts}
+    curr_map = {p.name: p for p in sorted(current_dir.iterdir()) if p.is_file() and p.suffix.lower() in exts}
+    pairs: list[dict[str, Any]] = []
+    for name in sorted(set(base_map) | set(curr_map))[:12]:
+        b_img = _encode_image(base_map[name], max_bytes_inline) if name in base_map else None
+        c_img = _encode_image(curr_map[name], max_bytes_inline) if name in curr_map else None
+        if b_img and c_img:
+            changed = b_img["sha256"] != c_img["sha256"]
+            status = "changed" if changed else "unchanged"
+        elif c_img:
+            status = "added"
+        else:
+            status = "removed"
+        pairs.append(
+            {
+                "name": name,
+                "label": Path(name).stem.replace("_", " ").replace("-", " "),
+                "status": status,
+                "before": b_img,
+                "after": c_img,
+            }
+        )
+    return pairs
+
+
+def fmt_duration(seconds: float) -> str:
+    s = int(round(seconds))
+    if s < 60:
+        return f"{s}s"
+    m, rem = divmod(s, 60)
+    if m < 60:
+        return f"{m}m {rem:02d}s"
+    h, m2 = divmod(m, 60)
+    return f"{h}h {m2:02d}m"
+
+
+def fmt_delta(current: float, previous: float | None) -> str:
+    if previous is None or previous <= 0:
+        return "—"
+    diff = current - previous
+    pct = (diff / previous) * 100.0
+    if abs(diff) < 0.2 and abs(pct) < 2.0:
+        return "≈ 0%"
+    arrow = "▲" if diff > 0 else "▼"
+    sign = "+" if diff > 0 else ""
+    return f"{sign}{diff:.1f}s ({sign}{pct:.0f}% {arrow})"
+
+
+def escape_annotation(msg: str) -> str:
+    return msg.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+
+def parse_history(path: Path | None) -> list[dict[str, Any]]:
+    if not path or not path.is_file():
+        return []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8", errors="replace"))
+    except (json.JSONDecodeError, OSError):
+        return []
+    if not isinstance(data, list):
+        return []
+    return [row for row in data if isinstance(row, dict)]
+
+
+def append_history(history: list[dict[str, Any]], metrics: dict[str, Any], max_points: int = 20) -> list[dict[str, Any]]:
+    meta = metrics.get("meta") or {}
+    entry = {
+        "sha": (meta.get("sha") or "")[:8] or "local",
+        "branch": meta.get("branch") or "",
+        "generated_at": metrics.get("generated_at", "")[:16],
+        "total_step_time_s": metrics.get("total_step_time_s", 0.0),
+        "junit_time_s": (metrics.get("junit") or {}).get("time_s", 0.0),
+        "passed": (metrics.get("junit") or {}).get("passed", 0),
+        "failed": (metrics.get("junit") or {}).get("failures", 0) + (metrics.get("junit") or {}).get("errors", 0),
+        "edt_errors": (metrics.get("edt") or {}).get("errors", 0),
+        "edt_warnings": (metrics.get("edt") or {}).get("warnings", 0),
+    }
+    updated = list(history) + [entry]
+    return updated[-max_points:]
+
+
+def emit_github_annotations(edt: dict[str, Any], junit: dict[str, Any], max_items: int = 30) -> None:
+    emitted = 0
+    for item in edt["items"]:
+        if emitted >= max_items:
+            break
+        sev = item["severity"]
+        is_err = sev in ("BLOCKER", "CRITICAL", "ERROR")
+        if edt.get("has_baseline"):
+            is_warn = sev in ("MAJOR", "WARNING") and item.get("diff_status") == "new"
+        else:
+            is_warn = sev in ("MAJOR", "WARNING") and item.get("in_changed")
+        if not (is_err or is_warn):
+            continue
+        level = "error" if is_err else "warning"
+        file_part = f"file={item['repo_file']}" if item.get("repo_file") else ""
+        line_part = f"line={item['line']}" if item.get("line") else ""
+        meta = ",".join(p for p in (file_part, line_part, f"title=EDT {item['rule_id']}") if p)
+        msg = escape_annotation(f"[{item['project']}] {item['object']}: {item['message']}")
+        print(f"::{level} {meta}::{msg}")
+        emitted += 1
+
+    for c in junit["cases"]:
+        if emitted >= max_items:
+            break
+        if c["status"] not in ("failed", "error"):
+            continue
+        msg = escape_annotation(f"{c['suite']} / {c['name']}: {c['message'] or c['detail'][:240]}")
+        print(f"::error title=YAxUnit {c['status']}::{msg}")
+        emitted += 1
+
+
+def compute_verdict(edt: dict[str, Any], junit: dict[str, Any], timings: list[dict[str, Any]]) -> dict[str, str]:
+    failed_steps = [t for t in timings if t["conclusion"] == "failure"]
+    has_error = (
+        edt["errors"] > 0
+        or junit["failures"] > 0
+        or junit["errors"] > 0
+        or bool(failed_steps)
+    )
+    has_warning = (edt["warnings"] > 0) or (not junit["present"] and not has_error)
+    if has_error:
+        return {"code": "fail", "emoji": "❌", "label": "Есть ошибки — проверьте детали", "color": "#ef4444"}
+    if has_warning:
+        return {"code": "warn", "emoji": "⚠️", "label": "Пройдено с предупреждениями", "color": "#f59e0b"}
+    return {"code": "pass", "emoji": "✅", "label": "PR готов к мержу", "color": "#10b981"}
+
+
+def sanitize_mermaid_label(text: str, max_len: int = 24) -> str:
+    cleaned = re.sub(r'["`\[\]\(\)]', "", text).strip()
+    if len(cleaned) > max_len:
+        cleaned = cleaned[: max_len - 1] + "…"
+    return cleaned
+
+
+def build_summary_markdown(
+    *,
+    verdict: dict[str, str],
+    edt: dict[str, Any],
+    junit: dict[str, Any],
+    timings: list[dict[str, Any]],
+    baseline: dict[str, Any] | None,
+    meta: dict[str, str],
+    log_tail: str,
+    screenshots: list[dict[str, Any]],
+    screenshot_pairs: list[dict[str, Any]] | None = None,
+    changed_forms: list[str] | None = None,
+    history: list[dict[str, Any]] | None = None,
+    is_pr_comment: bool = False,
+) -> str:
+    lines: list[str] = []
+    if is_pr_comment:
+        lines.append(COMMENT_MARKER)
+
+    title_prefix = "1C Benchmark CI" if not is_pr_comment else "1C Benchmark CI — Отчёт проверки"
+    lines.append(f"## {verdict['emoji']} {title_prefix}: {verdict['label']}")
+    lines.append("")
+
+    # Compact KPI badges/meta line
+    meta_chips: list[str] = []
+    if meta.get("scope"):
+        meta_chips.append(f"**Профиль:** `{meta['scope']}`")
+    if meta.get("v8_ver"):
+        meta_chips.append(f"**Платформа:** `{meta['v8_ver']}`")
+    if junit["properties"].get("ВерсияТестовогоДвижка"):
+        meta_chips.append(f"**YAxUnit:** `{junit['properties']['ВерсияТестовогоДвижка']}`")
+    if meta.get("run_url"):
+        meta_chips.append(f"[Логи запуска]({meta['run_url']})")
+    if meta_chips:
+        lines.append(" · ".join(meta_chips))
+        lines.append("")
+
+    total_step_time = sum(t["seconds"] for t in timings)
+    base_total_time = baseline.get("total_step_time_s") if baseline else None
+    cache_text = "miss"
+    if meta.get("ib_cache_hit") == "true":
+        cache_text = "⚡ IB hit"
+    elif meta.get("xml_cache_hit") == "true":
+        cache_text = "⚡ XML hit"
+
+    edt_icon = "❌" if edt["errors"] > 0 else ("⚠️" if edt["warnings"] > 0 else "✅")
+    edt_detail = f"`{edt['errors']}` ошибок · `{edt['warnings']}` warn · `{edt['minor_info']}` minor/info"
+    if edt.get("has_baseline"):
+        edt_detail += f" (**+{edt['new_count']} новых** / `-{edt['resolved_count']}` закрыто vs `main`)"
+    elif edt["in_changed_count"]:
+        edt_detail += f" (**{edt['in_changed_count']}** в изменённых файлах)"
+
+    if junit["present"]:
+        yax_icon = "❌" if (junit["failures"] + junit["errors"]) > 0 else "✅"
+        pass_pct = (junit["passed"] / junit["total"] * 100.0) if junit["total"] else 100.0
+        yax_detail = (
+            f"**{junit['passed']} / {junit['total']}** ({pass_pct:.0f}%)"
+            f" · `{junit['failures'] + junit['errors']}` fail · `{junit['skipped']}` skip"
+        )
+        yax_time = fmt_duration(junit["time_s"])
+    else:
+        yax_icon = "⏭️"
+        yax_detail = "Отчёт JUnit не создан"
+        yax_time = "—"
+
+    lines.append("| Контур | Статус | Детали | Время |")
+    lines.append("|---|---|---|---|")
+    lines.append(f"| EDT Validate (`benchmark` + `BenchmarkTests`) | {edt_icon} | {edt_detail} | — |")
+    lines.append(f"| YAxUnit (File IB) | {yax_icon} | {yax_detail} | `{yax_time}` |")
+    lines.append(f"| Кэш сборки / ИБ | ⚡ | `{cache_text}` | — |")
+    lines.append(
+        f"| Полное время шагов | ⏱️ | Дельта vs baseline: `{fmt_delta(total_step_time, base_total_time)}` | `{fmt_duration(total_step_time)}` |"
+    )
+    lines.append("")
+
+    # Mermaid charts (render natively in GitHub Summary & PR comments!)
+    if junit["present"] and junit["total"] > 0:
+        lines.append("### Распределение тестов YAxUnit")
+        lines.append("```mermaid")
+        lines.append("pie showData")
+        lines.append(f'    "Passed" : {junit["passed"]}')
+        if junit["failures"] > 0:
+            lines.append(f'    "Failed" : {junit["failures"]}')
+        if junit["errors"] > 0:
+            lines.append(f'    "Errors" : {junit["errors"]}')
+        if junit["skipped"] > 0:
+            lines.append(f'    "Skipped" : {junit["skipped"]}')
+        lines.append("```")
+        lines.append("")
+
+    if timings:
+        top_steps = [t for t in timings if t["seconds"] >= 1][:10]
+        if top_steps:
+            max_sec = max(int(t["seconds"]) for t in top_steps) + 5
+            x_labels = ", ".join(f'"{sanitize_mermaid_label(t["name"], 18)}"' for t in top_steps)
+            y_vals = ", ".join(str(int(round(t["seconds"]))) for t in top_steps)
+            lines.append("### Таймлайн шагов (сек)")
+            lines.append("```mermaid")
+            lines.append("xychart-beta")
+            lines.append('    title "Длительность шагов CI"')
+            lines.append(f"    x-axis [{x_labels}]")
+            lines.append(f'    y-axis "сек" 0 --> {max_sec}')
+            lines.append(f"    bar [{y_vals}]")
+            lines.append("```")
+            lines.append("")
+
+    if history and len(history) >= 2:
+        tail_hist = history[-12:]
+        h_labels = ", ".join(f'"{sanitize_mermaid_label(str(h.get("sha", "")), 8)}"' for h in tail_hist)
+        h_vals = ", ".join(str(int(round(float(h.get("total_step_time_s", 0) or 0)))) for h in tail_hist)
+        h_max = max(int(round(float(h.get("total_step_time_s", 0) or 0))) for h in tail_hist) + 10
+        lines.append(f"### Тренд времени CI (последние {len(tail_hist)} прогонов)")
+        lines.append("```mermaid")
+        lines.append("xychart-beta")
+        lines.append('    title "Полное время прогона (сек)"')
+        lines.append(f"    x-axis [{h_labels}]")
+        lines.append(f'    y-axis "сек" 0 --> {h_max}')
+        lines.append(f"    line [{h_vals}]")
+        lines.append("```")
+        lines.append("")
+
+    # Failed tests block (always visible when there are failures!)
+    failed_cases = [c for c in junit["cases"] if c["status"] in ("failed", "error")]
+    if failed_cases:
+        lines.append(f"### ❌ Упавшие тесты ({len(failed_cases)})")
+        for c in failed_cases[:15]:
+            lines.append(f"- **`{c['suite']}` → `{c['name']}`** (`{c['time_s']}s`)")
+            snippet = (c["message"] or c["detail"] or "").splitlines()[:3]
+            if snippet:
+                lines.append("  > " + " / ".join(s.strip() for s in snippet if s.strip()))
+        if len(failed_cases) > 15:
+            lines.append(f"- …и ещё {len(failed_cases) - 15} (см. артефакт `ci-html-report`).")
+        lines.append("")
+
+    # Top-5 slowest tests
+    if junit["cases"]:
+        slow = sorted(junit["cases"], key=lambda x: -x["time_s"])[:5]
+        base_case_map: dict[str, float] = (baseline or {}).get("case_times", {}) or {}
+        lines.append("### 🐢 Топ-5 самых медленных тестов")
+        lines.append("| Тест | Контекст | Время | vs baseline |")
+        lines.append("|---|---|---|---|")
+        for c in slow:
+            key = c["classname"] or c["name"]
+            prev = base_case_map.get(key)
+            lines.append(
+                f"| `{c['name']}` | {c['context'] or '—'} | `{c['time_s']:.2f}s` | {fmt_delta(c['time_s'], prev)} |"
+            )
+        lines.append("")
+
+    # EDT Diagnostics summary
+    if edt["total"] > 0:
+        limit = 10 if is_pr_comment else 25
+        lines.append(f"<details><summary>🔍 Диагностика EDT ({edt['total']} всего · {edt['errors']} ошибок · {edt['warnings']} warn)</summary>")
+        lines.append("")
+        lines.append("| Уровень | Проект | Объект | Строка | Правило | Сообщение |")
+        lines.append("|---|---|---|---|---|---|")
+        for item in edt["items"][:limit]:
+            if item.get("diff_status") == "new":
+                mark = "🆕 "
+            elif item.get("in_changed"):
+                mark = "🔥 "
+            else:
+                mark = ""
+            msg = item["message"].replace("|", "\\|").replace("\n", " ")
+            if len(msg) > 100:
+                msg = msg[:99] + "…"
+            line_txt = str(item["line"]) if item["line"] is not None else "—"
+            lines.append(
+                f"| {mark}`{item['severity']}` | `{item['project']}` | `{item['object']}` | {line_txt} | `{item['rule_id']}` | {msg} |"
+            )
+        if edt["total"] > limit:
+            lines.append(f"\n*Показаны первые {limit} из {edt['total']}. Полный интерактивный список — в артефакте `ci-html-report` (`report.html`).*")
+        lines.append("")
+        lines.append("</details>")
+        lines.append("")
+
+    # Step timings table
+    if timings and not is_pr_comment:
+        lines.append("<details><summary>⏱️ Все шаги запуска</summary>")
+        lines.append("")
+        lines.append("| Шаг | Результат | Время |")
+        lines.append("|---|---|---|")
+        for t in timings:
+            icon = "✅" if t["conclusion"] == "success" else ("❌" if t["conclusion"] == "failure" else "⏭️")
+            lines.append(f"| {t['name']} | {icon} `{t['conclusion']}` | `{t['seconds']:.0f}s` |")
+        lines.append("")
+        lines.append("</details>")
+        lines.append("")
+
+    # Hang / error log tail
+    hang_shot = any("hang" in s["name"].lower() for s in screenshots)
+    if (log_tail and verdict["code"] == "fail") or hang_shot:
+        lines.append("<details open><summary>🚨 Диагностика сбоя / зависания</summary>")
+        lines.append("")
+        if hang_shot:
+            lines.append("> 📸 Снят скриншот зависшего окна 1С (`screen-1c-hang.png` в артефакте `1c-windows-reports` и внутри `report.html`).")
+            lines.append("")
+        if log_tail:
+            lines.append("```text")
+            lines.append(log_tail)
+            lines.append("```")
+        lines.append("</details>")
+        lines.append("")
+
+    if screenshots and not is_pr_comment:
+        lines.append(f"### 📸 Скриншоты ({len(screenshots)})")
+        names = ", ".join(f"`{s['name']}` ({s['size_kb']} KB)" for s in screenshots)
+        lines.append(f"Встроены в интерактивный дашборд `report.html` (артефакт `ci-html-report`): {names}.")
+        lines.append("")
+
+    if screenshot_pairs or changed_forms:
+        lines.append("### 🖼️ Сравнение форм (Было / Стало)")
+        if changed_forms:
+            forms_txt = ", ".join(f"`{Path(f).name}`" for f in changed_forms[:8])
+            lines.append(f"Изменены файлы форм (`{len(changed_forms)}`): {forms_txt}")
+        if screenshot_pairs:
+            status_map = {"changed": "🟡 изменился", "unchanged": "⚪ без изменений", "added": "🟢 добавлен", "removed": "🔴 удалён"}
+            lines.append("")
+            lines.append("| Экран | Статус | SHA (было → стало) |")
+            lines.append("|---|---|---|")
+            for p in screenshot_pairs:
+                b_sha = f"`{p['before']['sha256']}`" if p.get("before") else "—"
+                a_sha = f"`{p['after']['sha256']}`" if p.get("after") else "—"
+                lines.append(f"| `{p['name']}` | {status_map.get(p['status'], p['status'])} | {b_sha} → {a_sha} |")
+            lines.append("")
+            lines.append("*Интерактивный слайдер «Было / Стало» и режим Side-by-side доступны внутри `report.html`.*")
+        lines.append("")
+
+    lines.append("---")
+    if meta.get("report_url"):
+        lines.append(
+            f"📊 **Интерактивный дашборд:** [Открыть live-версию `report.html`]({meta['report_url']}) "
+            "или скачать артефакт **`ci-html-report`**."
+        )
+    else:
+        lines.append(
+            "📊 **Интерактивный дашборд:** скачай артефакт **`ci-html-report`** (`report.html`) — "
+            "там SVG-графики, поиск по тестам, фильтр ошибок EDT и галерея скриншотов."
+        )
+    return "\n".join(lines) + "\n"
+
+
+def _svg_donut(passed: int, failed: int, errors: int, skipped: int) -> str:
+    total = passed + failed + errors + skipped
+    r = 54
+    cx = cy = 70
+    circ = 2 * 3.141592653589793 * r
+    if total == 0:
+        return (
+            f'<svg viewBox="0 0 140 140" class="donut">'
+            f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="var(--border)" stroke-width="18"/>'
+            f'<text x="{cx}" y="{cy+5}" text-anchor="middle" class="donut-pct">—</text>'
+            f'</svg>'
+        )
+
+    segments = [
+        (passed, "#10b981"),
+        (failed, "#ef4444"),
+        (errors, "#f97316"),
+        (skipped, "#94a3b8"),
+    ]
+    offset = 0.0
+    circles = [f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="var(--border)" stroke-width="18"/>']
+    for count, color in segments:
+        if count <= 0:
+            continue
+        dash = (count / total) * circ
+        circles.append(
+            f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{color}" stroke-width="18" '
+            f'stroke-dasharray="{dash:.2f} {circ:.2f}" stroke-dashoffset="{-offset:.2f}" '
+            f'transform="rotate(-90 {cx} {cy})"/>'
+        )
+        offset += dash
+    pct = int(round((passed / total) * 100))
+    return (
+        f'<svg viewBox="0 0 140 140" class="donut">'
+        + "".join(circles)
+        + f'<text x="{cx}" y="{cy+3}" text-anchor="middle" class="donut-pct">{pct}%</text>'
+        + f'<text x="{cx}" y="{cy+20}" text-anchor="middle" class="donut-sub">{passed}/{total}</text>'
+        + "</svg>"
+    )
+
+
+def _svg_bars(rows: list[tuple[str, float, str]]) -> str:
+    if not rows:
+        return '<div class="empty-note">Нет данных для графика</div>'
+    max_val = max(v for _, v, _ in rows) or 1.0
+    items_html = []
+    for label, val, color in rows:
+        pct = max(2.0, (val / max_val) * 100.0)
+        val_txt = f"{val:.2f}s" if val < 1.0 else f"{val:.1f}s"
+        items_html.append(
+            '<div class="bar-row">'
+            f'<div class="bar-label" title="{html.escape(label)}">{html.escape(label)}</div>'
+            '<div class="bar-track">'
+            f'<div class="bar-fill" style="width:{pct:.1f}%;background:{color}"></div>'
+            "</div>"
+            f'<div class="bar-val">{val_txt}</div>'
+            "</div>"
+        )
+    return '<div class="bars">' + "".join(items_html) + "</div>"
+
+
+def _svg_trend(history: list[dict[str, Any]]) -> str:
+    if len(history) < 2:
+        return '<div class="empty-note">Для графика тренда нужно минимум 2 прогона (история копится в `metrics-history.json`).</div>'
+    pts = history[-20:]
+    w, h, pad_l, pad_r, pad_t, pad_b = 760, 170, 44, 18, 16, 28
+    vals = [float(x.get("total_step_time_s", 0) or 0) for x in pts]
+    vmax = max(vals) or 1.0
+    vmax_nice = vmax * 1.15
+    x_span = max(1, len(pts) - 1)
+    coords = []
+    for i, v in enumerate(vals):
+        cx = pad_l + (i / x_span) * (w - pad_l - pad_r)
+        cy = pad_t + (1.0 - (v / vmax_nice)) * (h - pad_t - pad_b)
+        coords.append((cx, cy, v, str(pts[i].get("sha", ""))))
+    poly = " ".join(f"{x:.1f},{y:.1f}" for x, y, _, _ in coords)
+    area = f"{coords[0][0]:.1f},{h - pad_b} " + poly + f" {coords[-1][0]:.1f},{h - pad_b}"
+    dots = "".join(
+        f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.5" fill="#6366f1"><title>{html.escape(sha)}: {v:.1f}s</title></circle>'
+        for x, y, v, sha in coords
+    )
+    labels = "".join(
+        f'<text x="{x:.1f}" y="{h - 8}" text-anchor="middle" class="trend-lbl">{html.escape(sha[:6])}</text>'
+        for idx, (x, _, _, sha) in enumerate(coords)
+        if idx == 0 or idx == len(coords) - 1 or len(coords) <= 8 or idx % 3 == 0
+    )
+    return (
+        f'<svg viewBox="0 0 {w} {h}" class="trend-svg">'
+        f'<line x1="{pad_l}" y1="{h - pad_b}" x2="{w - pad_r}" y2="{h - pad_b}" stroke="var(--border)"/>'
+        f'<line x1="{pad_l}" y1="{pad_t}" x2="{w - pad_r}" y2="{pad_t}" stroke="var(--border)" stroke-dasharray="4 4"/>'
+        f'<text x="{pad_l - 6}" y="{pad_t + 4}" text-anchor="end" class="trend-lbl">{int(round(vmax_nice))}s</text>'
+        f'<text x="{pad_l - 6}" y="{h - pad_b + 3}" text-anchor="end" class="trend-lbl">0s</text>'
+        f'<polygon points="{area}" fill="#6366f122"/>'
+        f'<polyline points="{poly}" fill="none" stroke="#6366f1" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'
+        f"{dots}{labels}</svg>"
+    )
+
+
+def build_html_report(
+    *,
+    verdict: dict[str, str],
+    edt: dict[str, Any],
+    junit: dict[str, Any],
+    timings: list[dict[str, Any]],
+    baseline: dict[str, Any] | None,
+    meta: dict[str, str],
+    log_tail: str,
+    screenshots: list[dict[str, Any]],
+    screenshot_pairs: list[dict[str, Any]] | None = None,
+    changed_forms: list[str] | None = None,
+    history: list[dict[str, Any]] | None = None,
+) -> str:
+    generated_at = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    total_step_time = sum(t["seconds"] for t in timings)
+    base_total_time = baseline.get("total_step_time_s") if baseline else None
+    cache_label = "IB cache hit" if meta.get("ib_cache_hit") == "true" else ("XML cache hit" if meta.get("xml_cache_hit") == "true" else "Cold run")
+
+    donut_svg = _svg_donut(junit["passed"], junit["failures"], junit["errors"], junit["skipped"])
+
+    step_bar_rows = [
+        (
+            t["name"],
+            float(t["seconds"]),
+            "#10b981" if t["conclusion"] == "success" else ("#ef4444" if t["conclusion"] == "failure" else "#64748b"),
+        )
+        for t in timings
+        if t["seconds"] >= 0.5
+    ][:12]
+    step_bars_html = _svg_bars(step_bar_rows)
+
+    slow_cases = sorted(junit["cases"], key=lambda x: -x["time_s"])[:8]
+    slow_bar_rows = [
+        (
+            c["name"],
+            float(c["time_s"]),
+            "#ef4444" if c["status"] in ("failed", "error") else ("#f59e0b" if c["time_s"] >= 5 else "#6366f1"),
+        )
+        for c in slow_cases
+    ]
+    slow_bars_html = _svg_bars(slow_bar_rows)
+
+    # Embedded JSON for interactive tables (safely escaped for <script>)
+    edt_embedded_limit = 500
+    edt_embedded = edt["items"][:edt_embedded_limit]
+    edt_truncated_note = (
+        f'<div class="empty-note" style="margin-bottom:10px">В таблице показаны первые {edt_embedded_limit} из {edt["total"]} '
+        f'(сортировка по критичности и изменённым файлам). Полный список — в TSV-артефактах.</div>'
+        if edt["total"] > edt_embedded_limit
+        else ""
+    )
+    payload = {
+        "cases": junit["cases"],
+        "edt": edt_embedded,
+        "screenshots": [
+            {"name": s["name"], "label": s["label"], "size_kb": s["size_kb"], "data_uri": s["data_uri"]}
+            for s in screenshots
+        ],
+    }
+    payload_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+
+    props_chips = []
+    for key in ("ВерсияПлатформы", "ВерсияКонфигурации", "ВерсияТестовогоДвижка", "ОперационнаяСистемаКлиент"):
+        val = junit["properties"].get(key)
+        if val:
+            props_chips.append(f'<span class="chip">{html.escape(key)}: <b>{html.escape(val)}</b></span>')
+    if meta.get("scope"):
+        props_chips.append(f'<span class="chip">scope: <b>{html.escape(meta["scope"])}</b></span>')
+    if meta.get("branch"):
+        props_chips.append(f'<span class="chip">branch: <b>{html.escape(meta["branch"])}</b></span>')
+    if meta.get("sha"):
+        props_chips.append(f'<span class="chip">sha: <b>{html.escape(meta["sha"][:8])}</b></span>')
+
+    log_section = ""
+    if log_tail:
+        log_section = (
+            '<section class="card">'
+            '<div class="card-head"><h2>Лог выполнения (последние строки)</h2></div>'
+            f'<pre class="log-box">{html.escape(log_tail)}</pre>'
+            "</section>"
+        )
+
+    compare_section = ""
+    if screenshot_pairs:
+        pair_cards = []
+        status_labels = {
+            "changed": ("Изменился", "b-WARNING"),
+            "unchanged": ("Без изменений", "b-INFO"),
+            "added": ("Добавлен", "b-passed"),
+            "removed": ("Удалён", "b-failed"),
+        }
+        for idx, p in enumerate(screenshot_pairs):
+            label_txt, badge_cls = status_labels.get(p["status"], (p["status"], "b-INFO"))
+            b = p.get("before")
+            a = p.get("after")
+            b_uri = b["data_uri"] if b and b.get("data_uri") else ""
+            a_uri = a["data_uri"] if a and a.get("data_uri") else ""
+            if b_uri and a_uri:
+                inner = (
+                    f'<div class="ba-slider" data-ba="{idx}">'
+                    f'<img class="ba-after" src="{a_uri}" alt="Стало {html.escape(p["name"])}"/>'
+                    f'<div class="ba-before-wrap"><img class="ba-before" src="{b_uri}" alt="Было {html.escape(p["name"])}"/></div>'
+                    '<div class="ba-handle" aria-hidden="true"><span>⇄</span></div>'
+                    '<input class="ba-range" type="range" min="0" max="100" value="50" aria-label="Сравнение Было и Стало"/>'
+                    '<span class="ba-tag ba-tag-l">БЫЛО</span><span class="ba-tag ba-tag-r">СТАЛО</span>'
+                    "</div>"
+                    '<div class="ba-sbs" hidden>'
+                    f'<figure><img src="{b_uri}" alt="Было"/><figcaption>Было ({b["sha256"]})</figcaption></figure>'
+                    f'<figure><img src="{a_uri}" alt="Стало"/><figcaption>Стало ({a["sha256"]})</figcaption></figure>'
+                    "</div>"
+                )
+            elif a_uri:
+                inner = f'<div class="ba-single"><img src="{a_uri}" alt="Добавлен {html.escape(p["name"])}"/></div>'
+            elif b_uri:
+                inner = f'<div class="ba-single"><img src="{b_uri}" alt="Удалён {html.escape(p["name"])}"/></div>'
+            else:
+                inner = '<div class="empty-note">Изображение превышает лимит встраивания</div>'
+            pair_cards.append(
+                '<div class="pair-card">'
+                f'<div class="pair-head"><span class="mono">{html.escape(p["name"])}</span>'
+                f'<span class="badge {badge_cls}">{label_txt}</span></div>'
+                f"{inner}"
+                "</div>"
+            )
+        forms_note = ""
+        if changed_forms:
+            forms_note = f'<div class="empty-note" style="margin-bottom:10px">Затронуто форм в PR: <b>{len(changed_forms)}</b> ({html.escape(", ".join(Path(f).name for f in changed_forms[:5]))})</div>'
+        compare_section = (
+            '<section class="card">'
+            '<div class="card-head"><h2>Сравнение форм: Было / Стало</h2>'
+            '<div class="toolbar">'
+            '<button class="pill active" data-bamode="slider">Слайдер</button>'
+            '<button class="pill" data-bamode="sbs">Рядом</button>'
+            "</div></div>"
+            f"{forms_note}"
+            f'<div class="pairs-grid">{"".join(pair_cards)}</div>'
+            "</section>"
+        )
+
+    trend_section = ""
+    if history:
+        trend_svg = _svg_trend(history)
+        trend_section = (
+            '<section class="card">'
+            f'<div class="card-head"><h2>Тренд времени CI (последние {min(len(history), 20)} прогонов)</h2></div>'
+            f"{trend_svg}"
+            "</section>"
+        )
+
+    shots_section = ""
+    if screenshots:
+        cards = []
+        for s in screenshots:
+            if s["data_uri"]:
+                cards.append(
+                    '<figure class="shot-card">'
+                    f'<img src="{s["data_uri"]}" alt="{html.escape(s["name"])}" loading="lazy"/>'
+                    f'<figcaption>{html.escape(s["label"])} <span>{s["size_kb"]} KB</span></figcaption>'
+                    "</figure>"
+                )
+        if cards:
+            shots_section = (
+                '<section class="card">'
+                '<div class="card-head"><h2>Скриншоты</h2></div>'
+                f'<div class="shots-grid">{"".join(cards)}</div>'
+                "</section>"
+            )
+
+    pass_rate = f'{(junit["passed"] / junit["total"] * 100):.0f}%' if junit["total"] else "—"
+
+    return f"""<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>1C Benchmark CI Report</title>
+<style>
+:root {{
+  --bg: #0b1020;
+  --surface: #121a30;
+  --surface-2: #17213d;
+  --border: #253359;
+  --text: #e6ecf8;
+  --muted: #93a3c7;
+  --accent: #6366f1;
+  --pass: #10b981;
+  --warn: #f59e0b;
+  --fail: #ef4444;
+}}
+@media (prefers-color-scheme: light) {{
+  :root {{
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --surface-2: #f8faff;
+    --border: #dbe3f3;
+    --text: #111827;
+    --muted: #5b6782;
+    --accent: #4f46e5;
+  }}
+}}
+* {{ box-sizing: border-box; }}
+body {{
+  margin: 0; padding: 28px 20px 60px;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg); color: var(--text);
+}}
+.wrap {{ max-width: 1220px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }}
+.hero {{
+  background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
+  border: 1px solid var(--border); border-radius: 16px; padding: 22px 26px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px;
+}}
+.hero > div:first-child {{ flex: 1 1 560px; min-width: 0; }}
+.hero h1 {{ margin: 0 0 6px; font-size: 24px; letter-spacing: -0.02em; }}
+.hero-sub {{ color: var(--muted); font-size: 13px; }}
+.verdict {{
+  display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; white-space: nowrap;
+  padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+  border: 1px solid {verdict['color']}55; background: {verdict['color']}1f; color: {verdict['color']};
+}}
+.chips {{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }}
+.chip {{
+  font-size: 12px; color: var(--muted); background: var(--bg);
+  border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px;
+}}
+.kpis {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }}
+.kpi {{
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 16px 18px;
+}}
+.kpi-label {{ font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }}
+.kpi-val {{ font-size: 28px; font-weight: 700; margin: 6px 0 2px; letter-spacing: -0.02em; }}
+.kpi-note {{ font-size: 12px; color: var(--muted); }}
+.grid-2 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }}
+.card {{
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px;
+}}
+.card-head {{
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+  margin-bottom: 14px;
+}}
+.card-head h2 {{ margin: 0; font-size: 16px; }}
+.donut-wrap {{ display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }}
+.donut {{ width: 150px; height: 150px; flex-shrink: 0; }}
+.donut-pct {{ fill: var(--text); font-size: 24px; font-weight: 700; }}
+.donut-sub {{ fill: var(--muted); font-size: 11px; }}
+.legend {{ display: flex; flex-direction: column; gap: 8px; font-size: 13px; }}
+.legend-row {{ display: flex; align-items: center; gap: 8px; }}
+.dot {{ width: 10px; height: 10px; border-radius: 50%; }}
+.bars {{ display: flex; flex-direction: column; gap: 10px; }}
+.bar-row {{ display: grid; grid-template-columns: 230px 1fr 62px; align-items: center; gap: 10px; font-size: 12px; }}
+.bar-label {{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }}
+.bar-track {{ height: 10px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }}
+.bar-fill {{ height: 100%; border-radius: 999px; }}
+.bar-val {{ text-align: right; font-variant-numeric: tabular-nums; }}
+.toolbar {{ display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }}
+input[type="search"] {{
+  background: var(--bg); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 12px; font-size: 13px; min-width: 220px;
+}}
+.pill {{
+  background: var(--bg); color: var(--muted); border: 1px solid var(--border);
+  border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer; font-weight: 500;
+}}
+.pill.active {{ background: var(--accent); border-color: var(--accent); color: #fff; }}
+table {{ width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }}
+th, td {{ text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere; }}
+table.edt-table th:nth-child(1), table.edt-table td:nth-child(1) {{ width: 96px; }}
+table.edt-table th:nth-child(2), table.edt-table td:nth-child(2) {{ width: 118px; }}
+table.edt-table th:nth-child(3), table.edt-table td:nth-child(3) {{ width: 250px; }}
+table.edt-table th:nth-child(4), table.edt-table td:nth-child(4) {{ width: 62px; }}
+table.edt-table th:nth-child(5), table.edt-table td:nth-child(5) {{ width: 245px; }}
+table.tests-table th:nth-child(1), table.tests-table td:nth-child(1) {{ width: 92px; }}
+table.tests-table th:nth-child(2), table.tests-table td:nth-child(2) {{ width: 240px; }}
+table.tests-table th:nth-child(4), table.tests-table td:nth-child(4) {{ width: 96px; }}
+table.tests-table th:nth-child(5), table.tests-table td:nth-child(5) {{ width: 82px; }}
+th {{ font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }}
+tr:last-child td {{ border-bottom: none; }}
+.badge {{
+  display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+  text-transform: uppercase;
+}}
+.b-passed {{ background: #10b98122; color: #10b981; }}
+.b-failed, .b-error, .b-BLOCKER, .b-CRITICAL, .b-ERROR {{ background: #ef444422; color: #ef4444; }}
+.b-skipped, .b-TRIVIAL, .b-INFO {{ background: #94a3b822; color: #94a3b8; }}
+.b-MAJOR, .b-WARNING, .b-MINOR {{ background: #f59e0b22; color: #f59e0b; }}
+.msg-detail {{ margin-top: 4px; font-size: 12px; color: var(--muted); white-space: pre-wrap; }}
+.mono {{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }}
+.log-box {{
+  background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+  padding: 14px; overflow-x: auto; font-size: 12px; line-height: 1.45; margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}}
+.trend-svg {{ width: 100%; height: auto; display: block; }}
+.trend-lbl {{ fill: var(--muted); font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }}
+.shots-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }}
+.pairs-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; }}
+.pair-card {{ background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }}
+.pair-head {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }}
+.ba-slider {{ position: relative; overflow: hidden; border-radius: 8px; line-height: 0; user-select: none; border: 1px solid var(--border); }}
+.ba-slider img {{ width: 100%; display: block; }}
+.ba-before-wrap {{ position: absolute; inset: 0; width: 50%; overflow: hidden; }}
+.ba-before-wrap img {{ width: 100%; height: 100%; object-fit: cover; object-position: left top; }}
+.ba-handle {{ position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: #fff; box-shadow: 0 0 8px rgba(0,0,0,.6); pointer-events: none; transform: translateX(-50%); }}
+.ba-handle span {{ position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.45); }}
+.ba-range {{ position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }}
+.ba-tag {{ position: absolute; bottom: 8px; font-size: 10px; font-weight: 700; letter-spacing: .06em; padding: 3px 8px; border-radius: 6px; background: rgba(11,16,32,.82); backdrop-filter: blur(4px); color: #fff; pointer-events: none; }}
+.ba-tag-l {{ left: 8px; }}
+.ba-tag-r {{ right: 8px; }}
+.ba-sbs {{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }}
+.ba-sbs figure {{ margin: 0; }}
+.ba-sbs img, .ba-single img {{ width: 100%; border-radius: 8px; display: block; border: 1px solid var(--border); }}
+.ba-sbs figcaption {{ font-size: 11px; color: var(--muted); margin-top: 4px; text-align: center; }}
+.shot-card {{
+  margin: 0; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+}}
+.shot-card img {{ width: 100%; display: block; }}
+.shot-card figcaption {{
+  display: flex; justify-content: space-between; padding: 8px 12px; font-size: 12px; color: var(--muted);
+}}
+.empty-note {{ color: var(--muted); font-size: 13px; padding: 8px 0; }}
+footer {{ text-align: center; color: var(--muted); font-size: 12px; margin-top: 8px; }}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <h1>1C Benchmark CI Dashboard</h1>
+      <div class="hero-sub">Сгенерировано {generated_at}</div>
+      <div class="chips">{"".join(props_chips)}</div>
+    </div>
+    <div class="verdict">{verdict['emoji']} {html.escape(verdict['label'])}</div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi">
+      <div class="kpi-label">YAxUnit Pass Rate</div>
+      <div class="kpi-val">{pass_rate}</div>
+      <div class="kpi-note">{junit['passed']} / {junit['total']} пройдено · {junit['failures'] + junit['errors']} упало</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Диагностика EDT</div>
+      <div class="kpi-val">{edt['errors']} <span style="font-size:15px;color:var(--muted)">err</span> / {edt['warnings']} <span style="font-size:15px;color:var(--muted)">warn</span></div>
+      <div class="kpi-note">{(f'+{edt["new_count"]} новых / -{edt["resolved_count"]} закрыто vs main') if edt.get("has_baseline") else f'{edt["total"]} всего ({edt["in_changed_count"]} в изменённых файлах)'}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Время шагов CI</div>
+      <div class="kpi-val">{fmt_duration(total_step_time)}</div>
+      <div class="kpi-note">vs baseline: {html.escape(fmt_delta(total_step_time, base_total_time))}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Кэш</div>
+      <div class="kpi-val" style="font-size:22px;margin-top:10px">{html.escape(cache_label)}</div>
+      <div class="kpi-note">YAxUnit время: {fmt_duration(junit['time_s'])}</div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <div class="card-head"><h2>Распределение тестов</h2></div>
+      <div class="donut-wrap">
+        {donut_svg}
+        <div class="legend">
+          <div class="legend-row"><span class="dot" style="background:#10b981"></span>Passed: <b>{junit['passed']}</b></div>
+          <div class="legend-row"><span class="dot" style="background:#ef4444"></span>Failed: <b>{junit['failures']}</b></div>
+          <div class="legend-row"><span class="dot" style="background:#f97316"></span>Errors: <b>{junit['errors']}</b></div>
+          <div class="legend-row"><span class="dot" style="background:#94a3b8"></span>Skipped: <b>{junit['skipped']}</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Топ самых медленных тестов</h2></div>
+      {slow_bars_html}
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Длительность шагов CI</h2></div>
+    {step_bars_html}
+  </section>
+
+  {trend_section}
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Тесты YAxUnit ({junit['total']})</h2>
+      <div class="toolbar">
+        <input id="testSearch" type="search" placeholder="Поиск по имени или набору…"/>
+        <button class="pill active" data-tfilter="all">Все</button>
+        <button class="pill" data-tfilter="failed">Упавшие</button>
+        <button class="pill" data-tfilter="slow">Медленные (&ge;1s)</button>
+        <button class="pill" data-tfilter="passed">Успешные</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="tests-table">
+        <thead><tr><th>Статус</th><th>Набор</th><th>Тест</th><th>Контекст</th><th>Время</th></tr></thead>
+        <tbody id="testsBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Диагностика EDT ({edt['total']})</h2>
+      <div class="toolbar">
+        <input id="edtSearch" type="search" placeholder="Поиск по объекту, правилу…"/>
+        <button class="pill active" data-efilter="all">Все</button>
+        <button class="pill" data-efilter="new">Новые</button>
+        <button class="pill" data-efilter="ERROR">Ошибки</button>
+        <button class="pill" data-efilter="WARNING">Warn/Major</button>
+        <button class="pill" data-efilter="changed">Изменённые</button>
+      </div>
+    </div>
+    {edt_truncated_note}
+    <div style="overflow-x:auto">
+      <table class="edt-table">
+        <thead><tr><th>Уровень</th><th>Проект</th><th>Объект</th><th>Строка</th><th>Правило</th><th>Сообщение</th></tr></thead>
+        <tbody id="edtBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  {compare_section}
+  {shots_section}
+  {log_section}
+
+  <footer>1C_bottleneck_becnchmark · self-contained CI report (works offline)</footer>
+</div>
+
+<script>
+const DATA = {payload_json};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}}[c]));
+
+let tFilter = "all";
+function renderTests() {{
+  const q = document.getElementById("testSearch").value.trim().toLowerCase();
+  const rows = DATA.cases.filter(c => {{
+    if (tFilter === "failed" && !["failed","error"].includes(c.status)) return false;
+    if (tFilter === "slow" && c.time_s < 1.0) return false;
+    if (tFilter === "passed" && c.status !== "passed") return false;
+    if (q && !(c.name + " " + c.suite + " " + c.classname + " " + c.message).toLowerCase().includes(q)) return false;
+    return true;
+  }}).sort((a,b) => {{
+    const af = ["failed","error"].includes(a.status) ? 1 : 0;
+    const bf = ["failed","error"].includes(b.status) ? 1 : 0;
+    return bf - af || b.time_s - a.time_s;
+  }});
+  const body = document.getElementById("testsBody");
+  if (!rows.length) {{
+    body.innerHTML = '<tr><td colspan="5" class="empty-note">Ничего не найдено</td></tr>';
+    return;
+  }}
+  body.innerHTML = rows.slice(0, 200).map(c => {{
+    const detail = (c.message || c.detail) ? `<div class="msg-detail">${{esc((c.message || c.detail).slice(0, 320))}}</div>` : "";
+    return `<tr>
+      <td><span class="badge b-${{esc(c.status)}}">${{esc(c.status)}}</span></td>
+      <td>${{esc(c.suite)}}</td>
+      <td class="mono">${{esc(c.name)}}${{detail}}</td>
+      <td>${{esc(c.context || "—")}}</td>
+      <td class="mono">${{c.time_s.toFixed(2)}}s</td>
+    </tr>`;
+  }}).join("");
+}}
+
+let eFilter = "all";
+function renderEdt() {{
+  const q = document.getElementById("edtSearch").value.trim().toLowerCase();
+  const rows = DATA.edt.filter(x => {{
+    if (eFilter === "new" && x.diff_status !== "new") return false;
+    if (eFilter === "ERROR" && !["BLOCKER","CRITICAL","ERROR"].includes(x.severity)) return false;
+    if (eFilter === "WARNING" && !["MAJOR","WARNING"].includes(x.severity)) return false;
+    if (eFilter === "changed" && !x.in_changed) return false;
+    if (q && !(x.object + " " + x.rule_id + " " + x.message + " " + x.project).toLowerCase().includes(q)) return false;
+    return true;
+  }});
+  const body = document.getElementById("edtBody");
+  if (!rows.length) {{
+    body.innerHTML = '<tr><td colspan="6" class="empty-note">Замечаний нет</td></tr>';
+    return;
+  }}
+  body.innerHTML = rows.slice(0, 250).map(x => `<tr>
+    <td><span class="badge b-${{esc(x.severity)}}">${{esc(x.severity)}}</span></td>
+    <td class="mono">${{esc(x.project)}}</td>
+    <td class="mono">${{x.diff_status === "new" ? "🆕 " : (x.in_changed ? "🔥 " : "")}}${{esc(x.object)}}</td>
+    <td class="mono">${{x.line ?? "—"}}</td>
+    <td class="mono">${{esc(x.rule_id)}}</td>
+    <td>${{esc(x.message)}}</td>
+  </tr>`).join("");
+}}
+
+document.querySelectorAll("[data-tfilter]").forEach(btn => btn.addEventListener("click", () => {{
+  document.querySelectorAll("[data-tfilter]").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active"); tFilter = btn.dataset.tfilter; renderTests();
+}}));
+document.querySelectorAll("[data-efilter]").forEach(btn => btn.addEventListener("click", () => {{
+  document.querySelectorAll("[data-efilter]").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active"); eFilter = btn.dataset.efilter; renderEdt();
+}}));
+document.getElementById("testSearch").addEventListener("input", renderTests);
+document.getElementById("edtSearch").addEventListener("input", renderEdt);
+document.querySelectorAll(".ba-slider").forEach(box => {{
+  const range = box.querySelector(".ba-range");
+  const wrap = box.querySelector(".ba-before-wrap");
+  const handle = box.querySelector(".ba-handle");
+  const sync = () => {{
+    const v = range.value + "%";
+    wrap.style.clipPath = `inset(0 ${{100 - range.value}}% 0 0)`;
+    wrap.style.width = "100%";
+    handle.style.left = v;
+  }};
+  range.addEventListener("input", sync);
+  sync();
+}});
+document.querySelectorAll("[data-bamode]").forEach(btn => btn.addEventListener("click", () => {{
+  document.querySelectorAll("[data-bamode]").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  const isSbs = btn.dataset.bamode === "sbs";
+  document.querySelectorAll(".ba-slider").forEach(el => {{ el.hidden = isSbs; }});
+  document.querySelectorAll(".ba-sbs").forEach(el => {{ el.hidden = !isSbs; }});
+}}));
+renderTests();
+renderEdt();
+</script>
+</body>
+</html>
+"""
+
+
+def build_metrics(edt: dict[str, Any], junit: dict[str, Any], timings: list[dict[str, Any]], meta: dict[str, str]) -> dict[str, Any]:
+    return {
+        "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+        "total_step_time_s": round(sum(t["seconds"] for t in timings), 1),
+        "edt": {
+            "total": edt["total"],
+            "errors": edt["errors"],
+            "warnings": edt["warnings"],
+            "minor_info": edt["minor_info"],
+        },
+        "junit": {
+            "present": junit["present"],
+            "total": junit["total"],
+            "passed": junit["passed"],
+            "failures": junit["failures"],
+            "errors": junit["errors"],
+            "skipped": junit["skipped"],
+            "time_s": junit["time_s"],
+        },
+        "case_times": {
+            (c["classname"] or c["name"]): c["time_s"]
+            for c in junit["cases"]
+        },
+        "meta": meta,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Generate rich GitHub Actions CI reports for 1C Benchmark")
+    parser.add_argument("--junit", type=Path, default=None, help="Path to YAxUnit JUnit XML")
+    parser.add_argument("--edt-tsv", type=Path, action="append", default=[], help="Path(s) to EDT validate TSV")
+    parser.add_argument("--baseline-edt-tsv", type=Path, action="append", default=[], help="Optional baseline EDT TSV(s) from main for exact diff")
+    parser.add_argument("--timings-json", type=Path, default=None, help="Path to step timings JSON")
+    parser.add_argument("--baseline-json", type=Path, default=None, help="Optional previous metrics.json for delta")
+    parser.add_argument("--history-json", type=Path, default=None, help="Optional metrics-history.json for trend chart")
+    parser.add_argument("--log-file", type=Path, default=None, help="Optional yaxunit.log/platform.log for tail")
+    parser.add_argument("--screenshots-dir", type=Path, action="append", default=[], help="Optional dir/file with PNG screenshots")
+    parser.add_argument("--baseline-screenshots-dir", type=Path, default=None, help="Optional dir with baseline (before) form screenshots")
+    parser.add_argument("--current-screenshots-dir", type=Path, default=None, help="Optional dir with current (after) form screenshots")
+    parser.add_argument("--changed-files", type=Path, default=None, help="Optional text file with changed repo paths")
+    parser.add_argument("--out-dir", type=Path, required=True, help="Output directory for report artifacts")
+    parser.add_argument("--summary-file", type=Path, default=None, help="Optional file to append summary.md (e.g. GITHUB_STEP_SUMMARY)")
+    parser.add_argument("--emit-annotations", action="store_true", help="Emit GitHub ::error/::warning annotations")
+    parser.add_argument("--scope", default="", help="Test scope label (e.g. all, smoke)")
+    parser.add_argument("--v8-ver", default="", help="1C platform version")
+    parser.add_argument("--xml-cache-hit", default="false")
+    parser.add_argument("--ib-cache-hit", default="false")
+    parser.add_argument("--branch", default=os.environ.get("GITHUB_REF_NAME", ""))
+    parser.add_argument("--sha", default=os.environ.get("GITHUB_SHA", ""))
+    parser.add_argument("--run-url", default="")
+    parser.add_argument("--report-url", default="", help="Optional published URL for live report.html (e.g. GitHub Pages)")
+    args = parser.parse_args(argv)
+
+    changed_files: set[str] | None = None
+    if args.changed_files and args.changed_files.is_file():
+        changed_files = {
+            ln.strip().replace("\\", "/")
+            for ln in args.changed_files.read_text(encoding="utf-8", errors="replace").splitlines()
+            if ln.strip()
+        }
+
+    edt = parse_edt_tsv(args.edt_tsv, changed_files=changed_files, baseline_paths=args.baseline_edt_tsv or None)
+    junit = parse_junit_xml(args.junit)
+    timings = parse_timings(args.timings_json)
+    baseline = parse_baseline(args.baseline_json)
+    prev_history = parse_history(args.history_json)
+    log_tail = read_tail(args.log_file, lines=30)
+    screenshots = collect_screenshots(args.screenshots_dir)
+    screenshot_pairs = collect_screenshot_pairs(args.baseline_screenshots_dir, args.current_screenshots_dir)
+    changed_forms = sorted(f for f in (changed_files or set()) if f.lower().endswith(".form"))
+
+    meta = {
+        "scope": args.scope,
+        "v8_ver": args.v8_ver,
+        "xml_cache_hit": str(args.xml_cache_hit).lower(),
+        "ib_cache_hit": str(args.ib_cache_hit).lower(),
+        "branch": args.branch,
+        "sha": args.sha,
+        "run_url": args.run_url,
+        "report_url": args.report_url,
+    }
+    verdict = compute_verdict(edt, junit, timings)
+    metrics = build_metrics(edt, junit, timings, meta)
+    history = append_history(prev_history, metrics, max_points=20)
+
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    summary_md = build_summary_markdown(
+        verdict=verdict,
+        edt=edt,
+        junit=junit,
+        timings=timings,
+        baseline=baseline,
+        meta=meta,
+        log_tail=log_tail,
+        screenshots=screenshots,
+        screenshot_pairs=screenshot_pairs,
+        changed_forms=changed_forms,
+        history=history,
+        is_pr_comment=False,
+    )
+    pr_comment_md = build_summary_markdown(
+        verdict=verdict,
+        edt=edt,
+        junit=junit,
+        timings=timings,
+        baseline=baseline,
+        meta=meta,
+        log_tail=log_tail,
+        screenshots=screenshots,
+        screenshot_pairs=screenshot_pairs,
+        changed_forms=changed_forms,
+        history=history,
+        is_pr_comment=True,
+    )
+    report_html = build_html_report(
+        verdict=verdict,
+        edt=edt,
+        junit=junit,
+        timings=timings,
+        baseline=baseline,
+        meta=meta,
+        log_tail=log_tail,
+        screenshots=screenshots,
+        screenshot_pairs=screenshot_pairs,
+        changed_forms=changed_forms,
+        history=history,
+    )
+
+    (args.out_dir / "summary.md").write_text(summary_md, encoding="utf-8")
+    (args.out_dir / "pr-comment.md").write_text(pr_comment_md, encoding="utf-8")
+    (args.out_dir / "report.html").write_text(report_html, encoding="utf-8")
+    (args.out_dir / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
+    (args.out_dir / "history.json").write_text(json.dumps(history, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    if args.summary_file:
+        with args.summary_file.open("a", encoding="utf-8") as f:
+            f.write(summary_md)
+
+    if args.emit_annotations:
+        emit_github_annotations(edt, junit)
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
