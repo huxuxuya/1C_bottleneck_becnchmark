@@ -159,9 +159,15 @@ jobs:
           $headers = @{ Authorization = "Bearer $($env:SONAR_TOKEN)" }
 
           try {
+            function Invoke-SonarJson([string]$uri) {
+              $r = Invoke-WebRequest -Uri $uri -Headers $headers -UseBasicParsing -TimeoutSec 15
+              $json = [Text.Encoding]::UTF8.GetString($r.RawContentStream.ToArray())
+              return ($json | ConvertFrom-Json)
+            }
+
             $ce = $null
             for ($i = 0; $i -lt 24; $i++) {
-              $ce = Invoke-RestMethod -Uri "$base/api/ce/component?component=$projKey" -Headers $headers -TimeoutSec 10
+              $ce = Invoke-SonarJson "$base/api/ce/component?component=$projKey"
               if (-not $ce.queue -or $ce.queue.Count -eq 0) {
                 if ($ce.current -and $ce.current.status -in @("SUCCESS", "FAILED", "CANCELED")) { break }
               }
@@ -183,9 +189,9 @@ jobs:
               $dashUrl += "&branch=$br"
             }
 
-            $all = Invoke-RestMethod -Uri "$base/api/issues/search?componentKeys=$projKey&ps=1&facets=severities,types,rules$scopeParam" -Headers $headers -TimeoutSec 15
-            $new = Invoke-RestMethod -Uri "$base/api/issues/search?componentKeys=$projKey&ps=20&s=SEVERITY&asc=false&inNewCodePeriod=true&facets=severities$scopeParam" -Headers $headers -TimeoutSec 15
-            $qg = Invoke-RestMethod -Uri $qgUrl -Headers $headers -TimeoutSec 15
+            $all = Invoke-SonarJson "$base/api/issues/search?componentKeys=$projKey&ps=1&facets=severities,types,rules$scopeParam"
+            $new = Invoke-SonarJson "$base/api/issues/search?componentKeys=$projKey&ps=20&s=SEVERITY&asc=false&inNewCodePeriod=true&facets=severities$scopeParam"
+            $qg = Invoke-SonarJson $qgUrl
 
             $sevRow = ($all.facets | Where-Object { $_.property -eq 'severities' }).values | ForEach-Object { "$($_.val): **$($_.count)**" }
             $typeRow = ($all.facets | Where-Object { $_.property -eq 'types' }).values | ForEach-Object { "$($_.val): **$($_.count)**" }
