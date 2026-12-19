@@ -53,7 +53,66 @@
             <height>10.0</height>
           </font>
           <extInfo xsi:type="form:LabelDecorationExtInfo">
-            <horizontalAlign>Right</horizontalAlign>
+            <horizontalAlign>Left</horizontalAlign>
+          </extInfo>
+        </items>
+        <items xsi:type="form:FormGroup">
+          <name>ГруппаГостьПрофильВыбора</name>
+          <id>9126</id>
+          <items xsi:type="form:FormField">
+            <name>ПолеГостьКодПрофиля</name>
+            <id>9127</id>
+            <title>
+              <key>ru</key>
+              <value>Профиль</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <dataPath xsi:type="form:DataPath">
+              <segments>ГостьКодПрофиля</segments>
+            </dataPath>
+            <handlers>
+              <event>OnChange</event>
+              <name>ПолеГостьКодПрофиляПриИзменении</name>
+            </handlers>
+            <type>InputField</type>
+            <editMode>Enter</editMode>
+            <showInHeader>true</showInHeader>
+            <extInfo xsi:type="form:InputFieldExtInfo">
+              <width>20</width>
+              <autoMaxWidth>false</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <wrap>false</wrap>
+              <textEdit>true</textEdit>
+            </extInfo>
+          </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаГостьПодтвердитьТяжёлыйПрофиль</name>
+            <id>9128</id>
+            <visible>false</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <type>UsualButton</type>
+            <commandName>Form.Command.ПодтвердитьГостевойТяжёлыйПрофиль</commandName>
+            <buttonImportance>Normal</buttonImportance>
+          </items>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <horizontalStretch>false</horizontalStretch>
+          <type>UsualGroup</type>
+          <extInfo xsi:type="form:UsualGroupExtInfo">
+            <group>AlwaysHorizontal</group>
+            <united>true</united>
+            <throughAlign>Auto</throughAlign>
+            <currentRowUse>Auto</currentRowUse>
           </extInfo>
         </items>
         <visible>true</visible>
@@ -64,8 +123,8 @@
         <horizontalStretch>true</horizontalStretch>
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
-          <group>Vertical</group>
-          <verticalSpacing>None</verticalSpacing>
+          <group>AlwaysHorizontal</group>
+          <verticalAlign>Center</verticalAlign>
           <united>true</united>
           <throughAlign>Auto</throughAlign>
           <currentRowUse>Auto</currentRowUse>
@@ -1752,79 +1811,22 @@
                 <items xsi:type="form:FormGroup">
                   <name>ГруппаЕщёУсловия</name>
                   <id>9311</id>
-                  <items xsi:type="form:FormGroup">
-                    <name>ГруппаГостьПрофильВыбора</name>
-                    <id>9126</id>
-                    <items xsi:type="form:FormField">
-                      <name>ПолеГостьКодПрофиля</name>
-                      <id>9127</id>
-                      <title>
-                        <key>ru</key>
-                        <value>Профиль гостевой диагностики</value>
-                      </title>
-                      <visible>true</visible>
-                      <enabled>true</enabled>
-                      <userVisible>
-                        <common>true</common>
-                      </userVisible>
-                      <dataPath xsi:type="form:DataPath">
-                        <segments>ГостьКодПрофиля</segments>
-                      </dataPath>
-                      <handlers>
-                        <event>OnChange</event>
-                        <name>ПолеГостьКодПрофиляПриИзменении</name>
-                      </handlers>
-                      <type>InputField</type>
-                      <editMode>Enter</editMode>
-                      <showInHeader>true</showInHeader>
-                      <extInfo xsi:type="form:InputFieldExtInfo">
-                        <autoMaxWidth>true</autoMaxWidth>
-                        <autoMaxHeight>true</autoMaxHeight>
-                        <wrap>true</wrap>
-                        <textEdit>true</textEdit>
-                      </extInfo>
-                    </items>
-                    <items xsi:type="form:Button">
-                      <name>КнопкаГостьПодтвердитьТяжёлыйПрофиль</name>
-                      <id>9128</id>
-                      <enabled>true</enabled>
-                      <userVisible>
-                        <common>true</common>
-                      </userVisible>
-                      <type>UsualButton</type>
-                      <commandName>Form.Command.ПодтвердитьГостевойТяжёлыйПрофиль</commandName>
-                      <buttonImportance>Normal</buttonImportance>
-                    </items>
-                    <items xsi:type="form:Decoration">
-                      <name>ПолеГостьПрофильКратко</name>
-                      <id>9129</id>
-                      <title>
-                        <key>ru</key>
-                        <value>Профиль: быстрый по умолчанию.</value>
-                      </title>
-                      <visible>true</visible>
-                      <userVisible>
-                        <common>true</common>
-                      </userVisible>
-                      <type>Label</type>
-                      <autoMaxHeight>true</autoMaxHeight>
-                      <horizontalStretch>true</horizontalStretch>
-                      <extInfo xsi:type="form:LabelDecorationExtInfo">
-                        <horizontalAlign>Left</horizontalAlign>
-                      </extInfo>
-                    </items>
+                  <items xsi:type="form:Decoration">
+                    <name>ПолеГостьПрофильКратко</name>
+                    <id>9129</id>
+                    <title>
+                      <key>ru</key>
+                      <value>Профиль: быстрый по умолчанию.</value>
+                    </title>
                     <visible>true</visible>
-                    <enabled>true</enabled>
                     <userVisible>
                       <common>true</common>
                     </userVisible>
-                    <type>UsualGroup</type>
-                    <extInfo xsi:type="form:UsualGroupExtInfo">
-                      <group>AlwaysHorizontal</group>
-                      <showLeftMargin>true</showLeftMargin>
-                      <united>true</united>
-                      <throughAlign>Auto</throughAlign>
-                      <currentRowUse>Auto</currentRowUse>
+                    <type>Label</type>
+                    <autoMaxHeight>true</autoMaxHeight>
+                    <horizontalStretch>true</horizontalStretch>
+                    <extInfo xsi:type="form:LabelDecorationExtInfo">
+                      <horizontalAlign>Left</horizontalAlign>
                     </extInfo>
                   </items>
                   <items xsi:type="form:Decoration">
@@ -2111,64 +2113,6 @@
                 <items xsi:type="form:FormGroup">
                   <name>ГруппаЕщёОбмен</name>
                   <id>9313</id>
-                  <items xsi:type="form:Button">
-                    <name>КнопкаЭкспортJSON</name>
-                    <id>2362</id>
-                    <title>
-                      <key>ru</key>
-                      <value>Сохранить прогон в файл…</value>
-                    </title>
-                    <visible>true</visible>
-                    <enabled>true</enabled>
-                    <userVisible>
-                      <common>true</common>
-                    </userVisible>
-                    <extendedTooltip>
-                      <name>КнопкаЭкспортJSONРасширеннаяПодсказка</name>
-                      <id>2363</id>
-                      <title>
-                        <key>ru</key>
-                        <value>Сохранить результаты последнего прогона в JSON-файл на диске клиента — для переноса прогона на другой стенд.</value>
-                      </title>
-                      <type>Label</type>
-                      <autoMaxWidth>true</autoMaxWidth>
-                      <autoMaxHeight>true</autoMaxHeight>
-                      <extInfo xsi:type="form:LabelDecorationExtInfo">
-                        <horizontalAlign>Left</horizontalAlign>
-                      </extInfo>
-                    </extendedTooltip>
-                    <type>UsualButton</type>
-                    <commandName>Form.Command.ЭкспортироватьПрогонВJSON</commandName>
-                  </items>
-                  <items xsi:type="form:Button">
-                    <name>КнопкаИмпортJSON</name>
-                    <id>2364</id>
-                    <title>
-                      <key>ru</key>
-                      <value>Загрузить прогон из файла…</value>
-                    </title>
-                    <visible>true</visible>
-                    <enabled>true</enabled>
-                    <userVisible>
-                      <common>true</common>
-                    </userVisible>
-                    <extendedTooltip>
-                      <name>КнопкаИмпортJSONРасширеннаяПодсказка</name>
-                      <id>2365</id>
-                      <title>
-                        <key>ru</key>
-                        <value>Загрузить результаты прогона из JSON-файла на диске клиента и показать их в таблице. Прогон с тем же идентификатором не перезаписывается.</value>
-                      </title>
-                      <type>Label</type>
-                      <autoMaxWidth>true</autoMaxWidth>
-                      <autoMaxHeight>true</autoMaxHeight>
-                      <extInfo xsi:type="form:LabelDecorationExtInfo">
-                        <horizontalAlign>Left</horizontalAlign>
-                      </extInfo>
-                    </extendedTooltip>
-                    <type>UsualButton</type>
-                    <commandName>Form.Command.ИмпортироватьПрогонИзJSON</commandName>
-                  </items>
                   <items xsi:type="form:Button">
                     <name>КнопкаГостьПредпросмотрЭкспорта</name>
                     <id>9123</id>
@@ -5408,6 +5352,81 @@
       <type>ButtonGroup</type>
       <extInfo xsi:type="form:ButtonGroupExtInfo">
         <representation>Compact</representation>
+      </extInfo>
+    </items>
+    <items xsi:type="form:FormGroup">
+      <name>ГруппаМенюЕщё</name>
+      <id>9466</id>
+      <title>
+        <key>ru</key>
+        <value>Ещё</value>
+      </title>
+      <items xsi:type="form:Button">
+        <name>КнопкаЭкспортJSON</name>
+        <id>2362</id>
+        <title>
+          <key>ru</key>
+          <value>Сохранить прогон в файл…</value>
+        </title>
+        <visible>true</visible>
+        <enabled>true</enabled>
+        <userVisible>
+          <common>true</common>
+        </userVisible>
+        <extendedTooltip>
+          <name>КнопкаЭкспортJSONРасширеннаяПодсказка</name>
+          <id>2363</id>
+          <title>
+            <key>ru</key>
+            <value>Сохранить результаты последнего прогона в JSON-файл на диске клиента — для переноса прогона на другой стенд.</value>
+          </title>
+          <type>Label</type>
+          <autoMaxWidth>true</autoMaxWidth>
+          <autoMaxHeight>true</autoMaxHeight>
+          <extInfo xsi:type="form:LabelDecorationExtInfo">
+            <horizontalAlign>Left</horizontalAlign>
+          </extInfo>
+        </extendedTooltip>
+        <commandName>Form.Command.ЭкспортироватьПрогонВJSON</commandName>
+        <locationInCommandBar>InCommandBar</locationInCommandBar>
+      </items>
+      <items xsi:type="form:Button">
+        <name>КнопкаИмпортJSON</name>
+        <id>2364</id>
+        <title>
+          <key>ru</key>
+          <value>Загрузить прогон из файла…</value>
+        </title>
+        <visible>true</visible>
+        <enabled>true</enabled>
+        <userVisible>
+          <common>true</common>
+        </userVisible>
+        <extendedTooltip>
+          <name>КнопкаИмпортJSONРасширеннаяПодсказка</name>
+          <id>2365</id>
+          <title>
+            <key>ru</key>
+            <value>Загрузить результаты прогона из JSON-файла на диске клиента и показать их в таблице. Прогон с тем же идентификатором не перезаписывается.</value>
+          </title>
+          <type>Label</type>
+          <autoMaxWidth>true</autoMaxWidth>
+          <autoMaxHeight>true</autoMaxHeight>
+          <extInfo xsi:type="form:LabelDecorationExtInfo">
+            <horizontalAlign>Left</horizontalAlign>
+          </extInfo>
+        </extendedTooltip>
+        <commandName>Form.Command.ИмпортироватьПрогонИзJSON</commandName>
+        <locationInCommandBar>InCommandBar</locationInCommandBar>
+      </items>
+      <visible>true</visible>
+      <enabled>true</enabled>
+      <userVisible>
+        <common>true</common>
+      </userVisible>
+      <type>Popup</type>
+      <extInfo xsi:type="form:PopupGroupExtInfo">
+        <representation>Text</representation>
       </extInfo>
     </items>
     <items xsi:type="form:Button">
