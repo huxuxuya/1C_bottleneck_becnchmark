@@ -49,6 +49,8 @@ jobs:
           if (-not $v8) { throw "1C:Enterprise 8.x (x64) not found in C:\Program Files\1cv8" }
           $v8Exe = Join-Path $v8.FullName "bin\1cv8.exe"
           if (-not (Test-Path $v8Exe)) { throw "1cv8.exe not found at $v8Exe" }
+          $ibcmdExe = Join-Path $v8.FullName "bin\ibcmd.exe"
+          if (-not (Test-Path $ibcmdExe)) { throw "ibcmd.exe not found at $ibcmdExe" }
 
           $runDir = Join-Path $env:RUNNER_TEMP "ci-1c-$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
           $wsDir = Join-Path $env:LOCALAPPDATA "1c-ci-edt-ws"
@@ -72,6 +74,8 @@ jobs:
           "EDT_CLI=$edtCli" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "EDT_WS=$wsDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "V8_EXE=$v8Exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "V8_VER=$($v8.Name)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "IBCMD_EXE=$ibcmdExe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "RUN_DIR=$runDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
           # Persistent cache outside checkout/_work. Key = git tree hash of edt/ + EDT version + cache schema.
@@ -83,8 +87,9 @@ jobs:
           "CI_CACHE=$cacheDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "CI_CACHE_KEY=$cacheKey" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           Write-Host "Cache key: $cacheKey"
-          # Drop old exports (keep 3 newest)
+          # Drop old exports and cached IBs (keep 3 newest)
           Get-ChildItem $cacheDir -Directory -Filter "xml-*" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 3 | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+          Get-ChildItem $cacheDir -Directory -Filter "ib-*" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 3 | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 
           Write-Host "EDT CLI: $edtCli"
           Write-Host "1cv8: $v8Exe"
@@ -110,10 +115,14 @@ jobs:
         id: cache
         run: |
           $xmlCache = Join-Path $env:CI_CACHE "xml-$($env:CI_CACHE_KEY)"
-          $hit = Test-Path (Join-Path $xmlCache ".complete")
+          $ibCache = Join-Path $env:CI_CACHE "ib-$($env:CI_CACHE_KEY)-$($env:V8_VER)-yax25.04-v1"
+          $ibHit = Test-Path (Join-Path $ibCache ".complete")
+          $hit = $ibHit -or (Test-Path (Join-Path $xmlCache ".complete"))
           "XML_CACHE=$xmlCache" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "IB_CACHE=$ibCache" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "CACHE_HIT=$($hit.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          Write-Host "EDT cache hit: $hit ($xmlCache)"
+          "IB_CACHE_HIT=$($ibHit.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "EDT cache hit: $hit (IB cache hit: $ibHit)"
 
       - name: EDT Validate
         if: env.CACHE_HIT != 'true'
@@ -145,7 +154,7 @@ jobs:
           }
 
       - name: Restore XML from cache
-        if: env.CACHE_HIT == 'true'
+        if: env.CACHE_HIT == 'true' && env.IB_CACHE_HIT != 'true'
         run: |
           foreach ($d in @("cf", "BenchmarkTests")) {
             robocopy "$($env:XML_CACHE)\$d" "$($env:RUN_DIR)\xml\$d" /E /NFL /NDL /NJH /NJS /NP | Out-Null
@@ -197,6 +206,15 @@ jobs:
       - name: Create File IB and Load Configurations
         run: |
           $ib = "$($env:RUN_DIR)\ib"
+          if ($env:IB_CACHE_HIT -eq 'true') {
+            Write-Host "Restoring File IB from cache: $($env:IB_CACHE)"
+            robocopy "$($env:IB_CACHE)" "$ib" /E /XF .complete /NFL /NDL /NJH /NJS /NP | Out-Null
+            if ($LASTEXITCODE -ge 8) { throw "robocopy restore IB failed ($LASTEXITCODE)" }
+            $global:LASTEXITCODE = 0
+            (Get-Item $env:IB_CACHE).LastWriteTime = Get-Date
+            return
+          }
+
           $log = "$($env:RUN_DIR)\reports\designer.log"
 
           function Invoke-1C([string[]]$v8Args, [string]$label) {
@@ -212,6 +230,24 @@ jobs:
           Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/LoadConfigFromFiles", "`"$($env:RUN_DIR)\xml\BenchmarkTests`"", "-Extension", "BenchmarkTests", "/Out", "`"$log`"", "-NoTruncate") "LoadConfigFromFiles BenchmarkTests"
           Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/LoadCfg", "`"$($env:YAXUNIT_CFE)`"", "-Extension", "YAxUnit", "/Out", "`"$log`"", "-NoTruncate") "LoadCfg YAxUnit"
           Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/UpdateDBCfg", "/Out", "`"$log`"", "-NoTruncate") "UpdateDBCfg"
+
+          $srvData = Join-Path $env:RUN_DIR "server-data"
+          New-Item -ItemType Directory -Force -Path $srvData | Out-Null
+          foreach ($ext in @("BenchmarkTests", "YAxUnit")) {
+            & $env:IBCMD_EXE infobase config extension update --db-path="$ib" --data="$srvData" --name="$ext" --safe-mode=no --unsafe-action-protection=no
+            if ($LASTEXITCODE -ne 0) { throw "ibcmd extension update $ext failed ($LASTEXITCODE)" }
+            & $env:IBCMD_EXE infobase config apply --db-path="$ib" --data="$srvData" --extension="$ext" --force
+            if ($LASTEXITCODE -ne 0) { throw "ibcmd extension apply $ext failed ($LASTEXITCODE)" }
+          }
+
+          $ibTmp = "$($env:IB_CACHE).tmp"
+          if (Test-Path $ibTmp) { Remove-Item $ibTmp -Recurse -Force }
+          robocopy "$ib" "$ibTmp" /E /NFL /NDL /NJH /NJS /NP | Out-Null
+          if ($LASTEXITCODE -ge 8) { throw "robocopy save IB failed ($LASTEXITCODE)" }
+          "ok" | Out-File (Join-Path $ibTmp ".complete") -Encoding ascii
+          if (Test-Path $env:IB_CACHE) { Remove-Item $env:IB_CACHE -Recurse -Force }
+          Move-Item $ibTmp $env:IB_CACHE
+          $global:LASTEXITCODE = 0
 
       - name: Run YAxUnit Tests
         run: |
