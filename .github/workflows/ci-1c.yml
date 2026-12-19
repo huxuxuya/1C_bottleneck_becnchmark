@@ -51,7 +51,7 @@ jobs:
           if (-not (Test-Path $v8Exe)) { throw "1cv8.exe not found at $v8Exe" }
 
           $runDir = Join-Path $env:RUNNER_TEMP "ci-1c-$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
-          $wsDir = Join-Path $env:LOCALAPPDATA "1c-ci-edt-ws"
+          $wsDir = Join-Path $runDir "ws"
           New-Item -ItemType Directory -Force -Path $runDir, $wsDir, "$runDir\xml\cf", "$runDir\xml\BenchmarkTests", "$runDir\ib", "$runDir\reports" | Out-Null
 
           "EDT_CLI=$edtCli" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
@@ -86,8 +86,9 @@ jobs:
           $root = $PWD.Path
           foreach ($proj in @("benchmark", "BenchmarkTests")) {
             $tsv = Join-Path $env:RUN_DIR "reports\edt-validate-$proj.tsv"
-            & $env:EDT_CLI -data "$($env:EDT_WS)" -command validate --file $tsv --project-list "$root\edt\$proj"
-            if ($LASTEXITCODE -ne 0) { throw "EDT validate ($proj) failed with exit code $LASTEXITCODE" }
+            $log = Join-Path $env:RUN_DIR "reports\edt-validate-$proj.log"
+            & $env:EDT_CLI -data "$($env:EDT_WS)" -command validate --file $tsv --project-list "$root\edt\$proj" *>&1 | Tee-Object -FilePath $log
+            $rc = $LASTEXITCODE
             if (Test-Path $tsv) {
               $errors = Get-Content $tsv | Where-Object { $_ -match "`tERROR`t" }
               Write-Host "EDT validate ($proj) lines: $((Get-Content $tsv).Count), ERRORs: $($errors.Count)"
@@ -96,6 +97,7 @@ jobs:
                 throw "EDT validation ($proj) reported $($errors.Count) ERROR(s)"
               }
             }
+            if ($rc -ne 0) { throw "EDT validate ($proj) failed with exit code $rc" }
           }
 
       - name: EDT Export to XML
