@@ -303,8 +303,42 @@ jobs:
             $newSev = Get-FacetMap $new 'severities'
             $allType = Get-FacetMap $all 'types'
             $newType = Get-FacetMap $new 'types'
-            $topRules = ($all.facets | Where-Object { $_.property -eq 'rules' }).values | Select-Object -First 10
+            $topRules = ($all.facets | Where-Object { $_.property -eq 'rules' }).values
             $topFiles = ($all.facets | Where-Object { $_.property -eq 'files' }).values | Select-Object -First 10
+
+            # Per-rule baseline comparison stored on runner cache
+            $baselineDir = "C:\ci-cache\sonar"
+            New-Item -ItemType Directory -Force -Path $baselineDir | Out-Null
+            $safeBranch = ($histBranch -replace '[^a-zA-Z0-9._-]', '_')
+            $baselineFile = Join-Path $baselineDir "rules-baseline-$safeBranch.json"
+            $prevRules = @{}
+            if (Test-Path $baselineFile) {
+              try {
+                $prevObj = Get-Content $baselineFile -Raw -Encoding UTF8 | ConvertFrom-Json
+                foreach ($p in $prevObj.PSObject.Properties) { $prevRules[$p.Name] = [int]$p.Value }
+              } catch {
+                Write-Host "Could not read rule baseline: $_"
+              }
+            }
+            $currRules = @{}
+            foreach ($r in $topRules) { $currRules[$r.val] = [int]$r.count }
+            $ruleChanges = @()
+            if ("${{ steps.diff.outputs.mode }}" -eq "full" -and $prevRules.Count -gt 0) {
+              $allRuleKeys = @($currRules.Keys + $prevRules.Keys | Sort-Object -Unique)
+              foreach ($rk in $allRuleKeys) {
+                $pv = if ($prevRules.ContainsKey($rk)) { [int]$prevRules[$rk] } else { 0 }
+                $cv = if ($currRules.ContainsKey($rk)) { [int]$currRules[$rk] } else { 0 }
+                $d = $cv - $pv
+                if ($d -ne 0) {
+                  $ruleChanges += [PSCustomObject]@{ Rule = $rk; Prev = $pv; Curr = $cv; Delta = $d }
+                }
+              }
+              $ruleChanges = @($ruleChanges | Sort-Object Delta)
+            }
+            # Update baseline only on push to default/full branch (not PR)
+            if ("${{ github.event_name }}" -ne "pull_request" -and "${{ steps.diff.outputs.mode }}" -eq "full") {
+              $currRules | ConvertTo-Json -Depth 3 | Set-Content -Path $baselineFile -Encoding UTF8
+            }
 
             $qgBadge = switch ($qg.projectStatus.status) {
               'OK'    { 'PASSED (`OK`)' }
@@ -336,6 +370,21 @@ jobs:
             $lines += "### New Issues (New Code)"
             $lines += Format-IssueTable $new.issues "No new issues found in the New Code period."
             $lines += ""
+
+            if ($ruleChanges.Count -gt 0) {
+              $lines += "### Rule Changes vs Previous Scan ($histBranch)"
+              $lines += "| Rule | Previous | Current | Delta |"
+              $lines += "|---|---:|---:|---:|"
+              foreach ($rc in $ruleChanges) {
+                $dText = if ($rc.Delta -lt 0) { "**$($rc.Delta)** (improved)" } else { "**+$($rc.Delta)** (regressed)" }
+                $lines += "| ``$($rc.Rule)`` | $($rc.Prev) | $($rc.Curr) | $dText |"
+              }
+              $lines += ""
+            } elseif ("${{ steps.diff.outputs.mode }}" -eq "full" -and $prevRules.Count -gt 0) {
+              $lines += "### Rule Changes vs Previous Scan ($histBranch)"
+              $lines += "No rule count changes vs previous baseline."
+              $lines += ""
+            }
 
             $lines += "<details><summary>Critical & Blocker errors ($($errList.total) total, showing top 15)</summary>"
             $lines += ""
@@ -383,11 +432,17 @@ jobs:
             }
 
             if ($topRules -and $topRules.Count -gt 0) {
-              $lines += "#### Top 10 rules"
-              $lines += "| Rule | Count |"
-              $lines += "|---|---:|"
+              $lines += "#### All rules ($($topRules.Count) rule types)"
+              $lines += "| Rule | Count | Delta |"
+              $lines += "|---|---:|---:|"
               foreach ($r in $topRules) {
-                $lines += "| ``$($r.val)`` | $($r.count) |"
+                $dCell = "-"
+                if ("${{ steps.diff.outputs.mode }}" -eq "full" -and $prevRules.Count -gt 0) {
+                  $pv = if ($prevRules.ContainsKey($r.val)) { [int]$prevRules[$r.val] } else { 0 }
+                  $d = [int]$r.count - $pv
+                  $dCell = if ($d -lt 0) { "$d" } elseif ($d -gt 0) { "+$d" } else { "0" }
+                }
+                $lines += "| ``$($r.val)`` | $($r.count) | $dCell |"
               }
               $lines += ""
             }
