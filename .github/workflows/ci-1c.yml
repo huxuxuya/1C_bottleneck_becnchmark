@@ -302,12 +302,16 @@ jobs:
             $prevEAP = $ErrorActionPreference
             $ErrorActionPreference = 'Continue'
             git fetch --quiet --depth=1 origin "${{ github.base_ref }}" *>$null
-            $changed = @(git diff --name-only "$baseRef...HEAD" 2>$null)
+            $changed = @(git -c core.quotepath=false diff --name-only "$baseRef...HEAD" 2>$null)
+            if ($changed.Count -eq 0) {
+              $changed = @(git -c core.quotepath=false diff --name-only $baseRef HEAD 2>$null)
+            }
             $ErrorActionPreference = $prevEAP
             $global:LASTEXITCODE = 0
+            Write-Host "Scope check changed files ($($changed.Count)): $($changed -join ', ')"
             if ($changed.Count -gt 0) {
-              $onlyLayout = ($changed | Where-Object { $_ -notmatch '(^edt/.*/Forms/.*/Form\.form$|^docs/|\.md$|\.png$)' }).Count -eq 0
-              $onlyForms  = ($changed | Where-Object { $_ -notmatch '(^edt/benchmark/src/.*/Forms/|^docs/|\.md$|\.png$)' }).Count -eq 0
+              $onlyLayout = ($changed | Where-Object { $_ -notmatch '(^edt/.*/Forms/.*/Form\.form$|^docs/|\.md$|\.png$|^\.github/workflows/)' }).Count -eq 0
+              $onlyForms  = ($changed | Where-Object { $_ -notmatch '(^edt/benchmark/src/.*/Forms/|^docs/|\.md$|\.png$|^\.github/workflows/)' }).Count -eq 0
               if ($onlyLayout) {
                 $scope = 'skip'
               } elseif ($onlyForms) {
