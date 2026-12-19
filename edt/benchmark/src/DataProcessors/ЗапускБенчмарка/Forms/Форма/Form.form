@@ -4243,7 +4243,7 @@
             <key>ru</key>
             <value>Следующее действие по выбранной операции появится здесь.</value>
           </title>
-          <visible>true</visible>
+          <visible>false</visible>
           <enabled>true</enabled>
           <userVisible>
             <common>true</common>
@@ -4266,7 +4266,7 @@
             <key>ru</key>
             <value>Детали выбранной операции</value>
           </title>
-          <visible>true</visible>
+          <visible>false</visible>
           <enabled>true</enabled>
           <userVisible>
             <common>true</common>
@@ -4299,7 +4299,7 @@
         </extendedTooltip>
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
-          <group>Auto</group>
+          <group>AlwaysHorizontal</group>
           <behavior>Auto</behavior>
           <representation>Auto</representation>
           <showLeftMargin>true</showLeftMargin>
