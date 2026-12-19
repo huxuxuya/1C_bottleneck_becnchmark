@@ -1,4 +1,4 @@
-.PHONY: bsl-check check-fast quick-route edt-main edt-both help download-yaxunit export export-xml validate-edt export-xml-docker build-edt build-ui-client test test-local test-fast check ui ui-run guest build-postgres up-postgres test-postgres ui-screenshot-cluster native-core native-test native-linux-i386 native-linux-x86_64 native-linux-arm64 native-windows-i386 native-windows-x86_64 native-macos-x86_64 native-macos-arm64 native-package down clean clean-runs clean-run
+.PHONY: bsl-check check-fast quick-route edt-main edt-both help download-yaxunit export export-xml validate-edt export-xml-docker build-edt build-ui-client test test-local test-fast check ui ui-run docs-screenshots guest build-postgres up-postgres test-postgres ui-screenshot-cluster native-core native-test native-linux-i386 native-linux-x86_64 native-linux-arm64 native-windows-i386 native-windows-x86_64 native-macos-x86_64 native-macos-arm64 native-package down clean clean-runs clean-run
 
 # Единственный проектный кластер: одна Compose-сеть и один PostgreSQL.
 # Не задавайте уникальный project name для тестовых запусков.
@@ -12,6 +12,7 @@ help:
 	@echo "  make test-fast [ENV=...] [UPDATE=none|tests|cf|all] [MODULE=...] - Быстрый прогон YAxUnit"
 	@echo "  make ui [ENV=...]       - Снять скриншот стартовой формы (local=macOS, docker=Xvfb)"
 	@echo "  make ui-run [ENV=...]   - Снять скриншоты формы до и после запуска теста"
+	@echo "  make docs-screenshots [ENV=docker|local] - Снять все вкладки и обновить README.md"
 	@echo "  make guest [ENV=...] [PROFILE=safe|check|guest06|guest13] - Гостевые сценарии"
 	@echo ""
 	@echo "Детальные команды:"
@@ -111,6 +112,9 @@ ifeq ($(ENV),docker)
 else
 	$(MAKE) test-local
 endif
+ifeq ($(DOCS),1)
+	$(MAKE) docs-screenshots ENV=$(or $(ENV),local)
+endif
 
 export:
 ifeq ($(ENV),docker)
@@ -140,6 +144,21 @@ ifeq ($(ENV),docker)
 	$(MAKE) ui-screenshot-cluster SCREENSHOT_ARGS="--run-benchmark --run-wait 12"
 else
 	WORKSPACE="$(CURDIR)" ./tools/scripts/capture-ui-local-macos.sh --run-benchmark --run-wait 12
+endif
+
+docs-screenshots:
+ifeq ($(ENV),local)
+	WORKSPACE="$(CURDIR)" ./tools/scripts/capture-ui-local-macos.sh --run-benchmark --run-wait 12
+	python3 tools/scripts/update-readme-screenshots.py "$(CURDIR)/build/ui/local"
+else
+	@set -euo pipefail; \
+	mkdir -p "$(CURDIR)/build/ui/route-ui"; \
+	tabs_dir=$$(mktemp -d "$(CURDIR)/build/ui/route-ui/docs-tabs.XXXXXXXX"); \
+	run_dir=$$(mktemp -d "$(CURDIR)/build/ui/route-ui/docs-run.XXXXXXXX"); \
+	rmdir "$$tabs_dir" "$$run_dir"; \
+	SCREENSHOTS_DIR="$$tabs_dir" SCREENSHOT_ARGS="--wait 90 --capture-tabs" $(MAKE) ui-screenshot-cluster; \
+	SCREENSHOTS_DIR="$$run_dir" SCREENSHOT_ARGS="--wait 90 --run-benchmark --run-wait 12" $(MAKE) ui-screenshot-cluster; \
+	python3 tools/scripts/update-readme-screenshots.py "$$tabs_dir" "$$run_dir"
 endif
 
 guest:
