@@ -38,7 +38,7 @@ jobs:
       - name: Locate 1C, EDT CLI and prepare workspace
         id: env
         run: |
-          $edtDir = Get-ChildItem "C:\Program Files\1C\1CE\components\1c-edt-2024.*" -Directory -ErrorAction SilentlyContinue |
+          $edtDir = Get-ChildItem "C:\Program Files\1C\1CE\components\1c-edt-20*" -Directory -ErrorAction SilentlyContinue |
             Sort-Object Name -Descending | Select-Object -First 1
           if (-not $edtDir) { throw "1C:EDT not found in C:\Program Files\1C\1CE\components" }
           $edtCli = Join-Path $edtDir.FullName "1cedtcli.exe"
