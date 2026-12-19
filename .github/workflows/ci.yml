@@ -19,9 +19,10 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Check EDT metadata, Form XML & JSON syntax
+        id: syntax
         run: |
           python3 -c '
-          import glob, json, xml.etree.ElementTree as ET
+          import glob, json, os, xml.etree.ElementTree as ET
           xml_files = sorted(
               glob.glob("edt/**/*.mdo", recursive=True)
               + glob.glob("edt/**/*.form", recursive=True)
@@ -40,12 +41,18 @@ jobs:
               with open(p, encoding="utf-8") as f:
                   json.load(f)
           print(f"OK: {len(xml_files)} EDT/Form/XML files, {len(json_files)} JSON files")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"xml_count={len(xml_files)}\n")
+              out.write(f"json_count={len(json_files)}\n")
           '
 
-      - name: Check YAxUnit safe filter contract
-        run: python3 -m unittest tools/tests/test_yaxunit_safe_filter.py -v
+      - name: Check YAxUnit safe filter & CI report tests
+        id: pytests
+        run: |
+          python3 -m unittest tools/tests/test_yaxunit_safe_filter.py tools/tests/test_ci_report.py -v
 
       - name: Build and test portable native CPU probe
+        id: native
         run: |
           cmake -S native/cpu-frequency -B build/native/ci \
             -DBUILD_NATIVEAPI_COMPONENT=OFF \
@@ -54,3 +61,17 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release
           cmake --build build/native/ci --config Release
           ctest --test-dir build/native/ci --output-on-failure
+
+      - name: Write Linux CI Summary
+        if: always()
+        run: |
+          icon() { [ "$1" = "success" ] && echo "✅" || { [ "$1" = "failure" ] && echo "❌" || echo "⏭️"; }; }
+          {
+            echo "## $(icon '${{ job.status }}') Linux CI — XML, JSON, Python & Native C++"
+            echo ""
+            echo "| Проверка | Статус | Детали |"
+            echo "|---|---|---|"
+            echo "| EDT metadata / Form XML / JSON | $(icon '${{ steps.syntax.outcome }}') | \`${{ steps.syntax.outputs.xml_count || 0 }}\` XML · \`${{ steps.syntax.outputs.json_count || 0 }}\` JSON |"
+            echo "| Python unit tests | $(icon '${{ steps.pytests.outcome }}') | \`test_yaxunit_safe_filter\` + \`test_ci_report\` |"
+            echo "| Native C++ CPU probe (\`ctest\`) | $(icon '${{ steps.native.outcome }}') | Release build + unit tests |"
+          } >> "$GITHUB_STEP_SUMMARY"
