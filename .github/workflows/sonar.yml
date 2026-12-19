@@ -65,11 +65,12 @@ jobs:
             return
           }
 
+          [Console]::OutputEncoding = [Text.Encoding]::UTF8
           $baseRef = "${{ github.base_ref }}"
           $prevEAP = $ErrorActionPreference
           $ErrorActionPreference = 'Continue'
           git fetch --no-tags origin $baseRef 2>&1 | Out-Null
-          $raw = git -c core.quotepath=false diff --name-only --diff-filter=ACMRT "origin/$baseRef...HEAD" -- "edt/**/*.bsl" "edt/**/*.os"
+          $raw = @(git -c core.quotepath=false diff --name-only --diff-filter=ACMRT "origin/$baseRef...HEAD" -- "edt/**/*.bsl" "edt/**/*.os")
           $ErrorActionPreference = $prevEAP
           $changed = @($raw | Where-Object { $_ -and (Test-Path -LiteralPath $_) })
           $mainChanged = @($changed | Where-Object { $_ -like "edt/benchmark/src/*" })
@@ -85,12 +86,22 @@ jobs:
             return
           }
 
-          $changed | ForEach-Object { Write-Host "  - $_" }
+          New-Item -ItemType Directory -Force -Path "build\sonar" | Out-Null
+          $props = @(
+            "sonar.projectKey=1c_bottleneck_benchmark",
+            "sonar.projectName=1C Bottleneck Benchmark",
+            "sonar.sourceEncoding=UTF-8",
+            "sonar.bsl.file.suffixes=.bsl,.os",
+            "sonar.sources=$($mainChanged -join ',')",
+            "sonar.tests=$($testChanged -join ',')",
+            "sonar.bsl.languageserver.reportPaths=$(if ($mainChanged.Count -gt 0) { 'build/sonar/bsl-json.json' } else { '' })",
+            "sonar.externalIssuesReportPaths="
+          ) -join "`n"
+          [IO.File]::WriteAllText((Join-Path $PWD "build\sonar\sonar-diff.properties"), $props, [Text.UTF8Encoding]::new($false))
+
           "mode=diff" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           "skip=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           "run_bsl_ls=$($mainChanged.Count -gt 0 | ForEach-Object { $_.ToString().ToLower() })" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-          "main_sources=$($mainChanged -join ',')" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-          "test_sources=$($testChanged -join ',')" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           "changed_count=$($changed.Count)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
       - name: Check SonarQube availability
@@ -181,14 +192,9 @@ jobs:
             "-Dsonar.externalIssuesReportPaths="
           )
           if ("${{ steps.diff.outputs.mode }}" -eq "diff") {
-            $mainSrc = "${{ steps.diff.outputs.main_sources }}"
-            $testSrc = "${{ steps.diff.outputs.test_sources }}"
-            $scannerArgs += "-Dsonar.sources=$mainSrc"
-            $scannerArgs += "-Dsonar.tests=$testSrc"
-            if (-not $mainSrc) {
-              $scannerArgs += "-Dsonar.bsl.languageserver.reportPaths="
-            }
-            Write-Host "Fast diff scan: main=[$mainSrc] tests=[$testSrc]"
+            # Use UTF-8 properties file written by previous step so Cyrillic paths never pass through PS 5.1 CLI args
+            $scannerArgs += "-Dproject.settings=build/sonar/sonar-diff.properties"
+            Write-Host "Fast diff scan using build/sonar/sonar-diff.properties (${{ steps.diff.outputs.changed_count }} file(s))"
           }
           if ("${{ github.event_name }}" -eq "pull_request") {
             $scannerArgs += "-Dsonar.pullrequest.key=${{ github.event.pull_request.number }}"
