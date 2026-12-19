@@ -195,12 +195,13 @@ jobs:
             }
           } | ConvertTo-Json -Depth 4
           $cfgPath = Join-Path $reports "yaxunit-ci.json"
-          $cfg | Out-File -FilePath $cfgPath -Encoding utf8
+          [System.IO.File]::WriteAllText($cfgPath, $cfg, [System.Text.UTF8Encoding]::new($false))
 
-          $p = Start-Process -FilePath $env:V8_EXE -ArgumentList @("ENTERPRISE", "/F", "`"$ib`"", "/DisableStartupDialogs", "/C", "RunUnitTests=`"$cfgPath`"", "/Out", "`"$platformLog`"") -Wait -PassThru -NoNewWindow
+          $p = Start-Process -FilePath $env:V8_EXE -ArgumentList @("ENTERPRISE", "/F", "`"$ib`"", "/DisableStartupDialogs", "/C", "RunUnitTests=$cfgPath", "/Out", "`"$platformLog`"") -Wait -PassThru -NoNewWindow
           $v8Exit = $p.ExitCode
           Write-Host "1cv8 ENTERPRISE exit code: $v8Exit"
           if (-not (Test-Path $exitFile)) {
+            Get-Content $yaxLog -ErrorAction SilentlyContinue | Write-Host
             Get-Content $platformLog -ErrorAction SilentlyContinue | Write-Host
             throw "yaxunit-exit.txt was not created (1cv8 exit=$v8Exit) - YAxUnit did not run"
           }
