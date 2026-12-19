@@ -94,16 +94,14 @@ jobs:
         run: |
           $depsDir = Join-Path $env:CI_CACHE "deps"
           New-Item -ItemType Directory -Force -Path $depsDir | Out-Null
-          $cfePath = Join-Path $depsDir "YAxUnit.cfe"
+          $ver = "25.04"  # same default as tools/scripts/download-yaxunit.sh
+          $cfePath = Join-Path $depsDir "YAxUnit-$ver.cfe"
           if (-not (Test-Path $cfePath)) {
-            $releases = Invoke-RestMethod -Uri "https://api.github.com/repos/bia-technologies/yaxunit/releases" -Headers @{ "User-Agent" = "GitHubActions" }
-            $asset = $releases | ForEach-Object { $_.assets } | Where-Object { $_.name -like "*.cfe" -and ($_.browser_download_url -match "25\.04|YAxUnit") } | Select-Object -First 1
-            if (-not $asset) {
-              $asset = $releases | ForEach-Object { $_.assets } | Where-Object { $_.name -like "*.cfe" } | Select-Object -First 1
-            }
-            if (-not $asset) { throw "YAxUnit .cfe asset not found in GitHub releases" }
-            Write-Host "Downloading $($asset.browser_download_url)..."
-            Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $cfePath
+            $url = "https://github.com/bia-technologies/yaxunit/releases/download/$ver/YAxUnit-$ver.cfe"
+            Write-Host "Downloading $url ..."
+            Invoke-WebRequest -Uri $url -OutFile "$cfePath.tmp"
+            if ((Get-Item "$cfePath.tmp").Length -lt 1000000) { Remove-Item "$cfePath.tmp"; throw "YAxUnit-$ver.cfe looks too small (wrong asset?)" }
+            Move-Item "$cfePath.tmp" $cfePath
           }
           Write-Host "YAxUnit.cfe ready: $cfePath"
           "YAXUNIT_CFE=$cfePath" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
