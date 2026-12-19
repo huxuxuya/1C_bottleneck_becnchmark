@@ -252,13 +252,51 @@ jobs:
 
             $all = Invoke-SonarJson "$base/api/issues/search?componentKeys=$projKey&ps=1&facets=severities,types,rules,files$scopeParam"
             $new = Invoke-SonarJson "$base/api/issues/search?componentKeys=$projKey&ps=20&s=SEVERITY&asc=false&inNewCodePeriod=true&facets=severities,types$scopeParam"
+            $errList = Invoke-SonarJson "$base/api/issues/search?componentKeys=$projKey&ps=15&s=SEVERITY&asc=false&severities=BLOCKER,CRITICAL$scopeParam"
             $qg = Invoke-SonarJson $qgUrl
+
+            $histBranch = if ("${{ github.event_name }}" -eq "pull_request") { "${{ github.base_ref }}" } else { "${{ github.ref_name }}" }
+            $trend = @{}
+            try {
+              $hist = Invoke-SonarJson "$base/api/measures/search_history?component=$projKey&metrics=violations,bugs,vulnerabilities,code_smells&ps=2&branch=$histBranch"
+              foreach ($m in $hist.measures) {
+                $pts = @($m.history)
+                if ($pts.Count -ge 2) {
+                  $prev = [int]$pts[$pts.Count - 2].value
+                  $curr = [int]$pts[$pts.Count - 1].value
+                  $delta = $curr - $prev
+                  $trend[$m.metric] = if ($delta -lt 0) { "``$delta`` (improved)" } elseif ($delta -gt 0) { "``+$delta`` (regressed)" } else { "``0``" }
+                } elseif ($pts.Count -eq 1) {
+                  $trend[$m.metric] = "baseline"
+                }
+              }
+            } catch {
+              Write-Host "Trend history unavailable: $_"
+            }
 
             function Get-FacetMap($resp, [string]$prop) {
               $m = @{}
               $f = $resp.facets | Where-Object { $_.property -eq $prop } | Select-Object -First 1
               if ($f) { foreach ($v in $f.values) { $m[$v.val] = [int]$v.count } }
               return $m
+            }
+
+            function Format-IssueTable($issueList, [string]$emptyText) {
+              $out = @()
+              if ($issueList -and $issueList.Count -gt 0) {
+                $out += "| Severity | Type | File:Line | Rule | Message |"
+                $out += "|---|---|---|---|---|"
+                foreach ($iss in $issueList) {
+                  $file = ($iss.component -replace "^$([regex]::Escape($projKey)):", '')
+                  $loc = if ($iss.line) { "${file}:$($iss.line)" } else { $file }
+                  $msg = ($iss.message -replace '\|', '\|' -replace "`r?`n", ' ')
+                  if ($msg.Length -gt 120) { $msg = $msg.Substring(0, 117) + "..." }
+                  $out += "| ``$($iss.severity)`` | ``$($iss.type)`` | ``$loc`` | ``$($iss.rule)`` | $msg |"
+                }
+              } else {
+                $out += $emptyText
+              }
+              return $out
             }
 
             $allSev = Get-FacetMap $all 'severities'
@@ -274,23 +312,42 @@ jobs:
               default { "``$($qg.projectStatus.status)``" }
             }
 
+            $vDelta = if ($trend['violations']) { $trend['violations'] } else { "-" }
+            $bDelta = if ($trend['bugs']) { $trend['bugs'] } else { "-" }
+            $vuDelta = if ($trend['vulnerabilities']) { $trend['vulnerabilities'] } else { "-" }
+            $csDelta = if ($trend['code_smells']) { $trend['code_smells'] } else { "-" }
+
             $lines = @(
               "<!-- sonar-bsl-report -->",
               "## SonarQube Report: ``$projKey``",
               "",
-              "| Metric | Value |",
-              "|---|---|",
-              "| **Quality Gate** | $qgBadge |",
-              "| **Compute Engine** | ``$($ce.current.status)`` |",
-              "| **Scan Mode** | ``${{ steps.diff.outputs.mode }}`` |",
-              "| **New Issues (New Code)** | **$($new.total)** |",
-              "| **Total Issues (Overall Code)** | **$($all.total)** |",
-              "| **Dashboard** | $dashUrl |",
+              "| Metric | Value | Delta vs previous |",
+              "|---|---:|---|",
+              "| **Quality Gate** | $qgBadge | ``${{ steps.diff.outputs.mode }}`` scan |",
+              "| **New Issues (New Code)** | **$($new.total)** | BLOCKER: $([int]$newSev['BLOCKER']), CRITICAL: $([int]$newSev['CRITICAL']), MAJOR: $([int]$newSev['MAJOR']) |",
+              "| **Total Issues (Overall)** | **$($all.total)** | $vDelta |",
+              "| **Bugs** | $([int]$allType['BUG']) | $bDelta |",
+              "| **Vulnerabilities** | $([int]$allType['VULNERABILITY']) | $vuDelta |",
+              "| **Code Smells** | $([int]$allType['CODE_SMELL']) | $csDelta |",
+              "| **Dashboard** | $dashUrl | CE: ``$($ce.current.status)`` |",
               ""
             )
 
+            $lines += "### New Issues (New Code)"
+            $lines += Format-IssueTable $new.issues "No new issues found in the New Code period."
+            $lines += ""
+
+            $lines += "<details><summary>Critical & Blocker errors ($($errList.total) total, showing top 15)</summary>"
+            $lines += ""
+            $lines += Format-IssueTable $errList.issues "No BLOCKER or CRITICAL issues found."
+            $lines += ""
+            $lines += "</details>"
+            $lines += ""
+
+            $lines += "<details><summary>Overall statistics (Quality Gate, breakdown, top files & rules)</summary>"
+            $lines += ""
             if ($qg.projectStatus.conditions -and $qg.projectStatus.conditions.Count -gt 0) {
-              $lines += "### Quality Gate Conditions"
+              $lines += "#### Quality Gate Conditions"
               $lines += "| Metric | Actual | Threshold | Status |"
               $lines += "|---|---|---|---|"
               foreach ($c in $qg.projectStatus.conditions) {
@@ -300,7 +357,7 @@ jobs:
               $lines += ""
             }
 
-            $lines += "### Summary: New vs Overall"
+            $lines += "#### Summary: New vs Overall"
             $lines += "| Severity | New | Overall |"
             $lines += "|---|---:|---:|"
             foreach ($s in @('BLOCKER', 'CRITICAL', 'MAJOR', 'MINOR', 'INFO')) {
@@ -314,26 +371,8 @@ jobs:
             }
             $lines += ""
 
-            $lines += "### New Issues (New Code)"
-            if ($new.issues -and $new.issues.Count -gt 0) {
-              $lines += ""
-              $lines += "| Severity | Type | File:Line | Rule | Message |"
-              $lines += "|---|---|---|---|---|"
-              foreach ($iss in $new.issues) {
-                $file = ($iss.component -replace "^$([regex]::Escape($projKey)):", '')
-                $loc = if ($iss.line) { "${file}:$($iss.line)" } else { $file }
-                $msg = ($iss.message -replace '\|', '\|' -replace "`r?`n", ' ')
-                if ($msg.Length -gt 120) { $msg = $msg.Substring(0, 117) + "..." }
-                $lines += "| ``$($iss.severity)`` | ``$($iss.type)`` | ``$loc`` | ``$($iss.rule)`` | $msg |"
-              }
-            } else {
-              $lines += "No new issues found in the New Code period."
-            }
-
             if ($topFiles -and $topFiles.Count -gt 0) {
-              $lines += ""
-              $lines += "<details><summary>Top 10 files by issue count (overall)</summary>"
-              $lines += ""
+              $lines += "#### Top 10 files by issue count"
               $lines += "| File | Issues |"
               $lines += "|---|---:|"
               foreach ($f in $topFiles) {
@@ -341,21 +380,18 @@ jobs:
                 $lines += "| ``$fn`` | $($f.count) |"
               }
               $lines += ""
-              $lines += "</details>"
             }
 
             if ($topRules -and $topRules.Count -gt 0) {
-              $lines += ""
-              $lines += "<details><summary>Top 10 rules (overall)</summary>"
-              $lines += ""
+              $lines += "#### Top 10 rules"
               $lines += "| Rule | Count |"
               $lines += "|---|---:|"
               foreach ($r in $topRules) {
                 $lines += "| ``$($r.val)`` | $($r.count) |"
               }
               $lines += ""
-              $lines += "</details>"
             }
+            $lines += "</details>"
 
             $md = $lines -join "`n"
             $md | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
