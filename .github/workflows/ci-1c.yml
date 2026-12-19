@@ -44,9 +44,9 @@ jobs:
           $edtCli = Join-Path $edtDir.FullName "1cedtcli.exe"
           if (-not (Test-Path $edtCli)) { throw "1cedtcli.exe not found in $($edtDir.FullName)" }
 
-          $v8 = Get-ChildItem "C:\Program Files\1cv8\8.3.*" -Directory -ErrorAction SilentlyContinue |
+          $v8 = Get-ChildItem "C:\Program Files\1cv8\8.*" -Directory -ErrorAction SilentlyContinue |
             Sort-Object Name -Descending | Select-Object -First 1
-          if (-not $v8) { throw "1C:Enterprise 8.3.x (x64) not found in C:\Program Files\1cv8" }
+          if (-not $v8) { throw "1C:Enterprise 8.x (x64) not found in C:\Program Files\1cv8" }
           $v8Exe = Join-Path $v8.FullName "bin\1cv8.exe"
           if (-not (Test-Path $v8Exe)) { throw "1cv8.exe not found at $v8Exe" }
 
