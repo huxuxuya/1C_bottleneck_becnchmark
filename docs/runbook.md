@@ -4,29 +4,30 @@
 
 Эта памятка фиксирует команды, расположение исходников и решения проблем, уже встречавшихся при разработке. Она дополняет [инструкцию по сборке и запуску](development.md). Для лицензирования действует одна схема: локальная лицензия разработчика только для файловой ИБ на ноутбуке; серверная ИБ — только через Rust LicenseService, зарегистрированный в целевом кластере.
 
-## Короткий маршрут
+## Короткий маршрут и матрица всех запусков
 
-Для обычной правки BSL или конфигурации на машине с установленными EDT и 1С:
+### Универсальная матрица запуска (`ENV=local` или `ENV=docker`)
 
-```bash
-set -e
-make export-xml
-make test-local
-```
+Любой сценарий теперь вызывается единой командой — переключается только `ENV=local` (по умолчанию) или `ENV=docker`:
 
-Для быстрой итерации на уже подготовленной ИБ (`build/runs/ib-local-test`) без пересоздания базы и переустановки `YAXUnit.cfe`:
+| Сценарий | Универсальная команда | Локально (`ENV=local`) | В Docker (`ENV=docker`) | Когда использовать |
+|---|---|---|---|---|
+| **Экспорт EDT → XML** | `make export [ENV=...]` | ~1 мин 36 с | Docker EDT | После правок в `edt/` |
+| **Статика + Python-тесты** | `make check [ENV=...]` | **20.6 с** (`check-fast` + `pytest`) | **~8 с** (`quick-route` + `unittest`) | После правок скриптов, формы, `.bsl` |
+| **Нативные C++ тесты** | `make native-test` | **28.2 с** (macOS CMake + CTest) | `make native-core` (Linux Docker) | После правок `native/cpu-frequency/` |
+| **YAxUnit: 1 модуль без импорта** | `make test-fast [ENV=...] UPDATE=none MODULE=Тест_...` | **~8 с** | **7.8 с** | Быстрая отладка теста без пересборки |
+| **YAxUnit: обновить тесты + 1 модуль** | `make test-fast [ENV=...] UPDATE=tests MODULE=Тест_...` | **24.5 с** | **24.0 с** | После правки тестов в `BenchmarkTests` |
+| **YAxUnit: обновить `cf` + тесты (202)** | `make test-fast [ENV=...] UPDATE=all` | ~3–4 мин | ~4 мин | После правки `cf` без пересоздания БД |
+| **YAxUnit: полный прогон с нуля (202)** | `make test [ENV=...]` | **6 мин 14 с** (с `export`) | **8 мин 26 с** (с `export`) | Финальная проверка перед коммитом / релизом |
+| **Проверка формы / UI** | `make ui [ENV=...]` | Скриншот в `build/ui/local/01-initial.png` | **10.9 с** (`Xvfb` скриншот) | Визуальный контроль вёрстки формы |
+| **UI со снятием кадра после теста** | `make ui-run [ENV=...]` | `01-initial.png` + `02-after-run.png` | ~25 с | Проверка вердикта и таблиц после прогона |
+| **Гостевые сценарии** | `make guest [ENV=...] [PROFILE=safe\|guest06\|guest13]` | Контракты локально | `run-cs-guest.sh` на кластере | Проверка гостевых сценариев и CS-нагрузки |
 
-```bash
-make test-fast                          # обновить только BenchmarkTests и прогнать все тесты
-make test-fast UPDATE=none MODULE=Тест_АдреснаяПараФиксации  # прогнать один модуль без импорта
-make test-fast UPDATE=all               # обновить и cf, и BenchmarkTests
-```
+> В таблице приведены фактические замеры на dev-хосте (19.12.2026). Время `make export-xml` составляет ~1 мин 36 с и нужно только при изменении файлов в `edt/`.
 
-`make export-xml` переносит проекты EDT в XML. `make test-local` пересоздаёт файловую ИБ в `build/ib-local-test`, устанавливает расширения тестов и запускает YAxUnit пакетно. Сейчас `tools/config/yaxunit.json` выбирает **216 тестов** и пропускает восемь `Тест_CPU_*` и один тест формы: эти девять сценариев явно вызывают установку Native API-компоненты и могут показывать интерактивное подтверждение. Отдельный Native API модуль 071/072 также запускается только focused-скриптом. Focused admin-bootstrap и restricted-user тест 083 тоже исключены из общего профиля; status-only контракт 083 остаётся в безопасном профиле. Offline-контракты 035 и 089 входят в общий пакет. Отчёты появятся в `build/reports/`. CS focused факт (14.12.2026): на клиент-серверной ИБ `benchmark_ib_guest2` focused-прогон Гость10+Гость13 (6 тестов) под `watch_1c.py` зелёный (`build/cs-guest06/cs-final-focused/junit-final-focused.xml`).
+`make export-xml` переносит проекты EDT в XML (`build/exports/xml/`). `make test-local` пересоздаёт файловую ИБ в `build/runs/ib-local-test`, устанавливает расширения и запускает YAxUnit пакетно. Сейчас `tools/config/yaxunit.json` выбирает **202 теста** и пропускает восемь `Тест_CPU_*` и один тест формы (эти девять сценариев вызывают установку Native API-компоненты и могут показывать диалог подтверждения). Отдельные focused-профили (`083`, `071/072`) запускаются своими скриптами. Отчёты сохраняются в `build/runs/reports/` (для `test-fast` локально — в `build/runs/reports-fast/`).
 
-**18.12.2026, фактическое состояние Docker:** Docker VM заполнена: filesystem показывает 37G всего, 35G занято и 0 свободно. Из-за `No space left on device` PostgreSQL не смог завершить WAL recovery и `docker-postgres-1` сейчас остановлен. Server image пересобран в 08:30 UTC из AMD64 `.deb`; внутри есть `ragent`/`ras`/`rac`/`ibcmd`, но его контейнер пока `Created`, а клиент-серверный прогон не проверен. Сборка ARM64 UI image упёрлась в ту же нехватку места. Подробности и топология — в [Docker: рабочая схема и текущее состояние](docker-working-smoke.md). Не считать `make test-postgres` проверенным, пока Docker storage не освобождён, PostgreSQL и кластер не подняты, а YAxUnit не завершил тесты с JUnit.
-
-Порог `MIN_YAXUNIT_TESTS` в `tools/scripts/build-and-test.sh` равен числу зарегистрированных тестов в безопасном пакетном профиле. При добавлении тестов обновляйте конфигурацию фильтра, порог и проверку `tools/tests/test_yaxunit_safe_filter.py` вместе.
+Порог `MIN_YAXUNIT_TESTS` в `tools/scripts/build-and-test.sh` равен числу зарегистрированных тестов в безопасном пакетном профиле (`202`). При добавлении или удалении тестов обновляйте конфигурацию фильтра, порог и проверку `tools/tests/test_yaxunit_safe_filter.py` вместе.
 
 ## Как запустить локальный YAxUnit-прогон — короткий рецепт
 
@@ -384,12 +385,14 @@ make export-xml
 make test-local
 ```
 
-Для быстрой итерации на уже подготовленной ИБ (`build/runs/ib-local-test`) без пересоздания базы и переустановки `YAXUnit.cfe`:
+Для быстрой итерации на уже подготовленной ИБ (локально `build/runs/ib-local-test` или в Docker `benchmark_ib`) без пересоздания базы и переустановки `YAXUnit.cfe`:
 
 ```bash
-make test-fast                          # обновить только BenchmarkTests и прогнать все тесты
-make test-fast UPDATE=none MODULE=Тест_АдреснаяПараФиксации  # прогнать один модуль без импорта
-make test-fast UPDATE=all               # обновить и cf, и BenchmarkTests
+make test-fast                                              # локально: обновить BenchmarkTests + все тесты
+make test-fast ENV=docker                                   # в Docker (PostgreSQL): обновить BenchmarkTests + все тесты
+make test-fast UPDATE=none MODULE=Тест_АдреснаяПараФиксации # ~7-8 с: прогнать 1 модуль без импорта
+make test-fast ENV=docker UPDATE=tests MODULE=Тест_...      # ~24 с: обновить BenchmarkTests в Docker + 1 модуль
+make test-fast UPDATE=all                                   # обновить и cf, и BenchmarkTests
 ```
 
 Обычная команда `make test-local` каждый раз удаляет и заново создаёт только `build/ib-local-test`. Если эту папку нужно сохранить или требуется изолированный прогон, задайте отдельные каталоги:

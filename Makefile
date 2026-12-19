@@ -1,11 +1,20 @@
-.PHONY: bsl-check check-fast quick-route edt-main edt-both help download-yaxunit export-xml validate-edt export-xml-docker build-edt build-ui-client test-local test-fast build-postgres up-postgres test-postgres ui-screenshot-cluster native-core native-test native-linux-i386 native-linux-x86_64 native-linux-arm64 native-windows-i386 native-windows-x86_64 native-macos-x86_64 native-macos-arm64 native-package down clean clean-runs clean-run
+.PHONY: bsl-check check-fast quick-route edt-main edt-both help download-yaxunit export export-xml validate-edt export-xml-docker build-edt build-ui-client test test-local test-fast check ui ui-run guest build-postgres up-postgres test-postgres ui-screenshot-cluster native-core native-test native-linux-i386 native-linux-x86_64 native-linux-arm64 native-windows-i386 native-windows-x86_64 native-macos-x86_64 native-macos-arm64 native-package down clean clean-runs clean-run
 
 # Единственный проектный кластер: одна Compose-сеть и один PostgreSQL.
 # Не задавайте уникальный project name для тестовых запусков.
 COMPOSE := docker compose -f docker/docker-compose.yml
 
 help:
-	@echo "Доступные команды:"
+	@echo "Универсальные команды (ENV=local по умолчанию, либо ENV=docker):"
+	@echo "  make export [ENV=...]   - Экспортировать edt/ -> build/exports/xml/"
+	@echo "  make check [ENV=...]    - Статика: синтаксис BSL + XML формы + Python-тесты"
+	@echo "  make test [ENV=...]     - Полный прогон YAxUnit с нуля (local=файловая, docker=PostgreSQL)"
+	@echo "  make test-fast [ENV=...] [UPDATE=none|tests|cf|all] [MODULE=...] - Быстрый прогон YAxUnit"
+	@echo "  make ui [ENV=...]       - Снять скриншот стартовой формы (local=macOS, docker=Xvfb)"
+	@echo "  make ui-run [ENV=...]   - Снять скриншоты формы до и после запуска теста"
+	@echo "  make guest [ENV=...] [PROFILE=safe|check|guest06|guest13] - Гостевые сценарии"
+	@echo ""
+	@echo "Детальные команды:"
 	@echo "  make bsl-check          - Быстрый синтаксис всех модулей BSL (JDK 21+, BSL LS)"
 	@echo "  make check-fast         - Синтаксис BSL и XML формы без EDT"
 	@echo "  make quick-route        - XML формы и сверка со снимком EDT без запуска 1С"
@@ -96,11 +105,61 @@ build-ui-client:
 		-f docker/1c-ui-client/Dockerfile \
 		-t "$${UI_CLIENT_IMAGE:-onec-benchmark-ui-client:8.5.1.1529-arm64}" .
 
+test:
+ifeq ($(ENV),docker)
+	$(MAKE) test-postgres
+else
+	$(MAKE) test-local
+endif
+
+export:
+ifeq ($(ENV),docker)
+	$(MAKE) export-xml-docker
+else
+	$(MAKE) export-xml
+endif
+
+check:
+ifeq ($(ENV),docker)
+	$(COMPOSE) --profile postgres run --rm --no-deps runner-postgres \
+		-lc 'python3 tools/scripts/quick-route.py && for f in tools/tests/test_*.py; do [ "$$f" = "tools/tests/test_edt_warm.py" ] && continue; python3 -m unittest "$$f" || exit 1; done'
+else
+	$(MAKE) check-fast
+	python3 -m pytest tools/tests/ -q
+endif
+
+ui:
+ifeq ($(ENV),docker)
+	$(MAKE) ui-screenshot-cluster
+else
+	WORKSPACE="$(CURDIR)" ./tools/scripts/capture-ui-local-macos.sh
+endif
+
+ui-run:
+ifeq ($(ENV),docker)
+	$(MAKE) ui-screenshot-cluster SCREENSHOT_ARGS="--run-benchmark --run-wait 12"
+else
+	WORKSPACE="$(CURDIR)" ./tools/scripts/capture-ui-local-macos.sh --run-benchmark --run-wait 12
+endif
+
+guest:
+ifeq ($(ENV),docker)
+	bash tools/scripts/run-cs-guest.sh $(or $(PROFILE),safe) benchmark_ib
+else
+	WORKSPACE="$(CURDIR)" UPDATE=none MODULES=Тест_Гость01_СтатистикаИПокрытие,Тест_Гость02_ПригодностьИКонтроли,Тест_Гость03_ПравилаЛокализации ./tools/scripts/run-yaxunit-fast.sh
+endif
+
 test-local: download-yaxunit
 	WORKSPACE="$(CURDIR)" IB_DIR="$(CURDIR)/build/runs/ib-local-test" ./tools/scripts/build-and-test.sh --mode ibcmd
 
 test-fast:
+ifeq ($(ENV),docker)
+	$(COMPOSE) --profile postgres run --rm \
+		-e MODE=postgres -e UPDATE=$(or $(UPDATE),tests) -e MODULE=$(MODULE) -e MODULES=$(MODULES) \
+		runner-postgres /workspace/tools/scripts/run-yaxunit-fast.sh
+else
 	WORKSPACE="$(CURDIR)" ./tools/scripts/run-yaxunit-fast.sh
+endif
 
 build-postgres:
 	$(COMPOSE) --profile postgres build
