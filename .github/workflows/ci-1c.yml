@@ -360,7 +360,12 @@ jobs:
           $shotDir = Join-Path $env:RUN_DIR "reports\screenshots"
           $shouldCapture = ($env:GITHUB_EVENT_NAME -eq 'push' -and $env:GITHUB_REF -eq 'refs/heads/main') -or ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch')
           if (-not $shouldCapture -and $env:BASE_SHA) {
-            $changed = git diff --name-only "$($env:BASE_SHA)...HEAD"
+            $prevEAP = $ErrorActionPreference
+            $ErrorActionPreference = 'Continue'
+            git fetch --quiet --depth=1 origin $env:BASE_SHA *>$null
+            $changed = @(git diff --name-only $env:BASE_SHA HEAD 2>$null)
+            $ErrorActionPreference = $prevEAP
+            $global:LASTEXITCODE = 0
             if ($changed | Where-Object { $_ -match '\.form$' }) {
               $shouldCapture = $true
             }
@@ -408,9 +413,15 @@ jobs:
           $changedPath = Join-Path $reports "changed-files.txt"
           $hasFormOrImgChanges = $false
           if ($env:BASE_SHA) {
-            git diff --name-only "$($env:BASE_SHA)...HEAD" | Out-File -FilePath $changedPath -Encoding utf8
-            if (Test-Path $changedPath) {
-              $hasFormOrImgChanges = [bool](Get-Content $changedPath | Where-Object { $_ -match '\.form$' -or $_ -match '^docs/images/.*\.(png|jpg|jpeg|webp)$' })
+            $prevEAP = $ErrorActionPreference
+            $ErrorActionPreference = 'Continue'
+            git fetch --quiet --depth=1 origin $env:BASE_SHA *>$null
+            $changedList = @(git diff --name-only $env:BASE_SHA HEAD 2>$null)
+            $ErrorActionPreference = $prevEAP
+            $global:LASTEXITCODE = 0
+            $changedList | Out-File -FilePath $changedPath -Encoding utf8
+            if ($changedList.Count -gt 0) {
+              $hasFormOrImgChanges = [bool]($changedList | Where-Object { $_ -match '\.form$' -or $_ -match '^docs/images/.*\.(png|jpg|jpeg|webp)$' })
             }
           }
 
