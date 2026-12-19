@@ -116,7 +116,7 @@ class TestCiReport(unittest.TestCase):
             metrics = json.loads((out / "metrics.json").read_text(encoding="utf-8"))
 
             self.assertIn("```mermaid", summary)
-            self.assertIn("pie showData", summary)
+            self.assertNotIn("pie showData", summary)
             self.assertIn("xychart-beta", summary)
             self.assertIn("TestFail", summary)
             self.assertIn("IB hit", summary)
