@@ -87,8 +87,10 @@ jobs:
           foreach ($proj in @("benchmark", "BenchmarkTests")) {
             $tsv = Join-Path $env:RUN_DIR "reports\edt-validate-$proj.tsv"
             $log = Join-Path $env:RUN_DIR "reports\edt-validate-$proj.log"
+            Push-Location (Split-Path $env:EDT_CLI)
             & $env:EDT_CLI -data "$($env:EDT_WS)" -command validate --file $tsv --project-list "$root\edt\$proj" *>&1 | Tee-Object -FilePath $log
             $rc = $LASTEXITCODE
+            Pop-Location
             if (Test-Path $tsv) {
               $errors = Get-Content $tsv | Where-Object { $_ -match "`tERROR`t" }
               Write-Host "EDT validate ($proj) lines: $((Get-Content $tsv).Count), ERRORs: $($errors.Count)"
@@ -109,15 +111,19 @@ jobs:
 
       - name: EDT Export to XML
         run: |
+          $root = $PWD.Path
+          Push-Location (Split-Path $env:EDT_CLI)
           & $env:EDT_CLI -data "$($env:EDT_WS)" -command export `
-            --project "$PWD\edt\benchmark" `
+            --project "$root\edt\benchmark" `
             --configuration-files "$($env:RUN_DIR)\xml\cf"
-          if ($LASTEXITCODE -ne 0) { throw "EDT export benchmark failed ($LASTEXITCODE)" }
+          if ($LASTEXITCODE -ne 0) { Pop-Location; throw "EDT export benchmark failed ($LASTEXITCODE)" }
 
           & $env:EDT_CLI -data "$($env:EDT_WS)" -command export `
-            --project "$PWD\edt\BenchmarkTests" `
+            --project "$root\edt\BenchmarkTests" `
             --configuration-files "$($env:RUN_DIR)\xml\BenchmarkTests"
-          if ($LASTEXITCODE -ne 0) { throw "EDT export BenchmarkTests failed ($LASTEXITCODE)" }
+          $rc = $LASTEXITCODE
+          Pop-Location
+          if ($rc -ne 0) { throw "EDT export BenchmarkTests failed ($rc)" }
 
       - name: Create File IB and Load Configurations
         run: |
