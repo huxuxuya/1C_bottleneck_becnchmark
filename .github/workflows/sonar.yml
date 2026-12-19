@@ -61,9 +61,9 @@ jobs:
             if ($LASTEXITCODE -ne 0) {
               throw "Docker daemon is not running on the runner. Start Docker Desktop first so SonarQube can run."
             }
-            if (Test-Path "docker\sonarqube\docker-compose.yml") {
-              docker compose -f docker/sonarqube/docker-compose.yml up -d
-            }
+            # Use docker start (not compose up) because docker/sonarqube/.env is gitignored
+            # and absent in the Actions checkout; compose up would overwrite SONAR_JDBC_PASSWORD.
+            docker start benchmark-1c-sonar-sonarqube-db-1 benchmark-1c-sonar-sonarqube-1 | Out-Null
             $ErrorActionPreference = 'Stop'
             $sw = [Diagnostics.Stopwatch]::StartNew()
             while ($sw.Elapsed.TotalSeconds -lt 180) {
