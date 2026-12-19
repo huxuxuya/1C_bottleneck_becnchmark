@@ -276,6 +276,7 @@ jobs:
             git fetch --quiet --depth=1 origin "${{ github.base_ref }}" *>$null
             $changed = @(git diff --name-only "$baseRef...HEAD" 2>$null)
             $ErrorActionPreference = $prevEAP
+            $global:LASTEXITCODE = 0
             if ($changed.Count -gt 0) {
               $onlyLayout = ($changed | Where-Object { $_ -notmatch '(^edt/.*/Forms/.*/Form\.form$|^docs/|\.md$|\.png$)' }).Count -eq 0
               $onlyForms  = ($changed | Where-Object { $_ -notmatch '(^edt/benchmark/src/.*/Forms/|^docs/|\.md$|\.png$)' }).Count -eq 0
