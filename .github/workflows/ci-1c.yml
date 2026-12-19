@@ -35,15 +35,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Locate 1C, Ring and prepare workspace
+      - name: Locate 1C, EDT CLI and prepare workspace
         id: env
         run: |
-          $ring = Get-ChildItem "C:\Program Files\1C\1CE\components\1c-enterprise-ring-*" -Directory -ErrorAction SilentlyContinue |
+          $edtDir = Get-ChildItem "C:\Program Files\1C\1CE\components\1c-edt-2024.*" -Directory -ErrorAction SilentlyContinue |
             Sort-Object Name -Descending | Select-Object -First 1
-          if (-not $ring) { throw "1C Ring not found in C:\Program Files\1C\1CE\components" }
-          $ringBin = Join-Path $ring.FullName "ring.cmd"
-          if (-not (Test-Path $ringBin)) { $ringBin = Join-Path $ring.FullName "ring.exe" }
-          if (-not (Test-Path $ringBin)) { throw "ring.cmd/ring.exe not found in $($ring.FullName)" }
+          if (-not $edtDir) { throw "1C:EDT not found in C:\Program Files\1C\1CE\components" }
+          $edtCli = Join-Path $edtDir.FullName "1cedtcli.exe"
+          if (-not (Test-Path $edtCli)) { throw "1cedtcli.exe not found in $($edtDir.FullName)" }
 
           $v8 = Get-ChildItem "C:\Program Files\1cv8\8.3.*" -Directory -ErrorAction SilentlyContinue |
             Sort-Object Name -Descending | Select-Object -First 1
@@ -54,11 +53,11 @@ jobs:
           $runDir = Join-Path $env:RUNNER_TEMP "ci-1c-$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
           New-Item -ItemType Directory -Force -Path $runDir, "$runDir\ws", "$runDir\xml\cf", "$runDir\xml\BenchmarkTests", "$runDir\ib", "$runDir\reports" | Out-Null
 
-          "RING_BIN=$ringBin" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "EDT_CLI=$edtCli" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "V8_EXE=$v8Exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "RUN_DIR=$runDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
-          Write-Host "Ring: $ringBin"
+          Write-Host "EDT CLI: $edtCli"
           Write-Host "1cv8: $v8Exe"
           Write-Host "RunDir: $runDir"
 
@@ -83,8 +82,7 @@ jobs:
       - name: EDT Validate
         run: |
           $tsv = Join-Path $env:RUN_DIR "reports\edt-validate.tsv"
-          & $env:RING_BIN edt workspace validate `
-            --workspace-location "$($env:RUN_DIR)\ws" `
+          & $env:EDT_CLI -data "$($env:RUN_DIR)\ws" -command validate `
             --project-list "$PWD\edt\benchmark" "$PWD\edt\BenchmarkTests" `
             --file "$tsv"
           if ($LASTEXITCODE -ne 0) { throw "EDT validate failed with exit code $LASTEXITCODE" }
@@ -99,14 +97,12 @@ jobs:
 
       - name: EDT Export to XML
         run: |
-          & $env:RING_BIN edt workspace export `
-            --workspace-location "$($env:RUN_DIR)\ws" `
+          & $env:EDT_CLI -data "$($env:RUN_DIR)\ws" -command export `
             --project "$PWD\edt\benchmark" `
             --configuration-files "$($env:RUN_DIR)\xml\cf"
           if ($LASTEXITCODE -ne 0) { throw "EDT export benchmark failed ($LASTEXITCODE)" }
 
-          & $env:RING_BIN edt workspace export `
-            --workspace-location "$($env:RUN_DIR)\ws" `
+          & $env:EDT_CLI -data "$($env:RUN_DIR)\ws" -command export `
             --project "$PWD\edt\BenchmarkTests" `
             --configuration-files "$($env:RUN_DIR)\xml\BenchmarkTests"
           if ($LASTEXITCODE -ne 0) { throw "EDT export BenchmarkTests failed ($LASTEXITCODE)" }
