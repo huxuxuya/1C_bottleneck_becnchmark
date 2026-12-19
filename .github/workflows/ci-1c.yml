@@ -197,16 +197,16 @@ jobs:
           $cfgPath = Join-Path $reports "yaxunit-ci.json"
           $cfg | Out-File -FilePath $cfgPath -Encoding utf8
 
-          $p = Start-Process -FilePath $env:V8_EXE -ArgumentList @("ENTERPRISE", "/F", "`"$ib`"", "/DisableStartupDialogs", "/RunUnitTests=`"$cfgPath`"", "/Out", "`"$platformLog`"") -Wait -PassThru -NoNewWindow
+          $p = Start-Process -FilePath $env:V8_EXE -ArgumentList @("ENTERPRISE", "/F", "`"$ib`"", "/DisableStartupDialogs", "/C", "RunUnitTests=`"$cfgPath`"", "/Out", "`"$platformLog`"") -Wait -PassThru -NoNewWindow
           $v8Exit = $p.ExitCode
           Write-Host "1cv8 ENTERPRISE exit code: $v8Exit"
-          if (Test-Path $exitFile) {
-            $yaxExit = (Get-Content $exitFile -Raw).Trim()
-            Write-Host "YAxUnit exit code: $yaxExit"
-            if ($yaxExit -ne "0") { throw "YAxUnit tests failed (exit=$yaxExit)" }
-          } elseif ($v8Exit -ne 0) {
-            throw "1cv8 ENTERPRISE failed (exit=$v8Exit) without yaxunit-exit.txt"
+          if (-not (Test-Path $exitFile)) {
+            Get-Content $platformLog -ErrorAction SilentlyContinue | Write-Host
+            throw "yaxunit-exit.txt was not created (1cv8 exit=$v8Exit) — YAxUnit did not run"
           }
+          $yaxExit = (Get-Content $exitFile -Raw).Trim()
+          Write-Host "YAxUnit exit code: $yaxExit"
+          if ($yaxExit -ne "0") { throw "YAxUnit tests failed (exit=$yaxExit)" }
 
       - name: Upload 1C CI Reports
         if: always()
