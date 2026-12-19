@@ -244,7 +244,9 @@ jobs:
           $cfgPath = Join-Path $reports "yaxunit-ci.json"
           [System.IO.File]::WriteAllText($cfgPath, $cfg, [System.Text.UTF8Encoding]::new($false))
 
-          $p = Start-Process -FilePath $env:V8_EXE -ArgumentList @("ENTERPRISE", "/F", "`"$ib`"", "/DisableStartupDialogs", "/C", "RunUnitTests=$cfgPath", "/Out", "`"$platformLog`"") -Wait -PassThru -NoNewWindow
+          $p = Start-Process -FilePath $env:V8_EXE -ArgumentList @("ENTERPRISE", "/F", "`"$ib`"", "/DisableStartupDialogs", "/DisableStartupMessages", "/CRunUnitTests=$cfgPath", "/Out", "`"$platformLog`"") -PassThru -NoNewWindow
+          $null = $p.Handle
+          if (-not $p.WaitForExit(600000)) { Stop-Process -Id $p.Id -Force; Get-Content $yaxLog -ErrorAction SilentlyContinue | Write-Host; throw "1cv8 ENTERPRISE did not finish in 10 min (killed)" }
           $v8Exit = $p.ExitCode
           Write-Host "1cv8 ENTERPRISE exit code: $v8Exit"
           if (-not (Test-Path $exitFile)) {
