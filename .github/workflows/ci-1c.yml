@@ -202,7 +202,7 @@ jobs:
           Write-Host "1cv8 ENTERPRISE exit code: $v8Exit"
           if (-not (Test-Path $exitFile)) {
             Get-Content $platformLog -ErrorAction SilentlyContinue | Write-Host
-            throw "yaxunit-exit.txt was not created (1cv8 exit=$v8Exit) — YAxUnit did not run"
+            throw "yaxunit-exit.txt was not created (1cv8 exit=$v8Exit) - YAxUnit did not run"
           }
           $yaxExit = (Get-Content $exitFile -Raw).Trim()
           Write-Host "YAxUnit exit code: $yaxExit"
