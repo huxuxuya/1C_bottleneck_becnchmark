@@ -12,7 +12,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Check OS, CPU, RAM, Disk
-        shell: pwsh
+        shell: powershell
         run: |
           Write-Host "Host: $env:COMPUTERNAME"
           Write-Host "OS: $([System.Environment]::OSVersion.VersionString)"
@@ -24,7 +24,7 @@ jobs:
           Get-PSDrive -PSProvider FileSystem | Select-Object Name, @{N='FreeGB';E={[math]::Round($_.Free/1GB,1)}}, @{N='UsedGB';E={[math]::Round($_.Used/1GB,1)}} | Format-Table -AutoSize
 
       - name: Check installed tools (Docker, WSL, Git, Python, CMake, 1C, EDT)
-        shell: pwsh
+        shell: powershell
         run: |
           foreach ($cmd in @("docker", "wsl", "git", "python", "python3", "cmake", "make", "gh")) {
             $found = Get-Command $cmd -ErrorAction SilentlyContinue
