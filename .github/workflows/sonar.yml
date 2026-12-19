@@ -340,11 +340,98 @@ jobs:
               $currRules | ConvertTo-Json -Depth 3 | Set-Content -Path $baselineFile -Encoding UTF8
             }
 
+            $metricKeys = "ncloc,files,sqale_index,reliability_rating,security_rating,sqale_rating,duplicated_lines_density,cognitive_complexity,complexity,security_hotspots"
+            $mMap = @{}
+            try {
+              $measUrl = "$base/api/measures/component?component=$projKey&metricKeys=$metricKeys"
+              if ("${{ github.event_name }}" -eq "pull_request") {
+                $measUrl += "&pullRequest=${{ github.event.pull_request.number }}"
+              } else {
+                $measUrl += "&branch=${{ github.ref_name }}"
+              }
+              $measResp = Invoke-SonarJson $measUrl
+              foreach ($ms in $measResp.component.measures) { $mMap[$ms.metric] = $ms.value }
+            } catch {
+              Write-Host "Extended measures unavailable: $_"
+            }
+
+            function Get-RatingLetter([string]$val) {
+              switch ($val) {
+                '1.0' { return 'A' }
+                '2.0' { return 'B' }
+                '3.0' { return 'C' }
+                '4.0' { return 'D' }
+                '5.0' { return 'E' }
+                '1'   { return 'A' }
+                '2'   { return 'B' }
+                '3'   { return 'C' }
+                '4'   { return 'D' }
+                '5'   { return 'E' }
+                default { return '-' }
+              }
+            }
+            function Get-RatingColor([string]$letter) {
+              switch ($letter) {
+                'A' { return 'brightgreen' }
+                'B' { return 'green' }
+                'C' { return 'yellow' }
+                'D' { return 'orange' }
+                'E' { return 'red' }
+                default { return 'lightgrey' }
+              }
+            }
+            function Format-Debt([string]$minutesStr) {
+              if (-not $minutesStr) { return '-' }
+              $mins = [int]$minutesStr
+              if ($mins -le 0) { return '0min' }
+              $days = [int][math]::Floor($mins / 480)
+              $rem = $mins % 480
+              $hrs = [int][math]::Floor($rem / 60)
+              $m = $rem % 60
+              if ($days -gt 0) { return "${days}d ${hrs}h" }
+              if ($hrs -gt 0) { return "${hrs}h ${m}m" }
+              return "${m}min"
+            }
+            function Format-Num([string]$v) {
+              if (-not $v) { return '-' }
+              $n = [double]$v
+              if ($n -ge 1000) { return ("{0:N1}k" -f ($n / 1000)) }
+              return ("{0:N0}" -f $n)
+            }
+
+            $relR = Get-RatingLetter $mMap['reliability_rating']
+            $secR = Get-RatingLetter $mMap['security_rating']
+            $mntR = Get-RatingLetter $mMap['sqale_rating']
+            $debtTxt = Format-Debt $mMap['sqale_index']
+            $debtBadge = [uri]::EscapeDataString($debtTxt)
+            $dupVal = if ($mMap['duplicated_lines_density']) { ("{0:N1}%" -f [double]$mMap['duplicated_lines_density']) } else { '-' }
+            $dupBadge = [uri]::EscapeDataString($dupVal)
+            $locTxt = Format-Num $mMap['ncloc']
+            $locBadge = [uri]::EscapeDataString($locTxt)
+            $cogTxt = Format-Num $mMap['cognitive_complexity']
+            $cycTxt = Format-Num $mMap['complexity']
+            $hotTxt = if ($mMap['security_hotspots']) { $mMap['security_hotspots'] } else { '0' }
+            $filesTxt = if ($mMap['files']) { $mMap['files'] } else { '-' }
+
             $qgBadge = switch ($qg.projectStatus.status) {
               'OK'    { 'PASSED (`OK`)' }
               'ERROR' { 'FAILED (`ERROR`)' }
               default { "``$($qg.projectStatus.status)``" }
             }
+            $qgColor = if ($qg.projectStatus.status -eq 'OK') { 'brightgreen' } else { 'red' }
+            $qgShort = if ($qg.projectStatus.status -eq 'OK') { 'PASSED' } else { 'FAILED' }
+            $newColor = if ($new.total -eq 0) { 'brightgreen' } elseif ([int]$newSev['BLOCKER'] -gt 0 -or [int]$newSev['CRITICAL'] -gt 0) { 'red' } else { 'yellow' }
+
+            $badgeBar = @(
+              "![Quality Gate](https://img.shields.io/badge/Quality_Gate-$qgShort-$qgColor?style=flat-square)",
+              "![New Issues](https://img.shields.io/badge/New_Issues-$($new.total)-$newColor?style=flat-square)",
+              "![Reliability](https://img.shields.io/badge/Reliability-$relR-$(Get-RatingColor $relR)?style=flat-square)",
+              "![Security](https://img.shields.io/badge/Security-$secR-$(Get-RatingColor $secR)?style=flat-square)",
+              "![Maintainability](https://img.shields.io/badge/Maintainability-$mntR-$(Get-RatingColor $mntR)?style=flat-square)",
+              "![Tech Debt](https://img.shields.io/badge/Tech_Debt-$debtBadge-blue?style=flat-square)",
+              "![Duplications](https://img.shields.io/badge/Duplications-$dupBadge-informational?style=flat-square)",
+              "![LOC](https://img.shields.io/badge/LOC-$locBadge-lightgrey?style=flat-square)"
+            ) -join ' '
 
             $vDelta = if ($trend['violations']) { $trend['violations'] } else { "-" }
             $bDelta = if ($trend['bugs']) { $trend['bugs'] } else { "-" }
@@ -353,17 +440,27 @@ jobs:
 
             $lines = @(
               "<!-- sonar-bsl-report -->",
-              "## SonarQube Report: ``$projKey``",
+              "## SonarQube Executive Report: ``$projKey``",
               "",
-              "| Metric | Value | Delta vs previous |",
-              "|---|---:|---|",
-              "| **Quality Gate** | $qgBadge | ``${{ steps.diff.outputs.mode }}`` scan |",
-              "| **New Issues (New Code)** | **$($new.total)** | BLOCKER: $([int]$newSev['BLOCKER']), CRITICAL: $([int]$newSev['CRITICAL']), MAJOR: $([int]$newSev['MAJOR']) |",
-              "| **Total Issues (Overall)** | **$($all.total)** | $vDelta |",
-              "| **Bugs** | $([int]$allType['BUG']) | $bDelta |",
-              "| **Vulnerabilities** | $([int]$allType['VULNERABILITY']) | $vuDelta |",
-              "| **Code Smells** | $([int]$allType['CODE_SMELL']) | $csDelta |",
-              "| **Dashboard** | $dashUrl | CE: ``$($ce.current.status)`` |",
+              $badgeBar,
+              "",
+              "> Branch/PR: ``$histBranch`` | Mode: ``${{ steps.diff.outputs.mode }}`` | CE: ``$($ce.current.status)`` | Files: **$filesTxt** | [Open SonarQube Dashboard]($dashUrl)",
+              "",
+              "### Key Metrics Scorecard",
+              "",
+              "| Metric | Current | Delta vs previous | Rating / Breakdown |",
+              "|---|---:|---|---|",
+              "| **Quality Gate** | $qgBadge | ``${{ steps.diff.outputs.mode }}`` | CE: ``$($ce.current.status)`` |",
+              "| **New Issues (New Code)** | **$($new.total)** | - | BLOCKER: **$([int]$newSev['BLOCKER'])** / CRITICAL: **$([int]$newSev['CRITICAL'])** / MAJOR: **$([int]$newSev['MAJOR'])** |",
+              "| **Total Issues (Overall)** | **$($all.total)** | $vDelta | $($topRules.Count) rule types |",
+              "| **Bugs** | **$([int]$allType['BUG'])** | $bDelta | Reliability: **$relR** |",
+              "| **Vulnerabilities** | **$([int]$allType['VULNERABILITY'])** | $vuDelta | Security: **$secR** |",
+              "| **Security Hotspots** | **$hotTxt** | - | Review in dashboard |",
+              "| **Code Smells** | **$([int]$allType['CODE_SMELL'])** | $csDelta | Maintainability: **$mntR** |",
+              "| **Technical Debt** | **$debtTxt** | - | Effort to resolve smells |",
+              "| **Duplicated Lines** | **$dupVal** | - | Target < 3.0% |",
+              "| **Lines of Code (NCLOC)** | **$locTxt** | - | Files: **$filesTxt** |",
+              "| **Cognitive Complexity** | **$cogTxt** | - | Cyclomatic: **$cycTxt** |",
               ""
             )
 
@@ -393,7 +490,32 @@ jobs:
             $lines += "</details>"
             $lines += ""
 
-            $lines += "<details><summary>Overall statistics (Quality Gate, breakdown, top files & rules)</summary>"
+            if ([int]$all.total -gt 0) {
+              $lines += "<details><summary>Visual charts (By Severity & By Type)</summary>"
+              $lines += ""
+              $lines += '```mermaid'
+              $lines += 'pie showData'
+              $lines += '  title Issues by Severity'
+              foreach ($s in @('BLOCKER', 'CRITICAL', 'MAJOR', 'MINOR', 'INFO')) {
+                $sv = [int]$allSev[$s]
+                if ($sv -gt 0) { $lines += "  ""$s"" : $sv" }
+              }
+              $lines += '```'
+              $lines += ""
+              $lines += '```mermaid'
+              $lines += 'pie showData'
+              $lines += '  title Issues by Type'
+              foreach ($t in @('BUG', 'VULNERABILITY', 'CODE_SMELL')) {
+                $tv = [int]$allType[$t]
+                if ($tv -gt 0) { $lines += "  ""$t"" : $tv" }
+              }
+              $lines += '```'
+              $lines += ""
+              $lines += "</details>"
+              $lines += ""
+            }
+
+            $lines += "<details><summary>Overall statistics (Quality Gate, breakdown, top files & all $($topRules.Count) rules)</summary>"
             $lines += ""
             if ($qg.projectStatus.conditions -and $qg.projectStatus.conditions.Count -gt 0) {
               $lines += "#### Quality Gate Conditions"
