@@ -1,0 +1,48 @@
+name: benchmark-1c-sonar
+
+services:
+  sonarqube-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${SONAR_PG_USER:-sonar}
+      POSTGRES_PASSWORD: ${SONAR_PG_PASSWORD:-sonar}
+      POSTGRES_DB: ${SONAR_PG_DB:-sonar}
+    volumes:
+      - sonarqube_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${SONAR_PG_USER:-sonar} -d ${SONAR_PG_DB:-sonar}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  sonarqube:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SONARQUBE_TAG: ${SONARQUBE_TAG:-25.12.0.117093-community}
+        BSL_PLUGIN_VERSION: ${BSL_PLUGIN_VERSION:-1.20.0}
+    image: benchmark-1c-sonarqube:25.12-bsl1.20
+    restart: unless-stopped
+    depends_on:
+      sonarqube-db:
+        condition: service_healthy
+    environment:
+      SONAR_JDBC_URL: jdbc:postgresql://sonarqube-db:5432/${SONAR_PG_DB:-sonar}
+      SONAR_JDBC_USERNAME: ${SONAR_PG_USER:-sonar}
+      SONAR_JDBC_PASSWORD: ${SONAR_PG_PASSWORD:-sonar}
+      # Disable Elasticsearch bootstrap check on machines with lower vm.max_map_count (e.g. Docker Desktop)
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    ports:
+      - "${SONAR_BIND_HOST:-127.0.0.1}:${SONAR_PORT:-9000}:9000"
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_extensions:/opt/sonarqube/extensions
+      - sonarqube_logs:/opt/sonarqube/logs
+
+volumes:
+  sonarqube_db:
+  sonarqube_data:
+  sonarqube_extensions:
+  sonarqube_logs:
