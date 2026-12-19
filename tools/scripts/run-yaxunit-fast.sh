@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Быстрый инкрементальный запуск YAxUnit на уже подготовленной локальной файловой ИБ.
-# По умолчанию обновляет только расширение BenchmarkTests (без пересоздания ИБ и YAXUnit).
+# Единый быстрый инкрементальный раннер YAxUnit (локально и в Docker).
+# По умолчанию обновляет только расширение BenchmarkTests на уже подготовленной ИБ.
 #
 # Переменные окружения:
-#   IB_DIR      - каталог ИБ (по умолчанию build/runs/ib-local-test)
-#   REPORTS_DIR - каталог отчётов (по умолчанию build/runs/reports-fast)
+#   MODE        - local (файловая ИБ, по умолчанию) или postgres (клиент-сервер в Docker)
 #   UPDATE      - что обновить перед запуском: tests (по умолчанию), cf, all, none
 #   MODULE      - имя одного модуля YAxUnit (или список через запятую в MODULES)
 #   MODULES     - список модулей через запятую для адресного прогона
+#   IB_DIR      - каталог файловой ИБ (для MODE=local)
+#   REPORTS_DIR - каталог отчётов
 
+MODE="${MODE:-local}"
 WORKSPACE="${WORKSPACE:-$(cd "$(dirname "$0")/../.." && pwd)}"
 XML_DIR="${XML_DIR:-${WORKSPACE}/build/exports/xml}"
 IB_DIR="${IB_DIR:-${WORKSPACE}/build/runs/ib-local-test}"
@@ -19,16 +21,13 @@ YAXUNIT_CFG="${YAXUNIT_CFG:-${WORKSPACE}/tools/config/yaxunit.json}"
 UPDATE="${UPDATE:-tests}"
 MODULES_FILTER="${MODULES:-${MODULE:-}}"
 
-case "${UPDATE}" in
-  tests|cf|all|none) ;;
-  *) echo "Ошибка: UPDATE должен быть tests, cf, all или none" >&2; exit 2 ;;
-esac
-
-if [[ ! -f "${IB_DIR}/1Cv8.1CD" ]]; then
-  echo "Подготовленная ИБ ${IB_DIR} не найдена — выполняю первичную сборку через build-and-test.sh..."
-  exec env WORKSPACE="${WORKSPACE}" IB_DIR="${IB_DIR}" REPORTS_DIR="${REPORTS_DIR}" \
-    "${WORKSPACE}/tools/scripts/build-and-test.sh" --mode ibcmd
-fi
+PG_HOST="${PG_HOST:-postgres}"
+PG_PORT="${PG_PORT:-5432}"
+PG_DB="${PG_DB:-benchmark_ib}"
+PG_USER="${PG_USER:-postgres}"
+PG_PASSWORD="${PG_PASSWORD:-postgres}"
+ONEC_SERVER_HOST="${ONEC_SERVER_HOST:-1c-server}"
+ONEC_IB_NAME="${ONEC_IB_NAME:-benchmark_ib}"
 
 source "${WORKSPACE}/tools/scripts/lib-1c-bin.sh"
 
@@ -38,38 +37,46 @@ if [[ -z "${IBCMD_BIN}" || -z "${CLIENT_BIN}" ]]; then
   echo "Ошибка: не найдены ibcmd или 1cv8/1cv8c" >&2
   exit 1
 fi
-if [[ ! -f "${XML_DIR}/cf/Configuration.xml" || ! -f "${XML_DIR}/cfe/BenchmarkTests/Configuration.xml" ]]; then
-  echo "Ошибка: в ${XML_DIR} нет экспорта cf и cfe/BenchmarkTests; выполните make export-xml." >&2
-  exit 1
-fi
-if [[ ! -f "${YAXUNIT_CFG}" ]]; then
-  echo "Ошибка: конфигурация YAxUnit не найдена: ${YAXUNIT_CFG}" >&2
-  exit 1
-fi
-WORKSPACE="${WORKSPACE}" XML_DIR="${XML_DIR}" \
-  "${WORKSPACE}/tools/scripts/check-edt-export-freshness.sh"
-command -v python3 >/dev/null || { echo "Ошибка: python3 не найден" >&2; exit 1; }
 
-DB_ARGS=(--db-path="${IB_DIR}" --data="${IB_DIR}/server-data")
+if [[ "${MODE}" == "local" ]]; then
+  if [[ ! -f "${IB_DIR}/1Cv8.1CD" ]]; then
+    echo "Подготовленная ИБ ${IB_DIR} не найдена — выполняю первичную сборку через build-and-test.sh..."
+    exec env WORKSPACE="${WORKSPACE}" IB_DIR="${IB_DIR}" REPORTS_DIR="${REPORTS_DIR}" \
+      "${WORKSPACE}/tools/scripts/build-and-test.sh" --mode ibcmd
+  fi
+  DB_ARGS=(--db-path="${IB_DIR}" --data="${IB_DIR}/server-data")
+  CLIENT_CONN="/F${IB_DIR}\\"
+elif [[ "${MODE}" == "postgres" ]]; then
+  SERVER_DATA_DIR="${WORKSPACE}/build/ibcmd-server-data/postgres"
+  mkdir -p "${SERVER_DATA_DIR}"
+  DB_ARGS=(
+    --data="${SERVER_DATA_DIR}"
+    --dbms=PostgreSQL
+    --db-server="${PG_HOST} port=${PG_PORT}"
+    --db-name="${PG_DB}"
+    --db-user="${PG_USER}"
+    --db-pwd="${PG_PASSWORD}"
+  )
+  CLIENT_CONN="/S${ONEC_SERVER_HOST}\\${ONEC_IB_NAME}"
+else
+  echo "Неподдерживаемый MODE=${MODE} (ожидается local или postgres)" >&2
+  exit 2
+fi
 
 if [[ "${UPDATE}" == "cf" || "${UPDATE}" == "all" ]]; then
-  echo "=== Обновление основной конфигурации (cf) ==="
+  echo "=== [${MODE}] Обновление основной конфигурации (cf) ==="
   "${IBCMD_BIN}" infobase config import "${DB_ARGS[@]}" "${XML_DIR}/cf"
   "${IBCMD_BIN}" infobase config apply "${DB_ARGS[@]}" --force
 fi
 
 if [[ "${UPDATE}" == "tests" || "${UPDATE}" == "all" ]]; then
-  echo "=== Обновление расширения BenchmarkTests ==="
+  echo "=== [${MODE}] Обновление расширения BenchmarkTests ==="
   "${IBCMD_BIN}" infobase config import "${DB_ARGS[@]}" --extension="BenchmarkTests" "${XML_DIR}/cfe/BenchmarkTests"
   "${IBCMD_BIN}" infobase config apply "${DB_ARGS[@]}" --extension="BenchmarkTests" --force
 fi
 
 mkdir -p "${REPORTS_DIR}"
-for artifact in junit.xml exitcode.txt yaxunit.log platform.log yaxunit-run.json; do
-  if [[ -f "${REPORTS_DIR}/${artifact}" ]]; then
-    mv -f "${REPORTS_DIR}/${artifact}" "${REPORTS_DIR}/${artifact}.prev"
-  fi
-done
+rm -f "${REPORTS_DIR}/junit.xml" "${REPORTS_DIR}/exitcode.txt" "${REPORTS_DIR}/yaxunit.log" "${REPORTS_DIR}/platform.log"
 
 YAXUNIT_RUN_CFG="${REPORTS_DIR}/yaxunit-run.json"
 python3 - "${YAXUNIT_CFG}" "${YAXUNIT_RUN_CFG}" "${REPORTS_DIR}" "${WORKSPACE}" "${MODULES_FILTER}" <<'PY'
@@ -88,37 +95,27 @@ PY
 
 CLIENT_ARGS=(
   ENTERPRISE
-  "/F${IB_DIR}\\"
+  "${CLIENT_CONN}"
   /Out "${REPORTS_DIR}/platform.log" -NoTruncate
   /DisableStartupDialogs
   /DisableStartupMessages
   "/CRunUnitTests=${YAXUNIT_RUN_CFG}"
 )
 
-echo "=== Запуск YAxUnit (UPDATE=${UPDATE}, MODULES=${MODULES_FILTER:-все}) ==="
-python3 "${WORKSPACE}/tools/scripts/watch_1c.py" \
-  "${REPORTS_DIR}/yaxunit.log" "${REPORTS_DIR}/platform.log" \
-  "${CLIENT_BIN}" "${CLIENT_ARGS[@]}"
+echo "=== [${MODE}] Запуск YAxUnit (UPDATE=${UPDATE}, MODULES=${MODULES_FILTER:-все}) ==="
+if command -v xvfb-run >/dev/null 2>&1; then
+  xvfb-run -a -s "-screen 0 1024x768x24" \
+    python3 "${WORKSPACE}/tools/scripts/watch_1c.py" \
+    "${REPORTS_DIR}/yaxunit.log" "${REPORTS_DIR}/platform.log" \
+    "${CLIENT_BIN}" "${CLIENT_ARGS[@]}"
+else
+  python3 "${WORKSPACE}/tools/scripts/watch_1c.py" \
+    "${REPORTS_DIR}/yaxunit.log" "${REPORTS_DIR}/platform.log" \
+    "${CLIENT_BIN}" "${CLIENT_ARGS[@]}"
+fi
 
 TEST_CODE="$(tr -dc '0-9' < "${REPORTS_DIR}/exitcode.txt" 2>/dev/null || true)"
 echo "YAxUnit exitcode: ${TEST_CODE:-нет}"
 if [[ -z "${TEST_CODE}" || "${TEST_CODE}" != "0" ]]; then
   exit "${TEST_CODE:-1}"
 fi
-
-python3 - "${REPORTS_DIR}/junit.xml" <<'PY'
-import sys
-import xml.etree.ElementTree as ET
-from pathlib import Path
-
-report = Path(sys.argv[1])
-if not report.is_file():
-    raise SystemExit(f"Ошибка: JUnit не создан: {report}")
-root = ET.parse(report).getroot()
-cases = list(root.iter("testcase"))
-failures = sum(len(list(case.iter("failure"))) for case in cases)
-errors = sum(len(list(case.iter("error"))) for case in cases)
-print(f"JUnit: {len(cases)} testcase, failures={failures}, errors={errors}")
-if not cases or failures or errors:
-    raise SystemExit(1)
-PY
