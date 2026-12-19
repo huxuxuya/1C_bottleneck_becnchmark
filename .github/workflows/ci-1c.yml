@@ -277,8 +277,12 @@ jobs:
           $scope = "${{ github.event.inputs.test_scope || 'all' }}"
           if ("${{ github.event_name }}" -eq "pull_request" -and -not "${{ github.event.inputs.test_scope }}") {
             $baseRef = "origin/${{ github.base_ref }}"
-            git fetch --depth=1 origin "${{ github.base_ref }}" 2>$null | Out-Null
+            $prevEAP = $ErrorActionPreference
+            $ErrorActionPreference = 'Continue'
+            git fetch --quiet --depth=1 origin "${{ github.base_ref }}" 2>$null | Out-Null
             $changed = @(git diff --name-only "$baseRef...HEAD" 2>$null)
+            $ErrorActionPreference = $prevEAP
+            $global:LASTEXITCODE = 0
             if ($changed.Count -gt 0) {
               $onlyLayout = ($changed | Where-Object { $_ -notmatch '(^edt/.*/Forms/.*/Form\.form$|^docs/|\.md$|\.png$)' }).Count -eq 0
               $onlyForms  = ($changed | Where-Object { $_ -notmatch '(^edt/benchmark/src/.*/Forms/|^docs/|\.md$|\.png$)' }).Count -eq 0
