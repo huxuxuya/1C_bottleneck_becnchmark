@@ -18,7 +18,7 @@ on:
       test_scope:
         description: 'Scope of YAxUnit tests'
         required: false
-        default: 'smoke'
+        default: 'all'
         type: choice
         options:
           - smoke
@@ -267,7 +267,7 @@ jobs:
           $yaxLog = Join-Path $reports "yaxunit.log"
           $platformLog = Join-Path $reports "platform.log"
 
-          $scope = "${{ github.event.inputs.test_scope || 'smoke' }}"
+          $scope = "${{ github.event.inputs.test_scope || 'all' }}"
           $cfgFile = if ($scope -eq 'all') { "yaxunit.json" } else { "yaxunit-smoke.json" }
           Write-Host "Test scope: $scope ($cfgFile)"
           $cfgObj = Get-Content (Join-Path $PWD "tools\config\$cfgFile") -Raw -Encoding UTF8 | ConvertFrom-Json
