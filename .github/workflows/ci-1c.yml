@@ -246,7 +246,35 @@ jobs:
 
           $p = Start-Process -FilePath $env:V8_EXE -ArgumentList @("ENTERPRISE", "/F", "`"$ib`"", "/DisableStartupDialogs", "/DisableStartupMessages", "/CRunUnitTests=$cfgPath", "/Out", "`"$platformLog`"") -PassThru -NoNewWindow
           $null = $p.Handle
-          if (-not $p.WaitForExit(600000)) { Stop-Process -Id $p.Id -Force; Get-Content $yaxLog -ErrorAction SilentlyContinue | Write-Host; throw "1cv8 ENTERPRISE did not finish in 10 min (killed)" }
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          $shot = $false
+          while (-not $p.WaitForExit(5000)) {
+            $started = Test-Path $yaxLog
+            if (-not $started -and -not $shot -and $sw.Elapsed.TotalSeconds -ge 45) {
+              $shot = $true
+              Write-Host "YAxUnit has not started after 45s - capturing diagnostics"
+              Get-Process | Where-Object { $_.Name -like "1cv8*" } | ForEach-Object { Write-Host ("proc {0} pid={1} window='{2}'" -f $_.Name, $_.Id, $_.MainWindowTitle) }
+              try {
+                Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+                $vs = [System.Windows.Forms.SystemInformation]::VirtualScreen
+                $bmp = New-Object System.Drawing.Bitmap $vs.Width, $vs.Height
+                $g = [System.Drawing.Graphics]::FromImage($bmp)
+                $g.CopyFromScreen($vs.Left, $vs.Top, 0, 0, $bmp.Size)
+                $bmp.Save((Join-Path $reports "screen-1c-hang.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+                $g.Dispose(); $bmp.Dispose()
+              } catch { Write-Host "screenshot failed: $_" }
+            }
+            if (-not $started -and $sw.Elapsed.TotalSeconds -ge 180) {
+              Stop-Process -Id $p.Id -Force
+              throw "YAxUnit did not start within 180s (no yaxunit.log); 1cv8 killed. See screen-1c-hang.png in artifact"
+            }
+            if ($sw.Elapsed.TotalSeconds -ge 900) {
+              Stop-Process -Id $p.Id -Force
+              Get-Content $yaxLog -ErrorAction SilentlyContinue | Select-Object -Last 30 | Write-Host
+              throw "1cv8 ENTERPRISE did not finish in 15 min (killed)"
+            }
+          }
+          Write-Host ("1cv8 ENTERPRISE ran {0:N0}s" -f $sw.Elapsed.TotalSeconds)
           $v8Exit = $p.ExitCode
           Write-Host "1cv8 ENTERPRISE exit code: $v8Exit"
           if (-not (Test-Path $exitFile)) {
@@ -265,3 +293,22 @@ jobs:
           name: 1c-windows-reports
           path: ${{ env.RUN_DIR }}/reports/
           if-no-files-found: ignore
+
+      - name: Timing summary
+        if: always()
+        run: |
+          try {
+            $h = @{ Authorization = "Bearer $env:GH_TOKEN"; "User-Agent" = "ci" }
+            $j = Invoke-RestMethod -Headers $h -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/attempts/$env:GITHUB_RUN_ATTEMPT/jobs"
+            $rows = foreach ($s in $j.jobs[0].steps) {
+              if ($s.started_at -and $s.completed_at) {
+                $sec = [int](([datetime]$s.completed_at) - ([datetime]$s.started_at)).TotalSeconds
+                "| $($s.name) | $($s.conclusion) | ${sec}s |"
+              }
+            }
+            $md = "### Step timings`n| Step | Result | Time |`n|---|---|---|`n" + ($rows -join "`n")
+            $md | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+            Write-Host $md
+          } catch { Write-Host "timing summary unavailable: $_" }
+        env:
+          GH_TOKEN: ${{ github.token }}
