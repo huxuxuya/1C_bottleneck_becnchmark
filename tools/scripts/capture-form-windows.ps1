@@ -174,10 +174,10 @@ try {
     Start-Sleep -Seconds 1
     $rect = New-Object Win32Shot+RECT
     [void][Win32Shot]::GetWindowRect($hwnd, [ref]$rect)
-    # Approximate positions of native tab headers ("Детали проверок", "Файлы замеров") on 1440x900 1C form
+    # Measured positions of native tab headers ("Детали проверок", "Файлы замеров") on 1440x900 1C Windows window
     $tabs = @(
-      @{ name = "details"; x = $rect.Left + 100; y = $rect.Top + 216 },
-      @{ name = "files";   x = $rect.Left + 215; y = $rect.Top + 216 }
+      @{ name = "details"; x = $rect.Left + 146; y = $rect.Top + 320 },
+      @{ name = "files";   x = $rect.Left + 265; y = $rect.Top + 320 }
     )
     foreach ($t in $tabs) {
       try {

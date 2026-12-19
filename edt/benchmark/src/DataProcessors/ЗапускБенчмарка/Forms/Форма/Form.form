@@ -141,7 +141,8 @@
             </extendedTooltip>
             <type>UsualButton</type>
             <commandName>Form.Command.ОткрытьИсториюПрогонов</commandName>
-            <autoMaxWidth>true</autoMaxWidth>
+            <width>10</width>
+            <autoMaxWidth>false</autoMaxWidth>
             <horizontalStretch>false</horizontalStretch>
             <buttonImportance>Normal</buttonImportance>
           </items>
@@ -159,7 +160,8 @@
             </userVisible>
             <type>UsualButton</type>
             <commandName>Form.Command.СравнитьВыбраннуюМетрику</commandName>
-            <autoMaxWidth>true</autoMaxWidth>
+            <width>12</width>
+            <autoMaxWidth>false</autoMaxWidth>
             <horizontalStretch>false</horizontalStretch>
             <buttonImportance>Normal</buttonImportance>
           </items>
@@ -188,7 +190,8 @@
             <type>UsualButton</type>
             <commandName>Form.Command.ВыполнитьПрогон</commandName>
             <defaultButton>true</defaultButton>
-            <autoMaxWidth>true</autoMaxWidth>
+            <width>24</width>
+            <autoMaxWidth>false</autoMaxWidth>
             <horizontalStretch>false</horizontalStretch>
             <font xsi:type="core:FontDef">
               <height>12.0</height>

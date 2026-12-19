@@ -310,8 +310,10 @@ jobs:
             $global:LASTEXITCODE = 0
             Write-Host "Scope check changed files ($($changed.Count)): $($changed -join ', ')"
             if ($changed.Count -gt 0) {
-              $onlyLayout = ($changed | Where-Object { $_ -notmatch '(^edt/.*/Forms/.*/Form\.form$|^docs/|\.md$|\.png$|^\.github/workflows/)' }).Count -eq 0
-              $onlyForms  = ($changed | Where-Object { $_ -notmatch '(^edt/benchmark/src/.*/Forms/|^docs/|\.md$|\.png$|^\.github/workflows/)' }).Count -eq 0
+              $ignorePattern = '(^edt/.*/Forms/.*/Form\.form$|^docs/|\.md$|\.png$|^\.github/workflows/|^tools/scripts/(ci_report\.py|capture-form-windows\.ps1)$|^tools/tests/test_ci_report\.py$)'
+              $formsPattern  = '(^edt/benchmark/src/.*/Forms/|^docs/|\.md$|\.png$|^\.github/workflows/|^tools/scripts/(ci_report\.py|capture-form-windows\.ps1)$|^tools/tests/test_ci_report\.py$)'
+              $onlyLayout = ($changed | Where-Object { $_ -notmatch $ignorePattern }).Count -eq 0
+              $onlyForms  = ($changed | Where-Object { $_ -notmatch $formsPattern }).Count -eq 0
               if ($onlyLayout) {
                 $scope = 'skip'
               } elseif ($onlyForms) {
