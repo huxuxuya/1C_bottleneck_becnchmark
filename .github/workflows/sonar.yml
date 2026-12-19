@@ -23,6 +23,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
   sonar:
     name: BSL LS & SonarQube Scan
@@ -148,6 +152,7 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL || 'http://127.0.0.1:9000' }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           $base = $env:SONAR_HOST_URL.TrimEnd('/')
           $projKey = "1c_bottleneck_benchmark"
@@ -163,54 +168,104 @@ jobs:
               Start-Sleep -Seconds 5
             }
 
-            $q = "componentKeys=$projKey&ps=1&facets=severities,types"
-            $qNew = "$q&inNewCodePeriod=true"
+            $scopeParam = ""
             $qgUrl = "$base/api/qualitygates/project_status?projectKey=$projKey"
             $dashUrl = "$base/dashboard?id=$projKey"
             if ("${{ github.event_name }}" -eq "pull_request") {
               $pr = "${{ github.event.pull_request.number }}"
-              $q += "&pullRequest=$pr"
-              $qNew += "&pullRequest=$pr"
+              $scopeParam = "&pullRequest=$pr"
               $qgUrl += "&pullRequest=$pr"
               $dashUrl += "&pullRequest=$pr"
             } else {
               $br = "${{ github.ref_name }}"
-              $q += "&branch=$br"
-              $qNew += "&branch=$br"
+              $scopeParam = "&branch=$br"
               $qgUrl += "&branch=$br"
               $dashUrl += "&branch=$br"
             }
 
-            $all = Invoke-RestMethod -Uri "$base/api/issues/search?$q" -Headers $headers -TimeoutSec 15
-            $new = Invoke-RestMethod -Uri "$base/api/issues/search?$qNew" -Headers $headers -TimeoutSec 15
+            $all = Invoke-RestMethod -Uri "$base/api/issues/search?componentKeys=$projKey&ps=1&facets=severities,types,rules$scopeParam" -Headers $headers -TimeoutSec 15
+            $new = Invoke-RestMethod -Uri "$base/api/issues/search?componentKeys=$projKey&ps=20&s=SEVERITY&asc=false&inNewCodePeriod=true&facets=severities$scopeParam" -Headers $headers -TimeoutSec 15
             $qg = Invoke-RestMethod -Uri $qgUrl -Headers $headers -TimeoutSec 15
 
             $sevRow = ($all.facets | Where-Object { $_.property -eq 'severities' }).values | ForEach-Object { "$($_.val): **$($_.count)**" }
             $typeRow = ($all.facets | Where-Object { $_.property -eq 'types' }).values | ForEach-Object { "$($_.val): **$($_.count)**" }
             $newSevRow = ($new.facets | Where-Object { $_.property -eq 'severities' }).values | ForEach-Object { "$($_.val): **$($_.count)**" }
+            $topRules = ($all.facets | Where-Object { $_.property -eq 'rules' }).values | Select-Object -First 10
 
-            $md = @(
+            $lines = @(
+              "<!-- sonar-bsl-report -->",
               "## SonarQube Report: ``$projKey``",
               "",
-              "- **Quality Gate:** ``$($qg.projectStatus.status)``",
-              "- **CE Status:** ``$($ce.current.status)``",
-              "- **Total Issues (Overall Code):** **$($all.total)**",
-              "- **New Issues (New Code Period):** **$($new.total)**",
-              "- **Dashboard:** $dashUrl",
-              "",
-              "### Overall Code Breakdown",
-              "- **Severities:** $($sevRow -join ' | ')",
-              "- **Types:** $($typeRow -join ' | ')",
+              "| Metric | Value |",
+              "|---|---|",
+              "| Quality Gate | ``$($qg.projectStatus.status)`` |",
+              "| CE Status | ``$($ce.current.status)`` |",
+              "| **New Issues (New Code)** | **$($new.total)** |",
+              "| Total Issues (Overall Code) | **$($all.total)** |",
+              "| Dashboard | $dashUrl |",
               "",
               "### New Code Breakdown",
               "- **Severities:** $(if ($newSevRow) { $newSevRow -join ' | ' } else { 'none' })"
-            ) -join "`n"
+            )
 
+            if ($new.issues -and $new.issues.Count -gt 0) {
+              $lines += ""
+              $lines += "| Severity | Type | File:Line | Rule | Message |"
+              $lines += "|---|---|---|---|---|"
+              foreach ($iss in $new.issues) {
+                $file = ($iss.component -replace "^$([regex]::Escape($projKey)):", '')
+                $loc = if ($iss.line) { "${file}:$($iss.line)" } else { $file }
+                $msg = ($iss.message -replace '\|', '\|' -replace "`r?`n", ' ')
+                if ($msg.Length -gt 120) { $msg = $msg.Substring(0, 117) + "..." }
+                $lines += "| ``$($iss.severity)`` | ``$($iss.type)`` | ``$loc`` | ``$($iss.rule)`` | $msg |"
+              }
+            }
+
+            $lines += ""
+            $lines += "### Overall Code Breakdown"
+            $lines += "- **Severities:** $($sevRow -join ' | ')"
+            $lines += "- **Types:** $($typeRow -join ' | ')"
+
+            if ($topRules -and $topRules.Count -gt 0) {
+              $lines += ""
+              $lines += "<details><summary>Top 10 rules (overall code)</summary>"
+              $lines += ""
+              $lines += "| Rule | Count |"
+              $lines += "|---|---|"
+              foreach ($r in $topRules) {
+                $lines += "| ``$($r.val)`` | $($r.count) |"
+              }
+              $lines += ""
+              $lines += "</details>"
+            }
+
+            $md = $lines -join "`n"
             $md | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
             Write-Host $md
+
+            if ("${{ github.event_name }}" -eq "pull_request") {
+              $prNum = "${{ github.event.pull_request.number }}"
+              $api = "https://api.github.com/repos/${{ github.repository }}/issues/$prNum/comments"
+              $ghHeaders = @{
+                Authorization = "Bearer $env:GH_TOKEN"
+                Accept = "application/vnd.github+json"
+                "User-Agent" = "sonar-ci"
+              }
+              $existing = Invoke-RestMethod -Uri "$api?per_page=100" -Headers $ghHeaders -TimeoutSec 15 |
+                Where-Object { $_.body -like "*<!-- sonar-bsl-report -->*" } | Select-Object -First 1
+              $payload = @{ body = $md } | ConvertTo-Json -Depth 3
+              if ($existing) {
+                $patchUrl = "https://api.github.com/repos/${{ github.repository }}/issues/comments/$($existing.id)"
+                Invoke-RestMethod -Method Patch -Uri $patchUrl -Headers $ghHeaders -ContentType "application/json; charset=utf-8" -Body ([Text.Encoding]::UTF8.GetBytes($payload)) -TimeoutSec 15 | Out-Null
+                Write-Host "Updated PR #$prNum comment $($existing.id)"
+              } else {
+                Invoke-RestMethod -Method Post -Uri $api -Headers $ghHeaders -ContentType "application/json; charset=utf-8" -Body ([Text.Encoding]::UTF8.GetBytes($payload)) -TimeoutSec 15 | Out-Null
+                Write-Host "Posted SonarQube comment to PR #$prNum"
+              }
+            }
           } catch {
             Write-Host "Could not fetch full SonarQube report via API: $_"
-            "## SonarQube Report`nCould not query API using SONAR_TOKEN (global analysis tokens may lack browse permission): $_`nDashboard: $base/dashboard?id=$projKey" |
+            "## SonarQube Report`nCould not query API: $_`nDashboard: $base/dashboard?id=$projKey" |
               Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
           }
 
