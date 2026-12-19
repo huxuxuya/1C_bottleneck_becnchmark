@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'edt/**'
+      - 'edt/**/*.bsl'
+      - 'edt/**/*.os'
       - 'sonar-project.properties'
       - '.bsl-language-server.json'
       - 'tools/scripts/edt_tsv_to_sonar.py'
@@ -12,12 +13,19 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'edt/**'
+      - 'edt/**/*.bsl'
+      - 'edt/**/*.os'
       - 'sonar-project.properties'
       - '.bsl-language-server.json'
       - 'tools/scripts/edt_tsv_to_sonar.py'
       - '.github/workflows/sonar.yml'
   workflow_dispatch:
+    inputs:
+      full_scan:
+        description: 'Run full scan across entire repository'
+        required: false
+        default: true
+        type: boolean
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -45,7 +53,45 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Detect changed BSL files (fast diff mode on PR)
+        id: diff
+        run: |
+          $isPR = ("${{ github.event_name }}" -eq "pull_request")
+          if (-not $isPR) {
+            "mode=full" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+            "skip=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+            "run_bsl_ls=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+            Write-Host "Mode: full scan (event=${{ github.event_name }})"
+            return
+          }
+
+          $baseRef = "${{ github.base_ref }}"
+          git fetch --no-tags --depth=50 origin $baseRef 2>$null
+          $raw = git diff --name-only --diff-filter=ACMRT "origin/$baseRef...HEAD" -- "edt/**/*.bsl" "edt/**/*.os"
+          $changed = @($raw | Where-Object { $_ -and (Test-Path $_) })
+          $mainChanged = @($changed | Where-Object { $_ -like "edt/benchmark/src/*" })
+          $testChanged = @($changed | Where-Object { $_ -like "edt/BenchmarkTests/src/*" })
+
+          Write-Host "Changed BSL files in PR: $($changed.Count) (main=$($mainChanged.Count), tests=$($testChanged.Count))"
+          if ($changed.Count -eq 0) {
+            "mode=diff" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+            "skip=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+            "run_bsl_ls=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+            "## ✅ SonarQube (diff-режим)`nИзменённых файлов ``.bsl`` / ``.os`` в PR нет — анализ пропущен." |
+              Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+            return
+          }
+
+          $changed | ForEach-Object { Write-Host "  - $_" }
+          "mode=diff" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "skip=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "run_bsl_ls=$($mainChanged.Count -gt 0 | ForEach-Object { $_.ToString().ToLower() })" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "main_sources=$($mainChanged -join ',')" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "test_sources=$($testChanged -join ',')" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "changed_count=$($changed.Count)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
       - name: Check SonarQube availability
+        if: steps.diff.outputs.skip != 'true'
         env:
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL || 'http://127.0.0.1:9000' }}
         run: |
@@ -87,6 +133,7 @@ jobs:
           }
 
       - name: Run BSL Language Server report via Docker
+        if: steps.diff.outputs.skip != 'true' && steps.diff.outputs.run_bsl_ls == 'true'
         run: |
           New-Item -ItemType Directory -Force -Path "build\sonar", "C:\ci-cache\deps" | Out-Null
           $ver = "1.0.7"
@@ -115,6 +162,7 @@ jobs:
           }
 
       - name: Run sonar-scanner via Docker
+        if: steps.diff.outputs.skip != 'true'
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL || 'http://127.0.0.1:9000' }}
@@ -122,12 +170,23 @@ jobs:
           if (-not $env:SONAR_TOKEN) {
             throw "Missing SONAR_TOKEN repository secret"
           }
+          New-Item -ItemType Directory -Force -Path "C:\ci-cache\sonar" | Out-Null
           $work = ($PWD.Path -replace '\\', '/')
           $scannerArgs = @(
             "-Dsonar.host.url=http://sonarqube:9000",
             "-Dsonar.token=$($env:SONAR_TOKEN)",
             "-Dsonar.externalIssuesReportPaths="
           )
+          if ("${{ steps.diff.outputs.mode }}" -eq "diff") {
+            $mainSrc = "${{ steps.diff.outputs.main_sources }}"
+            $testSrc = "${{ steps.diff.outputs.test_sources }}"
+            $scannerArgs += "-Dsonar.sources=$mainSrc"
+            $scannerArgs += "-Dsonar.tests=$testSrc"
+            if (-not $mainSrc) {
+              $scannerArgs += "-Dsonar.bsl.languageserver.reportPaths="
+            }
+            Write-Host "Fast diff scan: main=[$mainSrc] tests=[$testSrc]"
+          }
           if ("${{ github.event_name }}" -eq "pull_request") {
             $scannerArgs += "-Dsonar.pullrequest.key=${{ github.event.pull_request.number }}"
             $scannerArgs += "-Dsonar.pullrequest.branch=${{ github.head_ref }}"
@@ -139,6 +198,8 @@ jobs:
             --network benchmark-1c-sonar_default `
             -e LANG=C.UTF-8 `
             -e LC_ALL=C.UTF-8 `
+            -e SONAR_USER_HOME=/opt/sonar-scanner/.sonar `
+            -v "C:/ci-cache/sonar:/opt/sonar-scanner/.sonar/cache" `
             -v "${work}:/usr/src" `
             -w /usr/src `
             sonarsource/sonar-scanner-cli:latest `
@@ -148,7 +209,7 @@ jobs:
           }
 
       - name: Publish SonarQube Summary Report
-        if: always()
+        if: always() && steps.diff.outputs.skip != 'true'
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL || 'http://127.0.0.1:9000' }}
