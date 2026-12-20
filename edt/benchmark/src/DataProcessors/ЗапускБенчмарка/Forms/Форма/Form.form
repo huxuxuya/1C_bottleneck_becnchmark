@@ -432,73 +432,92 @@
     <items xsi:type="form:FormGroup">
       <name>СтраницаСтарт</name>
       <id>9500</id>
-      <items xsi:type="form:Decoration">
-        <name>ДекорСтартБаннер</name>
-        <id>9670</id>
-        <visible>true</visible>
-        <enabled>true</enabled>
-        <userVisible>
-          <common>true</common>
-        </userVisible>
-        <type>Picture</type>
-        <height>4</height>
-        <autoMaxWidth>false</autoMaxWidth>
-        <autoMaxHeight>false</autoMaxHeight>
-        <horizontalStretch>true</horizontalStretch>
-        <extInfo xsi:type="form:PictureDecorationExtInfo">
-          <picture xsi:type="core:PictureRef">
-            <picture>CommonPicture.БенчмаркГеройБаннер</picture>
-          </picture>
-          <pictureSize>Proportionally</pictureSize>
-          <fileDragMode>AsFile</fileDragMode>
-        </extInfo>
-      </items>
       <items xsi:type="form:FormGroup">
-        <name>ГруппаСтартЗаголовок</name>
-        <id>9501</id>
+        <name>ГруппаСтартВерх</name>
+        <id>9691</id>
         <items xsi:type="form:Decoration">
-          <name>ИконкаСтартГотовность</name>
-          <id>9502</id>
-          <visible>false</visible>
-          <enabled>true</enabled>
-          <userVisible>
-            <common>true</common>
-          </userVisible>
-          <type>Picture</type>
-          <width>2</width>
-          <height>1</height>
-          <autoMaxWidth>false</autoMaxWidth>
-          <autoMaxHeight>false</autoMaxHeight>
-          <horizontalStretch>false</horizontalStretch>
-          <extInfo xsi:type="form:PictureDecorationExtInfo">
-            <picture xsi:type="core:PictureRef">
-              <picture>CommonPicture.БенчмаркПустоеСостояние</picture>
-            </picture>
-            <fileDragMode>AsFile</fileDragMode>
-          </extInfo>
-        </items>
-        <items xsi:type="form:Decoration">
-          <name>ЗаголовокСтартЭкрана</name>
-          <id>9503</id>
-          <title>
-            <key>ru</key>
-            <value>Диагностика производительности стенда 1С</value>
-          </title>
+          <name>ДекорСтартБаннер</name>
+          <id>9670</id>
           <visible>true</visible>
           <enabled>true</enabled>
           <userVisible>
             <common>true</common>
           </userVisible>
-          <type>Label</type>
-          <autoMaxWidth>true</autoMaxWidth>
-          <autoMaxHeight>true</autoMaxHeight>
+          <type>Picture</type>
+          <width>28</width>
+          <height>2</height>
+          <autoMaxWidth>false</autoMaxWidth>
+          <autoMaxHeight>false</autoMaxHeight>
           <horizontalStretch>false</horizontalStretch>
-          <font xsi:type="core:FontDef">
-            <height>12.0</height>
-            <bold>true</bold>
-          </font>
-          <extInfo xsi:type="form:LabelDecorationExtInfo">
-            <horizontalAlign>Left</horizontalAlign>
+          <verticalStretch>false</verticalStretch>
+          <extInfo xsi:type="form:PictureDecorationExtInfo">
+            <picture xsi:type="core:PictureRef">
+              <picture>CommonPicture.БенчмаркГеройБаннер</picture>
+            </picture>
+            <pictureSize>Proportionally</pictureSize>
+            <fileDragMode>AsFile</fileDragMode>
+          </extInfo>
+        </items>
+        <items xsi:type="form:FormGroup">
+          <name>ГруппаСтартЗаголовок</name>
+          <id>9501</id>
+          <items xsi:type="form:Decoration">
+            <name>ИконкаСтартГотовность</name>
+            <id>9502</id>
+            <visible>false</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <type>Picture</type>
+            <width>2</width>
+            <height>1</height>
+            <autoMaxWidth>false</autoMaxWidth>
+            <autoMaxHeight>false</autoMaxHeight>
+            <horizontalStretch>false</horizontalStretch>
+            <extInfo xsi:type="form:PictureDecorationExtInfo">
+              <picture xsi:type="core:PictureRef">
+                <picture>CommonPicture.БенчмаркПустоеСостояние</picture>
+              </picture>
+              <fileDragMode>AsFile</fileDragMode>
+            </extInfo>
+          </items>
+          <items xsi:type="form:Decoration">
+            <name>ЗаголовокСтартЭкрана</name>
+            <id>9503</id>
+            <title>
+              <key>ru</key>
+              <value>Диагностика производительности стенда 1С</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <type>Label</type>
+            <autoMaxWidth>true</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <horizontalStretch>false</horizontalStretch>
+            <font xsi:type="core:FontDef">
+              <height>12.0</height>
+              <bold>true</bold>
+            </font>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </items>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <horizontalStretch>false</horizontalStretch>
+          <type>UsualGroup</type>
+          <extInfo xsi:type="form:UsualGroupExtInfo">
+            <group>AlwaysHorizontal</group>
+            <representation>None</representation>
+            <showTitle>false</showTitle>
+            <throughAlign>DontUse</throughAlign>
           </extInfo>
         </items>
         <visible>true</visible>
@@ -507,12 +526,14 @@
           <common>true</common>
         </userVisible>
         <horizontalStretch>false</horizontalStretch>
+        <verticalStretch>false</verticalStretch>
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
           <group>AlwaysHorizontal</group>
           <representation>None</representation>
           <showTitle>false</showTitle>
-                  <throughAlign>DontUse</throughAlign>
+          <verticalAlign>Center</verticalAlign>
+          <throughAlign>DontUse</throughAlign>
         </extInfo>
       </items>
       <items xsi:type="form:FormGroup">
@@ -595,9 +616,11 @@
             <readOnly>true</readOnly>
             <editMode>Enter</editMode>
             <horizontalStretch>true</horizontalStretch>
+            <verticalStretch>false</verticalStretch>
             <extInfo xsi:type="form:InputFieldExtInfo">
               <autoMaxWidth>false</autoMaxWidth>
-              <height>5</height>
+              <autoMaxHeight>false</autoMaxHeight>
+              <height>4</height>
               <wrap>true</wrap>
               <multiLine>true</multiLine>
               <textEdit>true</textEdit>
@@ -703,24 +726,28 @@
               <common>true</common>
             </userVisible>
             <horizontalStretch>false</horizontalStretch>
+            <verticalStretch>false</verticalStretch>
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
               <group>AlwaysHorizontal</group>
               <representation>None</representation>
               <showTitle>false</showTitle>
-                      <throughAlign>DontUse</throughAlign>
-        </extInfo>
+              <throughAlign>DontUse</throughAlign>
+            </extInfo>
           </items>
           <visible>true</visible>
           <enabled>true</enabled>
           <userVisible>
             <common>true</common>
           </userVisible>
+          <horizontalStretch>true</horizontalStretch>
+          <verticalStretch>false</verticalStretch>
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
             <representation>WeakSeparation</representation>
             <showTitle>false</showTitle>
+            <throughAlign>DontUse</throughAlign>
           </extInfo>
         </items>
         <visible>true</visible>
@@ -728,10 +755,12 @@
         <userVisible>
           <common>true</common>
         </userVisible>
+        <verticalStretch>false</verticalStretch>
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
-          <group>Vertical</group>
+          <group>HorizontalIfPossible</group>
           <showTitle>false</showTitle>
+          <throughAlign>DontUse</throughAlign>
         </extInfo>
       </items>
       <items xsi:type="form:FormGroup">
@@ -757,8 +786,10 @@
           <readOnly>true</readOnly>
           <editMode>Enter</editMode>
           <horizontalStretch>true</horizontalStretch>
+          <verticalStretch>false</verticalStretch>
           <extInfo xsi:type="form:InputFieldExtInfo">
             <autoMaxWidth>false</autoMaxWidth>
+            <autoMaxHeight>false</autoMaxHeight>
             <height>6</height>
             <wrap>true</wrap>
             <multiLine>true</multiLine>
@@ -2527,8 +2558,11 @@
                 </extInfo>
               </items>
               <items xsi:type="form:FormGroup">
-                <name>ГруппаКарточкаПрофильИСтенд</name>
-                <id>9471</id>
+                <name>ГруппаМаршрутКарточкиНиз</name>
+                <id>9690</id>
+                <items xsi:type="form:FormGroup">
+                  <name>ГруппаКарточкаПрофильИСтенд</name>
+                  <id>9471</id>
                 <items xsi:type="form:FormGroup">
                   <name>ГруппаСтендОхват</name>
                   <id>9472</id>
@@ -2723,7 +2757,7 @@
                       <value>Общий индекс</value>
                     </title>
                     <titleLocation>Left</titleLocation>
-                    <titleWidth>20</titleWidth>
+                    <titleWidth>13</titleWidth>
                     <horizontalStretch>true</horizontalStretch>
                     <visible>true</visible>
                     <enabled>true</enabled>
@@ -2747,7 +2781,7 @@
                       <value>Сервер 1С</value>
                     </title>
                     <titleLocation>Left</titleLocation>
-                    <titleWidth>20</titleWidth>
+                    <titleWidth>13</titleWidth>
                     <horizontalStretch>true</horizontalStretch>
                     <visible>true</visible>
                     <enabled>true</enabled>
@@ -2768,7 +2802,7 @@
                       <value>СУБД</value>
                     </title>
                     <titleLocation>Left</titleLocation>
-                    <titleWidth>20</titleWidth>
+                    <titleWidth>13</titleWidth>
                     <horizontalStretch>true</horizontalStretch>
                     <visible>true</visible>
                     <enabled>true</enabled>
@@ -2789,7 +2823,7 @@
                       <value>Клиент</value>
                     </title>
                     <titleLocation>Left</titleLocation>
-                    <titleWidth>20</titleWidth>
+                    <titleWidth>13</titleWidth>
                     <horizontalStretch>true</horizontalStretch>
                     <visible>true</visible>
                     <enabled>true</enabled>
@@ -2810,7 +2844,7 @@
                       <value>Сеть и диск</value>
                     </title>
                     <titleLocation>Left</titleLocation>
-                    <titleWidth>20</titleWidth>
+                    <titleWidth>13</titleWidth>
                     <horizontalStretch>true</horizontalStretch>
                     <visible>true</visible>
                     <enabled>true</enabled>
@@ -2838,6 +2872,17 @@
                     <currentRowUse>Auto</currentRowUse>
                   </extInfo>
                 </items>
+                <visible>true</visible>
+                <enabled>true</enabled>
+                <userVisible><common>true</common></userVisible>
+                <type>UsualGroup</type>
+                <extInfo xsi:type="form:UsualGroupExtInfo">
+                  <group>HorizontalIfPossible</group>
+                  <representation>None</representation>
+                  <showTitle>false</showTitle>
+                  <throughAlign>DontUse</throughAlign>
+                </extInfo>
+              </items>
               <visible>true</visible>
               <enabled>true</enabled>
               <userVisible>
@@ -5116,6 +5161,7 @@
           <editMode>Enter</editMode>
           <showInHeader>true</showInHeader>
           <headerHorizontalAlign>Left</headerHorizontalAlign>
+          <horizontalStretch>false</horizontalStretch>
           <extInfo xsi:type="form:InputFieldExtInfo">
             <width>22</width>
             <autoMaxWidth>false</autoMaxWidth>
@@ -5149,6 +5195,7 @@
           <editMode>Enter</editMode>
           <showInHeader>true</showInHeader>
           <headerHorizontalAlign>Left</headerHorizontalAlign>
+          <horizontalStretch>false</horizontalStretch>
           <extInfo xsi:type="form:InputFieldExtInfo">
             <width>22</width>
             <autoMaxWidth>false</autoMaxWidth>
@@ -5681,9 +5728,11 @@
         <readOnly>true</readOnly>
         <editMode>Enter</editMode>
         <horizontalStretch>true</horizontalStretch>
+        <verticalStretch>false</verticalStretch>
         <extInfo xsi:type="form:InputFieldExtInfo">
           <autoMaxWidth>false</autoMaxWidth>
-          <height>5</height>
+          <autoMaxHeight>false</autoMaxHeight>
+          <height>3</height>
           <wrap>true</wrap>
           <multiLine>true</multiLine>
           <textEdit>true</textEdit>
@@ -6410,9 +6459,11 @@
         <readOnly>true</readOnly>
         <editMode>Enter</editMode>
         <horizontalStretch>true</horizontalStretch>
+        <verticalStretch>false</verticalStretch>
         <extInfo xsi:type="form:InputFieldExtInfo">
           <autoMaxWidth>false</autoMaxWidth>
-          <height>2</height>
+          <autoMaxHeight>false</autoMaxHeight>
+          <height>3</height>
           <wrap>true</wrap>
           <multiLine>true</multiLine>
           <textEdit>true</textEdit>
@@ -6436,10 +6487,12 @@
           <name>ПолеФильтрСлояСравненияПриИзменении</name>
         </handlers>
         <type>InputField</type>
-        <width>28</width>
+        <width>26</width>
         <autoMaxWidth>false</autoMaxWidth>
         <horizontalStretch>false</horizontalStretch>
         <extInfo xsi:type="form:InputFieldExtInfo">
+          <width>26</width>
+          <autoMaxWidth>false</autoMaxWidth>
           <dropListButton>true</dropListButton>
           <listChoiceMode>true</listChoiceMode>
         </extInfo>
