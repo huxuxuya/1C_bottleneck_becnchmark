@@ -39,6 +39,9 @@
   <commonPictures>CommonPicture.БенчмаркСлойСетьДиск</commonPictures>
   <commonPictures>CommonPicture.БенчмаркСлойХранилище</commonPictures>
   <commonPictures>CommonPicture.БенчмаркСлойСеть</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркСтендКлиент</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркСтендСервер</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркСтендБаза</commonPictures>
   <commonPictures>CommonPicture.БенчмаркСтартИстория</commonPictures>
   <commonPictures>CommonPicture.БенчмаркСтатусНорма</commonPictures>
   <commonPictures>CommonPicture.БенчмаркСтатусВнимание</commonPictures>

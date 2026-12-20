@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonPicture xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="fe99058c-7027-4ae4-95d4-73cea435b871">
+  <name>БенчмаркСтендКлиент</name>
+  <synonym>
+    <key>ru</key>
+    <value>Стенд — Клиент</value>
+  </synonym>
+</mdclass:CommonPicture>
