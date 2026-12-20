@@ -855,58 +855,76 @@
                 </dataPath>
                 <titleLocation>None</titleLocation>
                 <autoMaxHeight>false</autoMaxHeight>
-                <items xsi:type="form:FormField">
-                  <name>МаршрутПредставление</name>
-                  <id>9167</id>
+                <items xsi:type="form:FormGroup">
+                  <name>ГруппаКолонкаОперация</name>
+                  <id>9680</id>
                   <title>
                     <key>ru</key>
                     <value>Операция</value>
                   </title>
+                  <items xsi:type="form:FormField">
+                    <name>МаршрутКартинкаСтатуса</name>
+                    <id>9660</id>
+                    <title>
+                      <key>ru</key>
+                      <value> </value>
+                    </title>
+                    <visible>true</visible>
+                    <enabled>true</enabled>
+                    <userVisible>
+                      <common>true</common>
+                    </userVisible>
+                    <dataPath xsi:type="form:DataPath">
+                      <segments>МаршрутДерево.КартинкаСтатуса</segments>
+                    </dataPath>
+                    <type>PictureField</type>
+                    <readOnly>true</readOnly>
+                    <editMode>EnterOnInput</editMode>
+                    <showInHeader>false</showInHeader>
+                    <width>2</width>
+                    <autoMaxWidth>false</autoMaxWidth>
+                    <horizontalStretch>false</horizontalStretch>
+                    <extInfo xsi:type="form:PictureFieldExtInfo">
+                      <pictureSize>Proportionally</pictureSize>
+                      <valuesPicture xsi:type="core:PictureRef"/>
+                      <fileDragMode>AsFile</fileDragMode>
+                    </extInfo>
+                  </items>
+                  <items xsi:type="form:FormField">
+                    <name>МаршрутПредставление</name>
+                    <id>9167</id>
+                    <title>
+                      <key>ru</key>
+                      <value>Операция</value>
+                    </title>
+                    <visible>true</visible>
+                    <enabled>true</enabled>
+                    <userVisible>
+                      <common>true</common>
+                    </userVisible>
+                    <dataPath xsi:type="form:DataPath">
+                      <segments>МаршрутДерево.Представление</segments>
+                    </dataPath>
+                    <type>InputField</type>
+                    <editMode>EnterOnInput</editMode>
+                    <showInHeader>false</showInHeader>
+                    <horizontalStretch>true</horizontalStretch>
+                    <extInfo xsi:type="form:InputFieldExtInfo">
+                      <width>38</width>
+                      <chooseType>true</chooseType>
+                      <typeDomainEnabled>true</typeDomainEnabled>
+                      <textEdit>true</textEdit>
+                    </extInfo>
+                  </items>
                   <visible>true</visible>
                   <enabled>true</enabled>
                   <userVisible>
                     <common>true</common>
                   </userVisible>
-                  <dataPath xsi:type="form:DataPath">
-                    <segments>МаршрутДерево.Представление</segments>
-                  </dataPath>
-                  <type>InputField</type>
-                  <editMode>EnterOnInput</editMode>
-                  <showInHeader>true</showInHeader>
-                  <horizontalStretch>true</horizontalStretch>
-                  <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>38</width>
-                    <chooseType>true</chooseType>
-                    <typeDomainEnabled>true</typeDomainEnabled>
-                    <textEdit>true</textEdit>
-                  </extInfo>
-                </items>
-                <items xsi:type="form:FormField">
-                  <name>МаршрутКартинкаСтатуса</name>
-                  <id>9660</id>
-                  <title>
-                    <key>ru</key>
-                    <value> </value>
-                  </title>
-                  <visible>true</visible>
-                  <enabled>true</enabled>
-                  <userVisible>
-                    <common>true</common>
-                  </userVisible>
-                  <dataPath xsi:type="form:DataPath">
-                    <segments>МаршрутДерево.КартинкаСтатуса</segments>
-                  </dataPath>
-                  <type>PictureField</type>
-                  <readOnly>true</readOnly>
-                  <editMode>EnterOnInput</editMode>
-                  <showInHeader>false</showInHeader>
-                  <width>2</width>
-                  <autoMaxWidth>false</autoMaxWidth>
-                  <horizontalStretch>false</horizontalStretch>
-                  <extInfo xsi:type="form:PictureFieldExtInfo">
-                    <pictureSize>Proportionally</pictureSize>
-                    <valuesPicture xsi:type="core:PictureRef"/>
-                    <fileDragMode>AsFile</fileDragMode>
+                  <type>ColumnGroup</type>
+                  <extInfo xsi:type="form:ColumnGroupExtInfo">
+                    <group>InCell</group>
+                    <showTitle>true</showTitle>
                   </extInfo>
                 </items>
                 <items xsi:type="form:FormField">
