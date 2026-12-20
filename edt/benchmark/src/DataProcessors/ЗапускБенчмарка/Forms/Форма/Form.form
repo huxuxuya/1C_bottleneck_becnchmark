@@ -6383,6 +6383,7 @@
           <type>InputField</type>
           <readOnly>true</readOnly>
           <width>18</width>
+          <extInfo xsi:type="form:InputFieldExtInfo"/>
         </items>
         <items xsi:type="form:FormField">
           <name>ТаблицаСравненияЭталонаОперация</name>
@@ -6397,6 +6398,7 @@
           <type>InputField</type>
           <readOnly>true</readOnly>
           <width>34</width>
+          <extInfo xsi:type="form:InputFieldExtInfo"/>
         </items>
         <items xsi:type="form:FormField">
           <name>ТаблицаСравненияЭталонаМой</name>
@@ -6411,6 +6413,7 @@
           <type>InputField</type>
           <readOnly>true</readOnly>
           <width>18</width>
+          <extInfo xsi:type="form:InputFieldExtInfo"/>
         </items>
         <items xsi:type="form:FormField">
           <name>ТаблицаСравненияЭталонаЭталон</name>
@@ -6425,6 +6428,7 @@
           <type>InputField</type>
           <readOnly>true</readOnly>
           <width>18</width>
+          <extInfo xsi:type="form:InputFieldExtInfo"/>
         </items>
         <items xsi:type="form:FormField">
           <name>ТаблицаСравненияЭталонаОтклонение</name>
@@ -6439,6 +6443,7 @@
           <type>InputField</type>
           <readOnly>true</readOnly>
           <width>20</width>
+          <extInfo xsi:type="form:InputFieldExtInfo"/>
         </items>
         <items xsi:type="form:FormField">
           <name>ТаблицаСравненияЭталонаСтатус</name>
@@ -6453,6 +6458,7 @@
           <type>InputField</type>
           <readOnly>true</readOnly>
           <width>16</width>
+          <extInfo xsi:type="form:InputFieldExtInfo"/>
         </items>
         <autoCommandBar>
           <name>ТаблицаСравненияЭталонаКоманднаяПанель</name>
