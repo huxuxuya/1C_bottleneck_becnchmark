@@ -1271,15 +1271,21 @@
           <viewStatusLocation>None</viewStatusLocation>
           <searchControlLocation>None</searchControlLocation>
           <autoMaxHeight>false</autoMaxHeight>
-          <height>5</height>
+          <height>4</height>
           <horizontalStretch>true</horizontalStretch>
           <verticalStretch>false</verticalStretch>
           <readOnly>true</readOnly>
           <changeRowSet>false</changeRowSet>
           <changeRowOrder>false</changeRowOrder>
+          <autoMaxWidth>true</autoMaxWidth>
+          <autoMaxRowsCount>true</autoMaxRowsCount>
           <header>true</header>
+          <headerHeight>1</headerHeight>
+          <footerHeight>1</footerHeight>
           <horizontalScrollBar>DontUse</horizontalScrollBar>
           <verticalScrollBar>AutoUse</verticalScrollBar>
+          <horizontalLines>true</horizontalLines>
+          <verticalLines>true</verticalLines>
           <useAlternationRowColor>true</useAlternationRowColor>
           <handlers>
             <event>Selection</event>
