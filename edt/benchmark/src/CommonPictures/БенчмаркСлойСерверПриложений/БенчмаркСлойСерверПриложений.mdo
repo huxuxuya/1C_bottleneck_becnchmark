@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonPicture xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="44b621d2-93a3-55ab-9762-95fde15aa6d4">
+  <name>БенчмаркСлойСерверПриложений</name>
+  <synonym>
+    <key>ru</key>
+    <value>Слой: Сервер приложений</value>
+  </synonym>
+</mdclass:CommonPicture>
