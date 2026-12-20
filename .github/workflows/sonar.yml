@@ -471,14 +471,107 @@ jobs:
             $vuDelta = if ($trend['vulnerabilities']) { $trend['vulnerabilities'] } else { "-" }
             $csDelta = if ($trend['code_smells']) { $trend['code_smells'] } else { "-" }
 
+            # Cockpit verdict + noise separation + per-PR trend history (pure ASCII)
+            $bugCnt = [int]$allType['BUG']
+            $vulnCnt = [int]$allType['VULNERABILITY']
+            $bcCnt = [int]$allSev['BLOCKER'] + [int]$allSev['CRITICAL']
+            $unusedNoise = 0
+            if ($currRules.ContainsKey('bsl-language-server:UnusedLocalVariable')) {
+              $unusedNoise = [int]$currRules['bsl-language-server:UnusedLocalVariable']
+            }
+            $actionableCnt = [Math]::Max(0, [int]$all.total - $unusedNoise)
+            $verdictBadge = if ($bugCnt -gt 0 -or $vulnCnt -gt 0 -or $bcCnt -gt 0) {
+              "![STOP](https://img.shields.io/badge/VERDICT-STOP_FIX_BLOCKERS-red?style=for-the-badge)"
+            } elseif ($actionableCnt -gt 0) {
+              "![ATTENTION](https://img.shields.io/badge/VERDICT-ATTENTION_MINOR_ITEMS-yellow?style=for-the-badge)"
+            } else {
+              "![READY](https://img.shields.io/badge/VERDICT-READY_TO_MERGE-brightgreen?style=for-the-badge)"
+            }
+            $verdictTxt = if ($bugCnt -gt 0 -or $vulnCnt -gt 0 -or $bcCnt -gt 0) {
+              "STOP - fix Bugs ($bugCnt), Vulnerabilities ($vulnCnt), Blocker/Critical ($bcCnt) before merge."
+            } elseif ($actionableCnt -gt 0) {
+              "0 Bugs, 0 Blocker/Critical, $actionableCnt actionable minor item(s) (+ $unusedNoise form-attribute noise)."
+            } else {
+              "ALL CLEAR - 0 Bugs, 0 Blocker/Critical, 0 actionable issues."
+            }
+
+            $shortSha = "${{ github.sha }}"
+            if ($shortSha.Length -gt 7) { $shortSha = $shortSha.Substring(0, 7) }
+            $trendFile = Join-Path $baselineDir "trend-$safeBranch.json"
+            $trendPts = @()
+            if (Test-Path $trendFile) {
+              try {
+                $loaded = Get-Content $trendFile -Raw -Encoding UTF8 | ConvertFrom-Json
+                $trendPts = @($loaded)
+              } catch {
+                Write-Host "Could not read trend file: $_"
+              }
+            }
+            $trendPts += [PSCustomObject]@{ sha = $shortSha; total = [int]$all.total; actionable = $actionableCnt }
+            if ($trendPts.Count -gt 8) {
+              $trendPts = @($trendPts | Select-Object -Last 8)
+            }
+            $trendPts | ConvertTo-Json -Depth 3 | Set-Content -Path $trendFile -Encoding UTF8
+
+            $trendChart = @()
+            if ($trendPts.Count -ge 2) {
+              $xLabels = ($trendPts | ForEach-Object { '"' + $_.sha + '"' }) -join ', '
+              $yVals = ($trendPts | ForEach-Object { [int]$_.total }) -join ', '
+              $yMax = [int](($trendPts | Measure-Object -Property total -Maximum).Maximum) + 10
+              $trendChart = @(
+                "### Open Issues Trend ($baselineLabel)",
+                '```mermaid',
+                'xychart-beta',
+                '    title "Open Issues by Scan (resolved=false)"',
+                "    x-axis [$xLabels]",
+                "    y-axis `"issues`" 0 --> $yMax",
+                "    line [$yVals]",
+                '```',
+                ""
+              )
+            }
+
+            $topActions = @()
+            if ($bugCnt -gt 0 -or $vulnCnt -gt 0 -or $bcCnt -gt 0) {
+              $topActions = @($errList.issues | Select-Object -First 3)
+            } elseif ($actionableCnt -gt 0) {
+              $topActions = @($new.issues | Where-Object { $_.rule -ne 'bsl-language-server:UnusedLocalVariable' } | Select-Object -First 3)
+            }
+
+            $deltaGauge = if ($hasRuleBaseline) {
+              if ($totDelta -lt 0) { "**$totDelta** (down)" } elseif ($totDelta -gt 0) { "**+$totDelta** (up)" } else { "**0**" }
+            } else {
+              "baseline"
+            }
+
             $lines = @(
               "<!-- sonar-bsl-report -->",
-              "## SonarQube Executive Report: ``$projKey``",
+              "## Pilot Cockpit: ``$projKey`` ($baselineLabel)",
+              "",
+              "$verdictBadge  **$verdictTxt**",
+              "",
+              "| Bugs | Blocker / Crit | Vuln | Actionable | Form Noise | Tech Debt | Duplications | Delta |",
+              "| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+              "| **$bugCnt** ($relR) | **$bcCnt** | **$vulnCnt** ($secR) | **$actionableCnt** | $unusedNoise | **$debtTxt** ($mntR) | **$dupVal** | $deltaGauge |",
               "",
               $badgeBar,
               "",
               "> Branch/PR: ``$histBranch`` | Mode: ``${{ steps.diff.outputs.mode }}`` | CE: ``$($ce.current.status)`` | Files: **$filesTxt** | [Open SonarQube Dashboard]($dashUrl)",
-              "",
+              ""
+            )
+            if ($topActions.Count -gt 0) {
+              $lines += "### Next Actions (Top 3)"
+              $lines += Format-IssueTable $topActions "All clear - safe to merge."
+              $lines += ""
+            } else {
+              $lines += "### Next Actions"
+              $lines += "All clear - safe to merge."
+              $lines += ""
+            }
+            if ($trendChart.Count -gt 0) {
+              $lines += $trendChart
+            }
+            $lines += @(
               "### Key Metrics Scorecard",
               "",
               "| Metric | Current | Delta vs previous | Rating / Breakdown |",
