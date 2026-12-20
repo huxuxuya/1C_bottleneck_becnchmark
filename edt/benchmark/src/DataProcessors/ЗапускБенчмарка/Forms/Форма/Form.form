@@ -448,6 +448,7 @@
           <height>1</height>
           <autoMaxWidth>false</autoMaxWidth>
           <autoMaxHeight>false</autoMaxHeight>
+          <horizontalStretch>false</horizontalStretch>
           <extInfo xsi:type="form:PictureDecorationExtInfo">
             <picture xsi:type="core:PictureRef">
               <picture>CommonPicture.БенчмаркПустоеСостояние</picture>
@@ -485,7 +486,7 @@
         </userVisible>
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
-          <group>HorizontalIfPossible</group>
+          <group>AlwaysHorizontal</group>
           <showTitle>false</showTitle>
         </extInfo>
       </items>
@@ -509,6 +510,7 @@
               <type>Picture</type>
               <width>2</width>
               <height>1</height>
+              <horizontalStretch>false</horizontalStretch>
               <extInfo xsi:type="form:PictureDecorationExtInfo">
                 <picture xsi:type="core:PictureRef">
                   <picture>CommonPicture.БенчмаркПаспортСтенд</picture>
@@ -543,7 +545,7 @@
             </userVisible>
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
-              <group>HorizontalIfPossible</group>
+              <group>AlwaysHorizontal</group>
               <showTitle>false</showTitle>
             </extInfo>
           </items>
@@ -559,14 +561,16 @@
             <dataPath xsi:type="form:DataPath">
               <segments>СтартПаспортСтенда</segments>
             </dataPath>
-            <type>LabelField</type>
-            <height>5</height>
-            <autoMaxHeight>false</autoMaxHeight>
+            <type>InputField</type>
+            <readOnly>true</readOnly>
+            <editMode>Enter</editMode>
             <horizontalStretch>true</horizontalStretch>
-            <extInfo xsi:type="form:LabelFieldExtInfo">
+            <extInfo xsi:type="form:InputFieldExtInfo">
               <autoMaxWidth>false</autoMaxWidth>
-              <autoMaxHeight>false</autoMaxHeight>
+              <height>5</height>
+              <wrap>true</wrap>
               <multiLine>true</multiLine>
+              <textEdit>true</textEdit>
             </extInfo>
           </items>
           <visible>true</visible>
@@ -716,14 +720,16 @@
           <dataPath xsi:type="form:DataPath">
             <segments>СтартПоследниеПрогоны</segments>
           </dataPath>
-          <type>LabelField</type>
-          <height>6</height>
-          <autoMaxHeight>false</autoMaxHeight>
+          <type>InputField</type>
+          <readOnly>true</readOnly>
+          <editMode>Enter</editMode>
           <horizontalStretch>true</horizontalStretch>
-          <extInfo xsi:type="form:LabelFieldExtInfo">
+          <extInfo xsi:type="form:InputFieldExtInfo">
             <autoMaxWidth>false</autoMaxWidth>
-            <autoMaxHeight>false</autoMaxHeight>
+            <height>6</height>
+            <wrap>true</wrap>
             <multiLine>true</multiLine>
+            <textEdit>true</textEdit>
           </extInfo>
         </items>
         <visible>true</visible>
@@ -6191,14 +6197,16 @@
         <dataPath xsi:type="form:DataPath">
           <segments>СравнениеЭталонСводка</segments>
         </dataPath>
-        <type>LabelField</type>
-        <height>5</height>
-        <autoMaxHeight>false</autoMaxHeight>
+        <type>InputField</type>
+        <readOnly>true</readOnly>
+        <editMode>Enter</editMode>
         <horizontalStretch>true</horizontalStretch>
-        <extInfo xsi:type="form:LabelFieldExtInfo">
+        <extInfo xsi:type="form:InputFieldExtInfo">
           <autoMaxWidth>false</autoMaxWidth>
-          <autoMaxHeight>false</autoMaxHeight>
+          <height>5</height>
+          <wrap>true</wrap>
           <multiLine>true</multiLine>
+          <textEdit>true</textEdit>
         </extInfo>
       </items>
       <visible>true</visible>
