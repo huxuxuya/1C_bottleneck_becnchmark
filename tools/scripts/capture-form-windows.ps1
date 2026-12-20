@@ -58,8 +58,14 @@ public static class Win32Shot {
   [DllImport("user32.dll")]
   public static extern void mouse_event(uint dwFlags, uint dx, uint dy, uint dwData, UIntPtr dwExtraInfo);
 
+  [StructLayout(LayoutKind.Sequential)]
+  public struct POINT {
+    public int X;
+    public int Y;
+  }
+
   [DllImport("user32.dll")]
-  public static extern IntPtr WindowFromPoint(System.Drawing.Point pt);
+  public static extern IntPtr WindowFromPoint(POINT pt);
 
   [DllImport("user32.dll")]
   public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
@@ -79,7 +85,10 @@ public static class Win32Shot {
   public const uint MOUSEEVENTF_LEFTUP = 0x0004;
 
   public static bool IsPointOnPid(int x, int y, uint pid) {
-    IntPtr hit = WindowFromPoint(new System.Drawing.Point(x, y));
+    POINT pt = new POINT();
+    pt.X = x;
+    pt.Y = y;
+    IntPtr hit = WindowFromPoint(pt);
     if (hit == IntPtr.Zero) return false;
     uint hitPid = 0;
     GetWindowThreadProcessId(hit, out hitPid);
