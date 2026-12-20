@@ -15,14 +15,14 @@
 ## Интерфейс обработки
 
 <!-- SCREENSHOTS:START -->
-*Актуальные скриншоты интерфейса (ревизия `7875bd5`, обновлено 2026-12-19 08:38 UTC):*
+*Скриншоты обновляются автоматически после каждого успешного CI-прогона на `main` (ветка `ci-previews/main`):*
 
 | Экран | Снимок |
 |---|---|
-| **Вкладка «Диагноз» (стартовый экран)** | ![Вкладка «Диагноз» (стартовый экран)](docs/images/ui-diagnosis.png) |
-| **Вкладка «Диагноз» после выполнения прогона** | ![Вкладка «Диагноз» после выполнения прогона](docs/images/ui-after-run.png) |
-| **Вкладка «Детали проверок»** | ![Вкладка «Детали проверок»](docs/images/ui-details.png) |
-| **Вкладка «Файлы 042 и Native CPU»** | ![Вкладка «Файлы 042 и Native CPU»](docs/images/ui-files-native.png) |
+| **Вкладка «Старт»** | ![Вкладка «Старт»](https://raw.githubusercontent.com/huxuxuya/1C_bottleneck_becnchmark/ci-previews/main/form-1440x900-start.png) |
+| **Вкладка «Общие замеры»** | ![Вкладка «Общие замеры»](https://raw.githubusercontent.com/huxuxuya/1C_bottleneck_becnchmark/ci-previews/main/form-1440x900.png) |
+| **Вкладка «Разбор»** | ![Вкладка «Разбор»](https://raw.githubusercontent.com/huxuxuya/1C_bottleneck_becnchmark/ci-previews/main/form-1440x900-details.png) |
+| **Вкладка «Сравнение и эталоны»** | ![Вкладка «Сравнение и эталоны»](https://raw.githubusercontent.com/huxuxuya/1C_bottleneck_becnchmark/ci-previews/main/form-1440x900-files.png) |
 <!-- SCREENSHOTS:END -->
 
 ## Как выбрать пробу
