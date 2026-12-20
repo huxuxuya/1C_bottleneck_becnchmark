@@ -706,7 +706,7 @@
         </userVisible>
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
-          <group>HorizontalIfPossible</group>
+          <group>Vertical</group>
           <showTitle>false</showTitle>
         </extInfo>
       </items>
