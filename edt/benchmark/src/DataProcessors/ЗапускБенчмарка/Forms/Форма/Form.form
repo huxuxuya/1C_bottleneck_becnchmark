@@ -491,6 +491,7 @@
           <group>AlwaysHorizontal</group>
           <representation>None</representation>
           <showTitle>false</showTitle>
+                  <throughAlign>DontUse</throughAlign>
         </extInfo>
       </items>
       <items xsi:type="form:FormGroup">
@@ -554,7 +555,8 @@
               <group>AlwaysHorizontal</group>
               <representation>None</representation>
               <showTitle>false</showTitle>
-            </extInfo>
+                      <throughAlign>DontUse</throughAlign>
+        </extInfo>
           </items>
           <items xsi:type="form:FormField">
             <name>ПолеСтартПаспортСтенда</name>
@@ -632,7 +634,7 @@
               </userVisible>
               <type>UsualButton</type>
               <commandName>Form.Command.ВыполнитьПрогон</commandName>
-              <buttonImportance>Main</buttonImportance>
+              <buttonImportance>Normal</buttonImportance>
               <representation>PictureAndText</representation>
               <autoMaxWidth>true</autoMaxWidth>
               <horizontalStretch>false</horizontalStretch>
@@ -685,7 +687,8 @@
               <group>AlwaysHorizontal</group>
               <representation>None</representation>
               <showTitle>false</showTitle>
-            </extInfo>
+                      <throughAlign>DontUse</throughAlign>
+        </extInfo>
           </items>
           <visible>true</visible>
           <enabled>true</enabled>
@@ -875,7 +878,7 @@
                   <type>PictureField</type>
                   <readOnly>true</readOnly>
                   <editMode>EnterOnInput</editMode>
-                  <showInHeader>true</showInHeader>
+                  <showInHeader>false</showInHeader>
                   <width>2</width>
                   <autoMaxWidth>false</autoMaxWidth>
                   <horizontalStretch>false</horizontalStretch>
@@ -2681,6 +2684,8 @@
                       <value>Общий индекс</value>
                     </title>
                     <titleLocation>Left</titleLocation>
+                    <titleWidth>20</titleWidth>
+                    <horizontalStretch>true</horizontalStretch>
                     <visible>true</visible>
                     <enabled>true</enabled>
                     <userVisible><common>true</common></userVisible>
@@ -2703,6 +2708,8 @@
                       <value>Сервер приложений</value>
                     </title>
                     <titleLocation>Left</titleLocation>
+                    <titleWidth>20</titleWidth>
+                    <horizontalStretch>true</horizontalStretch>
                     <visible>true</visible>
                     <enabled>true</enabled>
                     <userVisible><common>true</common></userVisible>
@@ -2722,6 +2729,8 @@
                       <value>СУБД</value>
                     </title>
                     <titleLocation>Left</titleLocation>
+                    <titleWidth>20</titleWidth>
+                    <horizontalStretch>true</horizontalStretch>
                     <visible>true</visible>
                     <enabled>true</enabled>
                     <userVisible><common>true</common></userVisible>
@@ -2741,6 +2750,8 @@
                       <value>Клиент</value>
                     </title>
                     <titleLocation>Left</titleLocation>
+                    <titleWidth>20</titleWidth>
+                    <horizontalStretch>true</horizontalStretch>
                     <visible>true</visible>
                     <enabled>true</enabled>
                     <userVisible><common>true</common></userVisible>
@@ -2760,6 +2771,8 @@
                       <value>Сеть и диск</value>
                     </title>
                     <titleLocation>Left</titleLocation>
+                    <titleWidth>20</titleWidth>
+                    <horizontalStretch>true</horizontalStretch>
                     <visible>true</visible>
                     <enabled>true</enabled>
                     <userVisible><common>true</common></userVisible>
@@ -2779,7 +2792,7 @@
                   <extInfo xsi:type="form:UsualGroupExtInfo">
                     <group>Vertical</group>
                     <representation>NormalSeparation</representation>
-                    <verticalSpacing>Half</verticalSpacing>
+                    <verticalSpacing>None</verticalSpacing>
                     <united>true</united>
                     <showTitle>true</showTitle>
                     <throughAlign>DontUse</throughAlign>
@@ -6416,7 +6429,10 @@
           <readOnly>true</readOnly>
           <width>18</width>
           <extInfo xsi:type="form:InputFieldExtInfo"/>
-        </items>
+                  <showInHeader>true</showInHeader>
+          <editMode>EnterOnInput</editMode>
+          <horizontalStretch>false</horizontalStretch>
+</items>
         <items xsi:type="form:FormField">
           <name>ТаблицаСравненияЭталонаОперация</name>
           <id>9623</id>
@@ -6431,7 +6447,10 @@
           <readOnly>true</readOnly>
           <width>34</width>
           <extInfo xsi:type="form:InputFieldExtInfo"/>
-        </items>
+                  <showInHeader>true</showInHeader>
+          <editMode>EnterOnInput</editMode>
+          <horizontalStretch>true</horizontalStretch>
+</items>
         <items xsi:type="form:FormField">
           <name>ТаблицаСравненияЭталонаМой</name>
           <id>9624</id>
@@ -6446,7 +6465,10 @@
           <readOnly>true</readOnly>
           <width>18</width>
           <extInfo xsi:type="form:InputFieldExtInfo"/>
-        </items>
+                  <showInHeader>true</showInHeader>
+          <editMode>EnterOnInput</editMode>
+          <horizontalStretch>false</horizontalStretch>
+</items>
         <items xsi:type="form:FormField">
           <name>ТаблицаСравненияЭталонаЭталон</name>
           <id>9625</id>
@@ -6461,7 +6483,10 @@
           <readOnly>true</readOnly>
           <width>18</width>
           <extInfo xsi:type="form:InputFieldExtInfo"/>
-        </items>
+                  <showInHeader>true</showInHeader>
+          <editMode>EnterOnInput</editMode>
+          <horizontalStretch>false</horizontalStretch>
+</items>
         <items xsi:type="form:FormField">
           <name>ТаблицаСравненияЭталонаОтклонение</name>
           <id>9626</id>
@@ -6476,7 +6501,10 @@
           <readOnly>true</readOnly>
           <width>20</width>
           <extInfo xsi:type="form:InputFieldExtInfo"/>
-        </items>
+                  <showInHeader>true</showInHeader>
+          <editMode>EnterOnInput</editMode>
+          <horizontalStretch>false</horizontalStretch>
+</items>
         <items xsi:type="form:FormField">
           <name>ТаблицаСравненияЭталонаСтатус</name>
           <id>9627</id>
@@ -6491,7 +6519,10 @@
           <readOnly>true</readOnly>
           <width>16</width>
           <extInfo xsi:type="form:InputFieldExtInfo"/>
-        </items>
+                  <showInHeader>true</showInHeader>
+          <editMode>EnterOnInput</editMode>
+          <horizontalStretch>false</horizontalStretch>
+</items>
         <autoCommandBar>
           <name>ТаблицаСравненияЭталонаКоманднаяПанель</name>
           <id>9628</id>
@@ -6511,6 +6542,8 @@
         </searchStringAddition>
         <horizontalStretch>true</horizontalStretch>
         <verticalStretch>true</verticalStretch>
+        <header>true</header>
+        <headerHeight>1</headerHeight>
         <enableStartDrag>false</enableStartDrag>
         <enableDrag>false</enableDrag>
       </items>
@@ -9117,6 +9150,9 @@
       </handler>
     </action>
     <currentRowUse>Auto</currentRowUse>
+    <picture xsi:type="core:PictureRef">
+      <picture>CommonPicture.БенчмаркСтартИстория</picture>
+    </picture>
   </formCommands>
   <formCommands>
     <name>СравнитьВыбраннуюМетрику</name>

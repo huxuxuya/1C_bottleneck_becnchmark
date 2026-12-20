@@ -24,7 +24,7 @@ RED = (220, 38, 38, 255)         # #DC2626
 RED_SOFT = (254, 226, 226, 255)  # #FEE2E2
 WHITE = (255, 255, 255, 255)
 
-STROKE = 9
+STROKE = 10
 
 
 def new_canvas():
@@ -39,13 +39,13 @@ def save_icon(img: Image.Image, out_path: Path):
 
 
 def draw_server(d: ImageDraw.ImageDraw):
-    # Two stacked rounded server blades with status dots
+    # Two stacked rounded server blades with widened dot-to-bar gap
     d.rounded_rectangle([14, 16, 114, 56], radius=12, fill=BLUE_SOFT, outline=BLUE, width=STROKE)
     d.rounded_rectangle([14, 72, 114, 112], radius=12, fill=SLATE_SOFT, outline=SLATE, width=STROKE)
-    d.ellipse([30, 30, 42, 42], fill=BLUE)
-    d.line([54, 36, 98, 36], fill=BLUE, width=STROKE)
-    d.ellipse([30, 86, 42, 98], fill=SLATE)
-    d.line([54, 92, 98, 92], fill=SLATE, width=STROKE)
+    d.ellipse([28, 30, 40, 42], fill=BLUE)
+    d.line([58, 36, 98, 36], fill=BLUE, width=STROKE)
+    d.ellipse([28, 86, 40, 98], fill=SLATE)
+    d.line([58, 92, 98, 92], fill=SLATE, width=STROKE)
 
 
 def draw_db(d: ImageDraw.ImageDraw):
@@ -80,13 +80,34 @@ def draw_network_disk(d: ImageDraw.ImageDraw):
     d.line([102, 34, 88, 48], fill=SLATE, width=STROKE)
 
 
+def draw_storage(d: ImageDraw.ImageDraw):
+    # Clean wide storage drive chassis with LED bar
+    d.rounded_rectangle([12, 34, 116, 94], radius=14, fill=SLATE_SOFT, outline=SLATE, width=STROKE)
+    d.ellipse([28, 57, 42, 71], fill=BLUE)
+    d.line([58, 64, 98, 64], fill=BLUE, width=STROKE)
+
+
+def draw_network(d: ImageDraw.ImageDraw):
+    # Crisp opposing traffic arrows
+    d.line([20, 42, 102, 42], fill=BLUE, width=STROKE)
+    d.line([78, 22, 102, 42, 78, 62], fill=BLUE, width=STROKE, joint="curve")
+    d.line([108, 86, 26, 86], fill=SLATE, width=STROKE)
+    d.line([50, 66, 26, 86, 50, 106], fill=SLATE, width=STROKE, joint="curve")
+
+
+def draw_history(d: ImageDraw.ImageDraw):
+    # Minimal slate/blue clock icon for History button
+    d.ellipse([14, 14, 114, 114], fill=SLATE_SOFT, outline=SLATE, width=STROKE)
+    d.line([64, 34, 64, 66, 88, 78], fill=BLUE, width=STROKE, joint="curve")
+
+
 def draw_status_ok(d: ImageDraw.ImageDraw):
     d.ellipse([12, 12, 116, 116], fill=GREEN_SOFT, outline=GREEN, width=STROKE)
     d.line([38, 66, 56, 84, 92, 44], fill=GREEN, width=STROKE + 2, joint="curve")
 
 
 def draw_status_warn(d: ImageDraw.ImageDraw):
-    d.polygon([(64, 14), (114, 108), (14, 108)], fill=AMBER_SOFT, outline=AMBER)
+    d.polygon([(64, 14), (114, 108), (14, 108)], fill=AMBER_SOFT)
     d.line([(64, 14), (114, 108), (14, 108), (64, 14)], fill=AMBER, width=STROKE, joint="curve")
     d.line([64, 44, 64, 74], fill=AMBER, width=STROKE)
     d.ellipse([58, 86, 70, 98], fill=AMBER)
@@ -170,6 +191,9 @@ ICONS = [
     ("БенчмаркСлойСУБД", "Слой: СУБД", draw_db),
     ("БенчмаркСлойКлиент", "Слой: Клиент", draw_client),
     ("БенчмаркСлойСетьДиск", "Слой: Сеть и диск", draw_network_disk),
+    ("БенчмаркСлойХранилище", "Слой: Хранилище", draw_storage),
+    ("БенчмаркСлойСеть", "Слой: Сеть", draw_network),
+    ("БенчмаркСтартИстория", "Действие: История", draw_history),
     ("БенчмаркСтатусНорма", "Статус: Норма", draw_status_ok),
     ("БенчмаркСтатусВнимание", "Статус: Внимание", draw_status_warn),
     ("БенчмаркСтатусУзкоеМесто", "Статус: Узкое место", draw_status_bottleneck),
