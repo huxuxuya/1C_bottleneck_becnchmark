@@ -615,12 +615,16 @@
             <type>InputField</type>
             <readOnly>true</readOnly>
             <editMode>Enter</editMode>
-            <horizontalStretch>true</horizontalStretch>
+            <width>58</width>
+            <autoMaxWidth>false</autoMaxWidth>
+            <horizontalStretch>false</horizontalStretch>
             <verticalStretch>false</verticalStretch>
             <extInfo xsi:type="form:InputFieldExtInfo">
+              <width>58</width>
               <autoMaxWidth>false</autoMaxWidth>
               <autoMaxHeight>false</autoMaxHeight>
               <height>4</height>
+              <maxHeight>4</maxHeight>
               <wrap>true</wrap>
               <multiLine>true</multiLine>
               <textEdit>true</textEdit>
@@ -631,6 +635,8 @@
           <userVisible>
             <common>true</common>
           </userVisible>
+          <horizontalStretch>false</horizontalStretch>
+          <verticalStretch>false</verticalStretch>
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
@@ -740,7 +746,7 @@
           <userVisible>
             <common>true</common>
           </userVisible>
-          <horizontalStretch>true</horizontalStretch>
+          <horizontalStretch>false</horizontalStretch>
           <verticalStretch>false</verticalStretch>
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
@@ -755,10 +761,11 @@
         <userVisible>
           <common>true</common>
         </userVisible>
+        <horizontalStretch>false</horizontalStretch>
         <verticalStretch>false</verticalStretch>
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
-          <group>HorizontalIfPossible</group>
+          <group>Vertical</group>
           <showTitle>false</showTitle>
           <throughAlign>DontUse</throughAlign>
         </extInfo>
@@ -785,12 +792,16 @@
           <type>InputField</type>
           <readOnly>true</readOnly>
           <editMode>Enter</editMode>
-          <horizontalStretch>true</horizontalStretch>
+          <width>58</width>
+          <autoMaxWidth>false</autoMaxWidth>
+          <horizontalStretch>false</horizontalStretch>
           <verticalStretch>false</verticalStretch>
           <extInfo xsi:type="form:InputFieldExtInfo">
+            <width>58</width>
             <autoMaxWidth>false</autoMaxWidth>
             <autoMaxHeight>false</autoMaxHeight>
-            <height>6</height>
+            <height>5</height>
+            <maxHeight>5</maxHeight>
             <wrap>true</wrap>
             <multiLine>true</multiLine>
             <textEdit>true</textEdit>
@@ -2877,7 +2888,7 @@
                 <userVisible><common>true</common></userVisible>
                 <type>UsualGroup</type>
                 <extInfo xsi:type="form:UsualGroupExtInfo">
-                  <group>HorizontalIfPossible</group>
+                  <group>AlwaysHorizontal</group>
                   <representation>None</representation>
                   <showTitle>false</showTitle>
                   <throughAlign>DontUse</throughAlign>
@@ -5733,6 +5744,7 @@
           <autoMaxWidth>false</autoMaxWidth>
           <autoMaxHeight>false</autoMaxHeight>
           <height>3</height>
+          <maxHeight>3</maxHeight>
           <wrap>true</wrap>
           <multiLine>true</multiLine>
           <textEdit>true</textEdit>
@@ -6464,6 +6476,7 @@
           <autoMaxWidth>false</autoMaxWidth>
           <autoMaxHeight>false</autoMaxHeight>
           <height>3</height>
+          <maxHeight>3</maxHeight>
           <wrap>true</wrap>
           <multiLine>true</multiLine>
           <textEdit>true</textEdit>
