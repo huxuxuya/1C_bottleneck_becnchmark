@@ -501,9 +501,9 @@
                 <common>true</common>
               </userVisible>
               <type>Label</type>
-              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxWidth>false</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
-              <horizontalStretch>false</horizontalStretch>
+              <horizontalStretch>true</horizontalStretch>
               <font xsi:type="core:FontDef">
                 <height>12.0</height>
                 <bold>true</bold>
@@ -517,7 +517,7 @@
             <userVisible>
               <common>true</common>
             </userVisible>
-            <horizontalStretch>false</horizontalStretch>
+            <horizontalStretch>true</horizontalStretch>
             <verticalStretch>false</verticalStretch>
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
@@ -679,9 +679,9 @@
                 <common>true</common>
               </userVisible>
               <type>Label</type>
-              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxWidth>false</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
-              <horizontalStretch>false</horizontalStretch>
+              <horizontalStretch>true</horizontalStretch>
               <font xsi:type="core:FontDef">
                 <height>12.0</height>
                 <bold>true</bold>
@@ -695,7 +695,7 @@
             <userVisible>
               <common>true</common>
             </userVisible>
-            <horizontalStretch>false</horizontalStretch>
+            <horizontalStretch>true</horizontalStretch>
             <verticalStretch>false</verticalStretch>
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
@@ -857,9 +857,9 @@
                 <common>true</common>
               </userVisible>
               <type>Label</type>
-              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxWidth>false</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
-              <horizontalStretch>false</horizontalStretch>
+              <horizontalStretch>true</horizontalStretch>
               <font xsi:type="core:FontDef">
                 <height>12.0</height>
                 <bold>true</bold>
@@ -873,7 +873,7 @@
             <userVisible>
               <common>true</common>
             </userVisible>
-            <horizontalStretch>false</horizontalStretch>
+            <horizontalStretch>true</horizontalStretch>
             <verticalStretch>false</verticalStretch>
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
