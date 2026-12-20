@@ -320,10 +320,16 @@ jobs:
             $topRules = ($all.facets | Where-Object { $_.property -eq 'rules' }).values
             $topFiles = ($all.facets | Where-Object { $_.property -eq 'files' }).values | Select-Object -First 10
 
-            # Per-rule baseline comparison stored on runner cache
+            # Per-rule baseline comparison stored on runner cache (works for both main and each PR)
             $baselineDir = "C:\ci-cache\sonar"
             New-Item -ItemType Directory -Force -Path $baselineDir | Out-Null
-            $safeBranch = ($histBranch -replace '[^a-zA-Z0-9._-]', '_')
+            $isPr = ("${{ github.event_name }}" -eq "pull_request")
+            $safeBranch = if ($isPr) {
+              "pr-${{ github.event.pull_request.number }}"
+            } else {
+              ($histBranch -replace '[^a-zA-Z0-9._-]', '_')
+            }
+            $baselineLabel = if ($isPr) { "PR #${{ github.event.pull_request.number }}" } else { $histBranch }
             $baselineFile = Join-Path $baselineDir "rules-baseline-$safeBranch.json"
             $prevRules = @{}
             if (Test-Path $baselineFile) {
@@ -337,7 +343,19 @@ jobs:
             $currRules = @{}
             foreach ($r in $topRules) { $currRules[$r.val] = [int]$r.count }
             $ruleChanges = @()
-            if ("${{ steps.diff.outputs.mode }}" -eq "full" -and $prevRules.Count -gt 0) {
+            $hasRuleBaseline = ($prevRules.Count -gt 0 -and ($isPr -or "${{ steps.diff.outputs.mode }}" -eq "full"))
+            if ($hasRuleBaseline) {
+              $prevTotal = 0
+              foreach ($k in $prevRules.Keys) { $prevTotal += [int]$prevRules[$k] }
+              $currTotal = [int]$all.total
+              $totDelta = $currTotal - $prevTotal
+              $trend['violations'] = if ($totDelta -lt 0) {
+                "``$totDelta`` (improved vs prev $baselineLabel)"
+              } elseif ($totDelta -gt 0) {
+                "``+$totDelta`` (regressed vs prev $baselineLabel)"
+              } else {
+                "``0`` (same as prev $baselineLabel)"
+              }
               $allRuleKeys = @($currRules.Keys + $prevRules.Keys | Sort-Object -Unique)
               foreach ($rk in $allRuleKeys) {
                 $pv = if ($prevRules.ContainsKey($rk)) { [int]$prevRules[$rk] } else { 0 }
@@ -349,8 +367,8 @@ jobs:
               }
               $ruleChanges = @($ruleChanges | Sort-Object Delta)
             }
-            # Update baseline only on push to default/full branch (not PR)
-            if ("${{ github.event_name }}" -ne "pull_request" -and "${{ steps.diff.outputs.mode }}" -eq "full") {
+            # Update baseline on PR scans and on full branch pushes
+            if ($isPr -or "${{ steps.diff.outputs.mode }}" -eq "full") {
               $currRules | ConvertTo-Json -Depth 3 | Set-Content -Path $baselineFile -Encoding UTF8
             }
 
@@ -484,7 +502,7 @@ jobs:
             $lines += ""
 
             if ($ruleChanges.Count -gt 0) {
-              $lines += "### Rule Changes vs Previous Scan ($histBranch)"
+              $lines += "### Rule Changes vs Previous Scan ($baselineLabel)"
               $lines += "| Rule | Previous | Current | Delta |"
               $lines += "|---|---:|---:|---:|"
               foreach ($rc in $ruleChanges) {
@@ -492,8 +510,8 @@ jobs:
                 $lines += "| ``$($rc.Rule)`` | $($rc.Prev) | $($rc.Curr) | $dText |"
               }
               $lines += ""
-            } elseif ("${{ steps.diff.outputs.mode }}" -eq "full" -and $prevRules.Count -gt 0) {
-              $lines += "### Rule Changes vs Previous Scan ($histBranch)"
+            } elseif ($hasRuleBaseline) {
+              $lines += "### Rule Changes vs Previous Scan ($baselineLabel)"
               $lines += "No rule count changes vs previous baseline."
               $lines += ""
             }
@@ -574,7 +592,7 @@ jobs:
               $lines += "|---|---:|---:|"
               foreach ($r in $topRules) {
                 $dCell = "-"
-                if ("${{ steps.diff.outputs.mode }}" -eq "full" -and $prevRules.Count -gt 0) {
+                if ($hasRuleBaseline) {
                   $pv = if ($prevRules.ContainsKey($r.val)) { [int]$prevRules[$r.val] } else { 0 }
                   $d = [int]$r.count - $pv
                   $dCell = if ($d -lt 0) { "$d" } elseif ($d -gt 0) { "+$d" } else { "0" }
