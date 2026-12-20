@@ -560,9 +560,13 @@
               <segments>СтартПаспортСтенда</segments>
             </dataPath>
             <type>LabelField</type>
+            <height>5</height>
+            <autoMaxHeight>false</autoMaxHeight>
+            <horizontalStretch>true</horizontalStretch>
             <extInfo xsi:type="form:LabelFieldExtInfo">
               <autoMaxWidth>false</autoMaxWidth>
-              <autoMaxHeight>true</autoMaxHeight>
+              <autoMaxHeight>false</autoMaxHeight>
+              <multiLine>true</multiLine>
             </extInfo>
           </items>
           <visible>true</visible>
@@ -713,9 +717,13 @@
             <segments>СтартПоследниеПрогоны</segments>
           </dataPath>
           <type>LabelField</type>
+          <height>6</height>
+          <autoMaxHeight>false</autoMaxHeight>
+          <horizontalStretch>true</horizontalStretch>
           <extInfo xsi:type="form:LabelFieldExtInfo">
             <autoMaxWidth>false</autoMaxWidth>
-            <autoMaxHeight>true</autoMaxHeight>
+            <autoMaxHeight>false</autoMaxHeight>
+            <multiLine>true</multiLine>
           </extInfo>
         </items>
         <visible>true</visible>
@@ -6108,6 +6116,9 @@
             <name>ПолеВыбранныйЭталонПриИзменении</name>
           </handlers>
           <type>InputField</type>
+          <width>52</width>
+          <autoMaxWidth>false</autoMaxWidth>
+          <horizontalStretch>false</horizontalStretch>
           <extInfo xsi:type="form:InputFieldExtInfo">
             <autoMaxWidth>false</autoMaxWidth>
             <dropListButton>true</dropListButton>
@@ -6128,6 +6139,7 @@
           </userVisible>
           <type>UsualButton</type>
           <commandName>Form.Command.ИмпортироватьПрогонИзJSON</commandName>
+          <buttonImportance>Normal</buttonImportance>
           <representation>PictureAndText</representation>
           <autoMaxWidth>true</autoMaxWidth>
           <horizontalStretch>false</horizontalStretch>
@@ -6146,6 +6158,7 @@
           </userVisible>
           <type>UsualButton</type>
           <commandName>Form.Command.ЭкспортироватьПрогонВJSON</commandName>
+          <buttonImportance>Normal</buttonImportance>
           <representation>PictureAndText</representation>
           <autoMaxWidth>true</autoMaxWidth>
           <horizontalStretch>false</horizontalStretch>
@@ -6157,7 +6170,7 @@
         </userVisible>
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
-          <group>HorizontalIfPossible</group>
+          <group>AlwaysHorizontal</group>
           <representation>WeakSeparation</representation>
           <showTitle>false</showTitle>
         </extInfo>
@@ -6179,9 +6192,13 @@
           <segments>СравнениеЭталонСводка</segments>
         </dataPath>
         <type>LabelField</type>
+        <height>5</height>
+        <autoMaxHeight>false</autoMaxHeight>
+        <horizontalStretch>true</horizontalStretch>
         <extInfo xsi:type="form:LabelFieldExtInfo">
           <autoMaxWidth>false</autoMaxWidth>
-          <autoMaxHeight>true</autoMaxHeight>
+          <autoMaxHeight>false</autoMaxHeight>
+          <multiLine>true</multiLine>
         </extInfo>
       </items>
       <visible>true</visible>
