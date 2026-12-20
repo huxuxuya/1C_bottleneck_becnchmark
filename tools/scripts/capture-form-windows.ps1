@@ -140,7 +140,7 @@ public static class Win32Shot {
 "@
 }
 
-# On the 1440x900 Windows runner only the active tab interrupts the grey
+# At both CI window sizes on Windows only the active tab interrupts the grey
 # bottom rule at y=296. Compare a strip with the page below, away from text.
 # A blinking caret elsewhere must never count as a successful tab switch.
 function Test-ActiveTab([string]$path, [int]$expectedX) {
@@ -327,6 +327,15 @@ try {
           if (-not $capturedUnique) {
             Write-Host "WARNING: no verified screenshot for tab '$($t.name)' after $maxAttempts attempts"
             Remove-Item -Path $pngPath -Force -ErrorAction SilentlyContinue
+          }
+          # Resize only after verifying Start. No extra click or new client.
+          if ($capturedUnique -and $t.name -eq "start" -and $Sizes -contains "1280x720") {
+            $smallPath = Join-Path $OutDir "form-1280x720-start.png"
+            Save-WindowScreenshot -hwnd $hwnd -width 1280 -height 720 -filePath $smallPath
+            if (-not (Test-ActiveTab $smallPath ($t.x - $rect.Left))) {
+              Write-Warning "Start tab lost after resize to 1280x720"
+              Remove-Item -LiteralPath $smallPath -Force
+            }
           }
         } catch {
           Write-Host "Tab capture '$($t.name)' failed (non-fatal): $_"
