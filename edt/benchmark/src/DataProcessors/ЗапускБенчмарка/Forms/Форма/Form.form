@@ -858,6 +858,34 @@
                   </extInfo>
                 </items>
                 <items xsi:type="form:FormField">
+                  <name>МаршрутКартинкаСтатуса</name>
+                  <id>9660</id>
+                  <title>
+                    <key>ru</key>
+                    <value> </value>
+                  </title>
+                  <visible>true</visible>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <dataPath xsi:type="form:DataPath">
+                    <segments>МаршрутДерево.КартинкаСтатуса</segments>
+                  </dataPath>
+                  <type>PictureField</type>
+                  <readOnly>true</readOnly>
+                  <editMode>EnterOnInput</editMode>
+                  <showInHeader>true</showInHeader>
+                  <width>2</width>
+                  <autoMaxWidth>false</autoMaxWidth>
+                  <horizontalStretch>false</horizontalStretch>
+                  <extInfo xsi:type="form:PictureFieldExtInfo">
+                    <pictureSize>Proportionally</pictureSize>
+                    <valuesPicture xsi:type="core:PictureRef"/>
+                    <fileDragMode>AsFile</fileDragMode>
+                  </extInfo>
+                </items>
+                <items xsi:type="form:FormField">
                   <name>МаршрутРезультат</name>
                   <id>9168</id>
                   <title>
@@ -1775,6 +1803,10 @@
                 <handlers>
                   <event>OnActivateRow</event>
                   <name>ДеревоМаршрутаПриАктивизацииСтроки</name>
+                </handlers>
+                <handlers>
+                  <event>Selection</event>
+                  <name>ДеревоМаршрутаВыбор</name>
                 </handlers>
                 <representation>Tree</representation>
                 <readOnly>true</readOnly>
@@ -8380,6 +8412,23 @@
       <id>39</id>
       <valueType>
         <types>Boolean</types>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+    <columns>
+      <name>КартинкаСтатуса</name>
+      <title>
+        <key>ru</key>
+        <value>Иконка статуса</value>
+      </title>
+      <id>9661</id>
+      <valueType>
+        <types>Picture</types>
       </valueType>
       <view>
         <common>true</common>
