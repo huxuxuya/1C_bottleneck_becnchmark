@@ -446,11 +446,12 @@ jobs:
               git checkout -q --orphan ci-previews
             }
             $dst = Join-Path $prevDir $subDir
+            if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
             New-Item -ItemType Directory -Force -Path $dst | Out-Null
             foreach ($f in $pngs) {
               Copy-Item $f.FullName (Join-Path $dst $f.Name) -Force
             }
-            git add $subDir
+            git add -A $subDir
             git commit -q -m "ci(previews): update screenshots for $subDir" 2>$null
             if ($LASTEXITCODE -eq 0) {
               git push --quiet -f origin ci-previews

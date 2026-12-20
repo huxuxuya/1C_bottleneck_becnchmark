@@ -71,6 +71,15 @@ public static class Win32Shot {
   public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
 
   [DllImport("user32.dll")]
+  public static extern bool ScreenToClient(IntPtr hWnd, ref POINT lpPoint);
+
+  [DllImport("user32.dll")]
+  public static extern bool PostMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
+
+  [DllImport("user32.dll", CharSet = CharSet.Auto)]
+  public static extern int GetClassName(IntPtr hWnd, System.Text.StringBuilder lpClassName, int nMaxCount);
+
+  [DllImport("user32.dll")]
   public static extern bool BringWindowToTop(IntPtr hWnd);
 
   public static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
@@ -83,6 +92,10 @@ public static class Win32Shot {
   public const uint PW_RENDERFULLCONTENT = 0x00000002;
   public const uint MOUSEEVENTF_LEFTDOWN = 0x0002;
   public const uint MOUSEEVENTF_LEFTUP = 0x0004;
+  public const uint WM_MOUSEMOVE = 0x0200;
+  public const uint WM_LBUTTONDOWN = 0x0201;
+  public const uint WM_LBUTTONUP = 0x0202;
+  public const int MK_LBUTTON = 0x0001;
 
   public static bool IsPointOnPid(int x, int y, uint pid) {
     POINT pt = new POINT();
@@ -93,6 +106,27 @@ public static class Win32Shot {
     uint hitPid = 0;
     GetWindowThreadProcessId(hit, out hitPid);
     return hitPid == pid;
+  }
+
+  public static string PostClickAt(int x, int y) {
+    POINT pt = new POINT();
+    pt.X = x;
+    pt.Y = y;
+    IntPtr hit = WindowFromPoint(pt);
+    if (hit == IntPtr.Zero) return "hit=0";
+    POINT client = new POINT();
+    client.X = x;
+    client.Y = y;
+    ScreenToClient(hit, ref client);
+    IntPtr lParam = new IntPtr((client.Y << 16) | (client.X & 0xFFFF));
+    System.Text.StringBuilder sb = new System.Text.StringBuilder(64);
+    GetClassName(hit, sb, sb.Capacity);
+    PostMessage(hit, WM_MOUSEMOVE, IntPtr.Zero, lParam);
+    System.Threading.Thread.Sleep(40);
+    PostMessage(hit, WM_LBUTTONDOWN, new IntPtr(MK_LBUTTON), lParam);
+    System.Threading.Thread.Sleep(60);
+    PostMessage(hit, WM_LBUTTONUP, IntPtr.Zero, lParam);
+    return "hwnd=" + hit + " class=" + sb.ToString() + " client=(" + client.X + "," + client.Y + ")";
   }
 
   public static void ClickAt(int x, int y) {
@@ -236,12 +270,18 @@ try {
             [void][Win32Shot]::SetForegroundWindow($hwnd)
             $cy = if ($attempt -eq 3) { $t.y - 2 } else { $t.y }
             $on1c = [Win32Shot]::IsPointOnPid($t.x, $cy, $targetPid)
-            Write-Host "Tab '$($t.name)' attempt $attempt click ($($t.x),$cy) on1C=$on1c"
-            if ($attempt -ge 2) {
+            if ($attempt -eq 1) {
+              Write-Host "Tab '$($t.name)' attempt $attempt mouse_event ($($t.x),$cy) on1C=$on1c"
               [Win32Shot]::ClickAt($t.x, $cy)
-              Start-Sleep -Milliseconds 500
+            } elseif ($attempt -eq 2) {
+              $info = [Win32Shot]::PostClickAt($t.x, $cy)
+              Write-Host "Tab '$($t.name)' attempt $attempt PostMessage ($($t.x),$cy) $info"
+            } else {
+              $info = [Win32Shot]::PostClickAt($t.x, $cy)
+              Write-Host "Tab '$($t.name)' attempt $attempt PostMessage+Click ($($t.x),$cy) $info"
+              Start-Sleep -Milliseconds 300
+              [Win32Shot]::ClickAt($t.x, $cy)
             }
-            [Win32Shot]::ClickAt($t.x, $cy)
             Start-Sleep -Seconds 2
             Save-WindowScreenshot -hwnd $hwnd -width $w -height $h -filePath $pngPath
             $hash = (Get-FileHash -Path $pngPath -Algorithm SHA256).Hash
