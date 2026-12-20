@@ -33,6 +33,29 @@
   </languages>
   <roles>Role.Проба083ОграниченноеЧтение</roles>
   <roles>Role.Проба083АдминистраторИБ</roles>
+  <commonPictures>CommonPicture.БенчмаркСлойСерверПриложений</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркСлойСУБД</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркСлойКлиент</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркСлойСетьДиск</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркСлойХранилище</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркСлойСеть</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркСтартИстория</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркСтатусНорма</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркСтатусВнимание</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркСтатусУзкоеМесто</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркСтатусВнеПрофиля</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркСтатусНеПроверено</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркСтатусОшибка</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркДействиеЗапустить</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркДействиеОстановить</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркДействиеУглубить</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркДействиеСравнить</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркДействиеЭкспорт</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркДействиеИмпорт</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркПаспортСтенд</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркПустоеСостояние</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркГеройБаннер</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркДекорЭталон</commonPictures>
   <commonTemplates>CommonTemplate.CpuFrequencyProbe</commonTemplates>
   <commonModules>CommonModule.БенчмаркЯдро</commonModules>
   <commonModules>CommonModule.БенчмаркХранилищеПрогонов</commonModules>

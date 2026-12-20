@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonPicture xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="04982347-6400-52a2-ab50-4df63376ae91">
+  <name>БенчмаркДействиеИмпорт</name>
+  <synonym>
+    <key>ru</key>
+    <value>Действие: Загрузить JSON</value>
+  </synonym>
+</mdclass:CommonPicture>
