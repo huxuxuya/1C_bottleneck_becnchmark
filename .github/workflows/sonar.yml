@@ -139,6 +139,7 @@ jobs:
         if: steps.diff.outputs.skip != 'true' && steps.diff.outputs.run_bsl_ls == 'true'
         run: |
           New-Item -ItemType Directory -Force -Path "build\sonar", "C:\ci-cache\deps" | Out-Null
+          Remove-Item -Force -ErrorAction SilentlyContinue "build\sonar\bsl-json.json"
           $ver = "1.0.7"
           $jarPath = "C:\ci-cache\deps\bsl-language-server-$ver-exec.jar"
           if (-not (Test-Path $jarPath)) {
@@ -253,9 +254,9 @@ jobs:
               $dashUrl += "&branch=$br"
             }
 
-            $all = Invoke-SonarJson "$base/api/issues/search?componentKeys=$projKey&ps=1&facets=severities,types,rules,files$scopeParam"
-            $new = Invoke-SonarJson "$base/api/issues/search?componentKeys=$projKey&ps=20&s=SEVERITY&asc=false&inNewCodePeriod=true&facets=severities,types$scopeParam"
-            $errList = Invoke-SonarJson "$base/api/issues/search?componentKeys=$projKey&ps=15&s=SEVERITY&asc=false&severities=BLOCKER,CRITICAL$scopeParam"
+            $all = Invoke-SonarJson "$base/api/issues/search?componentKeys=$projKey&resolved=false&ps=1&facets=severities,types,rules,files$scopeParam"
+            $new = Invoke-SonarJson "$base/api/issues/search?componentKeys=$projKey&resolved=false&ps=20&s=SEVERITY&asc=false&inNewCodePeriod=true&facets=severities,types$scopeParam"
+            $errList = Invoke-SonarJson "$base/api/issues/search?componentKeys=$projKey&resolved=false&ps=15&s=SEVERITY&asc=false&severities=BLOCKER,CRITICAL$scopeParam"
             $qg = Invoke-SonarJson $qgUrl
 
             $histBranch = if ("${{ github.event_name }}" -eq "pull_request") { "${{ github.base_ref }}" } else { "${{ github.ref_name }}" }
@@ -590,13 +591,20 @@ jobs:
                 Accept = "application/vnd.github+json"
                 "User-Agent" = "sonar-ci"
               }
-              $existing = Invoke-RestMethod -Uri "$api?per_page=100" -Headers $ghHeaders -TimeoutSec 15 |
-                Where-Object { $_.body -like "*<!-- sonar-bsl-report -->*" } | Select-Object -First 1
+              $allMatches = @(Invoke-RestMethod -Uri "$api?per_page=100" -Headers $ghHeaders -TimeoutSec 15 |
+                Where-Object { $_.body -like "*<!-- sonar-bsl-report -->*" } | Sort-Object id)
+              $existing = $allMatches | Select-Object -First 1
+              $extras = @($allMatches | Select-Object -Skip 1)
               $payload = @{ body = $md } | ConvertTo-Json -Depth 3
               if ($existing) {
                 $patchUrl = "https://api.github.com/repos/${{ github.repository }}/issues/comments/$($existing.id)"
                 Invoke-RestMethod -Method Patch -Uri $patchUrl -Headers $ghHeaders -ContentType "application/json; charset=utf-8" -Body ([Text.Encoding]::UTF8.GetBytes($payload)) -TimeoutSec 15 | Out-Null
                 Write-Host "Updated PR #$prNum comment $($existing.id)"
+                foreach ($dup in $extras) {
+                  $delUrl = "https://api.github.com/repos/${{ github.repository }}/issues/comments/$($dup.id)"
+                  Invoke-RestMethod -Method Delete -Uri $delUrl -Headers $ghHeaders -TimeoutSec 15 | Out-Null
+                  Write-Host "Deleted duplicate PR #$prNum comment $($dup.id)"
+                }
               } else {
                 Invoke-RestMethod -Method Post -Uri $api -Headers $ghHeaders -ContentType "application/json; charset=utf-8" -Body ([Text.Encoding]::UTF8.GetBytes($payload)) -TimeoutSec 15 | Out-Null
                 Write-Host "Posted SonarQube comment to PR #$prNum"
