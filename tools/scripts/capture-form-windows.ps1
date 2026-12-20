@@ -171,26 +171,55 @@ try {
     [void][Win32Shot]::ShowWindow($hwnd, [Win32Shot]::SW_RESTORE)
     [void][Win32Shot]::SetWindowPos($hwnd, [IntPtr]::Zero, 0, 0, $w, $h, ([Win32Shot]::SWP_NOZORDER -bor [Win32Shot]::SWP_SHOWWINDOW))
     [void][Win32Shot]::SetForegroundWindow($hwnd)
-    Start-Sleep -Seconds 1
+    Start-Sleep -Seconds 2
     $rect = New-Object Win32Shot+RECT
     [void][Win32Shot]::GetWindowRect($hwnd, [ref]$rect)
-    # Measured positions of native tab headers ("Старт", "Общие замеры", "Разбор", "Сравнение и эталоны") on 1440x900
-    # First click after resize can be consumed by window focus, so click "start" twice.
+
+    # Track hashes so we never silently keep a duplicate of the default overview tab.
+    $seenHashes = @{}
+    $overviewPng = Join-Path $OutDir "form-1440x900.png"
+    if (Test-Path $overviewPng) {
+      $overviewHash = (Get-FileHash -Path $overviewPng -Algorithm SHA256).Hash
+      $seenHashes[$overviewHash] = "overview"
+      Write-Host "Baseline overview hash: $($overviewHash.Substring(0, 12))"
+    }
+
+    # Exact measured midpoints of tab headers on 1440x900.
+    # Capture "start" last so the window is already focused and settled from prior clicks.
     $tabs = @(
-      @{ name = "start";   x = $rect.Left + 42;  y = $rect.Top + 286; doubleClick = $true },
-      @{ name = "details"; x = $rect.Left + 215; y = $rect.Top + 286; doubleClick = $false },
-      @{ name = "files";   x = $rect.Left + 315; y = $rect.Top + 286; doubleClick = $false }
+      @{ name = "details"; x = $rect.Left + 227; y = $rect.Top + 283 },
+      @{ name = "files";   x = $rect.Left + 322; y = $rect.Top + 283 },
+      @{ name = "start";   x = $rect.Left + 43;  y = $rect.Top + 283 }
     )
     foreach ($t in $tabs) {
       try {
-        if ($t.doubleClick) {
-          [Win32Shot]::ClickAt($t.x, $t.y)
-          Start-Sleep -Milliseconds 400
-        }
-        [Win32Shot]::ClickAt($t.x, $t.y)
-        Start-Sleep -Seconds 2
         $pngPath = Join-Path $OutDir "form-1440x900-$($t.name).png"
-        Save-WindowScreenshot -hwnd $hwnd -width $w -height $h -filePath $pngPath
+        $maxAttempts = 3
+        $capturedUnique = $false
+        for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
+          [void][Win32Shot]::SetForegroundWindow($hwnd)
+          $cy = if ($attempt -eq 3) { $t.y - 2 } else { $t.y }
+          if ($attempt -ge 2) {
+            [Win32Shot]::ClickAt($t.x, $cy)
+            Start-Sleep -Milliseconds 500
+          }
+          [Win32Shot]::ClickAt($t.x, $cy)
+          Start-Sleep -Seconds 2
+          Save-WindowScreenshot -hwnd $hwnd -width $w -height $h -filePath $pngPath
+          $hash = (Get-FileHash -Path $pngPath -Algorithm SHA256).Hash
+          if (-not $seenHashes.ContainsKey($hash)) {
+            $seenHashes[$hash] = $t.name
+            Write-Host "Verified unique tab '$($t.name)' on attempt $attempt (hash=$($hash.Substring(0, 12)))"
+            $capturedUnique = $true
+            break
+          }
+          $dupOf = $seenHashes[$hash]
+          Write-Host "Attempt $attempt for tab '$($t.name)' matched '$dupOf' (hash=$($hash.Substring(0, 12))); retrying..."
+          Start-Sleep -Seconds 1
+        }
+        if (-not $capturedUnique) {
+          Write-Host "WARNING: tab '$($t.name)' still duplicated another screenshot after $maxAttempts attempts"
+        }
       } catch {
         Write-Host "Tab capture '$($t.name)' failed (non-fatal): $_"
       }
