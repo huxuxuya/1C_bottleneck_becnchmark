@@ -462,72 +462,51 @@
         <items xsi:type="form:FormGroup">
           <name>ГруппаСтартКлиент</name>
           <id>9810</id>
-          <items xsi:type="form:FormGroup">
-            <name>ГруппаЗаголовокКлиент</name>
-            <id>9837</id>
-            <items xsi:type="form:Decoration">
-              <name>ИллюстрацияСтендаКлиент</name>
-              <id>9811</id>
-              <visible>true</visible>
-              <enabled>true</enabled>
-              <userVisible>
-                <common>true</common>
-              </userVisible>
-              <type>Picture</type>
-              <width>5</width>
-              <height>2</height>
-              <autoMaxWidth>false</autoMaxWidth>
-              <autoMaxHeight>false</autoMaxHeight>
-              <horizontalStretch>false</horizontalStretch>
-              <verticalStretch>false</verticalStretch>
-              <extInfo xsi:type="form:PictureDecorationExtInfo">
-                <picture xsi:type="core:PictureRef">
-                  <picture>CommonPicture.БенчмаркСтендКлиент</picture>
-                </picture>
-                <pictureSize>Proportionally</pictureSize>
-                <fileDragMode>AsFile</fileDragMode>
-              </extInfo>
-            </items>
-            <items xsi:type="form:Decoration">
-              <name>ЗаголовокСтендаКлиент</name>
-              <id>9813</id>
-              <title>
-                <key>ru</key>
-                <value>Клиент</value>
-              </title>
-              <visible>true</visible>
-              <enabled>true</enabled>
-              <userVisible>
-                <common>true</common>
-              </userVisible>
-              <type>Label</type>
-              <autoMaxWidth>false</autoMaxWidth>
-              <autoMaxHeight>true</autoMaxHeight>
-              <horizontalStretch>true</horizontalStretch>
-              <font xsi:type="core:FontDef">
-                <height>12.0</height>
-                <bold>true</bold>
-              </font>
-              <extInfo xsi:type="form:LabelDecorationExtInfo">
-                <horizontalAlign>Left</horizontalAlign>
-              </extInfo>
-            </items>
+          <items xsi:type="form:Decoration">
+            <name>ИллюстрацияСтендаКлиент</name>
+            <id>9811</id>
             <visible>true</visible>
             <enabled>true</enabled>
             <userVisible>
               <common>true</common>
             </userVisible>
-            <horizontalStretch>true</horizontalStretch>
+            <type>Picture</type>
+            <width>6</width>
+            <height>2</height>
+            <autoMaxWidth>false</autoMaxWidth>
+            <autoMaxHeight>false</autoMaxHeight>
+            <horizontalStretch>false</horizontalStretch>
             <verticalStretch>false</verticalStretch>
-            <type>UsualGroup</type>
-            <extInfo xsi:type="form:UsualGroupExtInfo">
-              <group>AlwaysHorizontal</group>
-              <verticalAlign>Center</verticalAlign>
-              <horizontalSpacing>Single</horizontalSpacing>
-              <representation>None</representation>
-              <showTitle>false</showTitle>
-              <united>false</united>
-              <throughAlign>DontUse</throughAlign>
+            <extInfo xsi:type="form:PictureDecorationExtInfo">
+              <picture xsi:type="core:PictureRef">
+                <picture>CommonPicture.БенчмаркСтендКлиент</picture>
+              </picture>
+              <pictureSize>Proportionally</pictureSize>
+              <fileDragMode>AsFile</fileDragMode>
+            </extInfo>
+          </items>
+          <items xsi:type="form:Decoration">
+            <name>ЗаголовокСтендаКлиент</name>
+            <id>9813</id>
+            <title>
+              <key>ru</key>
+              <value>Клиент</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <type>Label</type>
+            <autoMaxWidth>false</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <horizontalStretch>true</horizontalStretch>
+            <font xsi:type="core:FontDef">
+              <height>12.0</height>
+              <bold>true</bold>
+            </font>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
             </extInfo>
           </items>
           <items xsi:type="form:FormGroup">
@@ -629,7 +608,7 @@
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
-            <verticalSpacing>Half</verticalSpacing>
+            <verticalSpacing>None</verticalSpacing>
             <representation>WeakSeparation</representation>
             <showLeftMargin>true</showLeftMargin>
             <showTitle>false</showTitle>
@@ -640,72 +619,51 @@
         <items xsi:type="form:FormGroup">
           <name>ГруппаСтартСервер</name>
           <id>9820</id>
-          <items xsi:type="form:FormGroup">
-            <name>ГруппаЗаголовокСервер</name>
-            <id>9838</id>
-            <items xsi:type="form:Decoration">
-              <name>ИллюстрацияСтендаСервер</name>
-              <id>9821</id>
-              <visible>true</visible>
-              <enabled>true</enabled>
-              <userVisible>
-                <common>true</common>
-              </userVisible>
-              <type>Picture</type>
-              <width>5</width>
-              <height>2</height>
-              <autoMaxWidth>false</autoMaxWidth>
-              <autoMaxHeight>false</autoMaxHeight>
-              <horizontalStretch>false</horizontalStretch>
-              <verticalStretch>false</verticalStretch>
-              <extInfo xsi:type="form:PictureDecorationExtInfo">
-                <picture xsi:type="core:PictureRef">
-                  <picture>CommonPicture.БенчмаркСтендСервер</picture>
-                </picture>
-                <pictureSize>Proportionally</pictureSize>
-                <fileDragMode>AsFile</fileDragMode>
-              </extInfo>
-            </items>
-            <items xsi:type="form:Decoration">
-              <name>ЗаголовокСтендаСервер</name>
-              <id>9823</id>
-              <title>
-                <key>ru</key>
-                <value>Сервер 1С</value>
-              </title>
-              <visible>true</visible>
-              <enabled>true</enabled>
-              <userVisible>
-                <common>true</common>
-              </userVisible>
-              <type>Label</type>
-              <autoMaxWidth>false</autoMaxWidth>
-              <autoMaxHeight>true</autoMaxHeight>
-              <horizontalStretch>true</horizontalStretch>
-              <font xsi:type="core:FontDef">
-                <height>12.0</height>
-                <bold>true</bold>
-              </font>
-              <extInfo xsi:type="form:LabelDecorationExtInfo">
-                <horizontalAlign>Left</horizontalAlign>
-              </extInfo>
-            </items>
+          <items xsi:type="form:Decoration">
+            <name>ИллюстрацияСтендаСервер</name>
+            <id>9821</id>
             <visible>true</visible>
             <enabled>true</enabled>
             <userVisible>
               <common>true</common>
             </userVisible>
-            <horizontalStretch>true</horizontalStretch>
+            <type>Picture</type>
+            <width>6</width>
+            <height>2</height>
+            <autoMaxWidth>false</autoMaxWidth>
+            <autoMaxHeight>false</autoMaxHeight>
+            <horizontalStretch>false</horizontalStretch>
             <verticalStretch>false</verticalStretch>
-            <type>UsualGroup</type>
-            <extInfo xsi:type="form:UsualGroupExtInfo">
-              <group>AlwaysHorizontal</group>
-              <verticalAlign>Center</verticalAlign>
-              <horizontalSpacing>Single</horizontalSpacing>
-              <representation>None</representation>
-              <showTitle>false</showTitle>
-              <united>false</united>
-              <throughAlign>DontUse</throughAlign>
+            <extInfo xsi:type="form:PictureDecorationExtInfo">
+              <picture xsi:type="core:PictureRef">
+                <picture>CommonPicture.БенчмаркСтендСервер</picture>
+              </picture>
+              <pictureSize>Proportionally</pictureSize>
+              <fileDragMode>AsFile</fileDragMode>
+            </extInfo>
+          </items>
+          <items xsi:type="form:Decoration">
+            <name>ЗаголовокСтендаСервер</name>
+            <id>9823</id>
+            <title>
+              <key>ru</key>
+              <value>Сервер 1С</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <type>Label</type>
+            <autoMaxWidth>false</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <horizontalStretch>true</horizontalStretch>
+            <font xsi:type="core:FontDef">
+              <height>12.0</height>
+              <bold>true</bold>
+            </font>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
             </extInfo>
           </items>
           <items xsi:type="form:FormGroup">
@@ -807,7 +765,7 @@
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
-            <verticalSpacing>Half</verticalSpacing>
+            <verticalSpacing>None</verticalSpacing>
             <representation>WeakSeparation</representation>
             <showLeftMargin>true</showLeftMargin>
             <showTitle>false</showTitle>
@@ -818,72 +776,51 @@
         <items xsi:type="form:FormGroup">
           <name>ГруппаСтартБаза</name>
           <id>9830</id>
-          <items xsi:type="form:FormGroup">
-            <name>ГруппаЗаголовокБаза</name>
-            <id>9839</id>
-            <items xsi:type="form:Decoration">
-              <name>ИллюстрацияСтендаБаза</name>
-              <id>9831</id>
-              <visible>true</visible>
-              <enabled>true</enabled>
-              <userVisible>
-                <common>true</common>
-              </userVisible>
-              <type>Picture</type>
-              <width>5</width>
-              <height>2</height>
-              <autoMaxWidth>false</autoMaxWidth>
-              <autoMaxHeight>false</autoMaxHeight>
-              <horizontalStretch>false</horizontalStretch>
-              <verticalStretch>false</verticalStretch>
-              <extInfo xsi:type="form:PictureDecorationExtInfo">
-                <picture xsi:type="core:PictureRef">
-                  <picture>CommonPicture.БенчмаркСтендБаза</picture>
-                </picture>
-                <pictureSize>Proportionally</pictureSize>
-                <fileDragMode>AsFile</fileDragMode>
-              </extInfo>
-            </items>
-            <items xsi:type="form:Decoration">
-              <name>ЗаголовокСтендаБаза</name>
-              <id>9833</id>
-              <title>
-                <key>ru</key>
-                <value>База данных</value>
-              </title>
-              <visible>true</visible>
-              <enabled>true</enabled>
-              <userVisible>
-                <common>true</common>
-              </userVisible>
-              <type>Label</type>
-              <autoMaxWidth>false</autoMaxWidth>
-              <autoMaxHeight>true</autoMaxHeight>
-              <horizontalStretch>true</horizontalStretch>
-              <font xsi:type="core:FontDef">
-                <height>12.0</height>
-                <bold>true</bold>
-              </font>
-              <extInfo xsi:type="form:LabelDecorationExtInfo">
-                <horizontalAlign>Left</horizontalAlign>
-              </extInfo>
-            </items>
+          <items xsi:type="form:Decoration">
+            <name>ИллюстрацияСтендаБаза</name>
+            <id>9831</id>
             <visible>true</visible>
             <enabled>true</enabled>
             <userVisible>
               <common>true</common>
             </userVisible>
-            <horizontalStretch>true</horizontalStretch>
+            <type>Picture</type>
+            <width>6</width>
+            <height>2</height>
+            <autoMaxWidth>false</autoMaxWidth>
+            <autoMaxHeight>false</autoMaxHeight>
+            <horizontalStretch>false</horizontalStretch>
             <verticalStretch>false</verticalStretch>
-            <type>UsualGroup</type>
-            <extInfo xsi:type="form:UsualGroupExtInfo">
-              <group>AlwaysHorizontal</group>
-              <verticalAlign>Center</verticalAlign>
-              <horizontalSpacing>Single</horizontalSpacing>
-              <representation>None</representation>
-              <showTitle>false</showTitle>
-              <united>false</united>
-              <throughAlign>DontUse</throughAlign>
+            <extInfo xsi:type="form:PictureDecorationExtInfo">
+              <picture xsi:type="core:PictureRef">
+                <picture>CommonPicture.БенчмаркСтендБаза</picture>
+              </picture>
+              <pictureSize>Proportionally</pictureSize>
+              <fileDragMode>AsFile</fileDragMode>
+            </extInfo>
+          </items>
+          <items xsi:type="form:Decoration">
+            <name>ЗаголовокСтендаБаза</name>
+            <id>9833</id>
+            <title>
+              <key>ru</key>
+              <value>База данных</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <type>Label</type>
+            <autoMaxWidth>false</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <horizontalStretch>true</horizontalStretch>
+            <font xsi:type="core:FontDef">
+              <height>12.0</height>
+              <bold>true</bold>
+            </font>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
             </extInfo>
           </items>
           <items xsi:type="form:FormGroup">
@@ -985,7 +922,7 @@
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
-            <verticalSpacing>Half</verticalSpacing>
+            <verticalSpacing>None</verticalSpacing>
             <representation>WeakSeparation</representation>
             <showLeftMargin>true</showLeftMargin>
             <showTitle>false</showTitle>
@@ -1193,7 +1130,7 @@
             <id>9515</id>
             <title>
               <key>ru</key>
-              <value>Выбрать эталон</value>
+              <value>Сравнить с эталоном</value>
             </title>
             <visible>true</visible>
             <enabled>true</enabled>
@@ -1236,7 +1173,7 @@
         <extInfo xsi:type="form:UsualGroupExtInfo">
           <group>AlwaysHorizontal</group>
           <horizontalSpacing>Double</horizontalSpacing>
-          <representation>None</representation>
+          <representation>NormalSeparation</representation>
           <showTitle>false</showTitle>
           <united>false</united>
           <throughAlign>DontUse</throughAlign>
@@ -1250,7 +1187,7 @@
           <id>9803</id>
           <title>
             <key>ru</key>
-            <value>Предыдущие прогоны</value>
+            <value>Недавние прогоны</value>
           </title>
           <visible>true</visible>
           <enabled>true</enabled>
