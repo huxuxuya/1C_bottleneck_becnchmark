@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonPicture xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="d60a05a0-6609-5a22-ab96-5fae65fe3e3d">
+  <name>БенчмаркДействиеОстановить</name>
+  <synonym>
+    <key>ru</key>
+    <value>Действие: Остановить</value>
+  </synonym>
+</mdclass:CommonPicture>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonPicture xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="d10935f4-e9c5-5ce6-92f8-eeb2987d2c14">
+  <name>БенчмаркПаспортСтенд</name>
+  <synonym>
+    <key>ru</key>
+    <value>Паспорт стенда</value>
+  </synonym>
+</mdclass:CommonPicture>
