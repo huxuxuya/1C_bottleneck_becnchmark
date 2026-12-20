@@ -804,7 +804,7 @@
             <id>9833</id>
             <title>
               <key>ru</key>
-              <value>База данных</value>
+              <value>СУБД (База данных)</value>
             </title>
             <visible>true</visible>
             <enabled>true</enabled>
@@ -940,8 +940,9 @@
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
           <group>AlwaysHorizontal</group>
+          <childItemsWidth>Equal</childItemsWidth>
           <horizontalSpacing>Double</horizontalSpacing>
-          <representation>None</representation>
+          <representation>NormalSeparation</representation>
           <showTitle>false</showTitle>
           <united>false</united>
           <throughAlign>DontUse</throughAlign>
@@ -1215,14 +1216,19 @@
         <userVisible>
           <common>true</common>
         </userVisible>
+        <title>
+          <key>ru</key>
+          <value>Состояние диагностики</value>
+        </title>
         <horizontalStretch>true</horizontalStretch>
         <verticalStretch>false</verticalStretch>
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
           <group>AlwaysHorizontal</group>
+          <childItemsWidth>Equal</childItemsWidth>
           <horizontalSpacing>Double</horizontalSpacing>
           <representation>NormalSeparation</representation>
-          <showTitle>false</showTitle>
+          <showTitle>true</showTitle>
           <united>false</united>
           <throughAlign>DontUse</throughAlign>
         </extInfo>
@@ -1277,7 +1283,7 @@
           <readOnly>true</readOnly>
           <changeRowSet>false</changeRowSet>
           <changeRowOrder>false</changeRowOrder>
-          <autoMaxWidth>true</autoMaxWidth>
+          <autoMaxWidth>false</autoMaxWidth>
           <autoMaxRowsCount>true</autoMaxRowsCount>
           <header>true</header>
           <headerHeight>1</headerHeight>
@@ -1509,6 +1515,10 @@
         <userVisible>
           <common>true</common>
         </userVisible>
+        <title>
+          <key>ru</key>
+          <value>Недавние прогоны</value>
+        </title>
         <horizontalStretch>true</horizontalStretch>
         <verticalStretch>false</verticalStretch>
         <type>UsualGroup</type>
@@ -1517,7 +1527,7 @@
           <verticalSpacing>Half</verticalSpacing>
           <representation>NormalSeparation</representation>
           <showLeftMargin>true</showLeftMargin>
-          <showTitle>false</showTitle>
+          <showTitle>true</showTitle>
           <united>false</united>
           <throughAlign>DontUse</throughAlign>
         </extInfo>
@@ -9548,7 +9558,7 @@
       <name>Проб</name>
       <title><key>ru</key><value>Проб</value></title>
       <id>4</id>
-      <valueType><types>Number</types><numberQualifiers><precision>6</precision><nonNegative>true</nonNegative></numberQualifiers></valueType>
+      <valueType><types>String</types><stringQualifiers><length>12</length></stringQualifiers></valueType>
       <view><common>true</common></view>
       <edit><common>true</common></edit>
     </columns>
@@ -9556,7 +9566,7 @@
       <name>Отклонений</name>
       <title><key>ru</key><value>Отклонений</value></title>
       <id>5</id>
-      <valueType><types>Number</types><numberQualifiers><precision>6</precision><nonNegative>true</nonNegative></numberQualifiers></valueType>
+      <valueType><types>String</types><stringQualifiers><length>12</length></stringQualifiers></valueType>
       <view><common>true</common></view>
       <edit><common>true</common></edit>
     </columns>
