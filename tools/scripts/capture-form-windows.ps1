@@ -175,13 +175,18 @@ try {
     $rect = New-Object Win32Shot+RECT
     [void][Win32Shot]::GetWindowRect($hwnd, [ref]$rect)
     # Measured positions of native tab headers ("Старт", "Общие замеры", "Разбор", "Сравнение и эталоны") on 1440x900
+    # First click after resize can be consumed by window focus, so click "start" twice.
     $tabs = @(
-      @{ name = "start";   x = $rect.Left + 42;  y = $rect.Top + 286 },
-      @{ name = "details"; x = $rect.Left + 215; y = $rect.Top + 286 },
-      @{ name = "files";   x = $rect.Left + 315; y = $rect.Top + 286 }
+      @{ name = "start";   x = $rect.Left + 42;  y = $rect.Top + 286; doubleClick = $true },
+      @{ name = "details"; x = $rect.Left + 215; y = $rect.Top + 286; doubleClick = $false },
+      @{ name = "files";   x = $rect.Left + 315; y = $rect.Top + 286; doubleClick = $false }
     )
     foreach ($t in $tabs) {
       try {
+        if ($t.doubleClick) {
+          [Win32Shot]::ClickAt($t.x, $t.y)
+          Start-Sleep -Milliseconds 400
+        }
         [Win32Shot]::ClickAt($t.x, $t.y)
         Start-Sleep -Seconds 2
         $pngPath = Join-Path $OutDir "form-1440x900-$($t.name).png"
