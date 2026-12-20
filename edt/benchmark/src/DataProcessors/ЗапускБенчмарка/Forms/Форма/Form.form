@@ -432,13 +432,34 @@
     <items xsi:type="form:FormGroup">
       <name>СтраницаСтарт</name>
       <id>9500</id>
+      <items xsi:type="form:Decoration">
+        <name>ДекорСтартБаннер</name>
+        <id>9670</id>
+        <visible>true</visible>
+        <enabled>true</enabled>
+        <userVisible>
+          <common>true</common>
+        </userVisible>
+        <type>Picture</type>
+        <height>4</height>
+        <autoMaxWidth>false</autoMaxWidth>
+        <autoMaxHeight>false</autoMaxHeight>
+        <horizontalStretch>true</horizontalStretch>
+        <extInfo xsi:type="form:PictureDecorationExtInfo">
+          <picture xsi:type="core:PictureRef">
+            <picture>CommonPicture.БенчмаркГеройБаннер</picture>
+          </picture>
+          <pictureSize>Proportionally</pictureSize>
+          <fileDragMode>AsFile</fileDragMode>
+        </extInfo>
+      </items>
       <items xsi:type="form:FormGroup">
         <name>ГруппаСтартЗаголовок</name>
         <id>9501</id>
         <items xsi:type="form:Decoration">
           <name>ИконкаСтартГотовность</name>
           <id>9502</id>
-          <visible>true</visible>
+          <visible>false</visible>
           <enabled>true</enabled>
           <userVisible>
             <common>true</common>
@@ -506,7 +527,7 @@
             <items xsi:type="form:Decoration">
               <name>ИконкаСтартПаспорт</name>
               <id>9507</id>
-              <visible>true</visible>
+              <visible>false</visible>
               <enabled>true</enabled>
               <userVisible>
                 <common>true</common>
@@ -2705,7 +2726,7 @@
                     <id>9602</id>
                     <title>
                       <key>ru</key>
-                      <value>Сервер приложений</value>
+                      <value>Сервер 1С</value>
                     </title>
                     <titleLocation>Left</titleLocation>
                     <titleWidth>20</titleWidth>
@@ -6427,7 +6448,8 @@
           </dataPath>
           <type>InputField</type>
           <readOnly>true</readOnly>
-          <width>18</width>
+          <width>14</width>
+          <autoMaxWidth>false</autoMaxWidth>
           <extInfo xsi:type="form:InputFieldExtInfo"/>
                   <showInHeader>true</showInHeader>
           <editMode>EnterOnInput</editMode>
@@ -6445,7 +6467,8 @@
           </dataPath>
           <type>InputField</type>
           <readOnly>true</readOnly>
-          <width>34</width>
+          <width>24</width>
+          <autoMaxWidth>false</autoMaxWidth>
           <extInfo xsi:type="form:InputFieldExtInfo"/>
                   <showInHeader>true</showInHeader>
           <editMode>EnterOnInput</editMode>
@@ -6463,7 +6486,8 @@
           </dataPath>
           <type>InputField</type>
           <readOnly>true</readOnly>
-          <width>18</width>
+          <width>13</width>
+          <autoMaxWidth>false</autoMaxWidth>
           <extInfo xsi:type="form:InputFieldExtInfo"/>
                   <showInHeader>true</showInHeader>
           <editMode>EnterOnInput</editMode>
@@ -6481,7 +6505,8 @@
           </dataPath>
           <type>InputField</type>
           <readOnly>true</readOnly>
-          <width>18</width>
+          <width>13</width>
+          <autoMaxWidth>false</autoMaxWidth>
           <extInfo xsi:type="form:InputFieldExtInfo"/>
                   <showInHeader>true</showInHeader>
           <editMode>EnterOnInput</editMode>
@@ -6499,7 +6524,8 @@
           </dataPath>
           <type>InputField</type>
           <readOnly>true</readOnly>
-          <width>20</width>
+          <width>16</width>
+          <autoMaxWidth>false</autoMaxWidth>
           <extInfo xsi:type="form:InputFieldExtInfo"/>
                   <showInHeader>true</showInHeader>
           <editMode>EnterOnInput</editMode>
@@ -6517,7 +6543,8 @@
           </dataPath>
           <type>InputField</type>
           <readOnly>true</readOnly>
-          <width>16</width>
+          <width>12</width>
+          <autoMaxWidth>false</autoMaxWidth>
           <extInfo xsi:type="form:InputFieldExtInfo"/>
                   <showInHeader>true</showInHeader>
           <editMode>EnterOnInput</editMode>
