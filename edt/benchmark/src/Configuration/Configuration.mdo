@@ -54,6 +54,8 @@
   <commonPictures>CommonPicture.БенчмаркДействиеИмпорт</commonPictures>
   <commonPictures>CommonPicture.БенчмаркПаспортСтенд</commonPictures>
   <commonPictures>CommonPicture.БенчмаркПустоеСостояние</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркГеройБаннер</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркДекорЭталон</commonPictures>
   <commonTemplates>CommonTemplate.CpuFrequencyProbe</commonTemplates>
   <commonModules>CommonModule.БенчмаркЯдро</commonModules>
   <commonModules>CommonModule.БенчмаркХранилищеПрогонов</commonModules>
