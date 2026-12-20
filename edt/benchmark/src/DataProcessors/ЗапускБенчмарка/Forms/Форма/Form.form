@@ -842,6 +842,7 @@
       <extInfo xsi:type="form:PageGroupExtInfo">
         <group>Vertical</group>
         <showTitle>true</showTitle>
+        <throughAlign>DontUse</throughAlign>
       </extInfo>
     </items>
     <items xsi:type="form:FormGroup">
@@ -2746,6 +2747,8 @@
                 <enabled>true</enabled>
                 <userVisible><common>true</common></userVisible>
                 <title><key>ru</key><value>Профиль и стенд</value></title>
+                <width>36</width>
+                <horizontalStretch>false</horizontalStretch>
                 <type>UsualGroup</type>
                 <extInfo xsi:type="form:UsualGroupExtInfo">
                   <group>Vertical</group>
@@ -2872,6 +2875,8 @@
                   <enabled>true</enabled>
                   <userVisible><common>true</common></userVisible>
                   <title><key>ru</key><value>Индекс и оценки по слоям</value></title>
+                  <width>26</width>
+                  <horizontalStretch>true</horizontalStretch>
                   <type>UsualGroup</type>
                   <extInfo xsi:type="form:UsualGroupExtInfo">
                     <group>Vertical</group>
@@ -5019,6 +5024,7 @@
       <extInfo xsi:type="form:PageGroupExtInfo">
         <group>Vertical</group>
         <showTitle>true</showTitle>
+        <throughAlign>DontUse</throughAlign>
       </extInfo>
     </items>
     <items xsi:type="form:FormGroup">
@@ -6364,6 +6370,7 @@
       <extInfo xsi:type="form:PageGroupExtInfo">
         <group>Vertical</group>
         <showTitle>true</showTitle>
+        <throughAlign>DontUse</throughAlign>
       </extInfo>
     </items>
     <items xsi:type="form:FormGroup">
@@ -6681,6 +6688,7 @@
       <extInfo xsi:type="form:PageGroupExtInfo">
         <group>Vertical</group>
         <showTitle>true</showTitle>
+        <throughAlign>DontUse</throughAlign>
       </extInfo>
     </items>
     <visible>true</visible>
