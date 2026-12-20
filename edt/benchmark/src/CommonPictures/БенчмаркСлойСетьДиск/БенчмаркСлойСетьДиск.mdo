@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonPicture xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="9395104a-d526-5aab-b8bf-4465289f9c85">
+  <name>БенчмаркСлойСетьДиск</name>
+  <synonym>
+    <key>ru</key>
+    <value>Слой: Сеть и диск</value>
+  </synonym>
+</mdclass:CommonPicture>

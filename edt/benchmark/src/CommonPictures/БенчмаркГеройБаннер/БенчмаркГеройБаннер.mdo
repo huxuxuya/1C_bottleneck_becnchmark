@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonPicture xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="98286e5e-31a8-528a-97b4-57f87ecb5a27">
+  <name>БенчмаркГеройБаннер</name>
+  <synonym>
+    <key>ru</key>
+    <value>Декоративный баннер диагностики</value>
+  </synonym>
+</mdclass:CommonPicture>
