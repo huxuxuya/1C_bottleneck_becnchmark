@@ -594,9 +594,10 @@
               <common>true</common>
             </userVisible>
             <type>Label</type>
+            <width>55</width>
             <autoMaxWidth>false</autoMaxWidth>
             <autoMaxHeight>true</autoMaxHeight>
-            <horizontalStretch>true</horizontalStretch>
+            <horizontalStretch>false</horizontalStretch>
             <extInfo xsi:type="form:LabelDecorationExtInfo">
               <horizontalAlign>Left</horizontalAlign>
             </extInfo>
@@ -625,7 +626,7 @@
           <userVisible>
             <common>true</common>
           </userVisible>
-          <horizontalStretch>true</horizontalStretch>
+          <horizontalStretch>false</horizontalStretch>
           <verticalStretch>false</verticalStretch>
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
@@ -681,25 +682,64 @@
               <throughAlign>DontUse</throughAlign>
             </extInfo>
           </items>
-          <items xsi:type="form:FormField">
-            <name>ПолеСтартПаспортСтенда</name>
+          <items xsi:type="form:Decoration">
+            <name>СтартПлатформа</name>
             <id>9509</id>
-            <titleLocation>None</titleLocation>
+            <title>
+              <key>ru</key>
+              <value>Платформа</value>
+            </title>
             <visible>true</visible>
             <enabled>true</enabled>
             <userVisible>
               <common>true</common>
             </userVisible>
-            <dataPath xsi:type="form:DataPath">
-              <segments>СтартПаспортСтенда</segments>
-            </dataPath>
-            <type>LabelField</type>
+            <type>Label</type>
             <autoMaxWidth>false</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
             <horizontalStretch>true</horizontalStretch>
-            <verticalStretch>false</verticalStretch>
-            <extInfo xsi:type="form:LabelFieldExtInfo">
-              <autoMaxWidth>false</autoMaxWidth>
-              <autoMaxHeight>true</autoMaxHeight>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </items>
+          <items xsi:type="form:Decoration">
+            <name>СтартПамять</name>
+            <id>9801</id>
+            <title>
+              <key>ru</key>
+              <value>Память</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <type>Label</type>
+            <autoMaxWidth>false</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <horizontalStretch>true</horizontalStretch>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </items>
+          <items xsi:type="form:Decoration">
+            <name>СтартПроцессор</name>
+            <id>9802</id>
+            <title>
+              <key>ru</key>
+              <value>Процессор</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <type>Label</type>
+            <autoMaxWidth>false</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <horizontalStretch>true</horizontalStretch>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
             </extInfo>
           </items>
           <visible>true</visible>
@@ -734,29 +774,48 @@
           <throughAlign>DontUse</throughAlign>
         </extInfo>
       </items>
-      <items xsi:type="form:FormField">
-        <name>ПолеСтартПоследниеПрогоны</name>
-        <id>9517</id>
+      <items xsi:type="form:Decoration">
+        <name>ЗаголовокИсторииСтарта</name>
+        <id>9803</id>
         <title>
           <key>ru</key>
           <value>Предыдущие прогоны</value>
         </title>
-        <titleLocation>Top</titleLocation>
         <visible>true</visible>
         <enabled>true</enabled>
         <userVisible>
           <common>true</common>
         </userVisible>
-        <dataPath xsi:type="form:DataPath">
-          <segments>СтартПоследниеПрогоны</segments>
-        </dataPath>
-        <type>LabelField</type>
+        <type>Label</type>
+        <autoMaxWidth>true</autoMaxWidth>
+        <autoMaxHeight>true</autoMaxHeight>
+        <horizontalStretch>false</horizontalStretch>
+        <font xsi:type="core:FontDef">
+          <height>12.0</height>
+          <bold>true</bold>
+        </font>
+        <extInfo xsi:type="form:LabelDecorationExtInfo">
+          <horizontalAlign>Left</horizontalAlign>
+        </extInfo>
+      </items>
+      <items xsi:type="form:Decoration">
+        <name>ПолеСтартПоследниеПрогоны</name>
+        <id>9517</id>
+        <title>
+          <key>ru</key>
+          <value>История</value>
+        </title>
+        <visible>true</visible>
+        <enabled>true</enabled>
+        <userVisible>
+          <common>true</common>
+        </userVisible>
+        <type>Label</type>
         <autoMaxWidth>false</autoMaxWidth>
+        <autoMaxHeight>true</autoMaxHeight>
         <horizontalStretch>true</horizontalStretch>
-        <verticalStretch>false</verticalStretch>
-        <extInfo xsi:type="form:LabelFieldExtInfo">
-          <autoMaxWidth>false</autoMaxWidth>
-          <autoMaxHeight>true</autoMaxHeight>
+        <extInfo xsi:type="form:LabelDecorationExtInfo">
+          <horizontalAlign>Left</horizontalAlign>
         </extInfo>
       </items>
       <visible>true</visible>
@@ -8635,42 +8694,6 @@
       <stringQualifiers>
         <length>200</length>
       </stringQualifiers>
-    </valueType>
-    <view>
-      <common>true</common>
-    </view>
-    <edit>
-      <common>true</common>
-    </edit>
-  </attributes>
-  <attributes>
-    <name>СтартПаспортСтенда</name>
-    <title>
-      <key>ru</key>
-      <value>Паспорт стенда</value>
-    </title>
-    <id>9571</id>
-    <valueType>
-      <types>String</types>
-      <stringQualifiers/>
-    </valueType>
-    <view>
-      <common>true</common>
-    </view>
-    <edit>
-      <common>true</common>
-    </edit>
-  </attributes>
-  <attributes>
-    <name>СтартПоследниеПрогоны</name>
-    <title>
-      <key>ru</key>
-      <value>Последние прогоны</value>
-    </title>
-    <id>9572</id>
-    <valueType>
-      <types>String</types>
-      <stringQualifiers/>
     </valueType>
     <view>
       <common>true</common>
