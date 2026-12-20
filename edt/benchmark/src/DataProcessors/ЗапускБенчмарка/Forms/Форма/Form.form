@@ -2638,6 +2638,122 @@
                   <currentRowUse>Auto</currentRowUse>
                 </extInfo>
               </items>
+                <items xsi:type="form:FormGroup">
+                  <name>ГруппаМаршрутСлоиОценка</name>
+                  <id>9600</id>
+                  <items xsi:type="form:FormField">
+                    <name>ПолеСводкаОбщийИндекс</name>
+                    <id>9601</id>
+                    <title>
+                      <key>ru</key>
+                      <value>Общий индекс</value>
+                    </title>
+                    <titleLocation>Left</titleLocation>
+                    <visible>true</visible>
+                    <enabled>true</enabled>
+                    <userVisible><common>true</common></userVisible>
+                    <dataPath xsi:type="form:DataPath">
+                      <segments>СводкаОбщийИндексТекст</segments>
+                    </dataPath>
+                    <type>LabelField</type>
+                    <font xsi:type="core:FontDef">
+                      <bold>true</bold>
+                    </font>
+                    <extInfo xsi:type="form:LabelFieldExtInfo">
+                      <autoMaxWidth>false</autoMaxWidth>
+                    </extInfo>
+                  </items>
+                  <items xsi:type="form:FormField">
+                    <name>ПолеСлойСерверОценка</name>
+                    <id>9602</id>
+                    <title>
+                      <key>ru</key>
+                      <value>Сервер приложений</value>
+                    </title>
+                    <titleLocation>Left</titleLocation>
+                    <visible>true</visible>
+                    <enabled>true</enabled>
+                    <userVisible><common>true</common></userVisible>
+                    <dataPath xsi:type="form:DataPath">
+                      <segments>СлойСерверОценкаТекст</segments>
+                    </dataPath>
+                    <type>LabelField</type>
+                    <extInfo xsi:type="form:LabelFieldExtInfo">
+                      <autoMaxWidth>false</autoMaxWidth>
+                    </extInfo>
+                  </items>
+                  <items xsi:type="form:FormField">
+                    <name>ПолеСлойСУБДОценка</name>
+                    <id>9603</id>
+                    <title>
+                      <key>ru</key>
+                      <value>СУБД</value>
+                    </title>
+                    <titleLocation>Left</titleLocation>
+                    <visible>true</visible>
+                    <enabled>true</enabled>
+                    <userVisible><common>true</common></userVisible>
+                    <dataPath xsi:type="form:DataPath">
+                      <segments>СлойСУБДОценкаТекст</segments>
+                    </dataPath>
+                    <type>LabelField</type>
+                    <extInfo xsi:type="form:LabelFieldExtInfo">
+                      <autoMaxWidth>false</autoMaxWidth>
+                    </extInfo>
+                  </items>
+                  <items xsi:type="form:FormField">
+                    <name>ПолеСлойКлиентОценка</name>
+                    <id>9604</id>
+                    <title>
+                      <key>ru</key>
+                      <value>Клиент</value>
+                    </title>
+                    <titleLocation>Left</titleLocation>
+                    <visible>true</visible>
+                    <enabled>true</enabled>
+                    <userVisible><common>true</common></userVisible>
+                    <dataPath xsi:type="form:DataPath">
+                      <segments>СлойКлиентОценкаТекст</segments>
+                    </dataPath>
+                    <type>LabelField</type>
+                    <extInfo xsi:type="form:LabelFieldExtInfo">
+                      <autoMaxWidth>false</autoMaxWidth>
+                    </extInfo>
+                  </items>
+                  <items xsi:type="form:FormField">
+                    <name>ПолеСлойСетьДискОценка</name>
+                    <id>9605</id>
+                    <title>
+                      <key>ru</key>
+                      <value>Сеть и диск</value>
+                    </title>
+                    <titleLocation>Left</titleLocation>
+                    <visible>true</visible>
+                    <enabled>true</enabled>
+                    <userVisible><common>true</common></userVisible>
+                    <dataPath xsi:type="form:DataPath">
+                      <segments>СлойСетьДискОценкаТекст</segments>
+                    </dataPath>
+                    <type>LabelField</type>
+                    <extInfo xsi:type="form:LabelFieldExtInfo">
+                      <autoMaxWidth>false</autoMaxWidth>
+                    </extInfo>
+                  </items>
+                  <visible>true</visible>
+                  <enabled>true</enabled>
+                  <userVisible><common>true</common></userVisible>
+                  <title><key>ru</key><value>Индекс и оценки по слоям</value></title>
+                  <type>UsualGroup</type>
+                  <extInfo xsi:type="form:UsualGroupExtInfo">
+                    <group>Vertical</group>
+                    <representation>NormalSeparation</representation>
+                    <verticalSpacing>Half</verticalSpacing>
+                    <united>true</united>
+                    <showTitle>true</showTitle>
+                    <throughAlign>DontUse</throughAlign>
+                    <currentRowUse>Auto</currentRowUse>
+                  </extInfo>
+                </items>
               <visible>true</visible>
               <enabled>true</enabled>
               <userVisible>
@@ -6218,6 +6334,148 @@
           <textEdit>true</textEdit>
         </extInfo>
       </items>
+      <items xsi:type="form:FormField">
+        <name>ПолеФильтрСлояСравнения</name>
+        <id>9620</id>
+        <title>
+          <key>ru</key>
+          <value>Фильтр по слою</value>
+        </title>
+        <visible>true</visible>
+        <enabled>true</enabled>
+        <userVisible><common>true</common></userVisible>
+        <dataPath xsi:type="form:DataPath">
+          <segments>ФильтрСлояСравнения</segments>
+        </dataPath>
+        <handlers>
+          <event>OnChange</event>
+          <name>ПолеФильтрСлояСравненияПриИзменении</name>
+        </handlers>
+        <type>InputField</type>
+        <width>28</width>
+        <autoMaxWidth>false</autoMaxWidth>
+        <horizontalStretch>false</horizontalStretch>
+        <extInfo xsi:type="form:InputFieldExtInfo">
+          <dropListButton>true</dropListButton>
+          <listChoiceMode>true</listChoiceMode>
+        </extInfo>
+      </items>
+      <items xsi:type="form:Table">
+        <name>ТаблицаСравненияЭталона</name>
+        <id>9621</id>
+        <visible>true</visible>
+        <enabled>true</enabled>
+        <userVisible><common>true</common></userVisible>
+        <dataPath xsi:type="form:DataPath">
+          <segments>ТаблицаСравненияЭталона</segments>
+        </dataPath>
+        <titleLocation>None</titleLocation>
+        <items xsi:type="form:FormField">
+          <name>ТаблицаСравненияЭталонаСлой</name>
+          <id>9622</id>
+          <title><key>ru</key><value>Слой</value></title>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible><common>true</common></userVisible>
+          <dataPath xsi:type="form:DataPath">
+            <segments>ТаблицаСравненияЭталона.Слой</segments>
+          </dataPath>
+          <type>InputField</type>
+          <readOnly>true</readOnly>
+          <width>18</width>
+        </items>
+        <items xsi:type="form:FormField">
+          <name>ТаблицаСравненияЭталонаОперация</name>
+          <id>9623</id>
+          <title><key>ru</key><value>Операция / проба</value></title>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible><common>true</common></userVisible>
+          <dataPath xsi:type="form:DataPath">
+            <segments>ТаблицаСравненияЭталона.Операция</segments>
+          </dataPath>
+          <type>InputField</type>
+          <readOnly>true</readOnly>
+          <width>34</width>
+        </items>
+        <items xsi:type="form:FormField">
+          <name>ТаблицаСравненияЭталонаМой</name>
+          <id>9624</id>
+          <title><key>ru</key><value>Мой показатель</value></title>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible><common>true</common></userVisible>
+          <dataPath xsi:type="form:DataPath">
+            <segments>ТаблицаСравненияЭталона.МойПоказатель</segments>
+          </dataPath>
+          <type>InputField</type>
+          <readOnly>true</readOnly>
+          <width>18</width>
+        </items>
+        <items xsi:type="form:FormField">
+          <name>ТаблицаСравненияЭталонаЭталон</name>
+          <id>9625</id>
+          <title><key>ru</key><value>Эталон</value></title>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible><common>true</common></userVisible>
+          <dataPath xsi:type="form:DataPath">
+            <segments>ТаблицаСравненияЭталона.ЭталонПоказатель</segments>
+          </dataPath>
+          <type>InputField</type>
+          <readOnly>true</readOnly>
+          <width>18</width>
+        </items>
+        <items xsi:type="form:FormField">
+          <name>ТаблицаСравненияЭталонаОтклонение</name>
+          <id>9626</id>
+          <title><key>ru</key><value>Отклонение (Δ)</value></title>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible><common>true</common></userVisible>
+          <dataPath xsi:type="form:DataPath">
+            <segments>ТаблицаСравненияЭталона.Отклонение</segments>
+          </dataPath>
+          <type>InputField</type>
+          <readOnly>true</readOnly>
+          <width>20</width>
+        </items>
+        <items xsi:type="form:FormField">
+          <name>ТаблицаСравненияЭталонаСтатус</name>
+          <id>9627</id>
+          <title><key>ru</key><value>Статус</value></title>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible><common>true</common></userVisible>
+          <dataPath xsi:type="form:DataPath">
+            <segments>ТаблицаСравненияЭталона.СтатусСравнения</segments>
+          </dataPath>
+          <type>InputField</type>
+          <readOnly>true</readOnly>
+          <width>16</width>
+        </items>
+        <autoCommandBar>
+          <name>ТаблицаСравненияЭталонаКоманднаяПанель</name>
+          <id>9628</id>
+          <horizontalAlign>Left</horizontalAlign>
+        </autoCommandBar>
+        <searchStringAddition>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible><common>true</common></userVisible>
+          <name>ТаблицаСравненияЭталонаСтрокаПоиска</name>
+          <id>9629</id>
+          <type>SearchStringAddition</type>
+          <source>ТаблицаСравненияЭталона</source>
+          <extInfo xsi:type="form:SearchStringAdditionExtInfo">
+            <autoMaxWidth>true</autoMaxWidth>
+          </extInfo>
+        </searchStringAddition>
+        <horizontalStretch>true</horizontalStretch>
+        <verticalStretch>true</verticalStretch>
+        <enableStartDrag>false</enableStartDrag>
+        <enableDrag>false</enableDrag>
+      </items>
       <visible>true</visible>
       <enabled>true</enabled>
       <userVisible>
@@ -8290,6 +8548,92 @@
     <edit>
       <common>true</common>
     </edit>
+  </attributes>
+  <attributes>
+    <name>СводкаОбщийИндексТекст</name>
+    <title><key>ru</key><value>Общий индекс</value></title>
+    <id>9640</id>
+    <valueType><types>String</types><stringQualifiers><length>100</length></stringQualifiers></valueType>
+    <view><common>true</common></view>
+    <edit><common>true</common></edit>
+  </attributes>
+  <attributes>
+    <name>СлойСерверОценкаТекст</name>
+    <title><key>ru</key><value>Сервер приложений</value></title>
+    <id>9641</id>
+    <valueType><types>String</types><stringQualifiers><length>100</length></stringQualifiers></valueType>
+    <view><common>true</common></view>
+    <edit><common>true</common></edit>
+  </attributes>
+  <attributes>
+    <name>СлойСУБДОценкаТекст</name>
+    <title><key>ru</key><value>СУБД</value></title>
+    <id>9642</id>
+    <valueType><types>String</types><stringQualifiers><length>100</length></stringQualifiers></valueType>
+    <view><common>true</common></view>
+    <edit><common>true</common></edit>
+  </attributes>
+  <attributes>
+    <name>СлойКлиентОценкаТекст</name>
+    <title><key>ru</key><value>Клиент</value></title>
+    <id>9643</id>
+    <valueType><types>String</types><stringQualifiers><length>100</length></stringQualifiers></valueType>
+    <view><common>true</common></view>
+    <edit><common>true</common></edit>
+  </attributes>
+  <attributes>
+    <name>СлойСетьДискОценкаТекст</name>
+    <title><key>ru</key><value>Сеть и диск</value></title>
+    <id>9644</id>
+    <valueType><types>String</types><stringQualifiers><length>100</length></stringQualifiers></valueType>
+    <view><common>true</common></view>
+    <edit><common>true</common></edit>
+  </attributes>
+  <attributes>
+    <name>ФильтрСлояСравнения</name>
+    <title><key>ru</key><value>Фильтр слоя сравнения</value></title>
+    <id>9645</id>
+    <valueType><types>String</types><stringQualifiers><length>60</length></stringQualifiers></valueType>
+    <view><common>true</common></view>
+    <edit><common>true</common></edit>
+  </attributes>
+  <attributes>
+    <name>ТаблицаСравненияЭталона</name>
+    <title><key>ru</key><value>Таблица сравнения с эталоном</value></title>
+    <id>9646</id>
+    <valueType><types>ValueTable</types></valueType>
+    <view><common>true</common></view>
+    <edit><common>true</common></edit>
+    <columns>
+      <name>Слой</name>
+      <id>9647</id>
+      <valueType><types>String</types><stringQualifiers><length>60</length></stringQualifiers></valueType>
+    </columns>
+    <columns>
+      <name>Операция</name>
+      <id>9648</id>
+      <valueType><types>String</types><stringQualifiers><length>200</length></stringQualifiers></valueType>
+    </columns>
+    <columns>
+      <name>МойПоказатель</name>
+      <id>9649</id>
+      <valueType><types>String</types><stringQualifiers><length>80</length></stringQualifiers></valueType>
+    </columns>
+    <columns>
+      <name>ЭталонПоказатель</name>
+      <id>9650</id>
+      <valueType><types>String</types><stringQualifiers><length>80</length></stringQualifiers></valueType>
+    </columns>
+    <columns>
+      <name>Отклонение</name>
+      <id>9651</id>
+      <valueType><types>String</types><stringQualifiers><length>80</length></stringQualifiers></valueType>
+    </columns>
+    <columns>
+      <name>СтатусСравнения</name>
+      <id>9652</id>
+      <valueType><types>String</types><stringQualifiers><length>80</length></stringQualifiers></valueType>
+    </columns>
   </attributes>
   <formCommands>
     <name>ЗамерПослеИзменения</name>
