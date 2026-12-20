@@ -469,8 +469,9 @@
             <common>true</common>
           </userVisible>
           <type>Label</type>
+          <autoMaxWidth>true</autoMaxWidth>
           <autoMaxHeight>true</autoMaxHeight>
-          <horizontalStretch>true</horizontalStretch>
+          <horizontalStretch>false</horizontalStretch>
           <font xsi:type="core:FontDef">
             <height>12.0</height>
             <bold>true</bold>
@@ -484,9 +485,11 @@
         <userVisible>
           <common>true</common>
         </userVisible>
+        <horizontalStretch>false</horizontalStretch>
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
           <group>AlwaysHorizontal</group>
+          <representation>None</representation>
           <showTitle>false</showTitle>
         </extInfo>
       </items>
@@ -531,6 +534,8 @@
                 <common>true</common>
               </userVisible>
               <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <horizontalStretch>false</horizontalStretch>
               <font xsi:type="core:FontDef">
                 <bold>true</bold>
               </font>
@@ -543,9 +548,11 @@
             <userVisible>
               <common>true</common>
             </userVisible>
+            <horizontalStretch>false</horizontalStretch>
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
               <group>AlwaysHorizontal</group>
+              <representation>None</representation>
               <showTitle>false</showTitle>
             </extInfo>
           </items>
@@ -672,9 +679,11 @@
             <userVisible>
               <common>true</common>
             </userVisible>
+            <horizontalStretch>false</horizontalStretch>
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
-              <group>HorizontalIfPossible</group>
+              <group>AlwaysHorizontal</group>
+              <representation>None</representation>
               <showTitle>false</showTitle>
             </extInfo>
           </items>
