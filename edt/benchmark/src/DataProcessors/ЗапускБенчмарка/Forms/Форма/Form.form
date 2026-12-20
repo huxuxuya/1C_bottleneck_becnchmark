@@ -501,7 +501,7 @@
                 <common>true</common>
               </userVisible>
               <type>Label</type>
-              <width>31</width>
+              <width>29</width>
               <autoMaxWidth>false</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
               <horizontalStretch>true</horizontalStretch>
@@ -526,7 +526,7 @@
                 <common>true</common>
               </userVisible>
               <type>Label</type>
-              <width>31</width>
+              <width>29</width>
               <autoMaxWidth>false</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
               <horizontalStretch>true</horizontalStretch>
@@ -547,7 +547,7 @@
                 <common>true</common>
               </userVisible>
               <type>Label</type>
-              <width>31</width>
+              <width>29</width>
               <autoMaxWidth>false</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
               <horizontalStretch>true</horizontalStretch>
@@ -568,7 +568,7 @@
                 <common>true</common>
               </userVisible>
               <type>Label</type>
-              <width>31</width>
+              <width>29</width>
               <autoMaxWidth>false</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
               <horizontalStretch>true</horizontalStretch>
@@ -586,9 +586,10 @@
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
               <group>Vertical</group>
-              <verticalSpacing>Half</verticalSpacing>
+              <verticalSpacing>None</verticalSpacing>
               <representation>None</representation>
               <showTitle>false</showTitle>
+              <united>true</united>
               <throughAlign>DontUse</throughAlign>
             </extInfo>
           </items>
@@ -601,10 +602,11 @@
           <verticalStretch>false</verticalStretch>
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
-            <group>Horizontal</group>
-            <horizontalSpacing>Double</horizontalSpacing>
+            <group>AlwaysHorizontal</group>
+            <horizontalSpacing>Single</horizontalSpacing>
             <representation>None</representation>
             <showTitle>false</showTitle>
+            <united>true</united>
             <throughAlign>DontUse</throughAlign>
           </extInfo>
         </items>
@@ -650,7 +652,7 @@
                 <common>true</common>
               </userVisible>
               <type>Label</type>
-              <width>31</width>
+              <width>29</width>
               <autoMaxWidth>false</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
               <horizontalStretch>true</horizontalStretch>
@@ -675,7 +677,7 @@
                 <common>true</common>
               </userVisible>
               <type>Label</type>
-              <width>31</width>
+              <width>29</width>
               <autoMaxWidth>false</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
               <horizontalStretch>true</horizontalStretch>
@@ -696,7 +698,7 @@
                 <common>true</common>
               </userVisible>
               <type>Label</type>
-              <width>31</width>
+              <width>29</width>
               <autoMaxWidth>false</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
               <horizontalStretch>true</horizontalStretch>
@@ -717,7 +719,7 @@
                 <common>true</common>
               </userVisible>
               <type>Label</type>
-              <width>31</width>
+              <width>29</width>
               <autoMaxWidth>false</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
               <horizontalStretch>true</horizontalStretch>
@@ -735,9 +737,10 @@
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
               <group>Vertical</group>
-              <verticalSpacing>Half</verticalSpacing>
+              <verticalSpacing>None</verticalSpacing>
               <representation>None</representation>
               <showTitle>false</showTitle>
+              <united>true</united>
               <throughAlign>DontUse</throughAlign>
             </extInfo>
           </items>
@@ -750,10 +753,11 @@
           <verticalStretch>false</verticalStretch>
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
-            <group>Horizontal</group>
-            <horizontalSpacing>Double</horizontalSpacing>
+            <group>AlwaysHorizontal</group>
+            <horizontalSpacing>Single</horizontalSpacing>
             <representation>None</representation>
             <showTitle>false</showTitle>
+            <united>true</united>
             <throughAlign>DontUse</throughAlign>
           </extInfo>
         </items>
@@ -799,7 +803,7 @@
                 <common>true</common>
               </userVisible>
               <type>Label</type>
-              <width>31</width>
+              <width>29</width>
               <autoMaxWidth>false</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
               <horizontalStretch>true</horizontalStretch>
@@ -824,7 +828,7 @@
                 <common>true</common>
               </userVisible>
               <type>Label</type>
-              <width>31</width>
+              <width>29</width>
               <autoMaxWidth>false</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
               <horizontalStretch>true</horizontalStretch>
@@ -845,7 +849,7 @@
                 <common>true</common>
               </userVisible>
               <type>Label</type>
-              <width>31</width>
+              <width>29</width>
               <autoMaxWidth>false</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
               <horizontalStretch>true</horizontalStretch>
@@ -866,7 +870,7 @@
                 <common>true</common>
               </userVisible>
               <type>Label</type>
-              <width>31</width>
+              <width>29</width>
               <autoMaxWidth>false</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
               <horizontalStretch>true</horizontalStretch>
@@ -884,9 +888,10 @@
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
               <group>Vertical</group>
-              <verticalSpacing>Half</verticalSpacing>
+              <verticalSpacing>None</verticalSpacing>
               <representation>None</representation>
               <showTitle>false</showTitle>
+              <united>true</united>
               <throughAlign>DontUse</throughAlign>
             </extInfo>
           </items>
@@ -899,10 +904,11 @@
           <verticalStretch>false</verticalStretch>
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
-            <group>Horizontal</group>
-            <horizontalSpacing>Double</horizontalSpacing>
+            <group>AlwaysHorizontal</group>
+            <horizontalSpacing>Single</horizontalSpacing>
             <representation>None</representation>
             <showTitle>false</showTitle>
+            <united>true</united>
             <throughAlign>DontUse</throughAlign>
           </extInfo>
         </items>
@@ -919,6 +925,7 @@
           <horizontalSpacing>Double</horizontalSpacing>
           <representation>None</representation>
           <showTitle>false</showTitle>
+          <united>true</united>
           <throughAlign>DontUse</throughAlign>
         </extInfo>
       </items>
@@ -1026,6 +1033,7 @@
               <horizontalSpacing>Double</horizontalSpacing>
               <representation>None</representation>
               <showTitle>false</showTitle>
+              <united>true</united>
               <throughAlign>DontUse</throughAlign>
             </extInfo>
           </items>
@@ -1039,9 +1047,10 @@
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
-            <verticalSpacing>Half</verticalSpacing>
+            <verticalSpacing>None</verticalSpacing>
             <representation>None</representation>
             <showTitle>false</showTitle>
+            <united>true</united>
             <throughAlign>DontUse</throughAlign>
           </extInfo>
         </items>
@@ -1122,9 +1131,10 @@
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
-            <verticalSpacing>Half</verticalSpacing>
+            <verticalSpacing>None</verticalSpacing>
             <representation>None</representation>
             <showTitle>false</showTitle>
+            <united>true</united>
             <throughAlign>DontUse</throughAlign>
           </extInfo>
         </items>
@@ -1141,6 +1151,7 @@
           <horizontalSpacing>Double</horizontalSpacing>
           <representation>WeakSeparation</representation>
           <showTitle>false</showTitle>
+          <united>true</united>
           <throughAlign>DontUse</throughAlign>
         </extInfo>
       </items>
@@ -1212,6 +1223,7 @@
         <group>Vertical</group>
         <verticalSpacing>Double</verticalSpacing>
         <showTitle>true</showTitle>
+        <united>true</united>
         <throughAlign>DontUse</throughAlign>
       </extInfo>
     </items>
