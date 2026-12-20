@@ -949,8 +949,25 @@
         </extInfo>
       </items>
       <items xsi:type="form:FormGroup">
-        <name>ГруппаСтартКарточки</name>
-        <id>9504</id>
+        <name>ГруппаСекцияДиагностика</name>
+        <id>9860</id>
+        <items xsi:type="form:Decoration">
+          <name>ЗаголовокСекцииДиагностика</name>
+          <id>9861</id>
+          <title><key>ru</key><value>Состояние диагностики</value></title>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible><common>true</common></userVisible>
+          <type>Label</type>
+          <autoMaxWidth>false</autoMaxWidth>
+          <autoMaxHeight>true</autoMaxHeight>
+          <horizontalStretch>true</horizontalStretch>
+          <font xsi:type="core:FontDef"><height>12.0</height><bold>true</bold></font>
+          <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
+        </items>
+        <items xsi:type="form:FormGroup">
+          <name>ГруппаСтартКарточки</name>
+          <id>9504</id>
         <items xsi:type="form:FormGroup">
           <name>ГруппаСтартПоследние</name>
           <id>9516</id>
@@ -1216,19 +1233,30 @@
         <userVisible>
           <common>true</common>
         </userVisible>
-        <title>
-          <key>ru</key>
-          <value>Состояние диагностики</value>
-        </title>
+          <horizontalStretch>true</horizontalStretch>
+          <verticalStretch>false</verticalStretch>
+          <type>UsualGroup</type>
+          <extInfo xsi:type="form:UsualGroupExtInfo">
+            <group>AlwaysHorizontal</group>
+            <childItemsWidth>Equal</childItemsWidth>
+            <horizontalSpacing>Double</horizontalSpacing>
+            <representation>None</representation>
+            <showTitle>false</showTitle>
+            <united>false</united>
+            <throughAlign>DontUse</throughAlign>
+          </extInfo>
+        </items>
+        <visible>true</visible>
+        <enabled>true</enabled>
+        <userVisible><common>true</common></userVisible>
         <horizontalStretch>true</horizontalStretch>
         <verticalStretch>false</verticalStretch>
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
-          <group>AlwaysHorizontal</group>
-          <childItemsWidth>Equal</childItemsWidth>
-          <horizontalSpacing>Double</horizontalSpacing>
+          <group>Vertical</group>
+          <verticalSpacing>Half</verticalSpacing>
           <representation>NormalSeparation</representation>
-          <showTitle>true</showTitle>
+          <showTitle>false</showTitle>
           <united>false</united>
           <throughAlign>DontUse</throughAlign>
         </extInfo>
@@ -1277,7 +1305,7 @@
           <viewStatusLocation>None</viewStatusLocation>
           <searchControlLocation>None</searchControlLocation>
           <autoMaxHeight>false</autoMaxHeight>
-          <height>4</height>
+          <height>3</height>
           <horizontalStretch>true</horizontalStretch>
           <verticalStretch>false</verticalStretch>
           <readOnly>true</readOnly>
@@ -1480,8 +1508,8 @@
             <headerHorizontalAlign>Left</headerHorizontalAlign>
             <horizontalStretch>true</horizontalStretch>
             <extInfo xsi:type="form:InputFieldExtInfo">
-              <width>22</width>
-              <autoMaxWidth>true</autoMaxWidth>
+              <width>50</width>
+              <autoMaxWidth>false</autoMaxWidth>
               <horizontalAlign>Left</horizontalAlign>
               <wrap>false</wrap>
             </extInfo>
@@ -1527,7 +1555,7 @@
           <verticalSpacing>Half</verticalSpacing>
           <representation>NormalSeparation</representation>
           <showLeftMargin>true</showLeftMargin>
-          <showTitle>true</showTitle>
+          <showTitle>false</showTitle>
           <united>false</united>
           <throughAlign>DontUse</throughAlign>
         </extInfo>
