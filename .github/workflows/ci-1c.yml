@@ -409,14 +409,14 @@ jobs:
           }
           & "$PWD\tools\scripts\capture-form-windows.ps1" -V8Exe $env:V8_EXE -IbPath $ib -OutDir $shotDir -Sizes @("1280x720", "1440x900") -CaptureTabs
 
-      - name: Publish PR Screenshot Previews (ci-previews branch)
+      - name: Publish Screenshot Previews (ci-previews branch)
         id: previews
-        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        if: always() && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
         continue-on-error: true
         shell: powershell
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUM: ${{ github.event.pull_request.number }}
+          PR_NUM: ${{ github.event.pull_request.number || '' }}
         run: |
           $shotDir = Join-Path $env:RUN_DIR "reports\screenshots"
           $pngs = @(Get-ChildItem $shotDir -Filter "form-*.png" -ErrorAction SilentlyContinue)
@@ -428,6 +428,7 @@ jobs:
           if (Test-Path $prevDir) { Remove-Item $prevDir -Recurse -Force }
           New-Item -ItemType Directory -Force -Path $prevDir | Out-Null
 
+          $subDir = if ($env:PR_NUM) { "pr-$($env:PR_NUM)" } else { "main" }
           $remote = "https://x-access-token:$($env:GH_TOKEN)@github.com/$($env:GITHUB_REPOSITORY).git"
           $prevEAP = $ErrorActionPreference
           $ErrorActionPreference = 'Continue'
@@ -444,18 +445,18 @@ jobs:
               $global:LASTEXITCODE = 0
               git checkout -q --orphan ci-previews
             }
-            $dst = Join-Path $prevDir "pr-$($env:PR_NUM)"
+            $dst = Join-Path $prevDir $subDir
             New-Item -ItemType Directory -Force -Path $dst | Out-Null
             foreach ($f in $pngs) {
               Copy-Item $f.FullName (Join-Path $dst $f.Name) -Force
             }
-            git add "pr-$($env:PR_NUM)"
-            git commit -q -m "ci(previews): update screenshots for PR #$($env:PR_NUM)" 2>$null
+            git add $subDir
+            git commit -q -m "ci(previews): update screenshots for $subDir" 2>$null
             if ($LASTEXITCODE -eq 0) {
               git push --quiet -f origin ci-previews
             }
             if ($LASTEXITCODE -eq 0) {
-              $baseUrl = "https://raw.githubusercontent.com/$($env:GITHUB_REPOSITORY)/ci-previews/pr-$($env:PR_NUM)"
+              $baseUrl = "https://raw.githubusercontent.com/$($env:GITHUB_REPOSITORY)/ci-previews/$subDir"
               "PREVIEW_BASE_URL=$baseUrl" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
               Write-Host "Published $($pngs.Count) preview PNGs: $baseUrl"
             } else {
