@@ -6328,7 +6328,7 @@
         <horizontalStretch>true</horizontalStretch>
         <extInfo xsi:type="form:InputFieldExtInfo">
           <autoMaxWidth>false</autoMaxWidth>
-          <height>5</height>
+          <height>2</height>
           <wrap>true</wrap>
           <multiLine>true</multiLine>
           <textEdit>true</textEdit>
