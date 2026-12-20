@@ -58,12 +58,33 @@ public static class Win32Shot {
   [DllImport("user32.dll")]
   public static extern void mouse_event(uint dwFlags, uint dx, uint dy, uint dwData, UIntPtr dwExtraInfo);
 
+  [DllImport("user32.dll")]
+  public static extern IntPtr WindowFromPoint(System.Drawing.Point pt);
+
+  [DllImport("user32.dll")]
+  public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
+
+  [DllImport("user32.dll")]
+  public static extern bool BringWindowToTop(IntPtr hWnd);
+
+  public static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
+  public static readonly IntPtr HWND_NOTOPMOST = new IntPtr(-2);
   public const int SW_RESTORE = 9;
   public const uint SWP_NOZORDER = 0x0004;
+  public const uint SWP_NOMOVE = 0x0002;
+  public const uint SWP_NOSIZE = 0x0001;
   public const uint SWP_SHOWWINDOW = 0x0040;
   public const uint PW_RENDERFULLCONTENT = 0x00000002;
   public const uint MOUSEEVENTF_LEFTDOWN = 0x0002;
   public const uint MOUSEEVENTF_LEFTUP = 0x0004;
+
+  public static bool IsPointOnPid(int x, int y, uint pid) {
+    IntPtr hit = WindowFromPoint(new System.Drawing.Point(x, y));
+    if (hit == IntPtr.Zero) return false;
+    uint hitPid = 0;
+    GetWindowThreadProcessId(hit, out hitPid);
+    return hitPid == pid;
+  }
 
   public static void ClickAt(int x, int y) {
     SetCursorPos(x, y);
@@ -169,13 +190,16 @@ try {
   if ($CaptureTabs) {
     $w = 1440; $h = 900
     [void][Win32Shot]::ShowWindow($hwnd, [Win32Shot]::SW_RESTORE)
-    [void][Win32Shot]::SetWindowPos($hwnd, [IntPtr]::Zero, 0, 0, $w, $h, ([Win32Shot]::SWP_NOZORDER -bor [Win32Shot]::SWP_SHOWWINDOW))
+    [void][Win32Shot]::SetWindowPos($hwnd, [Win32Shot]::HWND_TOPMOST, 0, 0, $w, $h, [Win32Shot]::SWP_SHOWWINDOW)
+    [void][Win32Shot]::BringWindowToTop($hwnd)
     [void][Win32Shot]::SetForegroundWindow($hwnd)
     Start-Sleep -Seconds 2
     $rect = New-Object Win32Shot+RECT
     [void][Win32Shot]::GetWindowRect($hwnd, [ref]$rect)
+    Write-Host "1C window rect for tabs: ($($rect.Left),$($rect.Top))..($($rect.Right),$($rect.Bottom))"
+    $targetPid = [uint32]$proc.Id
 
-    # Track hashes so we never silently keep a duplicate of the default overview tab.
+    # Track hashes so we never silently publish a duplicate of another tab.
     $seenHashes = @{}
     $overviewPng = Join-Path $OutDir "form-1440x900.png"
     if (Test-Path $overviewPng) {
@@ -191,38 +215,47 @@ try {
       @{ name = "files";   x = $rect.Left + 322; y = $rect.Top + 283 },
       @{ name = "start";   x = $rect.Left + 43;  y = $rect.Top + 283 }
     )
-    foreach ($t in $tabs) {
-      try {
-        $pngPath = Join-Path $OutDir "form-1440x900-$($t.name).png"
-        $maxAttempts = 3
-        $capturedUnique = $false
-        for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
-          [void][Win32Shot]::SetForegroundWindow($hwnd)
-          $cy = if ($attempt -eq 3) { $t.y - 2 } else { $t.y }
-          if ($attempt -ge 2) {
+    try {
+      foreach ($t in $tabs) {
+        try {
+          $pngPath = Join-Path $OutDir "form-1440x900-$($t.name).png"
+          $maxAttempts = 3
+          $capturedUnique = $false
+          for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
+            [void][Win32Shot]::SetWindowPos($hwnd, [Win32Shot]::HWND_TOPMOST, 0, 0, $w, $h, [Win32Shot]::SWP_SHOWWINDOW)
+            [void][Win32Shot]::BringWindowToTop($hwnd)
+            [void][Win32Shot]::SetForegroundWindow($hwnd)
+            $cy = if ($attempt -eq 3) { $t.y - 2 } else { $t.y }
+            $on1c = [Win32Shot]::IsPointOnPid($t.x, $cy, $targetPid)
+            Write-Host "Tab '$($t.name)' attempt $attempt click ($($t.x),$cy) on1C=$on1c"
+            if ($attempt -ge 2) {
+              [Win32Shot]::ClickAt($t.x, $cy)
+              Start-Sleep -Milliseconds 500
+            }
             [Win32Shot]::ClickAt($t.x, $cy)
-            Start-Sleep -Milliseconds 500
+            Start-Sleep -Seconds 2
+            Save-WindowScreenshot -hwnd $hwnd -width $w -height $h -filePath $pngPath
+            $hash = (Get-FileHash -Path $pngPath -Algorithm SHA256).Hash
+            if (-not $seenHashes.ContainsKey($hash)) {
+              $seenHashes[$hash] = $t.name
+              Write-Host "Verified unique tab '$($t.name)' on attempt $attempt (hash=$($hash.Substring(0, 12)))"
+              $capturedUnique = $true
+              break
+            }
+            $dupOf = $seenHashes[$hash]
+            Write-Host "Attempt $attempt for tab '$($t.name)' matched '$dupOf' (hash=$($hash.Substring(0, 12))); retrying..."
+            Start-Sleep -Seconds 1
           }
-          [Win32Shot]::ClickAt($t.x, $cy)
-          Start-Sleep -Seconds 2
-          Save-WindowScreenshot -hwnd $hwnd -width $w -height $h -filePath $pngPath
-          $hash = (Get-FileHash -Path $pngPath -Algorithm SHA256).Hash
-          if (-not $seenHashes.ContainsKey($hash)) {
-            $seenHashes[$hash] = $t.name
-            Write-Host "Verified unique tab '$($t.name)' on attempt $attempt (hash=$($hash.Substring(0, 12)))"
-            $capturedUnique = $true
-            break
+          if (-not $capturedUnique) {
+            Write-Host "WARNING: removing duplicate screenshot for tab '$($t.name)' after $maxAttempts attempts"
+            Remove-Item -Path $pngPath -Force -ErrorAction SilentlyContinue
           }
-          $dupOf = $seenHashes[$hash]
-          Write-Host "Attempt $attempt for tab '$($t.name)' matched '$dupOf' (hash=$($hash.Substring(0, 12))); retrying..."
-          Start-Sleep -Seconds 1
+        } catch {
+          Write-Host "Tab capture '$($t.name)' failed (non-fatal): $_"
         }
-        if (-not $capturedUnique) {
-          Write-Host "WARNING: tab '$($t.name)' still duplicated another screenshot after $maxAttempts attempts"
-        }
-      } catch {
-        Write-Host "Tab capture '$($t.name)' failed (non-fatal): $_"
       }
+    } finally {
+      [void][Win32Shot]::SetWindowPos($hwnd, [Win32Shot]::HWND_NOTOPMOST, 0, 0, 0, 0, ([Win32Shot]::SWP_NOMOVE -bor [Win32Shot]::SWP_NOSIZE -bor [Win32Shot]::SWP_SHOWWINDOW))
     }
   }
 } finally {
