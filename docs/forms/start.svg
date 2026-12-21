@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<title>Старт — эскиз с условными данными последнего прогона</title>
+<style>text{font:18px Arial,sans-serif;fill:#253036}.small{font-size:16px;fill:#59676d}.b{font-weight:bold}.h{font-size:26px;font-weight:bold}.line{stroke:#dbe1e3}</style>
+<rect width="1280" height="720" fill="white"/>
+<rect width="1280" height="5" fill="#ffda40"/>
+<text x="44" y="52" class="h">Диагностика производительности</text>
+<text x="910" y="50">История　　 Сравнение　　 Файл ▾</text>
+<path d="M0 114H1280M44 344H1236M44 525H1236M44 587H1236M44 639H1236" class="line"/>
+<text x="46" y="96" class="b">Старт</text><path d="M44 112h58" stroke="#e9b400" stroke-width="4"/>
+<text x="148" y="96" class="small">Диагноз　　 Подробности　　 …</text>
+<text x="44" y="164" class="small">Профиль проверки</text>
+<rect x="44" y="180" width="398" height="46" rx="4" fill="white" stroke="#aab4ba"/>
+<text x="60" y="210">Быстрая проверка · один сеанс</text><text x="410" y="210">▾</text>
+<rect x="458" y="180" width="252" height="46" rx="4" fill="#ffda40"/>
+<text x="584" y="210" text-anchor="middle" class="b">Запустить диагностику</text>
+<text x="44" y="268">Эталон · последний свой прогон от 19 декабря, 16:42</text>
+<g fill="#f6f7f8" stroke="#d3dadd"><rect x="44" y="285" width="174" height="36" rx="4"/><rect x="230" y="285" width="240" height="36" rx="4"/></g>
+<text x="57" y="309">Выбрать эталон</text><text x="242" y="309">Открыть общие замеры</text>
+<path d="M815 152v158" class="line"/>
+<text x="855" y="164" class="b">Текущий стенд</text>
+<text x="855" y="209">1С:Предприятие 8.5</text><text x="855" y="245">Клиент-серверная база</text><text x="855" y="281">Тонкий клиент</text>
+<rect x="44" y="372" width="1192" height="110" rx="5" fill="#fff8e9"/>
+<path d="M46 372v110" stroke="#c88218" stroke-width="4"/>
+<text x="68" y="406" class="small">Последний прогон · 19 декабря, 16:42</text>
+<text x="68" y="451" class="h">Вычисления BSL заняли 148 мс при бюджете 100 мс</text>
+<rect x="1016" y="405" width="192" height="44" rx="4" fill="white" stroke="#c9bc9e"/>
+<text x="1038" y="433">Открыть диагноз</text>
+<text x="44" y="564" class="b">Предыдущие прогоны</text>
+<g class="small"><text x="44" y="620">18 декабря, 12:10</text><text x="362" y="620">Быстрая проверка</text><text x="850" y="620">В пределах бюджета</text>
+<text x="44" y="673">17 декабря, 09:25</text><text x="362" y="673">Быстрая проверка</text><text x="850" y="673">Остановлен оператором</text></g>
+</svg>

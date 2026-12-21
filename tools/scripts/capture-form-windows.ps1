@@ -140,6 +140,29 @@ public static class Win32Shot {
 "@
 }
 
+# At both CI window sizes on Windows only the active tab interrupts the grey
+# bottom rule at y=296. Compare a strip with the page below, away from text.
+# A blinking caret elsewhere must never count as a successful tab switch.
+function Test-ActiveTab([string]$path, [int]$expectedX) {
+  $bitmap = [System.Drawing.Bitmap]::new($path)
+  try {
+    $selected = @()
+    foreach ($x in @(43, 110, 227, 322)) {
+      $matches = 0
+      for ($dx = -8; $dx -le 8; $dx++) {
+        $edge = $bitmap.GetPixel(($x + $dx), 296)
+        $page = $bitmap.GetPixel(($x + $dx), 299)
+        if ($page.R -ge 245 -and $edge.ToArgb() -eq $page.ToArgb()) { $matches++ }
+      }
+      if ($matches -ge 14) { $selected += $x }
+    }
+    Write-Host "Tab check: expected x=$expectedX, selected x=$selected"
+    return ($selected.Count -eq 1 -and $selected[0] -eq $expectedX)
+  } finally {
+    $bitmap.Dispose()
+  }
+}
+
 function Save-WindowScreenshot([IntPtr]$hwnd, [int]$width, [int]$height, [string]$filePath) {
   [void][Win32Shot]::ShowWindow($hwnd, [Win32Shot]::SW_RESTORE)
   [void][Win32Shot]::SetWindowPos($hwnd, [IntPtr]::Zero, 0, 0, $width, $height, ([Win32Shot]::SWP_NOZORDER -bor [Win32Shot]::SWP_SHOWWINDOW))
@@ -270,12 +293,13 @@ try {
             [void][Win32Shot]::SetForegroundWindow($hwnd)
             $cy = if ($attempt -eq 3) { $t.y - 2 } else { $t.y }
             $on1c = [Win32Shot]::IsPointOnPid($t.x, $cy, $targetPid)
+            if (-not $on1c) { continue }
             if ($attempt -eq 1) {
-              Write-Host "Tab '$($t.name)' attempt $attempt mouse_event ($($t.x),$cy) on1C=$on1c"
-              [Win32Shot]::ClickAt($t.x, $cy)
-            } elseif ($attempt -eq 2) {
               $info = [Win32Shot]::PostClickAt($t.x, $cy)
               Write-Host "Tab '$($t.name)' attempt $attempt PostMessage ($($t.x),$cy) $info"
+            } elseif ($attempt -eq 2) {
+              Write-Host "Tab '$($t.name)' attempt $attempt mouse_event ($($t.x),$cy) on1C=$on1c"
+              [Win32Shot]::ClickAt($t.x, $cy)
             } else {
               $info = [Win32Shot]::PostClickAt($t.x, $cy)
               Write-Host "Tab '$($t.name)' attempt $attempt PostMessage+Click ($($t.x),$cy) $info"
@@ -284,6 +308,11 @@ try {
             }
             Start-Sleep -Seconds 2
             Save-WindowScreenshot -hwnd $hwnd -width $w -height $h -filePath $pngPath
+            if (-not (Test-ActiveTab $pngPath ($t.x - $rect.Left))) {
+              Write-Host "Tab '$($t.name)' not active on attempt $attempt; retrying"
+              Remove-Item -LiteralPath $pngPath -Force
+              continue
+            }
             $hash = (Get-FileHash -Path $pngPath -Algorithm SHA256).Hash
             if (-not $seenHashes.ContainsKey($hash)) {
               $seenHashes[$hash] = $t.name
@@ -296,8 +325,17 @@ try {
             Start-Sleep -Seconds 1
           }
           if (-not $capturedUnique) {
-            Write-Host "WARNING: removing duplicate screenshot for tab '$($t.name)' after $maxAttempts attempts"
+            Write-Host "WARNING: no verified screenshot for tab '$($t.name)' after $maxAttempts attempts"
             Remove-Item -Path $pngPath -Force -ErrorAction SilentlyContinue
+          }
+          # Resize only after verifying Start. No extra click or new client.
+          if ($capturedUnique -and $t.name -eq "start" -and $Sizes -contains "1280x720") {
+            $smallPath = Join-Path $OutDir "form-1280x720-start.png"
+            Save-WindowScreenshot -hwnd $hwnd -width 1280 -height 720 -filePath $smallPath
+            if (-not (Test-ActiveTab $smallPath ($t.x - $rect.Left))) {
+              Write-Warning "Start tab lost after resize to 1280x720"
+              Remove-Item -LiteralPath $smallPath -Force
+            }
           }
         } catch {
           Write-Host "Tab capture '$($t.name)' failed (non-fatal): $_"
