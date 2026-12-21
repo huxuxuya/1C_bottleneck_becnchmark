@@ -53,6 +53,11 @@ class BenchmarkStartForm(unittest.TestCase):
         self.assertIn("ПолучитьПоследнийИдентификаторПрогона()", loader.group(1))
         self.assertIn("ИдентификаторПрогона = ИДВыбранногоПрогона", loader.group(1))
         self.assertIn("ЗагрузитьРезультатыПрогонаНаСервере(ИдентификаторПрогона)", loader.group(1))
+        display = re.search(r"(?is)Процедура\s+ОтобразитьПоследнийПрогонСтартаНаСервере\s*\([^)]*\)"
+                            r"(.*?)КонецПроцедуры", self.module)
+        self.assertIsNotNone(display)
+        self.assertIn("ИдентификаторПоследнегоПрогонаСтарта = Запись.ИДРегистра", display.group(1))
+        self.assertIn("ПолучитьРезультатыПрогона(Запись.ИДРегистра)", display.group(1))
 
 
 if __name__ == "__main__":
