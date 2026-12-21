@@ -595,7 +595,7 @@
             <userVisible>
               <common>true</common>
             </userVisible>
-            <horizontalStretch>false</horizontalStretch>
+            <horizontalStretch>true</horizontalStretch>
             <verticalStretch>false</verticalStretch>
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
@@ -757,7 +757,7 @@
             <userVisible>
               <common>true</common>
             </userVisible>
-            <horizontalStretch>false</horizontalStretch>
+            <horizontalStretch>true</horizontalStretch>
             <verticalStretch>false</verticalStretch>
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
@@ -919,7 +919,7 @@
             <userVisible>
               <common>true</common>
             </userVisible>
-            <horizontalStretch>false</horizontalStretch>
+            <horizontalStretch>true</horizontalStretch>
             <verticalStretch>false</verticalStretch>
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
@@ -935,7 +935,7 @@
           <userVisible>
             <common>true</common>
           </userVisible>
-          <horizontalStretch>false</horizontalStretch>
+          <horizontalStretch>true</horizontalStretch>
           <verticalStretch>false</verticalStretch>
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
@@ -950,7 +950,7 @@
         <userVisible>
           <common>true</common>
         </userVisible>
-        <horizontalStretch>false</horizontalStretch>
+        <horizontalStretch>true</horizontalStretch>
         <verticalStretch>false</verticalStretch>
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
@@ -1115,7 +1115,7 @@
             <userVisible>
               <common>true</common>
             </userVisible>
-            <horizontalStretch>false</horizontalStretch>
+            <horizontalStretch>true</horizontalStretch>
             <verticalStretch>false</verticalStretch>
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
@@ -1218,7 +1218,7 @@
             <userVisible>
               <common>true</common>
             </userVisible>
-            <horizontalStretch>false</horizontalStretch>
+            <horizontalStretch>true</horizontalStretch>
             <verticalStretch>false</verticalStretch>
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
@@ -1234,12 +1234,13 @@
           <userVisible>
             <common>true</common>
           </userVisible>
-          <horizontalStretch>false</horizontalStretch>
+          <horizontalStretch>true</horizontalStretch>
           <verticalStretch>false</verticalStretch>
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>AlwaysHorizontal</group>
             <horizontalSpacing>Double</horizontalSpacing>
+            <slaveItemsWidth>Equal</slaveItemsWidth>
             <throughAlign>DontUse</throughAlign>
           </extInfo>
         </items>
@@ -1248,7 +1249,7 @@
         <userVisible>
           <common>true</common>
         </userVisible>
-        <horizontalStretch>false</horizontalStretch>
+        <horizontalStretch>true</horizontalStretch>
         <verticalStretch>false</verticalStretch>
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
