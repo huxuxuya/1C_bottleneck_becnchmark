@@ -1269,6 +1269,305 @@
             <throughAlign>DontUse</throughAlign>
           </extInfo>
         </items>
+        <items xsi:type="form:FormGroup">
+          <name>ГруппаСтартИстория</name>
+          <id>9840</id>
+          <items xsi:type="form:Decoration">
+            <name>ЗаголовокИсторииСтарта</name>
+            <id>9803</id>
+            <title>
+              <key>ru</key>
+              <value>Недавние прогоны</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <type>Label</type>
+            <autoMaxWidth>true</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <horizontalStretch>false</horizontalStretch>
+            <font xsi:type="core:FontDef">
+              <height>11.0</height>
+              <bold>true</bold>
+            </font>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </items>
+          <items xsi:type="form:Table">
+            <name>ТаблицаСтартИстория</name>
+            <id>9841</id>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <dataPath xsi:type="form:DataPath">
+              <segments>СтартИстория</segments>
+            </dataPath>
+            <titleLocation>None</titleLocation>
+            <commandBarLocation>None</commandBarLocation>
+            <searchStringLocation>None</searchStringLocation>
+            <viewStatusLocation>None</viewStatusLocation>
+            <searchControlLocation>None</searchControlLocation>
+            <autoMaxHeight>false</autoMaxHeight>
+            <height>3</height>
+            <horizontalStretch>true</horizontalStretch>
+            <verticalStretch>false</verticalStretch>
+            <readOnly>true</readOnly>
+            <changeRowSet>false</changeRowSet>
+            <changeRowOrder>false</changeRowOrder>
+            <autoMaxWidth>true</autoMaxWidth>
+            <autoMaxRowsCount>true</autoMaxRowsCount>
+            <header>true</header>
+            <headerHeight>1</headerHeight>
+            <footerHeight>1</footerHeight>
+            <horizontalScrollBar>DontUse</horizontalScrollBar>
+            <verticalScrollBar>AutoUse</verticalScrollBar>
+            <horizontalLines>true</horizontalLines>
+            <verticalLines>true</verticalLines>
+            <useAlternationRowColor>true</useAlternationRowColor>
+            <handlers>
+              <event>Selection</event>
+              <name>ТаблицаСтартИсторияВыбор</name>
+            </handlers>
+            <items xsi:type="form:FormField">
+              <name>СтартИсторияКолонкаДата</name>
+              <id>9842</id>
+              <title>
+                <key>ru</key>
+                <value>Дата</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <dataPath xsi:type="form:DataPath">
+                <segments>СтартИстория.Дата</segments>
+              </dataPath>
+              <type>InputField</type>
+              <editMode>EnterOnInput</editMode>
+              <showInHeader>true</showInHeader>
+              <headerHorizontalAlign>Left</headerHorizontalAlign>
+              <horizontalStretch>false</horizontalStretch>
+              <extInfo xsi:type="form:InputFieldExtInfo">
+                <width>17</width>
+                <autoMaxWidth>false</autoMaxWidth>
+                <horizontalAlign>Left</horizontalAlign>
+                <wrap>false</wrap>
+              </extInfo>
+            </items>
+            <items xsi:type="form:FormField">
+              <name>СтартИсторияКолонкаСтатус</name>
+              <id>9843</id>
+              <title>
+                <key>ru</key>
+                <value>Статус</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <dataPath xsi:type="form:DataPath">
+                <segments>СтартИстория.Статус</segments>
+              </dataPath>
+              <type>InputField</type>
+              <editMode>EnterOnInput</editMode>
+              <showInHeader>true</showInHeader>
+              <headerHorizontalAlign>Left</headerHorizontalAlign>
+              <horizontalStretch>false</horizontalStretch>
+              <extInfo xsi:type="form:InputFieldExtInfo">
+                <width>24</width>
+                <autoMaxWidth>false</autoMaxWidth>
+                <horizontalAlign>Left</horizontalAlign>
+                <wrap>false</wrap>
+              </extInfo>
+            </items>
+            <items xsi:type="form:FormField">
+              <name>СтартИсторияКолонкаПроб</name>
+              <id>9844</id>
+              <title>
+                <key>ru</key>
+                <value>Проб</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <dataPath xsi:type="form:DataPath">
+                <segments>СтартИстория.Проб</segments>
+              </dataPath>
+              <type>InputField</type>
+              <editMode>EnterOnInput</editMode>
+              <showInHeader>true</showInHeader>
+              <headerHorizontalAlign>Right</headerHorizontalAlign>
+              <horizontalStretch>false</horizontalStretch>
+              <extInfo xsi:type="form:InputFieldExtInfo">
+                <width>7</width>
+                <autoMaxWidth>false</autoMaxWidth>
+                <horizontalAlign>Right</horizontalAlign>
+                <wrap>false</wrap>
+              </extInfo>
+            </items>
+            <items xsi:type="form:FormField">
+              <name>СтартИсторияКолонкаОткл</name>
+              <id>9845</id>
+              <title>
+                <key>ru</key>
+                <value>Откл.</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <dataPath xsi:type="form:DataPath">
+                <segments>СтартИстория.Отклонений</segments>
+              </dataPath>
+              <type>InputField</type>
+              <editMode>EnterOnInput</editMode>
+              <showInHeader>true</showInHeader>
+              <headerHorizontalAlign>Right</headerHorizontalAlign>
+              <horizontalStretch>false</horizontalStretch>
+              <extInfo xsi:type="form:InputFieldExtInfo">
+                <width>7</width>
+                <autoMaxWidth>false</autoMaxWidth>
+                <horizontalAlign>Right</horizontalAlign>
+                <wrap>false</wrap>
+              </extInfo>
+            </items>
+            <items xsi:type="form:FormField">
+              <name>СтартИсторияКолонкаИндекс</name>
+              <id>9846</id>
+              <title>
+                <key>ru</key>
+                <value>Индекс</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <dataPath xsi:type="form:DataPath">
+                <segments>СтартИстория.Индекс</segments>
+              </dataPath>
+              <type>InputField</type>
+              <editMode>EnterOnInput</editMode>
+              <showInHeader>true</showInHeader>
+              <headerHorizontalAlign>Right</headerHorizontalAlign>
+              <horizontalStretch>false</horizontalStretch>
+              <extInfo xsi:type="form:InputFieldExtInfo">
+                <width>8</width>
+                <autoMaxWidth>false</autoMaxWidth>
+                <horizontalAlign>Right</horizontalAlign>
+                <wrap>false</wrap>
+              </extInfo>
+            </items>
+            <items xsi:type="form:FormField">
+              <name>СтартИсторияКолонкаДельта</name>
+              <id>9847</id>
+              <title>
+                <key>ru</key>
+                <value>Δ к прошл.</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <dataPath xsi:type="form:DataPath">
+                <segments>СтартИстория.Дельта</segments>
+              </dataPath>
+              <type>InputField</type>
+              <editMode>EnterOnInput</editMode>
+              <showInHeader>true</showInHeader>
+              <headerHorizontalAlign>Right</headerHorizontalAlign>
+              <horizontalStretch>false</horizontalStretch>
+              <extInfo xsi:type="form:InputFieldExtInfo">
+                <width>11</width>
+                <autoMaxWidth>false</autoMaxWidth>
+                <horizontalAlign>Right</horizontalAlign>
+                <wrap>false</wrap>
+              </extInfo>
+            </items>
+            <items xsi:type="form:FormField">
+              <name>СтартИсторияКолонкаИзменение</name>
+              <id>9848</id>
+              <title>
+                <key>ru</key>
+                <value>Комментарий / что меняли</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <dataPath xsi:type="form:DataPath">
+                <segments>СтартИстория.Изменение</segments>
+              </dataPath>
+              <type>InputField</type>
+              <editMode>EnterOnInput</editMode>
+              <showInHeader>true</showInHeader>
+              <headerHorizontalAlign>Left</headerHorizontalAlign>
+              <horizontalStretch>true</horizontalStretch>
+              <extInfo xsi:type="form:InputFieldExtInfo">
+                <width>80</width>
+                <autoMaxWidth>false</autoMaxWidth>
+                <horizontalAlign>Left</horizontalAlign>
+                <wrap>false</wrap>
+              </extInfo>
+            </items>
+          </items>
+          <items xsi:type="form:Decoration">
+            <name>ПолеСтартПоследниеПрогоны</name>
+            <id>9517</id>
+            <title>
+              <key>ru</key>
+              <value>История</value>
+            </title>
+            <visible>false</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <type>Label</type>
+            <autoMaxWidth>false</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <horizontalStretch>true</horizontalStretch>
+            <font xsi:type="core:FontDef">
+              <height>10.0</height>
+            </font>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </items>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <title>
+            <key>ru</key>
+            <value>Недавние прогоны</value>
+          </title>
+          <horizontalStretch>true</horizontalStretch>
+          <verticalStretch>false</verticalStretch>
+          <type>UsualGroup</type>
+          <extInfo xsi:type="form:UsualGroupExtInfo">
+            <group>Vertical</group>
+            <verticalSpacing>Half</verticalSpacing>
+            <representation>NormalSeparation</representation>
+            <showLeftMargin>true</showLeftMargin>
+            <showTitle>false</showTitle>
+            <united>false</united>
+            <throughAlign>DontUse</throughAlign>
+          </extInfo>
+        </items>
         <visible>true</visible>
         <enabled>true</enabled>
         <userVisible>
@@ -1281,305 +1580,6 @@
           <group>Vertical</group>
           <verticalSpacing>Single</verticalSpacing>
           <representation>None</representation>
-          <showTitle>false</showTitle>
-          <united>false</united>
-          <throughAlign>DontUse</throughAlign>
-        </extInfo>
-      </items>
-      <items xsi:type="form:FormGroup">
-        <name>ГруппаСтартИстория</name>
-        <id>9840</id>
-        <items xsi:type="form:Decoration">
-          <name>ЗаголовокИсторииСтарта</name>
-          <id>9803</id>
-          <title>
-            <key>ru</key>
-            <value>Недавние прогоны</value>
-          </title>
-          <visible>true</visible>
-          <enabled>true</enabled>
-          <userVisible>
-            <common>true</common>
-          </userVisible>
-          <type>Label</type>
-          <autoMaxWidth>true</autoMaxWidth>
-          <autoMaxHeight>true</autoMaxHeight>
-          <horizontalStretch>false</horizontalStretch>
-          <font xsi:type="core:FontDef">
-            <height>11.0</height>
-            <bold>true</bold>
-          </font>
-          <extInfo xsi:type="form:LabelDecorationExtInfo">
-            <horizontalAlign>Left</horizontalAlign>
-          </extInfo>
-        </items>
-        <items xsi:type="form:Table">
-          <name>ТаблицаСтартИстория</name>
-          <id>9841</id>
-          <visible>true</visible>
-          <enabled>true</enabled>
-          <userVisible>
-            <common>true</common>
-          </userVisible>
-          <dataPath xsi:type="form:DataPath">
-            <segments>СтартИстория</segments>
-          </dataPath>
-          <titleLocation>None</titleLocation>
-          <commandBarLocation>None</commandBarLocation>
-          <searchStringLocation>None</searchStringLocation>
-          <viewStatusLocation>None</viewStatusLocation>
-          <searchControlLocation>None</searchControlLocation>
-          <autoMaxHeight>false</autoMaxHeight>
-          <height>3</height>
-          <horizontalStretch>true</horizontalStretch>
-          <verticalStretch>false</verticalStretch>
-          <readOnly>true</readOnly>
-          <changeRowSet>false</changeRowSet>
-          <changeRowOrder>false</changeRowOrder>
-          <autoMaxWidth>false</autoMaxWidth>
-          <autoMaxRowsCount>true</autoMaxRowsCount>
-          <header>true</header>
-          <headerHeight>1</headerHeight>
-          <footerHeight>1</footerHeight>
-          <horizontalScrollBar>DontUse</horizontalScrollBar>
-          <verticalScrollBar>AutoUse</verticalScrollBar>
-          <horizontalLines>true</horizontalLines>
-          <verticalLines>true</verticalLines>
-          <useAlternationRowColor>true</useAlternationRowColor>
-          <handlers>
-            <event>Selection</event>
-            <name>ТаблицаСтартИсторияВыбор</name>
-          </handlers>
-          <items xsi:type="form:FormField">
-            <name>СтартИсторияКолонкаДата</name>
-            <id>9842</id>
-            <title>
-              <key>ru</key>
-              <value>Дата</value>
-            </title>
-            <visible>true</visible>
-            <enabled>true</enabled>
-            <userVisible>
-              <common>true</common>
-            </userVisible>
-            <dataPath xsi:type="form:DataPath">
-              <segments>СтартИстория.Дата</segments>
-            </dataPath>
-            <type>InputField</type>
-            <editMode>EnterOnInput</editMode>
-            <showInHeader>true</showInHeader>
-            <headerHorizontalAlign>Left</headerHorizontalAlign>
-            <horizontalStretch>false</horizontalStretch>
-            <extInfo xsi:type="form:InputFieldExtInfo">
-              <width>17</width>
-              <autoMaxWidth>false</autoMaxWidth>
-              <horizontalAlign>Left</horizontalAlign>
-              <wrap>false</wrap>
-            </extInfo>
-          </items>
-          <items xsi:type="form:FormField">
-            <name>СтартИсторияКолонкаСтатус</name>
-            <id>9843</id>
-            <title>
-              <key>ru</key>
-              <value>Статус</value>
-            </title>
-            <visible>true</visible>
-            <enabled>true</enabled>
-            <userVisible>
-              <common>true</common>
-            </userVisible>
-            <dataPath xsi:type="form:DataPath">
-              <segments>СтартИстория.Статус</segments>
-            </dataPath>
-            <type>InputField</type>
-            <editMode>EnterOnInput</editMode>
-            <showInHeader>true</showInHeader>
-            <headerHorizontalAlign>Left</headerHorizontalAlign>
-            <horizontalStretch>false</horizontalStretch>
-            <extInfo xsi:type="form:InputFieldExtInfo">
-              <width>24</width>
-              <autoMaxWidth>false</autoMaxWidth>
-              <horizontalAlign>Left</horizontalAlign>
-              <wrap>false</wrap>
-            </extInfo>
-          </items>
-          <items xsi:type="form:FormField">
-            <name>СтартИсторияКолонкаПроб</name>
-            <id>9844</id>
-            <title>
-              <key>ru</key>
-              <value>Проб</value>
-            </title>
-            <visible>true</visible>
-            <enabled>true</enabled>
-            <userVisible>
-              <common>true</common>
-            </userVisible>
-            <dataPath xsi:type="form:DataPath">
-              <segments>СтартИстория.Проб</segments>
-            </dataPath>
-            <type>InputField</type>
-            <editMode>EnterOnInput</editMode>
-            <showInHeader>true</showInHeader>
-            <headerHorizontalAlign>Right</headerHorizontalAlign>
-            <horizontalStretch>false</horizontalStretch>
-            <extInfo xsi:type="form:InputFieldExtInfo">
-              <width>7</width>
-              <autoMaxWidth>false</autoMaxWidth>
-              <horizontalAlign>Right</horizontalAlign>
-              <wrap>false</wrap>
-            </extInfo>
-          </items>
-          <items xsi:type="form:FormField">
-            <name>СтартИсторияКолонкаОткл</name>
-            <id>9845</id>
-            <title>
-              <key>ru</key>
-              <value>Откл.</value>
-            </title>
-            <visible>true</visible>
-            <enabled>true</enabled>
-            <userVisible>
-              <common>true</common>
-            </userVisible>
-            <dataPath xsi:type="form:DataPath">
-              <segments>СтартИстория.Отклонений</segments>
-            </dataPath>
-            <type>InputField</type>
-            <editMode>EnterOnInput</editMode>
-            <showInHeader>true</showInHeader>
-            <headerHorizontalAlign>Right</headerHorizontalAlign>
-            <horizontalStretch>false</horizontalStretch>
-            <extInfo xsi:type="form:InputFieldExtInfo">
-              <width>7</width>
-              <autoMaxWidth>false</autoMaxWidth>
-              <horizontalAlign>Right</horizontalAlign>
-              <wrap>false</wrap>
-            </extInfo>
-          </items>
-          <items xsi:type="form:FormField">
-            <name>СтартИсторияКолонкаИндекс</name>
-            <id>9846</id>
-            <title>
-              <key>ru</key>
-              <value>Индекс</value>
-            </title>
-            <visible>true</visible>
-            <enabled>true</enabled>
-            <userVisible>
-              <common>true</common>
-            </userVisible>
-            <dataPath xsi:type="form:DataPath">
-              <segments>СтартИстория.Индекс</segments>
-            </dataPath>
-            <type>InputField</type>
-            <editMode>EnterOnInput</editMode>
-            <showInHeader>true</showInHeader>
-            <headerHorizontalAlign>Right</headerHorizontalAlign>
-            <horizontalStretch>false</horizontalStretch>
-            <extInfo xsi:type="form:InputFieldExtInfo">
-              <width>8</width>
-              <autoMaxWidth>false</autoMaxWidth>
-              <horizontalAlign>Right</horizontalAlign>
-              <wrap>false</wrap>
-            </extInfo>
-          </items>
-          <items xsi:type="form:FormField">
-            <name>СтартИсторияКолонкаДельта</name>
-            <id>9847</id>
-            <title>
-              <key>ru</key>
-              <value>Δ к прошл.</value>
-            </title>
-            <visible>true</visible>
-            <enabled>true</enabled>
-            <userVisible>
-              <common>true</common>
-            </userVisible>
-            <dataPath xsi:type="form:DataPath">
-              <segments>СтартИстория.Дельта</segments>
-            </dataPath>
-            <type>InputField</type>
-            <editMode>EnterOnInput</editMode>
-            <showInHeader>true</showInHeader>
-            <headerHorizontalAlign>Right</headerHorizontalAlign>
-            <horizontalStretch>false</horizontalStretch>
-            <extInfo xsi:type="form:InputFieldExtInfo">
-              <width>11</width>
-              <autoMaxWidth>false</autoMaxWidth>
-              <horizontalAlign>Right</horizontalAlign>
-              <wrap>false</wrap>
-            </extInfo>
-          </items>
-          <items xsi:type="form:FormField">
-            <name>СтартИсторияКолонкаИзменение</name>
-            <id>9848</id>
-            <title>
-              <key>ru</key>
-              <value>Комментарий / что меняли</value>
-            </title>
-            <visible>true</visible>
-            <enabled>true</enabled>
-            <userVisible>
-              <common>true</common>
-            </userVisible>
-            <dataPath xsi:type="form:DataPath">
-              <segments>СтартИстория.Изменение</segments>
-            </dataPath>
-            <type>InputField</type>
-            <editMode>EnterOnInput</editMode>
-            <showInHeader>true</showInHeader>
-            <headerHorizontalAlign>Left</headerHorizontalAlign>
-            <horizontalStretch>true</horizontalStretch>
-            <extInfo xsi:type="form:InputFieldExtInfo">
-              <width>80</width>
-              <autoMaxWidth>false</autoMaxWidth>
-              <horizontalAlign>Left</horizontalAlign>
-              <wrap>false</wrap>
-            </extInfo>
-          </items>
-        </items>
-        <items xsi:type="form:Decoration">
-          <name>ПолеСтартПоследниеПрогоны</name>
-          <id>9517</id>
-          <title>
-            <key>ru</key>
-            <value>История</value>
-          </title>
-          <visible>false</visible>
-          <enabled>true</enabled>
-          <userVisible>
-            <common>true</common>
-          </userVisible>
-          <type>Label</type>
-          <autoMaxWidth>false</autoMaxWidth>
-          <autoMaxHeight>true</autoMaxHeight>
-          <horizontalStretch>true</horizontalStretch>
-          <font xsi:type="core:FontDef">
-            <height>10.0</height>
-          </font>
-          <extInfo xsi:type="form:LabelDecorationExtInfo">
-            <horizontalAlign>Left</horizontalAlign>
-          </extInfo>
-        </items>
-        <visible>true</visible>
-        <enabled>true</enabled>
-        <userVisible>
-          <common>true</common>
-        </userVisible>
-        <title>
-          <key>ru</key>
-          <value>Недавние прогоны</value>
-        </title>
-        <horizontalStretch>true</horizontalStretch>
-        <verticalStretch>false</verticalStretch>
-        <type>UsualGroup</type>
-        <extInfo xsi:type="form:UsualGroupExtInfo">
-          <group>Vertical</group>
-          <verticalSpacing>Half</verticalSpacing>
-          <representation>NormalSeparation</representation>
-          <showLeftMargin>true</showLeftMargin>
           <showTitle>false</showTitle>
           <united>false</united>
           <throughAlign>DontUse</throughAlign>
