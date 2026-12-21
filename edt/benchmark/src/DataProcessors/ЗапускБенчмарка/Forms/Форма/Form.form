@@ -482,6 +482,7 @@
                   <common>true</common>
                 </userVisible>
                 <type>Label</type>
+                <width>32</width>
                 <autoMaxHeight>true</autoMaxHeight>
                 <horizontalStretch>false</horizontalStretch>
                 <font xsi:type="core:FontDef">
@@ -644,6 +645,7 @@
                   <common>true</common>
                 </userVisible>
                 <type>Label</type>
+                <width>32</width>
                 <autoMaxHeight>true</autoMaxHeight>
                 <horizontalStretch>false</horizontalStretch>
                 <font xsi:type="core:FontDef">
@@ -806,6 +808,7 @@
                   <common>true</common>
                 </userVisible>
                 <type>Label</type>
+                <width>32</width>
                 <autoMaxHeight>true</autoMaxHeight>
                 <horizontalStretch>false</horizontalStretch>
                 <font xsi:type="core:FontDef">
@@ -1005,6 +1008,7 @@
                 <common>true</common>
               </userVisible>
               <type>Label</type>
+              <width>53</width>
               <autoMaxHeight>true</autoMaxHeight>
               <horizontalStretch>false</horizontalStretch>
               <font xsi:type="core:FontDef">
@@ -1142,6 +1146,7 @@
                 <common>true</common>
               </userVisible>
               <type>Label</type>
+              <width>53</width>
               <autoMaxHeight>true</autoMaxHeight>
               <horizontalStretch>false</horizontalStretch>
               <font xsi:type="core:FontDef">
