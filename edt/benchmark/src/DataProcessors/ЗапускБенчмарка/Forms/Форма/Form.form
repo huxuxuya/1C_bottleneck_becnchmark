@@ -946,7 +946,7 @@
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>AlwaysHorizontal</group>
-            <childItemsWidth>Equal</childItemsWidth>
+            <slaveItemsWidth>Equal</slaveItemsWidth>
             <horizontalSpacing>Double</horizontalSpacing>
             <representation>NormalSeparation</representation>
             <showTitle>false</showTitle>
@@ -1246,7 +1246,7 @@
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
               <group>AlwaysHorizontal</group>
-              <childItemsWidth>Equal</childItemsWidth>
+              <slaveItemsWidth>Equal</slaveItemsWidth>
               <horizontalSpacing>Double</horizontalSpacing>
               <representation>None</representation>
               <showTitle>false</showTitle>
@@ -1352,11 +1352,11 @@
               <editMode>EnterOnInput</editMode>
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
+              <horizontalAlign>Left</horizontalAlign>
               <horizontalStretch>false</horizontalStretch>
               <extInfo xsi:type="form:InputFieldExtInfo">
                 <width>17</width>
                 <autoMaxWidth>false</autoMaxWidth>
-                <horizontalAlign>Left</horizontalAlign>
                 <wrap>false</wrap>
               </extInfo>
             </items>
@@ -1379,11 +1379,11 @@
               <editMode>EnterOnInput</editMode>
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
+              <horizontalAlign>Left</horizontalAlign>
               <horizontalStretch>false</horizontalStretch>
               <extInfo xsi:type="form:InputFieldExtInfo">
                 <width>24</width>
                 <autoMaxWidth>false</autoMaxWidth>
-                <horizontalAlign>Left</horizontalAlign>
                 <wrap>false</wrap>
               </extInfo>
             </items>
@@ -1406,11 +1406,11 @@
               <editMode>EnterOnInput</editMode>
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Right</headerHorizontalAlign>
+              <horizontalAlign>Right</horizontalAlign>
               <horizontalStretch>false</horizontalStretch>
               <extInfo xsi:type="form:InputFieldExtInfo">
                 <width>7</width>
                 <autoMaxWidth>false</autoMaxWidth>
-                <horizontalAlign>Right</horizontalAlign>
                 <wrap>false</wrap>
               </extInfo>
             </items>
@@ -1433,11 +1433,11 @@
               <editMode>EnterOnInput</editMode>
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Right</headerHorizontalAlign>
+              <horizontalAlign>Right</horizontalAlign>
               <horizontalStretch>false</horizontalStretch>
               <extInfo xsi:type="form:InputFieldExtInfo">
                 <width>7</width>
                 <autoMaxWidth>false</autoMaxWidth>
-                <horizontalAlign>Right</horizontalAlign>
                 <wrap>false</wrap>
               </extInfo>
             </items>
@@ -1460,11 +1460,11 @@
               <editMode>EnterOnInput</editMode>
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Right</headerHorizontalAlign>
+              <horizontalAlign>Right</horizontalAlign>
               <horizontalStretch>false</horizontalStretch>
               <extInfo xsi:type="form:InputFieldExtInfo">
                 <width>8</width>
                 <autoMaxWidth>false</autoMaxWidth>
-                <horizontalAlign>Right</horizontalAlign>
                 <wrap>false</wrap>
               </extInfo>
             </items>
@@ -1487,11 +1487,11 @@
               <editMode>EnterOnInput</editMode>
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Right</headerHorizontalAlign>
+              <horizontalAlign>Right</horizontalAlign>
               <horizontalStretch>false</horizontalStretch>
               <extInfo xsi:type="form:InputFieldExtInfo">
                 <width>11</width>
                 <autoMaxWidth>false</autoMaxWidth>
-                <horizontalAlign>Right</horizontalAlign>
                 <wrap>false</wrap>
               </extInfo>
             </items>
@@ -1514,14 +1514,106 @@
               <editMode>EnterOnInput</editMode>
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
+              <horizontalAlign>Left</horizontalAlign>
               <horizontalStretch>true</horizontalStretch>
               <extInfo xsi:type="form:InputFieldExtInfo">
                 <width>80</width>
                 <autoMaxWidth>false</autoMaxWidth>
-                <horizontalAlign>Left</horizontalAlign>
                 <wrap>false</wrap>
               </extInfo>
             </items>
+            <autoCommandBar>
+              <name>ТаблицаСтартИсторияКоманднаяПанель</name>
+              <id>9900</id>
+              <horizontalAlign>Left</horizontalAlign>
+              <autoFill>false</autoFill>
+            </autoCommandBar>
+            <searchStringAddition>
+              <name>ТаблицаСтартИсторияСтрокаПоиска</name>
+              <id>9901</id>
+              <extendedTooltip>
+                <name>ТаблицаСтартИсторияСтрокаПоискаРасширеннаяПодсказка</name>
+                <id>9902</id>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <contextMenu>
+                <name>ТаблицаСтартИсторияСтрокаПоискаКонтекстноеМеню</name>
+                <id>9903</id>
+                <autoFill>true</autoFill>
+              </contextMenu>
+              <source>ТаблицаСтартИстория</source>
+              <extInfo xsi:type="form:SearchStringAdditionExtInfo">
+                <autoMaxWidth>true</autoMaxWidth>
+              </extInfo>
+            </searchStringAddition>
+            <viewStatusAddition>
+              <name>ТаблицаСтартИсторияСостояниеПросмотра</name>
+              <id>9904</id>
+              <extendedTooltip>
+                <name>ТаблицаСтартИсторияСостояниеПросмотраРасширеннаяПодсказка</name>
+                <id>9905</id>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <contextMenu>
+                <name>ТаблицаСтартИсторияСостояниеПросмотраКонтекстноеМеню</name>
+                <id>9906</id>
+                <autoFill>true</autoFill>
+              </contextMenu>
+              <type>ViewStatusAddition</type>
+              <source>ТаблицаСтартИстория</source>
+              <extInfo xsi:type="form:ViewStatusAdditionExtInfo">
+                <autoMaxWidth>true</autoMaxWidth>
+              </extInfo>
+            </viewStatusAddition>
+            <searchControlAddition>
+              <name>ТаблицаСтартИсторияУправлениеПоиском</name>
+              <id>9907</id>
+              <extendedTooltip>
+                <name>ТаблицаСтартИсторияУправлениеПоискомРасширеннаяПодсказка</name>
+                <id>9908</id>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <contextMenu>
+                <name>ТаблицаСтартИсторияУправлениеПоискомКонтекстноеМеню</name>
+                <id>9909</id>
+                <autoFill>true</autoFill>
+              </contextMenu>
+              <type>SearchControlAddition</type>
+              <source>ТаблицаСтартИстория</source>
+              <extInfo xsi:type="form:SearchControlAdditionExtInfo">
+                <autoMaxWidth>true</autoMaxWidth>
+              </extInfo>
+            </searchControlAddition>
+            <extendedTooltip>
+              <name>ТаблицаСтартИсторияРасширеннаяПодсказка</name>
+              <id>9910</id>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <contextMenu>
+              <name>ТаблицаСтартИсторияКонтекстноеМеню</name>
+              <id>9911</id>
+              <autoFill>true</autoFill>
+            </contextMenu>
           </items>
           <items xsi:type="form:Decoration">
             <name>ПолеСтартПоследниеПрогоны</name>
@@ -1609,8 +1701,6 @@
         <group>Vertical</group>
         <verticalSpacing>Single</verticalSpacing>
         <showTitle>true</showTitle>
-        <united>false</united>
-        <throughAlign>DontUse</throughAlign>
       </extInfo>
     </items>
     <items xsi:type="form:FormGroup">
@@ -1692,12 +1782,11 @@
                     <readOnly>true</readOnly>
                     <editMode>EnterOnInput</editMode>
                     <showInHeader>false</showInHeader>
-                    <width>2</width>
-                    <autoMaxWidth>false</autoMaxWidth>
                     <horizontalStretch>false</horizontalStretch>
-                    <extInfo xsi:type="form:PictureFieldExtInfo">
+                    <extInfo xsi:type="form:ImageFieldExtInfo">
+                      <width>2</width>
+                      <autoMaxWidth>false</autoMaxWidth>
                       <pictureSize>Proportionally</pictureSize>
-                      <valuesPicture xsi:type="core:PictureRef"/>
                       <fileDragMode>AsFile</fileDragMode>
                     </extInfo>
                   </items>
@@ -2679,6 +2768,98 @@
                 <searchStringLocation>None</searchStringLocation>
                 <searchControlLocation>None</searchControlLocation>
                 <commandBarLocation>None</commandBarLocation>
+                <autoCommandBar>
+                  <name>ДеревоМаршрутаКоманднаяПанель</name>
+                  <id>9912</id>
+                  <horizontalAlign>Left</horizontalAlign>
+                  <autoFill>false</autoFill>
+                </autoCommandBar>
+                <searchStringAddition>
+                  <name>ДеревоМаршрутаСтрокаПоиска</name>
+                  <id>9913</id>
+                  <extendedTooltip>
+                    <name>ДеревоМаршрутаСтрокаПоискаРасширеннаяПодсказка</name>
+                    <id>9914</id>
+                    <type>Label</type>
+                    <autoMaxWidth>true</autoMaxWidth>
+                    <autoMaxHeight>true</autoMaxHeight>
+                    <extInfo xsi:type="form:LabelDecorationExtInfo">
+                      <horizontalAlign>Left</horizontalAlign>
+                    </extInfo>
+                  </extendedTooltip>
+                  <contextMenu>
+                    <name>ДеревоМаршрутаСтрокаПоискаКонтекстноеМеню</name>
+                    <id>9915</id>
+                    <autoFill>true</autoFill>
+                  </contextMenu>
+                  <source>ДеревоМаршрута</source>
+                  <extInfo xsi:type="form:SearchStringAdditionExtInfo">
+                    <autoMaxWidth>true</autoMaxWidth>
+                  </extInfo>
+                </searchStringAddition>
+                <viewStatusAddition>
+                  <name>ДеревоМаршрутаСостояниеПросмотра</name>
+                  <id>9916</id>
+                  <extendedTooltip>
+                    <name>ДеревоМаршрутаСостояниеПросмотраРасширеннаяПодсказка</name>
+                    <id>9917</id>
+                    <type>Label</type>
+                    <autoMaxWidth>true</autoMaxWidth>
+                    <autoMaxHeight>true</autoMaxHeight>
+                    <extInfo xsi:type="form:LabelDecorationExtInfo">
+                      <horizontalAlign>Left</horizontalAlign>
+                    </extInfo>
+                  </extendedTooltip>
+                  <contextMenu>
+                    <name>ДеревоМаршрутаСостояниеПросмотраКонтекстноеМеню</name>
+                    <id>9918</id>
+                    <autoFill>true</autoFill>
+                  </contextMenu>
+                  <type>ViewStatusAddition</type>
+                  <source>ДеревоМаршрута</source>
+                  <extInfo xsi:type="form:ViewStatusAdditionExtInfo">
+                    <autoMaxWidth>true</autoMaxWidth>
+                  </extInfo>
+                </viewStatusAddition>
+                <searchControlAddition>
+                  <name>ДеревоМаршрутаУправлениеПоиском</name>
+                  <id>9919</id>
+                  <extendedTooltip>
+                    <name>ДеревоМаршрутаУправлениеПоискомРасширеннаяПодсказка</name>
+                    <id>9920</id>
+                    <type>Label</type>
+                    <autoMaxWidth>true</autoMaxWidth>
+                    <autoMaxHeight>true</autoMaxHeight>
+                    <extInfo xsi:type="form:LabelDecorationExtInfo">
+                      <horizontalAlign>Left</horizontalAlign>
+                    </extInfo>
+                  </extendedTooltip>
+                  <contextMenu>
+                    <name>ДеревоМаршрутаУправлениеПоискомКонтекстноеМеню</name>
+                    <id>9921</id>
+                    <autoFill>true</autoFill>
+                  </contextMenu>
+                  <type>SearchControlAddition</type>
+                  <source>ДеревоМаршрута</source>
+                  <extInfo xsi:type="form:SearchControlAdditionExtInfo">
+                    <autoMaxWidth>true</autoMaxWidth>
+                  </extInfo>
+                </searchControlAddition>
+                <extendedTooltip>
+                  <name>ДеревоМаршрутаРасширеннаяПодсказка</name>
+                  <id>9922</id>
+                  <type>Label</type>
+                  <autoMaxWidth>true</autoMaxWidth>
+                  <autoMaxHeight>true</autoMaxHeight>
+                  <extInfo xsi:type="form:LabelDecorationExtInfo">
+                    <horizontalAlign>Left</horizontalAlign>
+                  </extInfo>
+                </extendedTooltip>
+                <contextMenu>
+                  <name>ДеревоМаршрутаКонтекстноеМеню</name>
+                  <id>9923</id>
+                  <autoFill>true</autoFill>
+                </contextMenu>
               </items>
               <items xsi:type="form:FormGroup">
                 <name>ГруппаМаршрутФильтрСтрока</name>
@@ -5792,7 +5973,6 @@
       <extInfo xsi:type="form:PageGroupExtInfo">
         <group>Vertical</group>
         <showTitle>true</showTitle>
-        <throughAlign>DontUse</throughAlign>
       </extInfo>
     </items>
     <items xsi:type="form:FormGroup">
@@ -6497,6 +6677,53 @@
         <searchStringLocation>None</searchStringLocation>
         <searchControlLocation>None</searchControlLocation>
         <rowFilter xsi:type="core:UndefinedValue"/>
+        <searchStringAddition>
+          <name>ТаблицаРезультатовСтрокаПоиска</name>
+          <id>9924</id>
+          <extendedTooltip>
+            <name>ТаблицаРезультатовСтрокаПоискаРасширеннаяПодсказка</name>
+            <id>9925</id>
+            <type>Label</type>
+            <autoMaxWidth>true</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </extendedTooltip>
+          <contextMenu>
+            <name>ТаблицаРезультатовСтрокаПоискаКонтекстноеМеню</name>
+            <id>9926</id>
+            <autoFill>true</autoFill>
+          </contextMenu>
+          <source>ТаблицаРезультатов</source>
+          <extInfo xsi:type="form:SearchStringAdditionExtInfo">
+            <autoMaxWidth>true</autoMaxWidth>
+          </extInfo>
+        </searchStringAddition>
+        <searchControlAddition>
+          <name>ТаблицаРезультатовУправлениеПоиском</name>
+          <id>9927</id>
+          <extendedTooltip>
+            <name>ТаблицаРезультатовУправлениеПоискомРасширеннаяПодсказка</name>
+            <id>9928</id>
+            <type>Label</type>
+            <autoMaxWidth>true</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </extendedTooltip>
+          <contextMenu>
+            <name>ТаблицаРезультатовУправлениеПоискомКонтекстноеМеню</name>
+            <id>9929</id>
+            <autoFill>true</autoFill>
+          </contextMenu>
+          <type>SearchControlAddition</type>
+          <source>ТаблицаРезультатов</source>
+          <extInfo xsi:type="form:SearchControlAdditionExtInfo">
+            <autoMaxWidth>true</autoMaxWidth>
+          </extInfo>
+        </searchControlAddition>
       </items>
       <items xsi:type="form:FormField">
         <name>ПолеДеталиВыбраннойПробы</name>
@@ -7086,6 +7313,53 @@
           <searchStringLocation>None</searchStringLocation>
           <searchControlLocation>None</searchControlLocation>
           <rowFilter xsi:type="core:UndefinedValue"/>
+          <searchStringAddition>
+            <name>ТочкиПроб042СтрокаПоиска</name>
+            <id>9930</id>
+            <extendedTooltip>
+              <name>ТочкиПроб042СтрокаПоискаРасширеннаяПодсказка</name>
+              <id>9931</id>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <contextMenu>
+              <name>ТочкиПроб042СтрокаПоискаКонтекстноеМеню</name>
+              <id>9932</id>
+              <autoFill>true</autoFill>
+            </contextMenu>
+            <source>ТочкиПроб042</source>
+            <extInfo xsi:type="form:SearchStringAdditionExtInfo">
+              <autoMaxWidth>true</autoMaxWidth>
+            </extInfo>
+          </searchStringAddition>
+          <searchControlAddition>
+            <name>ТочкиПроб042УправлениеПоиском</name>
+            <id>9933</id>
+            <extendedTooltip>
+              <name>ТочкиПроб042УправлениеПоискомРасширеннаяПодсказка</name>
+              <id>9934</id>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <contextMenu>
+              <name>ТочкиПроб042УправлениеПоискомКонтекстноеМеню</name>
+              <id>9935</id>
+              <autoFill>true</autoFill>
+            </contextMenu>
+            <type>SearchControlAddition</type>
+            <source>ТочкиПроб042</source>
+            <extInfo xsi:type="form:SearchControlAdditionExtInfo">
+              <autoMaxWidth>true</autoMaxWidth>
+            </extInfo>
+          </searchControlAddition>
         </items>
         <visible>true</visible>
         <enabled>true</enabled>
@@ -7138,7 +7412,6 @@
       <extInfo xsi:type="form:PageGroupExtInfo">
         <group>Vertical</group>
         <showTitle>true</showTitle>
-        <throughAlign>DontUse</throughAlign>
       </extInfo>
     </items>
     <items xsi:type="form:FormGroup">
@@ -7432,6 +7705,69 @@
         <headerHeight>1</headerHeight>
         <enableStartDrag>false</enableStartDrag>
         <enableDrag>false</enableDrag>
+        <viewStatusAddition>
+          <name>ТаблицаСравненияЭталонаСостояниеПросмотра</name>
+          <id>9936</id>
+          <extendedTooltip>
+            <name>ТаблицаСравненияЭталонаСостояниеПросмотраРасширеннаяПодсказка</name>
+            <id>9937</id>
+            <type>Label</type>
+            <autoMaxWidth>true</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </extendedTooltip>
+          <contextMenu>
+            <name>ТаблицаСравненияЭталонаСостояниеПросмотраКонтекстноеМеню</name>
+            <id>9938</id>
+            <autoFill>true</autoFill>
+          </contextMenu>
+          <type>ViewStatusAddition</type>
+          <source>ТаблицаСравненияЭталона</source>
+          <extInfo xsi:type="form:ViewStatusAdditionExtInfo">
+            <autoMaxWidth>true</autoMaxWidth>
+          </extInfo>
+        </viewStatusAddition>
+        <searchControlAddition>
+          <name>ТаблицаСравненияЭталонаУправлениеПоиском</name>
+          <id>9939</id>
+          <extendedTooltip>
+            <name>ТаблицаСравненияЭталонаУправлениеПоискомРасширеннаяПодсказка</name>
+            <id>9940</id>
+            <type>Label</type>
+            <autoMaxWidth>true</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </extendedTooltip>
+          <contextMenu>
+            <name>ТаблицаСравненияЭталонаУправлениеПоискомКонтекстноеМеню</name>
+            <id>9941</id>
+            <autoFill>true</autoFill>
+          </contextMenu>
+          <type>SearchControlAddition</type>
+          <source>ТаблицаСравненияЭталона</source>
+          <extInfo xsi:type="form:SearchControlAdditionExtInfo">
+            <autoMaxWidth>true</autoMaxWidth>
+          </extInfo>
+        </searchControlAddition>
+        <extendedTooltip>
+          <name>ТаблицаСравненияЭталонаРасширеннаяПодсказка</name>
+          <id>9942</id>
+          <type>Label</type>
+          <autoMaxWidth>true</autoMaxWidth>
+          <autoMaxHeight>true</autoMaxHeight>
+          <extInfo xsi:type="form:LabelDecorationExtInfo">
+            <horizontalAlign>Left</horizontalAlign>
+          </extInfo>
+        </extendedTooltip>
+        <contextMenu>
+          <name>ТаблицаСравненияЭталонаКонтекстноеМеню</name>
+          <id>9943</id>
+          <autoFill>true</autoFill>
+        </contextMenu>
       </items>
       <visible>true</visible>
       <enabled>true</enabled>
@@ -7456,7 +7792,6 @@
       <extInfo xsi:type="form:PageGroupExtInfo">
         <group>Vertical</group>
         <showTitle>true</showTitle>
-        <throughAlign>DontUse</throughAlign>
       </extInfo>
     </items>
     <visible>true</visible>
@@ -9577,7 +9912,7 @@
   <attributes>
     <name>СтартИстория</name>
     <title><key>ru</key><value>Недавние прогоны</value></title>
-    <id>9647</id>
+    <id>9857</id>
     <valueType>
       <types>ValueTable</types>
     </valueType>
