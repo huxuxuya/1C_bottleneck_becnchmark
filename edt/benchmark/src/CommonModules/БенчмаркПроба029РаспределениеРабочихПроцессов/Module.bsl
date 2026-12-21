@@ -416,6 +416,9 @@
 
 // Deadline is shared across the batch. Polls wait briefly on a task reference,
 // then re-read UTC time; elapsed time is not inferred from a poll count.
+// Возвращаемое значение:
+//  Структура - возвращаемое значение.
+//
 Функция ДождатьсяДоСрока(Задания, СрокОжиданияUtcМс)
 
 	Пока Истина Цикл
