@@ -287,6 +287,26 @@ jobs:
           Move-Item $ibTmp $env:IB_CACHE
           $global:LASTEXITCODE = 0
 
+      - name: Compile BSL in 1C Designer
+        run: |
+          $ib = Join-Path $env:RUN_DIR "ib"
+          $log = Join-Path $env:RUN_DIR "reports\designer-check.log"
+          $result = Join-Path $env:RUN_DIR "reports\designer-check-exit.txt"
+          $args1c = @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/DisableStartupMessages",
+            "/CheckConfig", "-ThickClientManagedApplication", "-ThinClient", "-Server",
+            "/Out", "`"$log`"", "/DumpResult", "`"$result`"")
+          $designer = Start-Process -FilePath $env:V8_EXE -ArgumentList $args1c -PassThru
+          $null = $designer.Handle
+          $finished = $designer.WaitForExit(180000)
+          if (-not $finished) { Stop-Process -Id $designer.Id -Force }
+          if (Test-Path $log) { Get-Content -LiteralPath $log -Encoding UTF8 | Write-Host }
+          if (-not $finished) { throw "1C Designer compilation did not finish within 180 seconds" }
+          if (-not (Test-Path $result)) { throw "1C Designer did not write the compilation result (process exit=$($designer.ExitCode))" }
+          $batchResult = (Get-Content -LiteralPath $result -Raw).Trim()
+          if ($designer.ExitCode -ne 0 -or $batchResult -ne '0') {
+            throw "1C Designer compilation failed (process exit=$($designer.ExitCode), batch result=$batchResult). See module diagnostics above and designer-check.log in the CI artifact."
+          }
+
       - name: Run YAxUnit Tests
         run: |
           $ib = "$($env:RUN_DIR)\ib"
@@ -335,12 +355,7 @@ jobs:
           $cfgPath = Join-Path $reports "yaxunit-ci.json"
           [System.IO.File]::WriteAllText($cfgPath, $cfg, [System.Text.UTF8Encoding]::new($false))
 
-          $runnerSession = (Get-Process -Id $PID).SessionId
-          $desktopSessions = @(Get-Process -Name explorer -ErrorAction SilentlyContinue |
-            Select-Object -ExpandProperty SessionId -Unique)
-          Write-Host "YAxUnit runner session: $runnerSession ($env:SESSIONNAME); Explorer sessions: $($desktopSessions -join ', ')"
-          # Launch the 1C GUI like the screenshot client, in its own window.
-          $p = Start-Process -FilePath $env:V8_EXE -ArgumentList @("ENTERPRISE", "/F", "`"$ib`"", "/DisableStartupDialogs", "/DisableStartupMessages", "/CRunUnitTests=`"$cfgPath`"", "/Out", "`"$platformLog`"") -PassThru
+          $p = Start-Process -FilePath $env:V8_EXE -ArgumentList @("ENTERPRISE", "/F", "`"$ib`"", "/DisableStartupDialogs", "/DisableStartupMessages", "/CRunUnitTests=$cfgPath", "/Out", "`"$platformLog`"") -PassThru -NoNewWindow
           $null = $p.Handle
           $sw = [Diagnostics.Stopwatch]::StartNew()
           $shot = $false
@@ -349,8 +364,7 @@ jobs:
             if (-not $started -and -not $shot -and $sw.Elapsed.TotalSeconds -ge 45) {
               $shot = $true
               Write-Host "YAxUnit has not started after 45s - capturing diagnostics"
-              Get-Process | Where-Object { $_.Name -like "1cv8*" -or $_.Name -eq "rmlic" } |
-                ForEach-Object { Write-Host ("proc {0} pid={1} session={2} window='{3}'" -f $_.Name, $_.Id, $_.SessionId, $_.MainWindowTitle) }
+              Get-Process | Where-Object { $_.Name -like "1cv8*" } | ForEach-Object { Write-Host ("proc {0} pid={1} window='{2}'" -f $_.Name, $_.Id, $_.MainWindowTitle) }
               try {
                 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
                 $vs = [System.Windows.Forms.SystemInformation]::VirtualScreen
@@ -363,8 +377,7 @@ jobs:
             }
             if (-not $started -and $sw.Elapsed.TotalSeconds -ge 180) {
               Stop-Process -Id $p.Id -Force
-              Get-Content $platformLog -ErrorAction SilentlyContinue | Select-Object -Last 30 | Write-Host
-              throw "YAxUnit did not start within 180s (no yaxunit.log); 1cv8 killed. See the Windows session diagnostics above and the CI artifact."
+              throw "YAxUnit did not start within 180s (no yaxunit.log); 1cv8 killed. See screen-1c-hang.png in artifact"
             }
             if ($sw.Elapsed.TotalSeconds -ge 900) {
               Stop-Process -Id $p.Id -Force
