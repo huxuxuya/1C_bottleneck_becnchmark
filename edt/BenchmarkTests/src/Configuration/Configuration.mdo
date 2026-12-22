@@ -52,15 +52,15 @@
   <commonModules>CommonModule.Тест_ОбменJSON_КруговойПеренос</commonModules>
   <commonModules>CommonModule.Тест_ОбменJSON_БитыйJSON</commonModules>
   <commonModules>CommonModule.Тест_ОбменJSON_ВнешнийЭталон</commonModules>
-  <commonModules>CommonModule.Тест_ФормаЗапускБенчмарка_ОткрытиеИЗапуск</commonModules>
-  <commonModules>CommonModule.Тест_CPU_002_НезависимыеИнструкции</commonModules>
-  <commonModules>CommonModule.Тест_CPU_003_WakeLatency</commonModules>
-  <commonModules>CommonModule.Тест_CPU_004_ReadyQueue</commonModules>
-  <commonModules>CommonModule.Тест_CPU_005_CPUQuota</commonModules>
-  <commonModules>CommonModule.Тест_CPU_006_SMTCompetition</commonModules>
-  <commonModules>CommonModule.Тест_CPU_007_CoreMigration</commonModules>
-  <commonModules>CommonModule.Тест_CPU_008_IdleRecovery</commonModules>
-  <commonModules>CommonModule.Тест_CPU_009_SustainedSpeed</commonModules>
+  <commonModules>CommonModule.Тест_ФормаЗапускБенчмарка_ОткрытиеИЗапускКлиент</commonModules>
+  <commonModules>CommonModule.Тест_CPU_002_НезависимыеИнструкцииКлиент</commonModules>
+  <commonModules>CommonModule.Тест_CPU_003_WakeLatencyКлиент</commonModules>
+  <commonModules>CommonModule.Тест_CPU_004_ReadyQueueКлиент</commonModules>
+  <commonModules>CommonModule.Тест_CPU_005_CPUQuotaКлиент</commonModules>
+  <commonModules>CommonModule.Тест_CPU_006_SMTCompetitionКлиент</commonModules>
+  <commonModules>CommonModule.Тест_CPU_007_CoreMigrationКлиент</commonModules>
+  <commonModules>CommonModule.Тест_CPU_008_IdleRecoveryКлиент</commonModules>
+  <commonModules>CommonModule.Тест_CPU_009_SustainedSpeedКлиент</commonModules>
   <commonModules>CommonModule.Тест_Проба012_CoStopESXi</commonModules>
   <commonModules>CommonModule.Тест_Проба013_АсимметрияvCPU</commonModules>
   <commonModules>CommonModule.Тест_Проба014_УдаленнаяNUMAПамять</commonModules>
@@ -76,7 +76,7 @@
   <commonModules>CommonModule.Тест_Проба024_СинхронныйReclaim</commonModules>
   <commonModules>CommonModule.Тест_Проба025_ВозвратИзSwap</commonModules>
   <commonModules>CommonModule.Тест_Проба026_СкоростьBSL</commonModules>
-  <commonModules>CommonModule.Тест_Проба027_БазоваяЦенаСерверногоВызова</commonModules>
+  <commonModules>CommonModule.Тест_Проба027_БазоваяЦенаСерверногоВызоваКлиент</commonModules>
   <commonModules>CommonModule.Тест_Проба042ФайловыйВводВывод</commonModules>
   <commonModules>CommonModule.Тест_Проба047_ТёплыйИндексныйПоиск</commonModules>
   <commonModules>CommonModule.Тест_Проба048_ПромахБуферногоКэша</commonModules>
@@ -98,7 +98,7 @@
   <commonModules>CommonModule.Тест_ХранилищеПрогонов_Контракт</commonModules>
   <commonModules>CommonModule.Тест_АдреснаяПараФиксации</commonModules>
   <commonModules>CommonModule.Тест_СравнениеСохранённыхПрогонов</commonModules>
-  <commonModules>CommonModule.Тест_ФормаПодсказкаТриасса_Контракт</commonModules>
+  <commonModules>CommonModule.Тест_ФормаПодсказкаТриасса_КонтрактКлиент</commonModules>
   <commonModules>CommonModule.Тест_ФормаПодсказкаТриасса_КонтрактСлужебный</commonModules>
   <commonModules>CommonModule.Тест_Проба034_ОчередьФоновыхЗаданий</commonModules>
   <commonModules>CommonModule.Тест_Проба062_УправляемаяБлокировкаПоКлючу</commonModules>
@@ -106,28 +106,29 @@
   <commonModules>CommonModule.Тест_Проба064_БлокировкаСтрокиСУБД</commonModules>
   <commonModules>CommonModule.Тест_Проба065_РаботаВТранзакции</commonModules>
   <commonModules>CommonModule.Тест_Проба066_ЦепочкаОжиданий</commonModules>
-  <commonModules>CommonModule.Тест_Проба077_КонтекстФормы</commonModules>
+  <commonModules>CommonModule.Тест_Проба077_КонтекстФормыКлиент</commonModules>
   <commonModules>CommonModule.Тест_Проба084_СтоимостьОбработчикаРасширения</commonModules>
   <commonModules>CommonModule.Тест_Проба087_КлиентскоеИзмерение</commonModules>
   <commonModules>CommonModule.Тест_Проба083_ОграниченияДоступаКДанным</commonModules>
   <commonModules>CommonModule.Тест_Проба083_ПодготовкаRLS</commonModules>
   <commonModules>CommonModule.Тест_Проба083_RLS</commonModules>
   <commonModules>CommonModule.Тест_Проба081_КонкуренцияЗаИтоги</commonModules>
-  <commonModules>CommonModule.Тест_Проба088_ГотовностьИнтерфейса</commonModules>
+  <commonModules>CommonModule.Тест_Проба088_ГотовностьИнтерфейсаКлиент</commonModules>
   <commonModules>CommonModule.Тест_Проба086_КлиентскоеИзмерение</commonModules>
-  <commonModules>CommonModule.Тест_Проба070_ПолосаОдногоСоединения</commonModules>
-  <commonModules>CommonModule.Тест_Проба074_ЧувствительностьРазмеруСообщения</commonModules>
+  <commonModules>CommonModule.Тест_Проба070_ПолосаОдногоСоединенияКлиент</commonModules>
+  <commonModules>CommonModule.Тест_Проба074_ЧувствительностьРазмеруСообщенияКлиент</commonModules>
   <commonModules>CommonModule.Тест_Проба029_РаспределениеРабочихПроцессов</commonModules>
   <commonModules>CommonModule.Тест_Проба035_СменаРабочегоПроцесса</commonModules>
   <commonModules>CommonModule.Тест_Проба035_КонтрактСбораСмены</commonModules>
-  <commonModules>CommonModule.Тест_НативныйAPI_СистемныеМетоды</commonModules>
-  <commonModules>CommonModule.Тест_Проба010011_НативныйCPU</commonModules>
-  <commonModules>CommonModule.Тест_Проба014015_НативнаяNUMA</commonModules>
-  <commonModules>CommonModule.Тест_Проба018025_НативнаяПамять</commonModules>
-  <commonModules>CommonModule.Тест_Проба036046_НативноеХранилище</commonModules>
-  <commonModules>CommonModule.Тест_Проба071072_НативнаяСеть</commonModules>
-  <commonModules>CommonModule.Тест_Проба089_ПутьВебПубликации</commonModules>
+  <commonModules>CommonModule.Тест_НативныйAPI_СистемныеМетодыКлиент</commonModules>
+  <commonModules>CommonModule.Тест_Проба010011_НативныйCPUКлиент</commonModules>
+  <commonModules>CommonModule.Тест_Проба014015_НативнаяNUMAКлиент</commonModules>
+  <commonModules>CommonModule.Тест_Проба018025_НативнаяПамятьКлиент</commonModules>
+  <commonModules>CommonModule.Тест_Проба036046_НативноеХранилищеКлиент</commonModules>
+  <commonModules>CommonModule.Тест_Проба071072_НативнаяСетьКлиент</commonModules>
+  <commonModules>CommonModule.Тест_Проба089_ПутьВебПубликацииКлиент</commonModules>
   <commonModules>CommonModule.ТестовыеУтилитыНативнойКомпоненты</commonModules>
+  <commonModules>CommonModule.ТестовыеУтилитыНативнойКомпонентыКлиент</commonModules>
   <commonModules>CommonModule.Тест_Гость01_ПаспортСреды</commonModules>
   <commonModules>CommonModule.Тест_Гость02_Статистика</commonModules>
   <commonModules>CommonModule.Тест_Гость03_Правила</commonModules>

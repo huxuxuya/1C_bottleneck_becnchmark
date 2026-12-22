@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
-    uuid="2a78a0be-2870-43a0-a017-dd26c08f2be4">
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="2a78a0be-2870-43a0-a017-dd26c08f2be4">
   <name>Тест_Проба011_РасчетнаяЭффективностьvCPU</name>
   <synonym>
     <key>ru</key>
@@ -8,4 +7,6 @@
   </synonym>
   <comment>YAxUnit-проверка: Проба011_РасчетнаяЭффективностьvCPU</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

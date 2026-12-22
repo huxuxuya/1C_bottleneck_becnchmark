@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
-    uuid="5e3a9e7f-20f4-4ab3-90fb-4ca67f989bd1">
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="5e3a9e7f-20f4-4ab3-90fb-4ca67f989bd1">
   <name>Тест_Проба050_СелективностьЗапроса</name>
   <synonym>
     <key>ru</key>
@@ -8,4 +7,6 @@
   </synonym>
   <comment>YAxUnit-проверка контракта BSL-прокси чувствительности запросов к размеру набора ссылок</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

@@ -12,7 +12,7 @@ description: Проверка и правка модуля формы (Module.bs
 ## Входы
 
 - Модуль формы и менеджер: `edt/benchmark/src/DataProcessors/ЗапускБенчмарка/Forms/Форма/Module.bsl`, `ManagerModule.bsl`.
-- Связанные общие модули: `БенчмаркРаннер`, `БенчмаркФормаПредставление`, `БенчмаркПроба042Хранилище`.
+- Связанные общие модули: `БенчмаркРаннер`, `БенчмаркФормаПредставлениеКлиентСервер`, `БенчмаркПроба042Хранилище`.
 - Проверки: `python3 tools/scripts/bsl_syntax.py путь/Module.bsl`, `make check-fast`, `make test-fast [ENV=local|docker] UPDATE=tests MODULE=...`.
 
 ## Шаги

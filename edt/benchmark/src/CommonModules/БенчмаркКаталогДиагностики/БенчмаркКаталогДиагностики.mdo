@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
-    uuid="b670e3da-4d46-4bde-800e-068acf295c43">
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="b670e3da-4d46-4bde-800e-068acf295c43">
   <name>БенчмаркКаталогДиагностики</name>
-  <synonym><key>ru</key><value>Каталог диагностики по профилю</value></synonym>
+  <synonym>
+    <key>ru</key>
+    <value>Каталог диагностики по профилю</value>
+  </synonym>
   <comment>Источник плана U1 (catalog-ui/1): дерево каталога проверок из метаданных БенчмаркДиагностикиBSL.ПолучитьКаталог и снимка БенчмаркПрофилиНагрузки по коду профиля, без запуска тестов, без истории прогона и без обращения к данным ИБ; идентификаторы узлов совместимы с построителем маршрута UI02 (node-section-*, node-*, .operation). Регистрация в конфигурации — интегратор U4.</comment>
-  <clientManagedApplication>false</clientManagedApplication>
-  <clientOrdinaryApplication>false</clientOrdinaryApplication>
   <server>true</server>
-  <externalConnection>true</externalConnection>
   <serverCall>true</serverCall>
 </mdclass:CommonModule>

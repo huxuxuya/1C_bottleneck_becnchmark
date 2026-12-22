@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
-    uuid="60000001-0000-4000-8000-000000000108">
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="60000001-0000-4000-8000-000000000108">
   <name>Тест_Гость07_Предел</name>
   <synonym>
     <key>ru</key>
@@ -8,4 +7,6 @@
   </synonym>
   <comment>YAxUnit-проверка задачи 07: граница допустимой нагрузки по синтетическим кривым (стабильный рост 4/5, D1-гейт восстановления, насыщение плато без нарушения), чистый анализ guest-limit/1</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

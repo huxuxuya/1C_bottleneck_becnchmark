@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
-    uuid="7f49d448-f91b-4d9f-91fd-baa143e92779">
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="7f49d448-f91b-4d9f-91fd-baa143e92779">
   <name>Тест_Проба035_КонтрактСбораСмены</name>
   <synonym>
     <key>ru</key>
@@ -8,4 +7,6 @@
   </synonym>
   <comment>Контрактные YAxUnit-тесты подсчёта ответов RPC и интервалов без успеха без runtime-зависимостей</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>
