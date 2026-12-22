@@ -3,7 +3,7 @@
   <name>Тест_БенчмаркФормаПредставление_Клиент</name>
   <synonym>
     <key>ru</key>
-    <value>Тест БенчмаркФормаПредставление Клиент</value>
+    <value>Тест БенчмаркФормаПредставлениеКлиентСервер Клиент</value>
   </synonym>
   <comment>Клиентский YAxUnit-тест разбора чисел из «Детали» в клиентском контексте (issue #18, шаг 1)</comment>
   <clientManagedApplication>true</clientManagedApplication>

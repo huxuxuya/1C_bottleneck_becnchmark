@@ -5,9 +5,7 @@
     <key>ru</key>
     <value>ТестовыеУтилитыНативнойКомпоненты</value>
   </synonym>
-  <comment>Однократное подключение Native API и серверный парсинг JSON для клиентских YAxUnit-тестов</comment>
-  <clientManagedApplication>true</clientManagedApplication>
+  <comment>Серверный парсинг JSON нативных проб для клиентских YAxUnit-тестов (серверный вызов с клиента)</comment>
   <server>true</server>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <serverCall>true</serverCall>
 </mdclass:CommonModule>

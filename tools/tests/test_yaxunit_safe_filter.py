@@ -19,18 +19,18 @@ class YAxUnitSafeFilterTests(unittest.TestCase):
         selected = {normalize("NFC", name) for name in config["filter"]["modules"]}
 
         excluded = {normalize("NFC", path.name) for path in TEST_MODULES.glob("Тест_CPU_*")}
-        excluded.add("Тест_ФормаЗапускБенчмарка_ОткрытиеИЗапуск")
+        excluded.add("Тест_ФормаЗапускБенчмарка_ОткрытиеИЗапускКлиент")
         focused_only = {
             "Тест_Проба083_RLS",
             "Тест_Проба083_ПодготовкаRLS",
-            "Тест_Проба071072_НативнаяСеть",
-            "Тест_НативныйAPI_СистемныеМетоды",
-            "Тест_Проба010011_НативныйCPU",
-            "Тест_Проба014015_НативнаяNUMA",
-            "Тест_Проба018025_НативнаяПамять",
-            "Тест_Проба036046_НативноеХранилище",
+            "Тест_Проба071072_НативнаяСетьКлиент",
+            "Тест_НативныйAPI_СистемныеМетодыКлиент",
+            "Тест_Проба010011_НативныйCPUКлиент",
+            "Тест_Проба014015_НативнаяNUMAКлиент",
+            "Тест_Проба018025_НативнаяПамятьКлиент",
+            "Тест_Проба036046_НативноеХранилищеКлиент",
         }
-        setup_module = TEST_MODULES / "ТестовыеУтилитыНативнойКомпоненты"
+        setup_module = TEST_MODULES / "ТестовыеУтилитыНативнойКомпонентыКлиент"
         self.assertTrue(excluded)
         self.assertTrue(selected.isdisjoint(excluded))
         self.assertIn("Тест_АдреснаяПараФиксации", selected)
@@ -56,7 +56,7 @@ class YAxUnitSafeFilterTests(unittest.TestCase):
         for module_name in excluded:
             source = (TEST_MODULES / module_name / "Module.bsl").read_text(encoding="utf-8")
             self.assertIn(
-                "ТестовыеУтилитыНативнойКомпоненты.ОбеспечитьПодключениеНативнойПробы();",
+                "ТестовыеУтилитыНативнойКомпонентыКлиент.ОбеспечитьПодключениеНативнойПробы();",
                 source,
             )
             self.assertNotIn("УстановитьВнешнююКомпоненту(", source)

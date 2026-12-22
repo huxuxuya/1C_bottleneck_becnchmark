@@ -9,7 +9,7 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib-1c-bin.sh"
 WORKSPACE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 XML_DIR="${XML_DIR:-${WORKSPACE}/build/exports/xml}"
 YAXUNIT_CFE="${YAXUNIT_CFE:-${WORKSPACE}/build/cache/deps/YAxUnit.cfe}"
-MODULE_NAME="Тест_Проба036046_НативноеХранилище"
+MODULE_NAME="Тест_Проба036046_НативноеХранилищеКлиент"
 
 if ! command -v xvfb-run >/dev/null 2>&1 && [[ "${ALLOW_VISIBLE_UI:-0}" != "1" ]]; then
   echo "Ошибка: тесты Native API могут вызвать диалог подключения компоненты." >&2
