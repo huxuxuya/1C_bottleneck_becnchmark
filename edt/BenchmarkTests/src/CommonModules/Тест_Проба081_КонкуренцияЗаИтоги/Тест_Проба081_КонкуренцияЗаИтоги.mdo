@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
-    uuid="27881227-C36E-41FC-B1C9-EE3B8F004BEC">
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="27881227-c36e-41fc-b1c9-ee3b8f004bec">
   <name>Тест_Проба081_КонкуренцияЗаИтоги</name>
   <synonym>
     <key>ru</key>
@@ -8,4 +7,6 @@
   </synonym>
   <comment>YAxUnit-проверки параллельных проведений регистра и контракта недоступности</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

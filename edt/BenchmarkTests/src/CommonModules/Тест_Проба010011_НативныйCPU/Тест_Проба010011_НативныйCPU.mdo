@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
-    uuid="71c54a9a-15f6-4df0-8f8a-c4ad6b3d169b">
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="71c54a9a-15f6-4df0-8f8a-c4ad6b3d169b">
   <name>Тест_Проба010011_НативныйCPU</name>
   <synonym>
     <key>ru</key>
@@ -8,4 +7,5 @@
   </synonym>
   <comment>Runtime-проверки Native API CPU-проб 010 и 011</comment>
   <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
-    uuid="D131A450-5645-43A8-A694-FEFAD8DDAF14">
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="d131a450-5645-43a8-a694-fefad8ddaf14">
   <name>ТестовыеУтилитыНативнойКомпоненты</name>
   <synonym>
     <key>ru</key>
@@ -8,7 +7,7 @@
   </synonym>
   <comment>Однократное подключение Native API и серверный парсинг JSON для клиентских YAxUnit-тестов</comment>
   <clientManagedApplication>true</clientManagedApplication>
-  <clientOrdinaryApplication>false</clientOrdinaryApplication>
   <server>true</server>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <serverCall>true</serverCall>
 </mdclass:CommonModule>

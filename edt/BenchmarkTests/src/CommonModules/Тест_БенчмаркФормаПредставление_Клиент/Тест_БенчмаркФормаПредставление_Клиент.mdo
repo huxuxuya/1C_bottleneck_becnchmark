@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
-    uuid="6db80560-fabc-44e8-afb3-49b6db703766">
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="6db80560-fabc-44e8-afb3-49b6db703766">
   <name>Тест_БенчмаркФормаПредставление_Клиент</name>
   <synonym>
     <key>ru</key>
@@ -8,4 +7,5 @@
   </synonym>
   <comment>Клиентский YAxUnit-тест разбора чисел из «Детали» в клиентском контексте (issue #18, шаг 1)</comment>
   <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

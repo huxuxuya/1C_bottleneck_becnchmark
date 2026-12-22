@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
-    uuid="09c41e46-2414-4fe6-af6a-c1aacf2cb712">
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="09c41e46-2414-4fe6-af6a-c1aacf2cb712">
   <name>Тест_Проба014015_НативнаяNUMA</name>
   <synonym>
     <key>ru</key>
@@ -8,4 +7,5 @@
   </synonym>
   <comment>Runtime-проверки Native API NUMA-проб 014 и 015</comment>
   <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

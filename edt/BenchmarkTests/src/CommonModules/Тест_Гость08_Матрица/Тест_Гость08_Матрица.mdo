@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
-    uuid="60000001-0000-4000-8000-000000000109">
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="60000001-0000-4000-8000-000000000109">
   <name>Тест_Гость08_Матрица</name>
   <synonym>
     <key>ru</key>
     <value>Тест Гость 08 Матрица</value>
   </synonym>
-  <comment>YAxUnit-проверка задачи 08: матрица влияния по готовым сериям (эффект при перекрытии 10-&gt;20 мс и адаптер 03, явное ОдновременноРаботало=Неопределено без перекрытия, фон не восстановился 10-&gt;20-&gt;19), чистый анализ guest-influence/1</comment>
+  <comment>YAxUnit-проверка задачи 08: матрица влияния по готовым сериям (эффект при перекрытии 10->20 мс и адаптер 03, явное ОдновременноРаботало=Неопределено без перекрытия, фон не восстановился 10->20->19), чистый анализ guest-influence/1</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

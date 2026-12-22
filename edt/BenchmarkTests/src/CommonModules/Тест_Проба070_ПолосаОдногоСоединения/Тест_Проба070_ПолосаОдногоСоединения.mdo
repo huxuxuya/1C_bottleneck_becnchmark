@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
-    uuid="948c245a-8c34-4455-9fd4-36d475910f46">
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="948c245a-8c34-4455-9fd4-36d475910f46">
   <name>Тест_Проба070_ПолосаОдногоСоединения</name>
   <synonym>
     <key>ru</key>
@@ -8,4 +7,5 @@
   </synonym>
   <comment>Клиентские YAxUnit-проверки передачи payload и ограничений пробы 070</comment>
   <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>
