@@ -335,7 +335,12 @@ jobs:
           $cfgPath = Join-Path $reports "yaxunit-ci.json"
           [System.IO.File]::WriteAllText($cfgPath, $cfg, [System.Text.UTF8Encoding]::new($false))
 
-          $p = Start-Process -FilePath $env:V8_EXE -ArgumentList @("ENTERPRISE", "/F", "`"$ib`"", "/DisableStartupDialogs", "/DisableStartupMessages", "/CRunUnitTests=$cfgPath", "/Out", "`"$platformLog`"") -PassThru -NoNewWindow
+          $runnerSession = (Get-Process -Id $PID).SessionId
+          $desktopSessions = @(Get-Process -Name explorer -ErrorAction SilentlyContinue |
+            Select-Object -ExpandProperty SessionId -Unique)
+          Write-Host "YAxUnit runner session: $runnerSession ($env:SESSIONNAME); Explorer sessions: $($desktopSessions -join ', ')"
+          # Launch the 1C GUI like the screenshot client, in its own window.
+          $p = Start-Process -FilePath $env:V8_EXE -ArgumentList @("ENTERPRISE", "/F", "`"$ib`"", "/DisableStartupDialogs", "/DisableStartupMessages", "/CRunUnitTests=`"$cfgPath`"", "/Out", "`"$platformLog`"") -PassThru
           $null = $p.Handle
           $sw = [Diagnostics.Stopwatch]::StartNew()
           $shot = $false
@@ -344,7 +349,8 @@ jobs:
             if (-not $started -and -not $shot -and $sw.Elapsed.TotalSeconds -ge 45) {
               $shot = $true
               Write-Host "YAxUnit has not started after 45s - capturing diagnostics"
-              Get-Process | Where-Object { $_.Name -like "1cv8*" } | ForEach-Object { Write-Host ("proc {0} pid={1} window='{2}'" -f $_.Name, $_.Id, $_.MainWindowTitle) }
+              Get-Process | Where-Object { $_.Name -like "1cv8*" -or $_.Name -eq "rmlic" } |
+                ForEach-Object { Write-Host ("proc {0} pid={1} session={2} window='{3}'" -f $_.Name, $_.Id, $_.SessionId, $_.MainWindowTitle) }
               try {
                 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
                 $vs = [System.Windows.Forms.SystemInformation]::VirtualScreen
@@ -357,7 +363,8 @@ jobs:
             }
             if (-not $started -and $sw.Elapsed.TotalSeconds -ge 180) {
               Stop-Process -Id $p.Id -Force
-              throw "YAxUnit did not start within 180s (no yaxunit.log); 1cv8 killed. See screen-1c-hang.png in artifact"
+              Get-Content $platformLog -ErrorAction SilentlyContinue | Select-Object -Last 30 | Write-Host
+              throw "YAxUnit did not start within 180s (no yaxunit.log); 1cv8 killed. See the Windows session diagnostics above and the CI artifact."
             }
             if ($sw.Elapsed.TotalSeconds -ge 900) {
               Stop-Process -Id $p.Id -Force
