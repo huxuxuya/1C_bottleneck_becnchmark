@@ -4,12 +4,7 @@
   "configurationRoot": "edt/benchmark/src",
   "diagnostics": {
     "computeTrigger": "onSave",
-    "ordinaryAppSupport": false,
-    "parameters": {
-      "BeginTransactionBeforeTryCatch": false,
-      "CommitTransactionOutsideTryCatch": false,
-      "WrongUseOfRollbackTransactionMethod": false
-    }
+    "ordinaryAppSupport": false
   },
   "codeLens": {
     "showCognitiveComplexity": true,
