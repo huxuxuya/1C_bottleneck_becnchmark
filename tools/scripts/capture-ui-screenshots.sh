@@ -214,17 +214,22 @@ PG_DB_NAME="benchmark_ib"
 # Результат кэшируется (RESOLVE_CACHE): опрос идёт каждую секунду, а метаданные
 # базы за время прогона не меняются.
 RESOLVE_CACHE=""
+# Режимы запроса к таблице регистра: "count" — число строк (по умолчанию),
+# "latest-id" — ИдентификаторПрогона (_fld113) самой свежей записи по
+# _fld115. Резолвер гарантирует наличие обеих колонок в найденной таблице.
 run_result_count() {
   [[ -n "${PG_DB_NAME}" ]] || return 1
   command -v python3 >/dev/null 2>&1 || return 1
   # Явный аргумент (например _inforg207 для паспортов) имеет приоритет над
   # кэшем таблицы результатов; пустая таблица — ошибка, а не тихий ноль.
   local table="${1:-${RESOLVE_CACHE}}"
+  local mode="${2:-count}"
   [[ -n "${table}" ]] || return 1
-  python3 - "${PG_HOST}" "${PG_PORT}" "${PG_USER}" "${PG_PASSWORD}" "${PG_DB_NAME}" "${table}" <<'PYEOF' 2>/dev/null
+  python3 - "${PG_HOST}" "${PG_PORT}" "${PG_USER}" "${PG_PASSWORD}" "${PG_DB_NAME}" "${table}" "${mode}" <<'PYEOF' 2>/dev/null
 import base64, hashlib, hmac, os, socket, struct, sys
 
 host, port, user, password, dbname, table = sys.argv[1:7]
+mode = sys.argv[7] if len(sys.argv) > 7 else "count"
 port = int(port)
 
 def send_msg(sock, typ, body):
@@ -326,7 +331,10 @@ try:
         # прочие сообщения (ParameterStatus и т.п.) просто пропускаем
     if not ready:
         sys.exit(1)
-    sql = "SELECT count(*) FROM " + table + ";"
+    if mode == "latest-id":
+        sql = 'SELECT "_fld113" FROM ' + table + ' ORDER BY "_fld115" DESC LIMIT 1;'
+    else:
+        sql = "SELECT count(*) FROM " + table + ";"
     send_msg(sock, b"Q", sql.encode() + b"\x00")
     active = None
     while True:
@@ -340,7 +348,11 @@ try:
             sys.exit(1)
         if typ == b"D":  # DataRow: int16 число полей + int4 длина + текст
             ln, = struct.unpack("!I", data[2:6])
-            active = int(data[6:6 + ln].decode().strip() or 0)
+            raw = data[6:6 + ln].decode().strip()
+            if mode == "latest-id":
+                active = raw or None  # UUID-текст; NULL — прогон не найден
+            else:
+                active = int(raw or 0)
         elif typ == b"Z":
             break
     sock.close()
@@ -993,6 +1005,16 @@ if [[ "${RUN_BENCHMARK}" -eq 1 ]]; then
       fi
       if (( CONTRACT_FRESH == 1 )); then
         echo "Файл выгрузки: ${STATE_EXPORT_FILE} — прогон '${EXPORT_RUN_ID:-<нет>}', статус '${EXPORT_STATUS:-<нет>}', строк ${EXPORT_ROWS:-<нет>}."
+        # Перекрёстная проверка при пустом RUN_ID: файл мог быть перезаписан
+        # при перезагрузке формы со СТАРЫМ прогоном (живой инцидент issue-32:
+        # клик по дереву диагностики экспортировал эталонный bd8b2f57 вместо
+        # свежего прогона). Предупреждение, а не отказ: явный RUN_ID точен.
+        if [[ -z "${RUN_ID}" && -n "${RESOLVE_CACHE:-}" ]]; then
+          LATEST_REG_ID="$(run_result_count "" latest-id 2>/dev/null || true)"
+          if [[ -n "${LATEST_REG_ID}" && "${LATEST_REG_ID}" != "${EXPORT_RUN_ID}" ]]; then
+            echo "Внимание: файл выгрузки — прогон '${EXPORT_RUN_ID}', а самый свежий в регистре '${LATEST_REG_ID}'; вероятно, перезапись старого прогона при перезагрузке формы." >&2
+          fi
+        fi
         if [[ "${EXPORT_ROWS}" =~ ^[0-9]+$ ]] && (( EXPORT_ROWS > 0 )); then
           LAST_COUNT="${EXPORT_ROWS}"
         else
