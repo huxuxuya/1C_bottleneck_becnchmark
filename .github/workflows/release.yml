@@ -1,9 +1,12 @@
 name: Release 1C Configuration (.cf)
 
-# Этап 2 из issue #51: безопасный ручной запуск (workflow_dispatch) для обкатки
-# сборки .cf и публикации GitHub Release. Автозапуск на push в main включается
-# отдельным PR после успешного пробного релиза.
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'edt/**'
+      - 'tools/**'
+      - 'native/**'
   workflow_dispatch:
     inputs:
       bump:
@@ -20,8 +23,12 @@ on:
       draft:
         description: 'Create release as draft'
         required: false
-        default: true
+        default: false
         type: boolean
+
+concurrency:
+  group: release-1c-main
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -29,6 +36,11 @@ permissions:
 jobs:
   release-cf:
     name: Bump Version, Build .cf & Publish Release
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' &&
+       github.actor != 'github-actions[bot]' &&
+       !contains(github.event.head_commit.message, '[skip ci]'))
     runs-on: [self-hosted, Windows, X64, palit]
     timeout-minutes: 30
     defaults:
@@ -81,7 +93,11 @@ jobs:
       - name: Compute / bump configuration version
         id: ver
         run: |
-          $bump = "${{ inputs.bump }}"
+          if ("${{ github.event_name }}" -eq "push") {
+            $bump = "auto"
+          } else {
+            $bump = "${{ inputs.bump }}"
+          }
           if ($bump -eq "none") {
             $newVer = (python tools/scripts/bump_version.py --get).Trim()
           } else {
@@ -89,9 +105,10 @@ jobs:
           }
           if ($LASTEXITCODE -ne 0 -or -not $newVer) { throw "bump_version.py failed" }
           $tag = "v$newVer"
-          Write-Host "Release version: $newVer (tag: $tag)"
+          Write-Host "Release version: $newVer (tag: $tag, bump: $bump)"
           "version=$newVer" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "bump=$bump" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
       - name: Check release does not already exist
         env:
@@ -169,7 +186,7 @@ jobs:
           Write-Host "Built $fileName ($((Get-Item $cfPath).Length) bytes), sha256=$hash"
 
       - name: Commit bumped version and create tag
-        if: inputs.bump != 'none'
+        if: steps.ver.outputs.bump != 'none'
         run: |
           $tag = "${{ steps.ver.outputs.tag }}"
           git config user.name "github-actions[bot]"
@@ -187,7 +204,7 @@ jobs:
           $cfPath = Join-Path $env:RUN_DIR "dist\benchmark-$tag.cf"
           $sumsPath = Join-Path $env:RUN_DIR "dist\SHA256SUMS.txt"
           $args = @("release", "create", $tag, $cfPath, $sumsPath, "--title", $tag, "--generate-notes")
-          if ("${{ inputs.draft }}" -eq "true") {
+          if ("${{ github.event_name }}" -eq "workflow_dispatch" -and "${{ inputs.draft }}" -eq "true") {
             $args += "--draft"
           }
           gh @args
