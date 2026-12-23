@@ -205,6 +205,32 @@ bash tools/scripts/check-docker-egress-policy.sh && make ui-screenshot-cluster
 
 **3. Если сборка устарела**, согласуй обновление общей ИБ с её владельцем. При актуальных расширениях выполни `make ui-export`, проверь `$UI_RUN/xml/.ui-cf-complete` и сравни обе копии проектов с исходниками через `diff -qr`. Передай владельцу для импорта только `$UI_RUN/xml/cf`. После успешных import и apply повтори снимок. Экспорт сам по себе ИБ не обновляет. Для полной приёмки действуют правила AGENTS.md.
 
+#### Проверка правки UI на `benchmark_ib` в 4 команды (copy-paste)
+
+Когда расширения (`BenchmarkTests`, `YAxUnit`) в `benchmark_ib` уже актуальны и нужно быстро увидеть правку `Form.form` или `Module.bsl` формы на живом тонком клиенте (без нагрузки):
+
+```bash
+# 1. Быстрая проверка синтаксиса BSL и XML (не редактируй файлы после этого шага до конца экспорта).
+make check-fast
+
+# 2. Экспорт только основной конфигурации из EDT в XML (расширения не трогаются).
+make ui-export
+# Из вывода возьми путь UI_RUN=... и проверь маркер:
+test -f "$UI_RUN/xml/.ui-cf-complete"
+
+# 3. Импорт и применение в работающий контейнер сервера 1С (без | tail, проверь «Создано поколение конфигурации»).
+docker exec onec-benchmark-1c-server-1 rm -rf /tmp/ui-cf-check
+docker cp "$UI_RUN/xml/cf" onec-benchmark-1c-server-1:/tmp/ui-cf-check
+docker exec onec-benchmark-1c-server-1 bash -c \
+  '/opt/1cv8/arm64/8.5.1.1529/ibcmd infobase config import --data=/tmp/ui-cf-check --dbms=PostgreSQL "--db-server=postgres port=5432" --db-name=benchmark_ib --db-user=postgres --db-pwd=postgres /tmp/ui-cf-check && /opt/1cv8/arm64/8.5.1.1529/ibcmd infobase config apply --force --dbms=PostgreSQL "--db-server=postgres port=5432" --db-name=benchmark_ib --db-user=postgres --db-pwd=postgres'
+
+# 4. Свежие снимки на обоих обязательных разрешениях (отдельные каталоги, без запуска нагрузки).
+SCREEN_RES=1440x900x24 SCREENSHOTS_DIR="$PWD/build/ui/route-ui/check-1440" make ui-screenshot-cluster
+SCREEN_RES=1280x720x24 SCREENSHOTS_DIR="$PWD/build/ui/route-ui/check-1280" make ui-screenshot-cluster
+```
+
+Открой оба `01-initial.png` глазами: проверь, что на кадре **не** статус «Выполняется», текст не переносится криво (например, скобка на конце строки), колонки статусов не обрезаются и видны изменения именно новой сборки. Не меняй файлы в рабочем каталоге параллельно с `make ui-export` — скрипт сам сверит снимок и остановится с ошибкой.
+
 Для переходов используй раздел «Серия кадров в одной сессии». Docker-флаг `--capture-tabs` снимает две дополнительные позиции на 1440×900 и не гарантирует кадр «Старт». Для простого осмотра не запускай `make docs-screenshots` или `make ui-run` — они запускают нагрузку. `run-cs-guest.sh check` относится к гостевым тестам. Ошибка его образа не определяет доступность UI-клиента.
 
 ### Тесты в Docker на этой машине: что работает и как правильно
