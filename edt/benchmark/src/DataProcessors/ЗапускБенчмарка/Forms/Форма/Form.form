@@ -437,7 +437,7 @@
             <autoMaxHeight>true</autoMaxHeight>
             <horizontalStretch>false</horizontalStretch>
             <font xsi:type="core:FontDef">
-              <height>14.0</height>
+              <height>12.0</height>
               <bold>true</bold>
             </font>
             <extInfo xsi:type="form:LabelDecorationExtInfo">
@@ -485,11 +485,10 @@
                     <common>true</common>
                   </userVisible>
                   <type>Label</type>
-                  <width>32</width>
                   <autoMaxHeight>true</autoMaxHeight>
-                  <horizontalStretch>false</horizontalStretch>
+                  <horizontalStretch>true</horizontalStretch>
                   <font xsi:type="core:FontDef">
-                    <height>11.0</height>
+                    <height>10.0</height>
                     <bold>true</bold>
                   </font>
                   <extInfo xsi:type="form:LabelDecorationExtInfo">
@@ -653,11 +652,10 @@
                     <common>true</common>
                   </userVisible>
                   <type>Label</type>
-                  <width>32</width>
                   <autoMaxHeight>true</autoMaxHeight>
-                  <horizontalStretch>false</horizontalStretch>
+                  <horizontalStretch>true</horizontalStretch>
                   <font xsi:type="core:FontDef">
-                    <height>11.0</height>
+                    <height>10.0</height>
                     <bold>true</bold>
                   </font>
                   <extInfo xsi:type="form:LabelDecorationExtInfo">
@@ -821,11 +819,10 @@
                     <common>true</common>
                   </userVisible>
                   <type>Label</type>
-                  <width>32</width>
                   <autoMaxHeight>true</autoMaxHeight>
-                  <horizontalStretch>false</horizontalStretch>
+                  <horizontalStretch>true</horizontalStretch>
                   <font xsi:type="core:FontDef">
-                    <height>11.0</height>
+                    <height>10.0</height>
                     <bold>true</bold>
                   </font>
                   <extInfo xsi:type="form:LabelDecorationExtInfo">
@@ -1029,7 +1026,7 @@
                 <autoMaxHeight>true</autoMaxHeight>
                 <horizontalStretch>true</horizontalStretch>
                 <font xsi:type="core:FontDef">
-                  <height>11.0</height>
+                  <height>10.0</height>
                   <bold>true</bold>
                 </font>
                 <extInfo xsi:type="form:LabelDecorationExtInfo">
@@ -1051,7 +1048,7 @@
                 <autoMaxHeight>true</autoMaxHeight>
                 <horizontalStretch>false</horizontalStretch>
                 <font xsi:type="core:FontDef">
-                  <height>13.0</height>
+                  <height>14.0</height>
                   <bold>true</bold>
                 </font>
                 <extInfo xsi:type="form:LabelDecorationExtInfo">
@@ -1112,15 +1109,10 @@
                   <userVisible>
                     <common>true</common>
                   </userVisible>
-                  <type>UsualButton</type>
+                  <type>Hyperlink</type>
                   <commandName>Form.Command.ОткрытьИсториюПрогонов</commandName>
                   <buttonImportance>Normal</buttonImportance>
                   <autoMaxWidth>true</autoMaxWidth>
-                  <backColor xsi:type="core:ColorDef">
-                    <red>255</red>
-                    <green>255</green>
-                    <blue>255</blue>
-                  </backColor>
                 </items>
                 <visible>true</visible>
                 <enabled>true</enabled>
@@ -1148,7 +1140,7 @@
               <type>UsualGroup</type>
               <extInfo xsi:type="form:UsualGroupExtInfo">
                 <group>Vertical</group>
-                <verticalSpacing>Half</verticalSpacing>
+                <verticalSpacing>None</verticalSpacing>
                 <representation>WeakSeparation</representation>
                 <showLeftMargin>true</showLeftMargin>
                 <backColor xsi:type="core:ColorDef">
@@ -1178,7 +1170,7 @@
                 <autoMaxHeight>true</autoMaxHeight>
                 <horizontalStretch>true</horizontalStretch>
                 <font xsi:type="core:FontDef">
-                  <height>11.0</height>
+                  <height>10.0</height>
                   <bold>true</bold>
                 </font>
                 <extInfo xsi:type="form:LabelDecorationExtInfo">
@@ -1200,7 +1192,7 @@
                 <autoMaxHeight>true</autoMaxHeight>
                 <horizontalStretch>false</horizontalStretch>
                 <font xsi:type="core:FontDef">
-                  <height>13.0</height>
+                  <height>14.0</height>
                   <bold>true</bold>
                 </font>
                 <extInfo xsi:type="form:LabelDecorationExtInfo">
@@ -1241,7 +1233,7 @@
                 <userVisible>
                   <common>true</common>
                 </userVisible>
-                <type>UsualButton</type>
+                <type>Hyperlink</type>
                 <commandName>Form.Command.ОткрытьСравнениеИЭталоны</commandName>
                 <buttonImportance>Normal</buttonImportance>
                 <autoMaxWidth>true</autoMaxWidth>
@@ -1256,7 +1248,7 @@
               <type>UsualGroup</type>
               <extInfo xsi:type="form:UsualGroupExtInfo">
                 <group>Vertical</group>
-                <verticalSpacing>Half</verticalSpacing>
+                <verticalSpacing>None</verticalSpacing>
                 <representation>WeakSeparation</representation>
                 <showLeftMargin>true</showLeftMargin>
                 <backColor xsi:type="core:ColorDef">
@@ -1292,7 +1284,7 @@
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
-            <verticalSpacing>None</verticalSpacing>
+            <verticalSpacing>Half</verticalSpacing>
             <behavior>Auto</behavior>
             <representation>NormalSeparation</representation>
             <united>true</united>
@@ -1637,9 +1629,9 @@
           </contextMenu>
           <readOnly>true</readOnly>
           <autoMaxWidth>true</autoMaxWidth>
-          <height>5</height>
+          <height>6</height>
           <autoMaxHeight>true</autoMaxHeight>
-          <heightInTableRows>5</heightInTableRows>
+          <heightInTableRows>6</heightInTableRows>
           <heightControlVariant>InTableRows</heightControlVariant>
           <autoMaxRowsCount>true</autoMaxRowsCount>
           <maxRowsCount>5</maxRowsCount>
@@ -1686,7 +1678,7 @@
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
           <group>Vertical</group>
-          <verticalSpacing>None</verticalSpacing>
+          <verticalSpacing>Half</verticalSpacing>
           <behavior>Auto</behavior>
           <representation>NormalSeparation</representation>
           <united>true</united>
@@ -1716,7 +1708,7 @@
       <type>Page</type>
       <extInfo xsi:type="form:PageGroupExtInfo">
         <group>Vertical</group>
-        <verticalSpacing>Half</verticalSpacing>
+        <verticalSpacing>Single</verticalSpacing>
         <showTitle>true</showTitle>
       </extInfo>
     </items>
