@@ -642,13 +642,66 @@ if [[ "${STOP_RUN}" -eq 1 ]]; then
 fi
 
 if [[ "${RUN_BENCHMARK}" -eq 1 ]]; then
-  if [[ -n "${WIN_ID}" ]]; then
+  if [[ "${MODE}" = postgres && -n "${WIN_ID}" ]]; then
+    # Надёжный маршрут (issue #32): явный клик по кнопке прогона, а не
+    # Return по фокусу. При фокусе на другом элементе Return не запускал
+    # прогон, и 02-after-run.png оставался байт-идентичен 01-initial.png.
+    # Координаты и порядок действий — как в интерактивном режиме.
+    BASE_COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов benchmark_ib (_inforg105)." >&2; exit 1; }
+    echo "Строк результатов до прогона: ${BASE_COUNT}"
     xdotool windowactivate --sync "${WIN_ID}" 2>/dev/null || true
-    xdotool key --window "${WIN_ID}" Return 2>/dev/null || true
+    # Форма могла открыться проскролленной к кнопке вердикта; к шапке
+    # возвращаемся колесом вверх (упор безопасен).
+    ui_move "$((SCREEN_W / 2))" "$((SCREEN_H / 2))"
+    ui_wheel 4 12
+    sleep 1
+    ui_click "${DIAG_BTN_X:-109}" "${DIAG_BTN_Y:-253}"
+    # Запуск подтверждается ростом строк регистра результатов.
+    RUN_START_CONFIRM_SEC="${RUN_START_CONFIRM_SEC:-30}"
+    STARTED_OK=0
+    COUNT_NOW="${BASE_COUNT}"
+    for ((s=1; s<=RUN_START_CONFIRM_SEC; s++)); do
+      sleep 1
+      COUNT_NOW="$(run_result_count)" || COUNT_NOW="${BASE_COUNT}"
+      if [[ "${COUNT_NOW}" -gt "${BASE_COUNT}" ]]; then STARTED_OK=1; break; fi
+    done
+    if (( STARTED_OK == 0 )); then
+      scrot -o "${SCREENSHOTS_DIR}/02-after-run.png"
+      echo "Ошибка: за ${RUN_START_CONFIRM_SEC} с нет новых строк результатов (${BASE_COUNT}); клик по кнопке прогона (${DIAG_BTN_X:-109},${DIAG_BTN_Y:-253}) не запустил прогон. Кадр: 02-after-run.png." >&2
+      exit 1
+    fi
+    echo "Прогон стартовал за ${s} с: строк ${BASE_COUNT} → ${COUNT_NOW}."
+    # Завершение: стабильность числа строк после роста (та же логика, что
+    # в интерактивном режиме); RUN_WAIT_SEC — резерв на клиентские проверки,
+    # дописываемые после стабилизации регистра.
+    LAST_COUNT="${COUNT_NOW}"
+    STABLE=0
+    RUN_STABLE_SEC="${RUN_STABLE_SEC:-15}"
+    RUN_COMPLETION_WAIT_SEC="${RUN_COMPLETION_WAIT_SEC:-120}"
+    for ((s=1; s<=RUN_COMPLETION_WAIT_SEC; s++)); do
+      sleep 1
+      COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов." >&2; exit 1; }
+      if (( COUNT == LAST_COUNT )); then STABLE=$((STABLE + 1)); else STABLE=0; fi
+      LAST_COUNT="${COUNT}"
+      if (( STABLE >= RUN_STABLE_SEC )); then break; fi
+    done
+    if (( STABLE < RUN_STABLE_SEC )); then
+      echo "Предупреждение: результаты не стабилизировались за ${RUN_COMPLETION_WAIT_SEC} с; кадр снимается как есть." >&2
+    fi
+    sleep "${RUN_WAIT_SEC}"
+    scrot -o "${SCREENSHOTS_DIR}/02-after-run.png"
+    echo "Сохранён скриншот: ${SCREENSHOTS_DIR}/02-after-run.png (строки регистра ${BASE_COUNT} → ${LAST_COUNT})."
+  else
+    # Резерв без регистра postgres: фокусный Return, подтверждение старта
+    # невозможно — кадр снимается после фиксированной паузы.
+    if [[ -n "${WIN_ID}" ]]; then
+      xdotool windowactivate --sync "${WIN_ID}" 2>/dev/null || true
+      xdotool key --window "${WIN_ID}" Return 2>/dev/null || true
+    fi
+    sleep "${RUN_WAIT_SEC}"
+    scrot -o "${SCREENSHOTS_DIR}/02-after-run.png"
+    echo "Сохранён скриншот: ${SCREENSHOTS_DIR}/02-after-run.png (резервный маршрут: подтверждение через регистр недоступен)."
   fi
-  sleep "${RUN_WAIT_SEC}"
-  scrot -o "${SCREENSHOTS_DIR}/02-after-run.png"
-  echo "Сохранён скриншот: ${SCREENSHOTS_DIR}/02-after-run.png"
 fi
 
 if [[ "${INTERACTIVE}" -eq 1 ]]; then
