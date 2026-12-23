@@ -29,6 +29,15 @@ STOP_RUN=0
 # Сколько секунд ждать старта фонового прогона (рост строк регистра) перед
 # кликом «Стоп». Клик в ещё не стартовавший прогон не доказывает остановку.
 STOP_START_TIMEOUT_SEC="${STOP_START_TIMEOUT_SEC:-30}"
+# Файловая выгрузка прогона (задача #32, упрощение): 1С при завершении прогона
+# пишет JSON (схема BenchmarkRun/1) в /workspace/build/runs/state/<runId>.json;
+# каталог смонтирован из корня репозитория, поэтому хост-путь ниже.
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+STATE_EXPORT_DIR="${STATE_EXPORT_DIR:-${REPO_ROOT}/build/runs/state}"
+STATE_POLL_INTERVAL_SEC="${STATE_POLL_INTERVAL_SEC:-5}"
+# RUN_ID прогона для точечного ожидания его файла выгрузки. Пустой RUN_ID =
+# ожидание самого свежего файла, появившегося после клика запуска.
+RUN_ID="${RUN_ID:-}"
 # Миссия 2 (схема B): клик по единственному главному действию
 # «Открыть проверки узкого звена». Клик возможен только после --interactive:
 # кнопка появляется лишь при наличии сигнала хуже бюджета (гейт D2).
@@ -205,17 +214,22 @@ PG_DB_NAME="benchmark_ib"
 # Результат кэшируется (RESOLVE_CACHE): опрос идёт каждую секунду, а метаданные
 # базы за время прогона не меняются.
 RESOLVE_CACHE=""
+# Режимы запроса к таблице регистра: "count" — число строк (по умолчанию),
+# "latest-id" — ИдентификаторПрогона (_fld113) самой свежей записи по
+# _fld115. Резолвер гарантирует наличие обеих колонок в найденной таблице.
 run_result_count() {
   [[ -n "${PG_DB_NAME}" ]] || return 1
   command -v python3 >/dev/null 2>&1 || return 1
   # Явный аргумент (например _inforg207 для паспортов) имеет приоритет над
   # кэшем таблицы результатов; пустая таблица — ошибка, а не тихий ноль.
   local table="${1:-${RESOLVE_CACHE}}"
+  local mode="${2:-count}"
   [[ -n "${table}" ]] || return 1
-  python3 - "${PG_HOST}" "${PG_PORT}" "${PG_USER}" "${PG_PASSWORD}" "${PG_DB_NAME}" "${table}" <<'PYEOF' 2>/dev/null
+  python3 - "${PG_HOST}" "${PG_PORT}" "${PG_USER}" "${PG_PASSWORD}" "${PG_DB_NAME}" "${table}" "${mode}" <<'PYEOF' 2>/dev/null
 import base64, hashlib, hmac, os, socket, struct, sys
 
 host, port, user, password, dbname, table = sys.argv[1:7]
+mode = sys.argv[7] if len(sys.argv) > 7 else "count"
 port = int(port)
 
 def send_msg(sock, typ, body):
@@ -317,7 +331,10 @@ try:
         # прочие сообщения (ParameterStatus и т.п.) просто пропускаем
     if not ready:
         sys.exit(1)
-    sql = "SELECT count(*) FROM " + table + ";"
+    if mode == "latest-id":
+        sql = 'SELECT "_fld113" FROM ' + table + ' ORDER BY "_fld115" DESC LIMIT 1;'
+    else:
+        sql = "SELECT count(*) FROM " + table + ";"
     send_msg(sock, b"Q", sql.encode() + b"\x00")
     active = None
     while True:
@@ -331,7 +348,11 @@ try:
             sys.exit(1)
         if typ == b"D":  # DataRow: int16 число полей + int4 длина + текст
             ln, = struct.unpack("!I", data[2:6])
-            active = int(data[6:6 + ln].decode().strip() or 0)
+            raw = data[6:6 + ln].decode().strip()
+            if mode == "latest-id":
+                active = raw or None  # UUID-текст; NULL — прогон не найден
+            else:
+                active = int(raw or 0)
         elif typ == b"Z":
             break
     sock.close()
@@ -521,6 +542,47 @@ except Exception as e:
 PYEOF
 }
 
+# Гейт свежести по файлу выгрузки прогона (задача #32, упрощение).
+# Аргументы: export_file run_id_in_file explicit_run_id click_epoch.
+# Exit 0 — файл принадлежит текущему прогону, 1 — иначе.
+#   * RUN_ID задан явно → в файле обязан быть тот же ИдентификаторПрогона;
+#   * RUN_ID пуст → файл выбран по mtime ≥ момента клика, дополнительно
+#     сверяем, что он не старше клика (защита от «последнего» старого файла).
+state_gate_fresh() {
+  local export_file="$1" file_run_id="$2" explicit_run="$3" click_epoch="$4"
+  if [[ -z "${export_file}" || ! -f "${export_file}" ]]; then
+    return 1
+  fi
+  if [[ -n "${explicit_run}" ]]; then
+    [[ "${file_run_id}" == "${explicit_run}" ]]
+    return $?
+  fi
+  local file_mtime
+  file_mtime="$(stat -c %Y "${export_file}" 2>/dev/null || stat -f %m "${export_file}" 2>/dev/null || echo 0)"
+  (( file_mtime >= click_epoch ))
+}
+
+# Читает файл выгрузки прогона и печатает одну JSON-строку:
+# {"runId":...,"status":...,"rowCount":...,"endUtc":...}.
+# UTF-8 BOM (ЗаписьТекста UTF8 в 1С) снимается utf-8-sig.
+state_export_parse() {
+  python3 - "$1" <<'PY'
+import json, sys
+try:
+    with open(sys.argv[1], encoding="utf-8-sig") as f:
+        data = json.load(f)
+except Exception:
+    sys.exit(0)
+results = data.get("Результаты") or []
+print(json.dumps({
+    "runId": str(data.get("ИдентификаторПрогона", "")),
+    "status": str(data.get("СтатусПрогона", "")),
+    "rowCount": len(results),
+    "endUtc": str(data.get("КонецUtc", "")),
+}, ensure_ascii=False))
+PY
+}
+
 ONEC_SERVER_HOST="1c-server"
 ONEC_IB_NAME="benchmark_ib"
 
@@ -692,12 +754,15 @@ fi
 # Даём форме время на полную отрисовку
 sleep 3
 
-# Таблица регистра результатов: явный RESULT_TABLE или автоопределение по
-# сигнатуре колонок (_fld113+_fld115). Без неё счётчик всегда падал в ноль
-# (дефект #32: хардкод _inforg105 не совпадал с фактической базой).
+# Таблица регистра результатов: приоритет источников (задача #32, упрощение):
+# 1) RESULT_TABLE — аварийное переопределение поверх всего;
+# 2) psql-сигнатура (_fld113+_fld115, тайбрейкер «максимум строк»).
+# HTTP-контракт /state убран вместе с сайдкаром: завершение прогона
+# определяется файлом выгрузки, таблица нужна только для счётчиков строк.
 if [[ "${MODE}" = postgres && -n "${PG_DB_NAME}" ]]; then
   if [[ -n "${RESULT_TABLE:-}" ]]; then
     RESOLVE_CACHE="${RESULT_TABLE}"
+    echo "Таблица регистра результатов: ${RESOLVE_CACHE} (аварийное переопределение RESULT_TABLE)."
   else
     RESOLVE_CACHE="$(resolve_result_table)" || {
       echo "Ошибка: не удалось определить таблицу регистра результатов в ${PG_DB_NAME} (задайте RESULT_TABLE)." >&2
@@ -858,6 +923,8 @@ if [[ "${RUN_BENCHMARK}" -eq 1 ]]; then
     # Координаты и порядок действий — как в интерактивном режиме.
     BASE_COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов benchmark_ib (${RESOLVE_CACHE:-?})." >&2; exit 1; }
     echo "Строк результатов до прогона: ${BASE_COUNT}"
+    # Момент клика — нижняя граница свежести файла выгрузки (гейт без пре-пробы).
+    CLICK_EPOCH="$(date +%s)"
     xdotool windowactivate --sync "${WIN_ID}" 2>/dev/null || true
     # Форма могла открыться проскролленной к кнопке вердикта; к шапке
     # возвращаемся колесом вверх (упор безопасен).
@@ -907,22 +974,85 @@ if [[ "${RUN_BENCHMARK}" -eq 1 ]]; then
       exit 1
     fi
     echo "Прогон стартовал за ${s} с: строк ${BASE_COUNT} → ${COUNT_NOW}."
-    # Завершение: стабильность числа строк после роста (та же логика, что
-    # в интерактивном режиме); RUN_WAIT_SEC — резерв на клиентские проверки,
-    # дописываемые после стабилизации регистра.
-    LAST_COUNT="${COUNT_NOW}"
-    STABLE=0
-    RUN_STABLE_SEC="${RUN_STABLE_SEC:-15}"
+    # Issue #32 (упрощение): ожидание завершения по файлу выгрузки прогона.
+    # 1С пишет <STATE_EXPORT_DIR>/<runId>.json в терминальном переходе формы.
+    # RUN_ID задан → ждём ровно его файл; пуст → самый свежий файл новее клика.
+    # Fallback при отсутствии файла — прежняя логика стабильности числа строк.
     RUN_COMPLETION_WAIT_SEC="${RUN_COMPLETION_WAIT_SEC:-120}"
-    for ((s=1; s<=RUN_COMPLETION_WAIT_SEC; s++)); do
-      sleep 1
-      COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов." >&2; exit 1; }
-      if (( COUNT == LAST_COUNT )); then STABLE=$((STABLE + 1)); else STABLE=0; fi
-      LAST_COUNT="${COUNT}"
-      if (( STABLE >= RUN_STABLE_SEC )); then break; fi
+    STATE_EXPORT_FILE=""
+    for ((s=1; s<=RUN_COMPLETION_WAIT_SEC / STATE_POLL_INTERVAL_SEC; s++)); do
+      sleep "${STATE_POLL_INTERVAL_SEC}"
+      if [[ -n "${RUN_ID}" ]]; then
+        CAND_FILE="${STATE_EXPORT_DIR}/${RUN_ID}.json"
+        if [[ -f "${CAND_FILE}" ]]; then STATE_EXPORT_FILE="${CAND_FILE}"; fi
+      else
+        # `|| true`: пустой каталог даёт ls кодом 2, а pipefail+set -e убивал скрипт.
+        NEWEST_FILE="$(ls -t "${STATE_EXPORT_DIR}"/*.json 2>/dev/null | head -1 || true)"
+        if [[ -n "${NEWEST_FILE}" ]]; then
+          NEWEST_MTIME="$(stat -c %Y "${NEWEST_FILE}" 2>/dev/null || stat -f %m "${NEWEST_FILE}" 2>/dev/null || echo 0)"
+          (( NEWEST_MTIME >= CLICK_EPOCH )) && STATE_EXPORT_FILE="${NEWEST_FILE}"
+        fi
+      fi
+      if [[ -n "${STATE_EXPORT_FILE}" ]]; then break; fi
     done
-    if (( STABLE < RUN_STABLE_SEC )); then
-      echo "Предупреждение: результаты не стабилизировались за ${RUN_COMPLETION_WAIT_SEC} с; кадр снимается как есть." >&2
+    if [[ -n "${STATE_EXPORT_FILE}" ]]; then
+      EXPORT_JSON="$(state_export_parse "${STATE_EXPORT_FILE}")"
+      EXPORT_RUN_ID="$(printf '%s' "${EXPORT_JSON}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["runId"])' 2>/dev/null || true)"
+      EXPORT_STATUS="$(printf '%s' "${EXPORT_JSON}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["status"])' 2>/dev/null || true)"
+      EXPORT_ROWS="$(printf '%s' "${EXPORT_JSON}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["rowCount"])' 2>/dev/null || true)"
+      CONTRACT_FRESH=0
+      if state_gate_fresh "${STATE_EXPORT_FILE}" "${EXPORT_RUN_ID}" "${RUN_ID}" "${CLICK_EPOCH}"; then
+        CONTRACT_FRESH=1
+      fi
+      if (( CONTRACT_FRESH == 1 )); then
+        echo "Файл выгрузки: ${STATE_EXPORT_FILE} — прогон '${EXPORT_RUN_ID:-<нет>}', статус '${EXPORT_STATUS:-<нет>}', строк ${EXPORT_ROWS:-<нет>}."
+        # Перекрёстная проверка при пустом RUN_ID: файл мог быть перезаписан
+        # при перезагрузке формы со СТАРЫМ прогоном (живой инцидент issue-32:
+        # клик по дереву диагностики экспортировал эталонный bd8b2f57 вместо
+        # свежего прогона). Предупреждение, а не отказ: явный RUN_ID точен.
+        if [[ -z "${RUN_ID}" && -n "${RESOLVE_CACHE:-}" ]]; then
+          LATEST_REG_ID="$(run_result_count "" latest-id 2>/dev/null || true)"
+          if [[ -n "${LATEST_REG_ID}" && "${LATEST_REG_ID}" != "${EXPORT_RUN_ID}" ]]; then
+            echo "Внимание: файл выгрузки — прогон '${EXPORT_RUN_ID}', а самый свежий в регистре '${LATEST_REG_ID}'; вероятно, перезапись старого прогона при перезагрузке формы." >&2
+          fi
+        fi
+        if [[ "${EXPORT_ROWS}" =~ ^[0-9]+$ ]] && (( EXPORT_ROWS > 0 )); then
+          LAST_COUNT="${EXPORT_ROWS}"
+        else
+          LAST_COUNT="${COUNT_NOW}"
+        fi
+      else
+        echo "Файл выгрузки '${STATE_EXPORT_FILE}' не принадлежит прогону '${RUN_ID:-<после клика>}' (в файле '${EXPORT_RUN_ID:-<нет>}'); жду стабилизации числа строк."
+        LAST_COUNT="${COUNT_NOW}"
+        STABLE=0
+        RUN_STABLE_SEC="${RUN_STABLE_SEC:-15}"
+        for ((s=1; s<=RUN_COMPLETION_WAIT_SEC; s++)); do
+          sleep 1
+          COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов." >&2; exit 1; }
+          if (( COUNT == LAST_COUNT )); then STABLE=$((STABLE + 1)); else STABLE=0; fi
+          LAST_COUNT="${COUNT}"
+          if (( STABLE >= RUN_STABLE_SEC )); then break; fi
+        done
+        if (( STABLE < RUN_STABLE_SEC )); then
+          echo "Предупреждение: результаты не стабилизировались за ${RUN_COMPLETION_WAIT_SEC} с; кадр снимается как есть." >&2
+        fi
+      fi
+    else
+      # D-A: файл-выгрузки нет — явный сигнал, не молчаливый фолбэк.
+      echo "Нет файла выгрузки в ${STATE_EXPORT_DIR}${RUN_ID:+ для прогона '${RUN_ID}'} за ${RUN_COMPLETION_WAIT_SEC} с; использую стабильность числа строк." >&2
+      LAST_COUNT="${COUNT_NOW}"
+      STABLE=0
+      RUN_STABLE_SEC="${RUN_STABLE_SEC:-15}"
+      for ((s=1; s<=RUN_COMPLETION_WAIT_SEC; s++)); do
+        sleep 1
+        COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов." >&2; exit 1; }
+        if (( COUNT == LAST_COUNT )); then STABLE=$((STABLE + 1)); else STABLE=0; fi
+        LAST_COUNT="${COUNT}"
+        if (( STABLE >= RUN_STABLE_SEC )); then break; fi
+      done
+      if (( STABLE < RUN_STABLE_SEC )); then
+        echo "Предупреждение: результаты не стабилизировались за ${RUN_COMPLETION_WAIT_SEC} с; кадр снимается как есть." >&2
+      fi
     fi
     sleep "${RUN_WAIT_SEC}"
     scrot -o "${SCREENSHOTS_DIR}/02-after-run.png"

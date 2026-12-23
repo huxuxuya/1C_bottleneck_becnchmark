@@ -153,6 +153,11 @@ services:
         aliases:
           - issue8-licsrv
 
+  # Сайдкар состояния убран (задача #32, упрощение): 1С пишет выгрузку
+  # прогона файлом в /workspace/build/runs/state/<runId>.json (см.
+  # БенчмаркРаннер.СохранитьВыгрузкуПрогонаВФайл), capture-ui-screenshots.sh
+  # читает её с хоста. HTTP-слой и псевдо-контракт больше не нужны.
+
   runner-postgres:
     profiles: ["postgres"]
     image: ${ONEC_IMAGE:-onec-benchmark:latest}

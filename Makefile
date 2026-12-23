@@ -225,6 +225,8 @@ ui-screenshot-cluster:
 		-e STOP_START_TIMEOUT_SEC=$${STOP_START_TIMEOUT_SEC:-} \
 		-e STOP_BTN_X=$${STOP_BTN_X:-} \
 		-e STOP_BTN_Y=$${STOP_BTN_Y:-} \
+		-e DIAG_BTN_X=$${DIAG_BTN_X:-} \
+		-e DIAG_BTN_Y=$${DIAG_BTN_Y:-} \
 		-e PRIMARY_BTN_X=$${PRIMARY_BTN_X:-} \
 		-e PRIMARY_BTN_Y=$${PRIMARY_BTN_Y:-} \
 		-e PRIMARY_ACTION_WAIT_SEC=$${PRIMARY_ACTION_WAIT_SEC:-} \
