@@ -1795,6 +1795,30 @@
                   </extInfo>
                 </items>
                 <items xsi:type="form:FormField">
+                  <name>МаршрутЗначениеФактаПоле</name>
+                  <id>9330</id>
+                  <title>
+                    <key>ru</key>
+                    <value>Результат</value>
+                  </title>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <dataPath xsi:type="form:DataPath">
+                    <segments>МаршрутДерево.ЗначениеФактаТекстом</segments>
+                  </dataPath>
+                  <type>InputField</type>
+                  <editMode>EnterOnInput</editMode>
+                  <showInHeader>true</showInHeader>
+                  <extInfo xsi:type="form:InputFieldExtInfo">
+                    <wrap>true</wrap>
+                    <chooseType>true</chooseType>
+                    <typeDomainEnabled>true</typeDomainEnabled>
+                    <textEdit>true</textEdit>
+                  </extInfo>
+                </items>
+                <items xsi:type="form:FormField">
                   <name>МаршрутИдентификаторУзлаПоле</name>
                   <id>9169</id>
                   <title>
@@ -2335,30 +2359,6 @@
                   </userVisible>
                   <dataPath xsi:type="form:DataPath">
                     <segments>МаршрутДерево.РекомендацияДетали</segments>
-                  </dataPath>
-                  <type>InputField</type>
-                  <editMode>EnterOnInput</editMode>
-                  <showInHeader>true</showInHeader>
-                  <extInfo xsi:type="form:InputFieldExtInfo">
-                    <wrap>true</wrap>
-                    <chooseType>true</chooseType>
-                    <typeDomainEnabled>true</typeDomainEnabled>
-                    <textEdit>true</textEdit>
-                  </extInfo>
-                </items>
-                <items xsi:type="form:FormField">
-                  <name>МаршрутЗначениеФактаПоле</name>
-                  <id>9330</id>
-                  <title>
-                    <key>ru</key>
-                    <value>Результат</value>
-                  </title>
-                  <enabled>true</enabled>
-                  <userVisible>
-                    <common>true</common>
-                  </userVisible>
-                  <dataPath xsi:type="form:DataPath">
-                    <segments>МаршрутДерево.ЗначениеФактаТекстом</segments>
                   </dataPath>
                   <type>InputField</type>
                   <editMode>EnterOnInput</editMode>

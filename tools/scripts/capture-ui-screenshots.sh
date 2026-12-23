@@ -29,6 +29,16 @@ STOP_RUN=0
 # Сколько секунд ждать старта фонового прогона (рост строк регистра) перед
 # кликом «Стоп». Клик в ещё не стартовавший прогон не доказывает остановку.
 STOP_START_TIMEOUT_SEC="${STOP_START_TIMEOUT_SEC:-30}"
+# Issue #32 (путь2): логический контракт состояния бенчмарка.
+# GET {STATE_API_BASE}/state[?runId=...] отдаёт статус прогона, rowCount,
+# метрики и discovery.resultTable. Приоритет источников таблицы результатов:
+# RESULT_TABLE (аварийное переопределение) → контракт /state → psql-сигнатура.
+STATE_API_BASE="${STATE_API_BASE:-http://benchmark-state:8082}"
+STATE_POLL_INTERVAL_SEC="${STATE_POLL_INTERVAL_SEC:-5}"
+# RUN_ID прогона для точного опроса /state. Пустой RUN_ID = опрос без
+# параметра: контрактом это трактуется как «последний прогон» (предположение
+# задокументировано здесь); 404 run_not_found → fallback на psql-сигнатуру.
+RUN_ID="${RUN_ID:-}"
 # Миссия 2 (схема B): клик по единственному главному действию
 # «Открыть проверки узкого звена». Клик возможен только после --interactive:
 # кнопка появляется лишь при наличии сигнала хуже бюджета (гейт D2).
@@ -521,6 +531,63 @@ except Exception as e:
 PYEOF
 }
 
+# Извлекает поле (a.b) из JSON в stdin. Печатает значение (пустую строку для
+# null/отсутствия поля); при битом JSON молча выходит с пустым выводом —
+# вызывающий код трактует пустоту как «контракт не сработал» и идёт в fallback.
+# jq в контейнере нет, поэтому разбор только через python3.
+state_json_field() {
+  python3 -c '
+import json, sys
+try:
+    cur = json.load(sys.stdin)
+except Exception:
+    sys.exit(0)
+for part in sys.argv[1].split("."):
+    if isinstance(cur, dict) and part in cur:
+        cur = cur[part]
+    else:
+        sys.exit(0)
+if cur is None:
+    print("")
+elif isinstance(cur, bool):
+    print("true" if cur else "false")
+elif isinstance(cur, (list, dict)):
+    print(json.dumps(cur, ensure_ascii=False))
+else:
+    print(cur)
+' "$1"
+}
+
+# Гейт свежести ответа /state (контракт v2, дефект D1).
+# Аргументы: poll_ok row_count resolved_run_id prev_run_id prev_count explicit_run_id.
+# Exit 0 — ответ принадлежит текущему прогону, 1 — иначе.
+#   * RUN_ID задан явно → прогон точечный, достаточно rowCount > 0;
+#   * RUN_ID пуст → /state без параметра отдаёт последний прогон; он свеж,
+#     если разрешённый runId отличается от снятого до клика (PREV_RUN_ID)
+#     и rowCount вырос относительно PREV_COUNT;
+#   * пре-проба недоступна (PREV_RUN_ID пуст) → свежесть по rowCount > 0.
+# Сравнение rowCount с BASE_COUNT всей таблицы (прежний гейт) некорректно:
+# контракт v2 отдаёт пер-прогонное число строк discovery.resultTable.
+state_gate_fresh() {
+  local poll_ok="$1" row_count="$2" resolved="$3" prev_run="$4" prev_count="$5" explicit_run="$6"
+  if [[ "${poll_ok}" != true || ! "${row_count}" =~ ^[0-9]+$ ]]; then
+    return 1
+  fi
+  if [[ -n "${explicit_run}" ]]; then
+    (( row_count > 0 ))
+    return $?
+  fi
+  if [[ -z "${prev_run}" ]]; then
+    echo "Пре-проба /state недоступна; свежесть по rowCount>0." >&2
+    (( row_count > 0 ))
+    return $?
+  fi
+  if [[ "${resolved}" != "${prev_run}" ]] && (( row_count > prev_count )); then
+    return 0
+  fi
+  return 1
+}
+
 ONEC_SERVER_HOST="1c-server"
 ONEC_IB_NAME="benchmark_ib"
 
@@ -692,17 +759,31 @@ fi
 # Даём форме время на полную отрисовку
 sleep 3
 
-# Таблица регистра результатов: явный RESULT_TABLE или автоопределение по
-# сигнатуре колонок (_fld113+_fld115). Без неё счётчик всегда падал в ноль
-# (дефект #32: хардкод _inforg105 не совпадал с фактической базой).
+# Таблица регистра результатов: приоритет источников (issue #32, путь2):
+# 1) RESULT_TABLE — аварийное переопределение поверх всего;
+# 2) контрактный путь: sidecar /state отдаёт discovery.resultTable;
+# 3) fallback: psql-сигнатура (_fld113+_fld115, тайбрейкер «максимум строк»).
+# Без таблицы счётчик всегда падал в ноль (дефект #32: хардкод _inforg105
+# не совпадал с фактической базой).
 if [[ "${MODE}" = postgres && -n "${PG_DB_NAME}" ]]; then
   if [[ -n "${RESULT_TABLE:-}" ]]; then
     RESOLVE_CACHE="${RESULT_TABLE}"
+    echo "Таблица регистра результатов: ${RESOLVE_CACHE} (аварийное переопределение RESULT_TABLE)."
   else
-    RESOLVE_CACHE="$(resolve_result_table)" || {
-      echo "Ошибка: не удалось определить таблицу регистра результатов в ${PG_DB_NAME} (задайте RESULT_TABLE)." >&2
-      exit 1
-    }
+    STATE_ONCE_JSON="$(python3 "${SCRIPT_DIR}/state_contract.py" once \
+      --base "${STATE_API_BASE}" ${RUN_ID:+--run-id "${RUN_ID}"} --timeout 5 || true)"
+    RESOLVE_CACHE="$(printf '%s' "${STATE_ONCE_JSON}" | state_json_field discovery.resultTable)"
+    if [[ -n "${RESOLVE_CACHE}" ]]; then
+      STATE_ON_STATUS="$(printf '%s' "${STATE_ONCE_JSON}" | state_json_field status)"
+      echo "Контрактный путь (/state): таблица ${RESOLVE_CACHE}, статус прогона '${STATE_ON_STATUS:-<нет>}'."
+    else
+      STATE_ONCE_REASON="$(printf '%s' "${STATE_ONCE_JSON}" | state_json_field reason)"
+      echo "Sidecar ${STATE_API_BASE} недоступен${STATE_ONCE_REASON:+ (${STATE_ONCE_REASON})}; использую psql-сигнатуру."
+      RESOLVE_CACHE="$(resolve_result_table)" || {
+        echo "Ошибка: не удалось определить таблицу регистра результатов в ${PG_DB_NAME} (задайте RESULT_TABLE)." >&2
+        exit 1
+      }
+    fi
   fi
   echo "Таблица регистра результатов: ${RESOLVE_CACHE}"
 fi
@@ -858,6 +939,15 @@ if [[ "${RUN_BENCHMARK}" -eq 1 ]]; then
     # Координаты и порядок действий — как в интерактивном режиме.
     BASE_COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов benchmark_ib (${RESOLVE_CACHE:-?})." >&2; exit 1; }
     echo "Строк результатов до прогона: ${BASE_COUNT}"
+    # Пре-проба гейта свежести (контракт v2): снимок ПОСЛЕДНЕГО прогона до
+    # клика запуска. При 404/отказе sidecar: PREV_RUN_ID пуст, PREV_COUNT=0 —
+    # гейт переключится на «свежесть по rowCount>0».
+    STATE_PRE_JSON="$(python3 "${SCRIPT_DIR}/state_contract.py" once \
+      --base "${STATE_API_BASE}" --timeout 5 || true)"
+    PREV_RUN_ID="$(printf '%s' "${STATE_PRE_JSON}" | state_json_field runId)"
+    PREV_COUNT="$(printf '%s' "${STATE_PRE_JSON}" | state_json_field rowCount)"
+    [[ "${PREV_COUNT}" =~ ^[0-9]+$ ]] || PREV_COUNT=0
+    echo "Пре-проба /state: предыдущий прогон '${PREV_RUN_ID:-<нет>}', rowCount=${PREV_COUNT}."
     xdotool windowactivate --sync "${WIN_ID}" 2>/dev/null || true
     # Форма могла открыться проскролленной к кнопке вердикта; к шапке
     # возвращаемся колесом вверх (упор безопасен).
@@ -907,22 +997,50 @@ if [[ "${RUN_BENCHMARK}" -eq 1 ]]; then
       exit 1
     fi
     echo "Прогон стартовал за ${s} с: строк ${BASE_COUNT} → ${COUNT_NOW}."
-    # Завершение: стабильность числа строк после роста (та же логика, что
-    # в интерактивном режиме); RUN_WAIT_SEC — резерв на клиентские проверки,
-    # дописываемые после стабилизации регистра.
-    LAST_COUNT="${COUNT_NOW}"
-    STABLE=0
-    RUN_STABLE_SEC="${RUN_STABLE_SEC:-15}"
+    # Issue #32 (путь2): ожидание завершения по контракту /state — терминальные
+    # статусы «Завершён»/«Частично завершён», бюджет тот же, что у прежнего
+    # пути стабильности строк (RUN_COMPLETION_WAIT_SEC). Fallback — прежняя
+    # логика стабильности числа строк (RUN_STABLE_SEC).
     RUN_COMPLETION_WAIT_SEC="${RUN_COMPLETION_WAIT_SEC:-120}"
-    for ((s=1; s<=RUN_COMPLETION_WAIT_SEC; s++)); do
-      sleep 1
-      COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов." >&2; exit 1; }
-      if (( COUNT == LAST_COUNT )); then STABLE=$((STABLE + 1)); else STABLE=0; fi
-      LAST_COUNT="${COUNT}"
-      if (( STABLE >= RUN_STABLE_SEC )); then break; fi
-    done
-    if (( STABLE < RUN_STABLE_SEC )); then
-      echo "Предупреждение: результаты не стабилизировались за ${RUN_COMPLETION_WAIT_SEC} с; кадр снимается как есть." >&2
+    STATE_POLL_JSON="$(python3 "${SCRIPT_DIR}/state_contract.py" poll \
+      --base "${STATE_API_BASE}" ${RUN_ID:+--run-id "${RUN_ID}"} \
+      --timeout "${RUN_COMPLETION_WAIT_SEC}" --interval "${STATE_POLL_INTERVAL_SEC}" || true)"
+    STATE_POLL_OK="$(printf '%s' "${STATE_POLL_JSON}" | state_json_field ok)"
+    STATE_ROW_COUNT="$(printf '%s' "${STATE_POLL_JSON}" | state_json_field rowCount)"
+    # Sanity контракта: терминальный статус при rowCount=0 — прогон
+    # пустой; сообщаем явно, кадр всё равно снимается.
+    if [[ "${STATE_POLL_OK}" = true && "${STATE_ROW_COUNT}" = 0 ]]; then
+      echo "Внимание: терминальный статус при rowCount=0 — прогон пустой; проверьте форму и регистр результатов." >&2
+    fi
+    # Свежесть (контракт v2, дефект D1): rowCount в /state — пер-прогонное
+    # число строк discovery.resultTable, сопоставлять его с BASE_COUNT всей
+    # таблицы нельзя. Гейт: при явном RUN_ID — rowCount>0; иначе разрешённый
+    # runId обязан отличаться от снятого до клика и rowCount вырасти.
+    RESOLVED_RUN_ID="$(printf '%s' "${STATE_POLL_JSON}" | state_json_field runId)"
+    CONTRACT_FRESH=0
+    if state_gate_fresh "${STATE_POLL_OK}" "${STATE_ROW_COUNT}" "${RESOLVED_RUN_ID}" "${PREV_RUN_ID}" "${PREV_COUNT}" "${RUN_ID}"; then
+      CONTRACT_FRESH=1
+    fi
+    if (( CONTRACT_FRESH == 1 )); then
+      STATE_STATUS="$(printf '%s' "${STATE_POLL_JSON}" | state_json_field status)"
+      echo "Контракт /state: принят прогон '${RESOLVED_RUN_ID:-<нет>}' (прежний '${PREV_RUN_ID:-<нет>}', rowCount ${PREV_COUNT} → ${STATE_ROW_COUNT}), статус '${STATE_STATUS}'."
+      LAST_COUNT="${STATE_ROW_COUNT}"
+    else
+      STATE_POLL_REASON="$(printf '%s' "${STATE_POLL_JSON}" | state_json_field reason)"
+      echo "Контракт /state не дал свежего терминального статуса${STATE_POLL_REASON:+ (${STATE_POLL_REASON})}; жду стабилизации числа строк."
+      LAST_COUNT="${COUNT_NOW}"
+      STABLE=0
+      RUN_STABLE_SEC="${RUN_STABLE_SEC:-15}"
+      for ((s=1; s<=RUN_COMPLETION_WAIT_SEC; s++)); do
+        sleep 1
+        COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов." >&2; exit 1; }
+        if (( COUNT == LAST_COUNT )); then STABLE=$((STABLE + 1)); else STABLE=0; fi
+        LAST_COUNT="${COUNT}"
+        if (( STABLE >= RUN_STABLE_SEC )); then break; fi
+      done
+      if (( STABLE < RUN_STABLE_SEC )); then
+        echo "Предупреждение: результаты не стабилизировались за ${RUN_COMPLETION_WAIT_SEC} с; кадр снимается как есть." >&2
+      fi
     fi
     sleep "${RUN_WAIT_SEC}"
     scrot -o "${SCREENSHOTS_DIR}/02-after-run.png"
