@@ -984,15 +984,16 @@ if [[ "${RUN_BENCHMARK}" -eq 1 ]]; then
       sleep "${STATE_POLL_INTERVAL_SEC}"
       if [[ -n "${RUN_ID}" ]]; then
         CAND_FILE="${STATE_EXPORT_DIR}/${RUN_ID}.json"
-        [[ -f "${CAND_FILE}" ]] && STATE_EXPORT_FILE="${CAND_FILE}"
+        if [[ -f "${CAND_FILE}" ]]; then STATE_EXPORT_FILE="${CAND_FILE}"; fi
       else
-        NEWEST_FILE="$(ls -t "${STATE_EXPORT_DIR}"/*.json 2>/dev/null | head -1)"
+        # `|| true`: пустой каталог даёт ls кодом 2, а pipefail+set -e убивал скрипт.
+        NEWEST_FILE="$(ls -t "${STATE_EXPORT_DIR}"/*.json 2>/dev/null | head -1 || true)"
         if [[ -n "${NEWEST_FILE}" ]]; then
           NEWEST_MTIME="$(stat -c %Y "${NEWEST_FILE}" 2>/dev/null || stat -f %m "${NEWEST_FILE}" 2>/dev/null || echo 0)"
           (( NEWEST_MTIME >= CLICK_EPOCH )) && STATE_EXPORT_FILE="${NEWEST_FILE}"
         fi
       fi
-      [[ -n "${STATE_EXPORT_FILE}" ]] && break
+      if [[ -n "${STATE_EXPORT_FILE}" ]]; then break; fi
     done
     if [[ -n "${STATE_EXPORT_FILE}" ]]; then
       EXPORT_JSON="$(state_export_parse "${STATE_EXPORT_FILE}")"

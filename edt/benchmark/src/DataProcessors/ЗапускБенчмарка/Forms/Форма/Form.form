@@ -1748,7 +1748,7 @@
                     <type>InputField</type>
                     <editMode>EnterOnInput</editMode>
                     <extInfo xsi:type="form:InputFieldExtInfo">
-                      <width>38</width>
+                      <width>24</width>
                       <chooseType>true</chooseType>
                       <typeDomainEnabled>true</typeDomainEnabled>
                       <textEdit>true</textEdit>
@@ -1788,7 +1788,7 @@
                   <editMode>EnterOnInput</editMode>
                   <showInHeader>true</showInHeader>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>12</width>
+                    <width>15</width>
                     <chooseType>true</chooseType>
                     <typeDomainEnabled>true</typeDomainEnabled>
                     <textEdit>true</textEdit>
