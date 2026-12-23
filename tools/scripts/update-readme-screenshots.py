@@ -77,12 +77,16 @@ def main() -> int:
     DOCS_IMAGES.mkdir(parents=True, exist_ok=True)
     copied: list[tuple[str, str]] = []
 
-    for src_name, dst_name, title in SCREENSHOT_MAP:
+    def find_source(src_name: str) -> Path | None:
         found: Path | None = None
         for d in args.dirs:
             candidate = Path(d) / src_name
             if candidate.is_file() and candidate.stat().st_size > 0:
                 found = candidate
+        return found
+
+    for src_name, dst_name, title in SCREENSHOT_MAP:
+        found = find_source(src_name)
         if found is not None:
             shutil.copyfile(found, DOCS_IMAGES / dst_name)
             copied.append((dst_name, title))
@@ -90,6 +94,28 @@ def main() -> int:
     if not copied:
         print("Не найдено ни одного скриншота для обновления.", file=sys.stderr)
         return 1
+
+    # Issue #32: кадр после прогона обязан отличаться от стартового экрана;
+    # байт-идентичная пара означает, что прогон не изменил форму (старый
+    # прогон, сработавший не тот клик) — публикацию такой пары запрещаем.
+    #PAIR: 01-initial и 02-after-run сравниваем в одном каталоге прогона,
+    # чтобы не смешивать кадры разных прогонов (tabs-каталог и run-каталог).
+    after_run = find_source("02-after-run.png")
+    initial: Path | None = None
+    if after_run is not None:
+        same_dir_candidate = Path(after_run.parent) / "01-initial.png"
+        if same_dir_candidate.is_file():
+            initial = same_dir_candidate
+    if initial is None:
+        initial = find_source("01-initial.png")
+    if initial is not None and after_run is not None:
+        if initial.read_bytes() == after_run.read_bytes():
+            print(
+                f"Ошибка: {initial.name} и {after_run.name} байт-идентичны — "
+                "прогон не изменил экран. Проверьте запуск прогона и повторите съёмку.",
+                file=sys.stderr,
+            )
+            return 1
 
     update_readme(copied)
     print(f"Обновлено скриншотов: {len(copied)} -> {DOCS_IMAGES} и {README_PATH.name}")
