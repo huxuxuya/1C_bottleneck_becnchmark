@@ -1,0 +1,187 @@
+name: Release 1C Configuration (.cf)
+
+# Этап 2 из issue #51: безопасный ручной запуск (workflow_dispatch) для обкатки
+# сборки .cf и публикации GitHub Release. Автозапуск на push в main включается
+# отдельным PR после успешного пробного релиза.
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 'Version bump (none = release current version without committing)'
+        required: true
+        default: 'patch'
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+          - auto
+          - none
+      draft:
+        description: 'Create release as draft'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  release-cf:
+    name: Bump Version, Build .cf & Publish Release
+    runs-on: [self-hosted, Windows, X64, palit]
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: powershell
+
+    steps:
+      - name: Enable Git longpaths on Windows
+        run: git config --global core.longpaths true
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Locate 1C, EDT CLI and Java 25
+        run: |
+          $edtDir = Get-ChildItem "C:\Program Files\1C\1CE\components\1c-edt-20*" -Directory -ErrorAction SilentlyContinue |
+            Sort-Object Name -Descending | Select-Object -First 1
+          if (-not $edtDir) { throw "1C:EDT not found in C:\Program Files\1C\1CE\components" }
+          $edtCli = Join-Path $edtDir.FullName "1cedtcli.exe"
+          if (-not (Test-Path $edtCli)) { throw "1cedtcli.exe not found in $($edtDir.FullName)" }
+
+          $v8 = Get-ChildItem "C:\Program Files\1cv8\8.*" -Directory -ErrorAction SilentlyContinue |
+            Sort-Object Name -Descending | Select-Object -First 1
+          if (-not $v8) { throw "1C:Enterprise 8.x (x64) not found in C:\Program Files\1cv8" }
+          $v8Exe = Join-Path $v8.FullName "bin\1cv8.exe"
+          if (-not (Test-Path $v8Exe)) { throw "1cv8.exe not found at $v8Exe" }
+
+          $prevEAP = $ErrorActionPreference
+          $ErrorActionPreference = 'Continue'
+          $java25 = Get-ChildItem "C:\Program Files\1C\1CE\components" -Recurse -Filter "java.exe" -ErrorAction SilentlyContinue |
+            Where-Object { (& $_.FullName -version 2>&1 | Out-String) -match 'version "25' } | Select-Object -First 1
+          $ErrorActionPreference = $prevEAP
+          if (-not $java25) { throw "Java 25 not found in C:\Program Files\1C\1CE\components" }
+          $jBin = Split-Path $java25.FullName
+          $jHome = Split-Path $jBin
+          "JAVA_HOME=$jHome" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $jBin | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+          $runDir = Join-Path $env:RUNNER_TEMP "release-1c-$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
+          $wsDir = Join-Path $runDir "edt-ws"
+          New-Item -ItemType Directory -Force -Path $runDir, "$runDir\xml\cf", "$runDir\ib", "$runDir\dist" | Out-Null
+
+          "EDT_CLI=$edtCli" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "EDT_WS=$wsDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "V8_EXE=$v8Exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "RUN_DIR=$runDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Compute / bump configuration version
+        id: ver
+        run: |
+          $bump = "${{ inputs.bump }}"
+          if ($bump -eq "none") {
+            $newVer = (python tools/scripts/bump_version.py --get).Trim()
+          } else {
+            $newVer = (python tools/scripts/bump_version.py --bump $bump --write).Trim()
+          }
+          if ($LASTEXITCODE -ne 0 -or -not $newVer) { throw "bump_version.py failed" }
+          $tag = "v$newVer"
+          Write-Host "Release version: $newVer (tag: $tag)"
+          "version=$newVer" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Check release does not already exist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ steps.ver.outputs.tag }}"
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            throw "Release $tag already exists"
+          }
+
+      - name: Export configuration from EDT to XML
+        run: |
+          $root = ($PWD.Path -replace '\\', '/')
+          $runFwd = ($env:RUN_DIR -replace '\\', '/')
+          $batchFile = Join-Path $env:RUN_DIR "edt-export.txt"
+          $log = Join-Path $env:RUN_DIR "edt-export.log"
+
+          $cmd = "export --project $root/edt/benchmark --configuration-files $runFwd/xml/cf`n"
+          [System.IO.File]::WriteAllText($batchFile, $cmd, [System.Text.UTF8Encoding]::new($false))
+
+          Push-Location (Split-Path $env:EDT_CLI)
+          & $env:EDT_CLI -data "$($env:EDT_WS)" -timeout 1800 -file $batchFile *>&1 | Tee-Object -FilePath $log
+          $rc = $LASTEXITCODE
+          Pop-Location
+          if ($rc -ne 0) { throw "EDT export failed with exit code $rc" }
+
+          $xmlDir = Join-Path $env:RUN_DIR "xml\cf"
+          if (-not (Test-Path (Join-Path $xmlDir "Configuration.xml"))) {
+            throw "EDT export did not produce Configuration.xml in $xmlDir"
+          }
+          foreach ($name in @("Configuration.xml", "ConfigDumpInfo.xml")) {
+            $f = Join-Path $xmlDir $name
+            if (Test-Path $f) {
+              (Get-Content $f -Raw) -replace 'format="2\.(19|2[0-9])"', 'format="2.18"' | Set-Content $f -Encoding utf8 -NoNewline
+            }
+          }
+
+      - name: Build .cf via 1C Designer
+        run: |
+          $ibDir = Join-Path $env:RUN_DIR "ib"
+          $xmlDir = Join-Path $env:RUN_DIR "xml\cf"
+          $cfPath = Join-Path $env:RUN_DIR "dist\benchmark-${{ steps.ver.outputs.tag }}.cf"
+          $logCreate = Join-Path $env:RUN_DIR "create-ib.log"
+          $logLoad = Join-Path $env:RUN_DIR "load-cfg.log"
+          $logDump = Join-Path $env:RUN_DIR "dump-cfg.log"
+
+          $p = Start-Process -FilePath $env:V8_EXE -Wait -PassThru -NoNewWindow -ArgumentList @(
+            "CREATEINFOBASE", "File=`"$ibDir`"", "/DisableStartupDialogs", "/Out", "`"$logCreate`""
+          )
+          if ($p.ExitCode -ne 0) { Get-Content $logCreate; throw "CREATEINFOBASE failed ($($p.ExitCode))" }
+
+          $p = Start-Process -FilePath $env:V8_EXE -Wait -PassThru -NoNewWindow -ArgumentList @(
+            "DESIGNER", "/F", "`"$ibDir`"", "/LoadConfigFromFiles", "`"$xmlDir`"",
+            "/UpdateDBCfg", "/DisableStartupDialogs", "/Out", "`"$logLoad`""
+          )
+          if ($p.ExitCode -ne 0) { Get-Content $logLoad; throw "LoadConfigFromFiles failed ($($p.ExitCode))" }
+
+          $p = Start-Process -FilePath $env:V8_EXE -Wait -PassThru -NoNewWindow -ArgumentList @(
+            "DESIGNER", "/F", "`"$ibDir`"", "/DumpCfg", "`"$cfPath`"",
+            "/DisableStartupDialogs", "/Out", "`"$logDump`""
+          )
+          if ($p.ExitCode -ne 0) { Get-Content $logDump; throw "DumpCfg failed ($($p.ExitCode))" }
+          if (-not (Test-Path $cfPath)) { throw ".cf file was not created at $cfPath" }
+
+          $hash = (Get-FileHash -Path $cfPath -Algorithm SHA256).Hash.ToLower()
+          $fileName = Split-Path $cfPath -Leaf
+          "$hash  $fileName" | Out-File -FilePath (Join-Path $env:RUN_DIR "dist\SHA256SUMS.txt") -Encoding ascii
+          Write-Host "Built $fileName ($((Get-Item $cfPath).Length) bytes), sha256=$hash"
+
+      - name: Commit bumped version and create tag
+        if: inputs.bump != 'none'
+        run: |
+          $tag = "${{ steps.ver.outputs.tag }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add edt/benchmark/src/Configuration/Configuration.mdo
+          git commit -m "chore(release): bump version to ${{ steps.ver.outputs.version }} [skip ci]"
+          git tag -a $tag -m "Release $tag"
+          git push origin HEAD:main --follow-tags
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ steps.ver.outputs.tag }}"
+          $cfPath = Join-Path $env:RUN_DIR "dist\benchmark-$tag.cf"
+          $sumsPath = Join-Path $env:RUN_DIR "dist\SHA256SUMS.txt"
+          $args = @("release", "create", $tag, $cfPath, $sumsPath, "--title", $tag, "--generate-notes")
+          if ("${{ inputs.draft }}" -eq "true") {
+            $args += "--draft"
+          }
+          gh @args
