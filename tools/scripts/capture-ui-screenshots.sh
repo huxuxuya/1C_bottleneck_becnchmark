@@ -18,6 +18,7 @@ DISPLAY_NUM="${DISPLAY_NUM:-:99}"
 INTERACTIVE=0
 INTERACT_WAIT_SEC="${INTERACT_WAIT_SEC:-180}"
 CAPTURE_TABS=0
+DEBUG_TAB_Y=0
 SKIP_INITIAL_SCROLL=0
 UI_PLAN=""
 VERIFY_CLASSIFICATION=0
@@ -90,6 +91,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --no-initial-scroll)
       SKIP_INITIAL_SCROLL=1
+      shift
+      ;;
+    --debug-tabs-y)
+      DEBUG_TAB_Y=1
       shift
       ;;
     --ui-plan)
@@ -203,133 +208,14 @@ RESOLVE_CACHE=""
 run_result_count() {
   [[ -n "${PG_DB_NAME}" ]] || return 1
   command -v python3 >/dev/null 2>&1 || return 1
-  if [[ -n "${RESOLVE_CACHE}" ]]; then
-    python3 - "${PG_HOST}" "${PG_PORT}" "${PG_USER}" "${PG_PASSWORD}" "${PG_DB_NAME}" "${RESOLVE_CACHE}" <<'PYEOF' 2>/dev/null
+  # Явный аргумент (например _inforg207 для паспортов) имеет приоритет над
+  # кэшем таблицы результатов; пустая таблица — ошибка, а не тихий ноль.
+  local table="${1:-${RESOLVE_CACHE}}"
+  [[ -n "${table}" ]] || return 1
+  python3 - "${PG_HOST}" "${PG_PORT}" "${PG_USER}" "${PG_PASSWORD}" "${PG_DB_NAME}" "${table}" <<'PYEOF' 2>/dev/null
 import base64, hashlib, hmac, os, socket, struct, sys
 
 host, port, user, password, dbname, table = sys.argv[1:7]
-port = int(port)
-
-def send_msg(sock, typ, body):
-    sock.sendall(typ + struct.pack("!I", len(body) + 4) + body)
-
-def read_msg(sock):
-    hdr = b""
-    while len(hdr) < 5:
-        chunk = sock.recv(5 - len(hdr))
-        if not chunk:
-            return None, None
-        hdr += chunk
-    typ = hdr[:1]
-    ln, = struct.unpack("!I", hdr[1:5])
-    data = b""
-    while len(data) < ln - 4:
-        chunk = sock.recv(ln - 4 - len(data))
-        if not chunk:
-            break
-        data += chunk
-    return typ, data
-
-def auth_code(data):
-    code, = struct.unpack("!I", data[:4])
-    return code
-
-def do_scram(sock, mech):
-    if mech != b"SCRAM-SHA-256":
-        return False
-    c_nonce = base64.b64encode(os.urandom(16)).decode()
-    client_first_bare = "n=,r=" + c_nonce
-    client_first_message = "n,," + client_first_bare
-    body = mech + b"\x00" + struct.pack("!I", len(client_first_message)) + client_first_message.encode()
-    send_msg(sock, b"p", body)
-    typ, data = read_msg(sock)
-    if typ != b"R" or auth_code(data) != 11:
-        return False
-    server_first = data[4:].rstrip(b"\x00").decode()
-    parts = dict(p.split("=", 1) for p in server_first.split(",") if "=" in p)
-    s_nonce = parts.get("r", "")
-    if not s_nonce.startswith(c_nonce):
-        return False
-    salt = base64.b64decode(parts.get("s", ""))
-    iterations = int(parts.get("i", "4096"))
-    salted = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, iterations)
-    client_key = hmac.new(salted, b"Client Key", hashlib.sha256).digest()
-    stored_key = hashlib.sha256(client_key).digest()
-    client_final_no_proof = "c=biws,r=" + s_nonce
-    auth_message = ",".join((client_first_bare, server_first, client_final_no_proof))
-    client_sig = hmac.new(stored_key, auth_message.encode(), hashlib.sha256).digest()
-    client_proof = base64.b64encode(bytes(a ^ b for a, b in zip(client_key, client_sig))).decode()
-    client_final = client_final_no_proof + ",p=" + client_proof
-    send_msg(sock, b"p", client_final.encode())
-    typ, data = read_msg(sock)
-    if typ != b"R":
-        return False
-    return auth_code(data) == 12
-
-def handle_auth(sock, data):
-    code = auth_code(data)
-    if code == 0:
-        return True
-    if code == 3:
-        send_msg(sock, b"p", password.encode() + b"\x00")
-        return True
-    if code == 5:
-        salt = data[4:8]
-        inner = hashlib.md5((password + user).encode()).hexdigest()
-        outer = hashlib.md5(salt + inner.encode()).hexdigest()
-        send_msg(sock, b"p", b"md5" + outer.encode() + b"\x00")
-        return True
-    if code == 10:
-        mech = data[4:].split(b"\x00", 1)[0]
-        return do_scram(sock, mech)
-    return False
-
-try:
-    sock = socket.create_connection((host, port), timeout=5)
-    params = b"".join(
-        k.encode() + b"\x00" + v.encode() + b"\x00"
-        for k, v in (("user", user), ("database", dbname))
-    ) + b"\x00"
-    body = struct.pack("!I", 196608) + params
-    send_msg(sock, b"", body)
-    ready = False
-    while not ready:
-        typ, data = read_msg(sock)
-        if typ is None:
-            break
-        if typ == b"R":
-            if not handle_auth(sock, data):
-                break
-        elif typ == b"Z":
-            ready = True
-    if not ready:
-        sys.exit(1)
-    sql = "SELECT count(*) FROM " + table + ";"
-    send_msg(sock, b"Q", sql.encode() + b"\x00")
-    active = None
-    while True:
-        typ, data = read_msg(sock)
-        if typ is None:
-            break
-        if typ == b"D":
-            ln, = struct.unpack("!I", data[2:6])
-            active = int(data[6:6 + ln].decode().strip() or 0)
-        elif typ == b"Z":
-            break
-    sock.close()
-    if active is None:
-        sys.exit(1)
-    print(active)
-    sys.exit(0)
-except Exception:
-    sys.exit(1)
-PYEOF
-    return $?
-  fi
-  python3 - "${PG_HOST}" "${PG_PORT}" "${PG_USER}" "${PG_PASSWORD}" "${PG_DB_NAME}" <<'PYEOF' 2>/dev/null
-import base64, hashlib, hmac, os, socket, struct, sys
-
-host, port, user, password, dbname = sys.argv[1:6]
 port = int(port)
 
 def send_msg(sock, typ, body):
@@ -431,7 +317,7 @@ try:
         # прочие сообщения (ParameterStatus и т.п.) просто пропускаем
     if not ready:
         sys.exit(1)
-    sql = "SELECT count(*) FROM " + sys.argv[6] + ";"
+    sql = "SELECT count(*) FROM " + table + ";"
     send_msg(sock, b"Q", sql.encode() + b"\x00")
     active = None
     while True:
@@ -895,7 +781,7 @@ if [[ "${STOP_RUN}" -eq 1 ]]; then
     echo "Ошибка: для проверки «Стоп» нужно окно формы." >&2
     exit 1
   fi
-  BASE_COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов benchmark_ib (_inforg105)." >&2; exit 1; }
+  BASE_COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов benchmark_ib (${RESOLVE_CACHE:-?})." >&2; exit 1; }
   echo "Строк результатов до запуска: ${BASE_COUNT}"
   xdotool windowactivate --sync "${WIN_ID}"
   ui_click "${DIAG_BTN_X:-109}" "${DIAG_BTN_Y:-253}"
@@ -991,13 +877,25 @@ if [[ "${RUN_BENCHMARK}" -eq 1 ]]; then
     RUN_START_CONFIRM_SEC="${RUN_START_CONFIRM_SEC:-30}"
     STARTED_OK=0
     COUNT_NOW="${BASE_COUNT}"
+    READ_FAILS=0
     for cand in "${CLICK_CANDIDATES[@]}"; do
       read -r CX CY <<<"${cand}"
       echo "Клик по кнопке прогона: (${CX},${CY})"
       ui_click "${CX}" "${CY}"
       for ((s=1; s<=RUN_START_CONFIRM_SEC; s++)); do
         sleep 1
-        COUNT_NOW="$(run_result_count)" || COUNT_NOW="${BASE_COUNT}"
+        # Дефект #3: сбой чтения регистра не должен молча означать «роста нет».
+        # 10 подряд неудачных чтений — явная ошибка БД, а не таймаут запуска.
+        if COUNT_NOW="$(run_result_count)"; then
+          READ_FAILS=0
+        else
+          READ_FAILS=$((READ_FAILS + 1))
+          COUNT_NOW="${BASE_COUNT}"
+          if (( READ_FAILS >= 10 )); then
+            echo "Ошибка: регистр результатов не читается 10 с подряд (таблица ${RESOLVE_CACHE:-?}); проверка БД/сети, прогон не подтверждён." >&2
+            exit 1
+          fi
+        fi
         if [[ "${COUNT_NOW}" -gt "${BASE_COUNT}" ]]; then STARTED_OK=1; break; fi
       done
       if (( STARTED_OK == 1 )); then break; fi
@@ -1047,7 +945,7 @@ if [[ "${INTERACTIVE}" -eq 1 ]]; then
     echo "Ошибка: интерактивная проверка поддерживается для benchmark_ib в postgres и требует окно формы." >&2
     exit 1
   fi
-  BASE_COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов benchmark_ib (_inforg105)." >&2; exit 1; }
+  BASE_COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов benchmark_ib (${RESOLVE_CACHE:-?})." >&2; exit 1; }
   # Старые кадры прогона удаляем: иначе md5-отчёт засчитает их и завысит
   # количество уникальных кадров относительно текущего прогона.
   rm -f "${SCREENSHOTS_DIR}"/02b-progress-mid-*.png 2>/dev/null || true
@@ -1069,9 +967,20 @@ if [[ "${INTERACTIVE}" -eq 1 ]]; then
   # START_CONFIRM_SEC, иначе FAIL с кадрами и логом (не длинное ожидание).
   START_CONFIRM_SEC="${START_CONFIRM_SEC:-30}"
   STARTED_OK=0
+  READ_FAILS=0
   for ((s=1; s<=START_CONFIRM_SEC; s++)); do
     sleep 1
-    COUNT_NOW="$(run_result_count)" || COUNT_NOW="${BASE_COUNT}"
+    # Дефект #3: сбой чтения регистра отделён от «прогон не стартовал».
+    if COUNT_NOW="$(run_result_count)"; then
+      READ_FAILS=0
+    else
+      READ_FAILS=$((READ_FAILS + 1))
+      COUNT_NOW="${BASE_COUNT}"
+      if (( READ_FAILS >= 10 )); then
+        echo "Ошибка ЭТАПА «запуск подтверждён»: регистр результатов не читается 10 с подряд (таблица ${RESOLVE_CACHE:-?})." >&2
+        exit 1
+      fi
+    fi
     if [[ "${COUNT_NOW}" -gt "${BASE_COUNT}" ]]; then STARTED_OK=1; break; fi
   done
   if (( STARTED_OK == 0 )); then
@@ -1161,7 +1070,7 @@ if [[ "${VERIFY_CLASSIFICATION}" -eq 1 ]]; then
     echo "Ошибка: для проверки классификации нужно окно формы." >&2
     exit 1
   fi
-  BASE_COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов benchmark_ib (_inforg105)." >&2; exit 1; }
+  BASE_COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов benchmark_ib (${RESOLVE_CACHE:-?})." >&2; exit 1; }
   echo "Строк результатов до проверки: ${BASE_COUNT}"
   xdotool windowactivate --sync "${WIN_ID}"
   # Кнопка «Полная диагностика + индекс» по умолчанию — те же координаты, что в интерактивном режиме.
@@ -1246,10 +1155,37 @@ if [[ "${CAPTURE_TABS}" -eq 1 ]]; then
     exit 1
   fi
   xdotool windowactivate --sync "${WIN_ID}"
-  ui_click "${TAB_DETAILS_X:-150}" "${TAB_DETAILS_Y:-290}"
+  # Ряд вкладок «ВкладкиПульта» (TabsOnTop) в 1440x900 находится на y≈243–264
+  # (центр ≈254) при форме, прокрученной вверх. Возвращаем форму к шапке:
+  # без этого ряд вкладок уходит за верхний край и кадр обрезается (дефект #4 QA).
+  ui_move "$((SCREEN_W / 2))" "$((SCREEN_H / 2))"
+  ui_wheel 4 12
+  sleep 1
+  # Отладочный кадр ряда вкладок после прокрутки: сверяет фактическое
+  # положение TAB_*_Y перед кликом.
+  scrot -o "${SCREENSHOTS_DIR}/03a-tabs-row.png"
+  xdotool getmouselocation --shell
+  if [[ "${DEBUG_TAB_Y:-0}" == "1" ]]; then
+    shot() { scrot -o "${SCREENSHOTS_DIR}/$1.png"; md5sum "${SCREENSHOTS_DIR}/$1.png"; }
+    shot m0-baseline
+    # Координаты центров вкладок по кадру m0 (1440x900):
+    # «Старт»≈41, «Общие замеры»≈122, «Разбор»≈213, «Сравнение и эталоны»≈318, y=254.
+    ui_click 213 254; sleep 2; shot t1-razbor
+    ui_click 122 254; sleep 2; shot t2-obshie
+    ui_click 318 254; sleep 2; shot t3-sravnenie
+    ui_click 41 254;  sleep 2; shot t4-start
+    ui_click 213 254; sleep 2; shot t5-razbor-again
+    ui_move 720 450; ui_wheel 4 12; sleep 1; shot t6-scrolltop-after-razbor
+  fi
+  # Координаты ряда вкладок по живому кадру m0 (1440x900, форма сверху):
+  # «Старт» x≈25–57, «Общие замеры» x≈64–180, «Разбор» x≈186–240,
+  # «Сравнение и эталоны» x≈246–390; y≈243–263.
+  # «Разбор» = СтраницаПроверки (таблица деталей проверок),
+  # «Общие замеры» = СтраницаДиагноз (первый экран после прогона, файлы 042/Native CPU).
+  ui_click "${TAB_DETAILS_X:-213}" "${TAB_DETAILS_Y:-254}"
   sleep 2
   scrot -o "${SCREENSHOTS_DIR}/04-details.png"
-  ui_click "${TAB_FILES_X:-270}" "${TAB_FILES_Y:-290}"
+  ui_click "${TAB_FILES_X:-122}" "${TAB_FILES_Y:-254}"
   sleep 2
   scrot -o "${SCREENSHOTS_DIR}/05-files-native.png"
   echo "Сохранены снимки вкладок: 04-details.png, 05-files-native.png"
