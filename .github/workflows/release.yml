@@ -106,7 +106,7 @@ jobs:
           if ($rc -eq 0) {
             throw "Release $tag already exists"
           }
-          Write-Host "Release $tag does not exist yet — ok."
+          Write-Host "Release $tag does not exist yet - ok."
           $global:LASTEXITCODE = 0
 
       - name: Export configuration from EDT to XML
