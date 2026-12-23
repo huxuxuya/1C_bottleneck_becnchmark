@@ -29,15 +29,14 @@ STOP_RUN=0
 # Сколько секунд ждать старта фонового прогона (рост строк регистра) перед
 # кликом «Стоп». Клик в ещё не стартовавший прогон не доказывает остановку.
 STOP_START_TIMEOUT_SEC="${STOP_START_TIMEOUT_SEC:-30}"
-# Issue #32 (путь2): логический контракт состояния бенчмарка.
-# GET {STATE_API_BASE}/state[?runId=...] отдаёт статус прогона, rowCount,
-# метрики и discovery.resultTable. Приоритет источников таблицы результатов:
-# RESULT_TABLE (аварийное переопределение) → контракт /state → psql-сигнатура.
-STATE_API_BASE="${STATE_API_BASE:-http://benchmark-state:8082}"
+# Файловая выгрузка прогона (задача #32, упрощение): 1С при завершении прогона
+# пишет JSON (схема BenchmarkRun/1) в /workspace/build/runs/state/<runId>.json;
+# каталог смонтирован из корня репозитория, поэтому хост-путь ниже.
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+STATE_EXPORT_DIR="${STATE_EXPORT_DIR:-${REPO_ROOT}/build/runs/state}"
 STATE_POLL_INTERVAL_SEC="${STATE_POLL_INTERVAL_SEC:-5}"
-# RUN_ID прогона для точного опроса /state. Пустой RUN_ID = опрос без
-# параметра: контрактом это трактуется как «последний прогон» (предположение
-# задокументировано здесь); 404 run_not_found → fallback на psql-сигнатуру.
+# RUN_ID прогона для точечного ожидания его файла выгрузки. Пустой RUN_ID =
+# ожидание самого свежего файла, появившегося после клика запуска.
 RUN_ID="${RUN_ID:-}"
 # Миссия 2 (схема B): клик по единственному главному действию
 # «Открыть проверки узкого звена». Клик возможен только после --interactive:
@@ -531,61 +530,45 @@ except Exception as e:
 PYEOF
 }
 
-# Извлекает поле (a.b) из JSON в stdin. Печатает значение (пустую строку для
-# null/отсутствия поля); при битом JSON молча выходит с пустым выводом —
-# вызывающий код трактует пустоту как «контракт не сработал» и идёт в fallback.
-# jq в контейнере нет, поэтому разбор только через python3.
-state_json_field() {
-  python3 -c '
-import json, sys
-try:
-    cur = json.load(sys.stdin)
-except Exception:
-    sys.exit(0)
-for part in sys.argv[1].split("."):
-    if isinstance(cur, dict) and part in cur:
-        cur = cur[part]
-    else:
-        sys.exit(0)
-if cur is None:
-    print("")
-elif isinstance(cur, bool):
-    print("true" if cur else "false")
-elif isinstance(cur, (list, dict)):
-    print(json.dumps(cur, ensure_ascii=False))
-else:
-    print(cur)
-' "$1"
-}
-
-# Гейт свежести ответа /state (контракт v2, дефект D1).
-# Аргументы: poll_ok row_count resolved_run_id prev_run_id prev_count explicit_run_id.
-# Exit 0 — ответ принадлежит текущему прогону, 1 — иначе.
-#   * RUN_ID задан явно → прогон точечный, достаточно rowCount > 0;
-#   * RUN_ID пуст → /state без параметра отдаёт последний прогон; он свеж,
-#     если разрешённый runId отличается от снятого до клика (PREV_RUN_ID)
-#     и rowCount вырос относительно PREV_COUNT;
-#   * пре-проба недоступна (PREV_RUN_ID пуст) → свежесть по rowCount > 0.
-# Сравнение rowCount с BASE_COUNT всей таблицы (прежний гейт) некорректно:
-# контракт v2 отдаёт пер-прогонное число строк discovery.resultTable.
+# Гейт свежести по файлу выгрузки прогона (задача #32, упрощение).
+# Аргументы: export_file run_id_in_file explicit_run_id click_epoch.
+# Exit 0 — файл принадлежит текущему прогону, 1 — иначе.
+#   * RUN_ID задан явно → в файле обязан быть тот же ИдентификаторПрогона;
+#   * RUN_ID пуст → файл выбран по mtime ≥ момента клика, дополнительно
+#     сверяем, что он не старше клика (защита от «последнего» старого файла).
 state_gate_fresh() {
-  local poll_ok="$1" row_count="$2" resolved="$3" prev_run="$4" prev_count="$5" explicit_run="$6"
-  if [[ "${poll_ok}" != true || ! "${row_count}" =~ ^[0-9]+$ ]]; then
+  local export_file="$1" file_run_id="$2" explicit_run="$3" click_epoch="$4"
+  if [[ -z "${export_file}" || ! -f "${export_file}" ]]; then
     return 1
   fi
   if [[ -n "${explicit_run}" ]]; then
-    (( row_count > 0 ))
+    [[ "${file_run_id}" == "${explicit_run}" ]]
     return $?
   fi
-  if [[ -z "${prev_run}" ]]; then
-    echo "Пре-проба /state недоступна; свежесть по rowCount>0." >&2
-    (( row_count > 0 ))
-    return $?
-  fi
-  if [[ "${resolved}" != "${prev_run}" ]] && (( row_count > prev_count )); then
-    return 0
-  fi
-  return 1
+  local file_mtime
+  file_mtime="$(stat -c %Y "${export_file}" 2>/dev/null || stat -f %m "${export_file}" 2>/dev/null || echo 0)"
+  (( file_mtime >= click_epoch ))
+}
+
+# Читает файл выгрузки прогона и печатает одну JSON-строку:
+# {"runId":...,"status":...,"rowCount":...,"endUtc":...}.
+# UTF-8 BOM (ЗаписьТекста UTF8 в 1С) снимается utf-8-sig.
+state_export_parse() {
+  python3 - "$1" <<'PY'
+import json, sys
+try:
+    with open(sys.argv[1], encoding="utf-8-sig") as f:
+        data = json.load(f)
+except Exception:
+    sys.exit(0)
+results = data.get("Результаты") or []
+print(json.dumps({
+    "runId": str(data.get("ИдентификаторПрогона", "")),
+    "status": str(data.get("СтатусПрогона", "")),
+    "rowCount": len(results),
+    "endUtc": str(data.get("КонецUtc", "")),
+}, ensure_ascii=False))
+PY
 }
 
 ONEC_SERVER_HOST="1c-server"
@@ -759,31 +742,20 @@ fi
 # Даём форме время на полную отрисовку
 sleep 3
 
-# Таблица регистра результатов: приоритет источников (issue #32, путь2):
+# Таблица регистра результатов: приоритет источников (задача #32, упрощение):
 # 1) RESULT_TABLE — аварийное переопределение поверх всего;
-# 2) контрактный путь: sidecar /state отдаёт discovery.resultTable;
-# 3) fallback: psql-сигнатура (_fld113+_fld115, тайбрейкер «максимум строк»).
-# Без таблицы счётчик всегда падал в ноль (дефект #32: хардкод _inforg105
-# не совпадал с фактической базой).
+# 2) psql-сигнатура (_fld113+_fld115, тайбрейкер «максимум строк»).
+# HTTP-контракт /state убран вместе с сайдкаром: завершение прогона
+# определяется файлом выгрузки, таблица нужна только для счётчиков строк.
 if [[ "${MODE}" = postgres && -n "${PG_DB_NAME}" ]]; then
   if [[ -n "${RESULT_TABLE:-}" ]]; then
     RESOLVE_CACHE="${RESULT_TABLE}"
     echo "Таблица регистра результатов: ${RESOLVE_CACHE} (аварийное переопределение RESULT_TABLE)."
   else
-    STATE_ONCE_JSON="$(python3 "${SCRIPT_DIR}/state_contract.py" once \
-      --base "${STATE_API_BASE}" ${RUN_ID:+--run-id "${RUN_ID}"} --timeout 5 || true)"
-    RESOLVE_CACHE="$(printf '%s' "${STATE_ONCE_JSON}" | state_json_field discovery.resultTable)"
-    if [[ -n "${RESOLVE_CACHE}" ]]; then
-      STATE_ON_STATUS="$(printf '%s' "${STATE_ONCE_JSON}" | state_json_field status)"
-      echo "Контрактный путь (/state): таблица ${RESOLVE_CACHE}, статус прогона '${STATE_ON_STATUS:-<нет>}'."
-    else
-      STATE_ONCE_REASON="$(printf '%s' "${STATE_ONCE_JSON}" | state_json_field reason)"
-      echo "Sidecar ${STATE_API_BASE} недоступен${STATE_ONCE_REASON:+ (${STATE_ONCE_REASON})}; использую psql-сигнатуру."
-      RESOLVE_CACHE="$(resolve_result_table)" || {
-        echo "Ошибка: не удалось определить таблицу регистра результатов в ${PG_DB_NAME} (задайте RESULT_TABLE)." >&2
-        exit 1
-      }
-    fi
+    RESOLVE_CACHE="$(resolve_result_table)" || {
+      echo "Ошибка: не удалось определить таблицу регистра результатов в ${PG_DB_NAME} (задайте RESULT_TABLE)." >&2
+      exit 1
+    }
   fi
   echo "Таблица регистра результатов: ${RESOLVE_CACHE}"
 fi
@@ -939,15 +911,8 @@ if [[ "${RUN_BENCHMARK}" -eq 1 ]]; then
     # Координаты и порядок действий — как в интерактивном режиме.
     BASE_COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов benchmark_ib (${RESOLVE_CACHE:-?})." >&2; exit 1; }
     echo "Строк результатов до прогона: ${BASE_COUNT}"
-    # Пре-проба гейта свежести (контракт v2): снимок ПОСЛЕДНЕГО прогона до
-    # клика запуска. При 404/отказе sidecar: PREV_RUN_ID пуст, PREV_COUNT=0 —
-    # гейт переключится на «свежесть по rowCount>0».
-    STATE_PRE_JSON="$(python3 "${SCRIPT_DIR}/state_contract.py" once \
-      --base "${STATE_API_BASE}" --timeout 5 || true)"
-    PREV_RUN_ID="$(printf '%s' "${STATE_PRE_JSON}" | state_json_field runId)"
-    PREV_COUNT="$(printf '%s' "${STATE_PRE_JSON}" | state_json_field rowCount)"
-    [[ "${PREV_COUNT}" =~ ^[0-9]+$ ]] || PREV_COUNT=0
-    echo "Пре-проба /state: предыдущий прогон '${PREV_RUN_ID:-<нет>}', rowCount=${PREV_COUNT}."
+    # Момент клика — нижняя граница свежести файла выгрузки (гейт без пре-пробы).
+    CLICK_EPOCH="$(date +%s)"
     xdotool windowactivate --sync "${WIN_ID}" 2>/dev/null || true
     # Форма могла открыться проскролленной к кнопке вердикта; к шапке
     # возвращаемся колесом вверх (упор безопасен).
@@ -997,37 +962,61 @@ if [[ "${RUN_BENCHMARK}" -eq 1 ]]; then
       exit 1
     fi
     echo "Прогон стартовал за ${s} с: строк ${BASE_COUNT} → ${COUNT_NOW}."
-    # Issue #32 (путь2): ожидание завершения по контракту /state — терминальные
-    # статусы «Завершён»/«Частично завершён», бюджет тот же, что у прежнего
-    # пути стабильности строк (RUN_COMPLETION_WAIT_SEC). Fallback — прежняя
-    # логика стабильности числа строк (RUN_STABLE_SEC).
+    # Issue #32 (упрощение): ожидание завершения по файлу выгрузки прогона.
+    # 1С пишет <STATE_EXPORT_DIR>/<runId>.json в терминальном переходе формы.
+    # RUN_ID задан → ждём ровно его файл; пуст → самый свежий файл новее клика.
+    # Fallback при отсутствии файла — прежняя логика стабильности числа строк.
     RUN_COMPLETION_WAIT_SEC="${RUN_COMPLETION_WAIT_SEC:-120}"
-    STATE_POLL_JSON="$(python3 "${SCRIPT_DIR}/state_contract.py" poll \
-      --base "${STATE_API_BASE}" ${RUN_ID:+--run-id "${RUN_ID}"} \
-      --timeout "${RUN_COMPLETION_WAIT_SEC}" --interval "${STATE_POLL_INTERVAL_SEC}" || true)"
-    STATE_POLL_OK="$(printf '%s' "${STATE_POLL_JSON}" | state_json_field ok)"
-    STATE_ROW_COUNT="$(printf '%s' "${STATE_POLL_JSON}" | state_json_field rowCount)"
-    # Sanity контракта: терминальный статус при rowCount=0 — прогон
-    # пустой; сообщаем явно, кадр всё равно снимается.
-    if [[ "${STATE_POLL_OK}" = true && "${STATE_ROW_COUNT}" = 0 ]]; then
-      echo "Внимание: терминальный статус при rowCount=0 — прогон пустой; проверьте форму и регистр результатов." >&2
-    fi
-    # Свежесть (контракт v2, дефект D1): rowCount в /state — пер-прогонное
-    # число строк discovery.resultTable, сопоставлять его с BASE_COUNT всей
-    # таблицы нельзя. Гейт: при явном RUN_ID — rowCount>0; иначе разрешённый
-    # runId обязан отличаться от снятого до клика и rowCount вырасти.
-    RESOLVED_RUN_ID="$(printf '%s' "${STATE_POLL_JSON}" | state_json_field runId)"
-    CONTRACT_FRESH=0
-    if state_gate_fresh "${STATE_POLL_OK}" "${STATE_ROW_COUNT}" "${RESOLVED_RUN_ID}" "${PREV_RUN_ID}" "${PREV_COUNT}" "${RUN_ID}"; then
-      CONTRACT_FRESH=1
-    fi
-    if (( CONTRACT_FRESH == 1 )); then
-      STATE_STATUS="$(printf '%s' "${STATE_POLL_JSON}" | state_json_field status)"
-      echo "Контракт /state: принят прогон '${RESOLVED_RUN_ID:-<нет>}' (прежний '${PREV_RUN_ID:-<нет>}', rowCount ${PREV_COUNT} → ${STATE_ROW_COUNT}), статус '${STATE_STATUS}'."
-      LAST_COUNT="${STATE_ROW_COUNT}"
+    STATE_EXPORT_FILE=""
+    for ((s=1; s<=RUN_COMPLETION_WAIT_SEC / STATE_POLL_INTERVAL_SEC; s++)); do
+      sleep "${STATE_POLL_INTERVAL_SEC}"
+      if [[ -n "${RUN_ID}" ]]; then
+        CAND_FILE="${STATE_EXPORT_DIR}/${RUN_ID}.json"
+        [[ -f "${CAND_FILE}" ]] && STATE_EXPORT_FILE="${CAND_FILE}"
+      else
+        NEWEST_FILE="$(ls -t "${STATE_EXPORT_DIR}"/*.json 2>/dev/null | head -1)"
+        if [[ -n "${NEWEST_FILE}" ]]; then
+          NEWEST_MTIME="$(stat -c %Y "${NEWEST_FILE}" 2>/dev/null || stat -f %m "${NEWEST_FILE}" 2>/dev/null || echo 0)"
+          (( NEWEST_MTIME >= CLICK_EPOCH )) && STATE_EXPORT_FILE="${NEWEST_FILE}"
+        fi
+      fi
+      [[ -n "${STATE_EXPORT_FILE}" ]] && break
+    done
+    if [[ -n "${STATE_EXPORT_FILE}" ]]; then
+      EXPORT_JSON="$(state_export_parse "${STATE_EXPORT_FILE}")"
+      EXPORT_RUN_ID="$(printf '%s' "${EXPORT_JSON}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["runId"])' 2>/dev/null || true)"
+      EXPORT_STATUS="$(printf '%s' "${EXPORT_JSON}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["status"])' 2>/dev/null || true)"
+      EXPORT_ROWS="$(printf '%s' "${EXPORT_JSON}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["rowCount"])' 2>/dev/null || true)"
+      CONTRACT_FRESH=0
+      if state_gate_fresh "${STATE_EXPORT_FILE}" "${EXPORT_RUN_ID}" "${RUN_ID}" "${CLICK_EPOCH}"; then
+        CONTRACT_FRESH=1
+      fi
+      if (( CONTRACT_FRESH == 1 )); then
+        echo "Файл выгрузки: ${STATE_EXPORT_FILE} — прогон '${EXPORT_RUN_ID:-<нет>}', статус '${EXPORT_STATUS:-<нет>}', строк ${EXPORT_ROWS:-<нет>}."
+        if [[ "${EXPORT_ROWS}" =~ ^[0-9]+$ ]] && (( EXPORT_ROWS > 0 )); then
+          LAST_COUNT="${EXPORT_ROWS}"
+        else
+          LAST_COUNT="${COUNT_NOW}"
+        fi
+      else
+        echo "Файл выгрузки '${STATE_EXPORT_FILE}' не принадлежит прогону '${RUN_ID:-<после клика>}' (в файле '${EXPORT_RUN_ID:-<нет>}'); жду стабилизации числа строк."
+        LAST_COUNT="${COUNT_NOW}"
+        STABLE=0
+        RUN_STABLE_SEC="${RUN_STABLE_SEC:-15}"
+        for ((s=1; s<=RUN_COMPLETION_WAIT_SEC; s++)); do
+          sleep 1
+          COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов." >&2; exit 1; }
+          if (( COUNT == LAST_COUNT )); then STABLE=$((STABLE + 1)); else STABLE=0; fi
+          LAST_COUNT="${COUNT}"
+          if (( STABLE >= RUN_STABLE_SEC )); then break; fi
+        done
+        if (( STABLE < RUN_STABLE_SEC )); then
+          echo "Предупреждение: результаты не стабилизировались за ${RUN_COMPLETION_WAIT_SEC} с; кадр снимается как есть." >&2
+        fi
+      fi
     else
-      STATE_POLL_REASON="$(printf '%s' "${STATE_POLL_JSON}" | state_json_field reason)"
-      echo "Контракт /state не дал свежего терминального статуса${STATE_POLL_REASON:+ (${STATE_POLL_REASON})}; жду стабилизации числа строк."
+      # D-A: файл-выгрузки нет — явный сигнал, не молчаливый фолбэк.
+      echo "Нет файла выгрузки в ${STATE_EXPORT_DIR}${RUN_ID:+ для прогона '${RUN_ID}'} за ${RUN_COMPLETION_WAIT_SEC} с; использую стабильность числа строк." >&2
       LAST_COUNT="${COUNT_NOW}"
       STABLE=0
       RUN_STABLE_SEC="${RUN_STABLE_SEC:-15}"

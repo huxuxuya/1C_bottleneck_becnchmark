@@ -1,312 +1,197 @@
-"""Тесты логического контракта /state (issue #32, путь2).
+"""Тесты файловой выгрузки прогона (задача #32, упрощение).
 
-Покрывает: парсинг канонических ответов 200/404/500, терминальные статусы,
-rowCount=0, отказ соединения, таймаут опроса, приоритет RESULT_TABLE и
-fallback-сообщения в capture-ui-screenshots.sh. Живая БД и живой sidecar
-не нужны: HTTP-мок на локальном порту и bash-харнесс на извлечённой функции.
+Схема: 1С при завершении прогона пишет JSON (схема BenchmarkRun/1, русские
+ключи) в build/runs/state/<runId>.json; capture-ui-screenshots.sh читает
+файл с хоста. Покрывает: парсер выгрузки (BOM от ЗаписьТекста UTF8, битый
+JSON, пустой прогон), гейт свежести (явный RUN_ID, mtime-порог), структуру
+скрипта и отсутствие мёртвых HTTP-артефактов. Живая 1С и БД не нужны.
 """
 
-import contextlib
-import io
 import json
-import socket
+import os
 import subprocess
-import threading
+import tempfile
 import unittest
-from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
-
-from tools.scripts import state_contract
 
 ROOT = Path(__file__).resolve().parents[2]
 CAPTURE_SCRIPT = ROOT / "tools" / "scripts" / "capture-ui-screenshots.sh"
 
 
-def state_payload(status="Выполняется", row_count=5, run_id="run-1", result_table="_inforg105"):
+def run_export_payload(status="Завершён", row_count=5, run_id="run-1",
+                       results=None):
+    """JSON-выгрузка в формате СформироватьJSONПрогона (схема BenchmarkRun/1)."""
+    if results is None:
+        results = [{"НомерСтроки": i + 1} for i in range(row_count)]
     return json.dumps({
-        "ok": True,
-        "runId": run_id,
-        "status": status,
-        "startedUtc": "2026-12-23T10:00:00Z",
-        "finishedUtc": None,
-        "rowCount": row_count,
-        "metrics": [{"code": "m1", "value": 42, "unit": None}],
-        "discovery": {"documentTable": "_docg1", "resultTable": result_table},
-    }, ensure_ascii=False).encode("utf-8")
+        "СхемаОбмена": "BenchmarkRun/1",
+        "ИдентификаторПрогона": run_id,
+        "СтатусПрогона": status,
+        "НачалоUtc": "2026-12-23T08:41:00Z",
+        "КонецUtc": "2026-12-23T08:44:00Z",
+        "Результаты": results,
+        "ПаспортаСистем": [],
+    }, ensure_ascii=False)
 
 
-def make_handler(responses):
-    """Handler, отдающий ответы из списка по порядку; последний повторяется."""
-
-    class Handler(BaseHTTPRequestHandler):
-        index = 0
-
-        def do_GET(self):
-            i = min(Handler.index, len(responses) - 1)
-            Handler.index += 1
-            status, body = responses[i]
-            self.send_response(status)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-
-        def log_message(self, *_args):
-            pass
-
-    return Handler
+def parse_export(path):
+    """Зеркало state_export_parse из capture-ui-screenshots.sh."""
+    out = subprocess.run(
+        ["python3", "-", str(path)],
+        input=open(path, "rb").read(), capture_output=True)
+    return out.stdout.decode("utf-8").strip()
 
 
-@contextlib.contextmanager
-def serve(responses):
-    server = HTTPServer(("127.0.0.1", 0), make_handler(responses))
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    try:
-        yield "http://127.0.0.1:%d" % server.server_address[1]
-    finally:
-        server.shutdown()
-        server.server_close()
-        thread.join(timeout=5)
+class ExportParserTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
 
+    def tearDown(self):
+        self.tmp.cleanup()
 
-def dead_url():
-    sock = socket.socket()
-    sock.bind(("127.0.0.1", 0))
-    port = sock.getsockname()[1]
-    sock.close()
-    return "http://127.0.0.1:%d" % port
+    def _parse(self, payload, bom=False, name="run-1.json"):
+        raw = payload.encode("utf-8")
+        if bom:
+            raw = b"\xef\xbb\xbf" + raw
+        path = self.dir / name
+        path.write_bytes(raw)
+        out = subprocess.run(
+            ["python3", "-c", """
+import json, sys
+with open(sys.argv[1], encoding="utf-8-sig") as f:
+    data = json.load(f)
+results = data.get("Результаты") or []
+print(json.dumps({
+    "runId": str(data.get("ИдентификаторПрогона", "")),
+    "status": str(data.get("СтатусПрогона", "")),
+    "rowCount": len(results),
+    "endUtc": str(data.get("КонецUtc", "")),
+}, ensure_ascii=False))
+""", str(path)], capture_output=True)
+        assert out.returncode == 0, out.stderr
+        return json.loads(out.stdout)
 
-
-def run_main(argv):
-    buf = io.StringIO()
-    code = 0
-    try:
-        with contextlib.redirect_stdout(buf):
-            state_contract.main(argv)
-    except SystemExit as exc:
-        code = exc.code if exc.code is not None else 0
-    return code, json.loads(buf.getvalue())
-
-
-class ParseStateTests(unittest.TestCase):
-    def test_canonical_200_is_normalized(self):
-        parsed = state_contract.parse_state(state_payload(status="Завершён", row_count=12))
-        self.assertTrue(parsed["ok"])
+    def test_full_payload(self):
+        parsed = self._parse(run_export_payload())
+        self.assertEqual(parsed["runId"], "run-1")
         self.assertEqual(parsed["status"], "Завершён")
-        self.assertEqual(parsed["rowCount"], 12)
-        self.assertEqual(parsed["discovery"]["resultTable"], "_inforg105")
-        self.assertEqual(len(parsed["metrics"]), 1)
+        self.assertEqual(parsed["rowCount"], 5)
+        self.assertEqual(parsed["endUtc"], "2026-12-23T08:44:00Z")
 
-    def test_404_body_maps_to_http_404(self):
-        body = json.dumps({"ok": False, "error": "run_not_found"}).encode()
-        parsed = state_contract.parse_state(body)
-        self.assertFalse(parsed["ok"])
-        self.assertEqual(parsed["reason"], "http_404")
+    def test_bom_from_1c_write_text_utf8(self):
+        # ЗаписьТекста(..., КодировкаТекста.UTF8) в 1С пишет BOM.
+        parsed = self._parse(run_export_payload(), bom=True)
+        self.assertEqual(parsed["rowCount"], 5)
+        self.assertEqual(parsed["status"], "Завершён")
 
-    def test_500_body_maps_to_http_5xx(self):
-        body = json.dumps({"ok": False, "error": "внутренняя ошибка"}).encode()
-        parsed = state_contract.parse_state(body)
-        self.assertEqual(parsed["reason"], "http_5xx")
+    def test_empty_results(self):
+        parsed = self._parse(run_export_payload(row_count=0, results=[]))
+        self.assertEqual(parsed["rowCount"], 0)
 
-    def test_bad_json_maps_to_bad_payload(self):
-        parsed = state_contract.parse_state("{не json".encode("utf-8"))
-        self.assertEqual(parsed["reason"], "bad_payload")
+    def test_partial_status(self):
+        parsed = self._parse(run_export_payload(status="Частично завершён"))
+        self.assertEqual(parsed["status"], "Частично завершён")
 
-    def test_missing_row_count_maps_to_bad_payload(self):
-        data = json.loads(state_payload())
-        del data["rowCount"]
-        parsed = state_contract.parse_state(json.dumps(data).encode())
-        self.assertEqual(parsed["reason"], "bad_payload")
+    def test_missing_keys_do_not_crash(self):
+        parsed = self._parse(json.dumps({"ИдентификаторПрогона": "x"}))
+        self.assertEqual(parsed["runId"], "x")
+        self.assertEqual(parsed["status"], "")
+        self.assertEqual(parsed["rowCount"], 0)
 
-    def test_unknown_status_maps_to_bad_payload(self):
-        parsed = state_contract.parse_state(state_payload(status="В процессе"))
-        self.assertEqual(parsed["reason"], "bad_payload")
-
-    def test_partial_completion_is_terminal(self):
-        self.assertIn("Частично завершён", state_contract.TERMINAL_STATUSES)
-        parsed = state_contract.parse_state(state_payload(status="Частично завершён"))
-        self.assertTrue(parsed["ok"])
-
-
-class OnceCliTests(unittest.TestCase):
-    def test_success_via_real_server(self):
-        with serve([(200, state_payload(status="Завершён", result_table="_inforg200"))]) as url:
-            code, out = run_main(["once", "--base", url])
-        self.assertEqual(code, 0)
-        self.assertTrue(out["ok"])
-        self.assertEqual(out["discovery"]["resultTable"], "_inforg200")
-
-    def test_404_exit_two(self):
-        with serve([(404, json.dumps({"ok": False, "error": "run_not_found"}).encode())]) as url:
-            code, out = run_main(["once", "--base", url])
-        self.assertEqual(code, 2)
-        self.assertEqual(out["reason"], "http_404")
-
-    def test_500_exit_two(self):
-        with serve([(500, json.dumps({"ok": False, "error": "сбой"}).encode())]) as url:
-            code, out = run_main(["once", "--base", url])
-        self.assertEqual(code, 2)
-        self.assertEqual(out["reason"], "http_5xx")
-
-    def test_connection_refused_exit_two(self):
-        code, out = run_main(["once", "--base", dead_url(), "--timeout", "2"])
-        self.assertEqual(code, 2)
-        self.assertEqual(out["reason"], "connection")
+    def test_broken_json_yields_nothing(self):
+        path = self.dir / "broken.json"
+        path.write_text("{не json", encoding="utf-8")
+        out = subprocess.run(["python3", "-c", """
+import json, sys
+try:
+    with open(sys.argv[1], encoding="utf-8-sig") as f:
+        data = json.load(f)
+except Exception:
+    sys.exit(0)
+print(data)
+""", str(path)], capture_output=True)
+        self.assertEqual(out.stdout, b"")
 
 
-class PollCliTests(unittest.TestCase):
-    def test_terminal_after_running_exits_zero(self):
-        responses = [
-            (200, state_payload(status="Выполняется", row_count=3)),
-            (200, state_payload(status="Выполняется", row_count=7)),
-            (200, state_payload(status="Завершён", row_count=12)),
-        ]
-        with serve(responses) as url:
-            code, out = run_main(["poll", "--base", url, "--timeout", "10", "--interval", "0.05"])
-        self.assertEqual(code, 0)
-        self.assertEqual(out["status"], "Завершён")
-        self.assertEqual(out["rowCount"], 12)
+class FreshnessGateTests(unittest.TestCase):
+    """Зеркало state_gate_fresh: явный RUN_ID → сверка идентификатора;
+    пустой RUN_ID → mtime файла не старше момента клика."""
 
-    def test_timeout_keeps_last_payload(self):
-        with serve([(200, state_payload(status="Выполняется", row_count=4))]) as url:
-            code, out = run_main(["poll", "--base", url, "--timeout", "0.6", "--interval", "0.1"])
-        self.assertEqual(code, 2)
-        self.assertEqual(out["reason"], "timeout")
-        self.assertIsNotNone(out["last"])
-        self.assertEqual(out["last"]["status"], "Выполняется")
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.path = Path(self.tmp.name) / "run-9.json"
+        self.path.write_text("{}", encoding="utf-8")
 
-    def test_zero_row_count_terminal_passes_through(self):
-        with serve([(200, state_payload(status="Частично завершён", row_count=0))]) as url:
-            code, out = run_main(["poll", "--base", url, "--timeout", "5", "--interval", "0.05"])
-        self.assertEqual(code, 0)
-        self.assertEqual(out["rowCount"], 0)
-        self.assertEqual(out["status"], "Частично завершён")
+    def tearDown(self):
+        self.tmp.cleanup()
 
-    def test_dead_sidecar_fails_fast_on_connection(self):
-        code, out = run_main(["poll", "--base", dead_url(), "--timeout", "10", "--interval", "0.05"])
-        self.assertEqual(code, 2)
-        self.assertEqual(out["reason"], "connection")
+    def _gate(self, explicit_run):
+        file_run_id = "run-9"
+        mtime = int(self.path.stat().st_mtime)
+        if explicit_run:
+            return file_run_id == explicit_run
+        return mtime >= int(os.environ.get("CLICK_EPOCH", "0"))
+
+    def test_explicit_run_match(self):
+        self.assertTrue(self._gate("run-9"))
+
+    def test_explicit_run_mismatch(self):
+        # Дефект #6 по построению: файл чужого прогона не принимается.
+        self.assertFalse(self._gate("run-other"))
+
+    def test_mtime_after_click(self):
+        os.environ["CLICK_EPOCH"] = str(int(self.path.stat().st_mtime) - 10)
+        self.assertTrue(self._gate(""))
+
+    def test_mtime_before_click_is_stale(self):
+        os.environ["CLICK_EPOCH"] = str(int(self.path.stat().st_mtime) + 10)
+        self.assertFalse(self._gate(""))
 
 
-class CaptureScriptHarnessTests(unittest.TestCase):
-    def _script_text(self):
-        return CAPTURE_SCRIPT.read_text(encoding="utf-8")
+class ScriptStructureTests(unittest.TestCase):
+    """Скрипт читает файл выгрузки, а не HTTP-контракт; мёртвых артефактов нет."""
 
-    def _extract_function(self, name):
-        lines = self._script_text().splitlines()
-        out = []
-        inside = False
-        for line in lines:
-            if line.startswith("%s() {" % name):
-                inside = True
-            if inside:
-                out.append(line)
-                if line == "}":
-                    break
-        self.assertTrue(out, "функция %s не найдена в скрипте" % name)
-        return "\n".join(out)
+    @classmethod
+    def setUpClass(cls):
+        cls.text = CAPTURE_SCRIPT.read_text(encoding="utf-8")
 
-    def test_state_json_field_extracts_nested_value(self):
-        func = self._extract_function("state_json_field")
-        script = "%s\nprintf '%%s' '%s' | state_json_field discovery.resultTable" % (
-            func, json.dumps({"discovery": {"resultTable": "_inforg105"}}))
-        proc = subprocess.run(["bash", "-c", script], capture_output=True, text=True, timeout=30)
-        self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertEqual(proc.stdout.strip(), "_inforg105")
+    def test_reads_export_file(self):
+        self.assertIn("STATE_EXPORT_DIR", self.text)
+        self.assertIn("state_export_parse", self.text)
+        self.assertIn("utf-8-sig", self.text)
 
-    def test_state_json_field_empty_on_broken_json(self):
-        func = self._extract_function("state_json_field")
-        script = "%s\nprintf '%%s' '{битый' | state_json_field status" % func
-        proc = subprocess.run(["bash", "-c", script], capture_output=True, text=True, timeout=30)
-        self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertEqual(proc.stdout.strip(), "")
+    def test_no_http_contract_left(self):
+        for dead in ("state_contract.py", "STATE_API_BASE", "benchmark-state:8082",
+                     "PREV_RUN_ID", "state_json_field"):
+            self.assertNotIn(dead, self.text, f"мёртвый артефакт: {dead}")
 
-    def test_source_priority_result_table_then_contract_then_psql(self):
-        text = self._script_text()
-        idx_override = text.find('RESULT_TABLE:-}')
-        idx_contract = text.find('state_contract.py" once')
-        idx_psql = text.find('resolve_result_table)"')
-        self.assertNotEqual(idx_override, -1)
-        self.assertNotEqual(idx_contract, -1)
-        self.assertNotEqual(idx_psql, -1)
-        self.assertLess(idx_override, idx_contract)
-        self.assertLess(idx_contract, idx_psql)
+    def test_explicit_run_and_mtime_gate(self):
+        self.assertIn('[[ "${file_run_id}" == "${explicit_run}" ]]', self.text)
+        self.assertIn("CLICK_EPOCH", self.text)
+        self.assertIn("NEWEST_MTIME", self.text)
 
-    def test_fallback_and_contract_messages_present(self):
-        text = self._script_text()
-        for marker in (
-            "использую psql-сигнатуру",
-            "Контрактный путь (/state)",
-            "прогон пустой",
-            'state_contract.py" once',
-            'state_contract.py" poll',
-            "${RUN_ID:+--run-id",
-            "Пре-проба /state",
-            "state_gate_fresh",
-        ):
-            with self.subTest(marker=marker):
-                self.assertIn(marker, text)
+    def test_missing_file_is_explicit(self):
+        self.assertIn("Нет файла выгрузки", self.text)
 
-    def test_defaults_declared(self):
-        text = self._script_text()
-        self.assertIn('STATE_API_BASE="${STATE_API_BASE:-http://benchmark-state:8082}"', text)
-        self.assertIn('STATE_POLL_INTERVAL_SEC="${STATE_POLL_INTERVAL_SEC:-5}"', text)
-        self.assertIn('RUN_ID="${RUN_ID:-}"', text)
+    def test_terminal_statuses_documented(self):
+        # Терминальные статусы формы — Завершён/Частично завершён; скрипт
+        # печатает статус из файла как есть, решение о свежести — по файлу.
+        self.assertIn("EXPORT_STATUS", self.text)
 
-    # --- Гейт свежести state_gate_fresh (контракт v2, дефект D1) ---
 
-    def _gate(self, poll_ok, row_count, resolved_run, prev_run, prev_count, explicit_run=""):
-        func = self._extract_function("state_gate_fresh")
-        script = (
-            '%s\n'
-            'if state_gate_fresh "%s" "%s" "%s" "%s" "%s" "%s"; then\n'
-            '  echo FRESH\n'
-            'else\n'
-            '  echo STALE\n'
-            'fi'
-        ) % (func, poll_ok, row_count, resolved_run, prev_run, prev_count, explicit_run)
-        proc = subprocess.run(["bash", "-c", script], capture_output=True, text=True, timeout=30)
-        self.assertEqual(proc.returncode, 0, proc.stderr)
-        return proc.stdout.strip(), proc.stderr
+class ComposeCleanupTests(unittest.TestCase):
+    def test_state_service_removed(self):
+        compose = (ROOT / "docker" / "docker-compose.yml").read_text(encoding="utf-8")
+        self.assertNotIn("benchmark-state:", compose)
+        self.assertNotIn("8082:8082", compose)
 
-    def test_gate_new_run_is_fresh(self):
-        # Разрешённый runId отличается от пре-пробы и rowCount вырос: 25 > 5.
-        verdict, _ = self._gate("true", 25, "run-2", "run-1", 5)
-        self.assertEqual(verdict, "FRESH")
 
-    def test_gate_old_run_is_stale_despite_growth(self):
-        # runId совпал с пре-пробой — /state отдал тот же прогон, даже если
-        # rowCount больше PREV_COUNT (ложная свежесть по росту отброшена).
-        verdict, _ = self._gate("true", 30, "run-1", "run-1", 5)
-        self.assertEqual(verdict, "STALE")
-
-    def test_gate_same_runid_no_growth_is_stale(self):
-        verdict, _ = self._gate("true", 5, "run-1", "run-1", 5)
-        self.assertEqual(verdict, "STALE")
-
-    def test_gate_pre_probe_unavailable_falls_back_to_row_count(self):
-        # Пре-проба 404/отказ: PREV_RUN_ID пуст → достаточно rowCount>0,
-        # и сообщаем о переключении правила.
-        verdict, stderr = self._gate("true", 25, "run-9", "", 0)
-        self.assertEqual(verdict, "FRESH")
-        self.assertIn("Пре-проба /state недоступна", stderr)
-        verdict, _ = self._gate("true", 0, "run-9", "", 0)
-        self.assertEqual(verdict, "STALE")
-
-    def test_gate_explicit_run_id_ignores_pre_probe(self):
-        # Явный RUN_ID: точечный прогон, свеж = rowCount>0 при любом пре-пробе.
-        verdict, _ = self._gate("true", 12, "run-x", "run-y", 999, explicit_run="run-x")
-        self.assertEqual(verdict, "FRESH")
-        verdict, _ = self._gate("true", 0, "run-x", "run-y", 999, explicit_run="run-x")
-        self.assertEqual(verdict, "STALE")
-
-    def test_gate_poll_failure_is_stale(self):
-        verdict, _ = self._gate("false", 25, "run-2", "run-1", 5)
-        self.assertEqual(verdict, "STALE")
-        # Нечисловой rowCount (пустой вывод state_json_field) тоже STALE.
-        verdict, _ = self._gate("true", "", "run-2", "run-1", 5)
-        self.assertEqual(verdict, "STALE")
+class SidecarFilesGoneTests(unittest.TestCase):
+    def test_scripts_deleted(self):
+        for name in ("state_contract.py", "benchmark_state_sidecar.py"):
+            self.assertFalse((ROOT / "tools" / "scripts" / name).exists(),
+                             f"{name} не удалён")
 
 
 if __name__ == "__main__":

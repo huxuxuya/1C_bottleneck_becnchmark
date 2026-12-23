@@ -153,33 +153,10 @@ services:
         aliases:
           - issue8-licsrv
 
-  # ============================================================================
-  # Сайдкар состояния прогонов (задача #32-путь2): HTTP /state поверх прямого
-  # чтения postgres. HTTP-публикация 1С в этом кластере нерабочая (rphost без
-  # слушателя HTTP), поэтому имя прогона ищется по _documentNNN/_inforgNNN.
-  # В alpine-образе нет psql — сайдкар использует минимальный wire-протокол
-  # PostgreSQL (trust-аутентификация из POSTGRES_HOST_AUTH_METHOD).
-  # Порт 8082: 8080 занят licsrv.
-  # ============================================================================
-  benchmark-state:
-    profiles: ["postgres"]
-    image: python:3.12-alpine
-    command: python3 /workspace/tools/scripts/benchmark_state_sidecar.py
-    working_dir: /workspace
-    volumes:
-      - ..:/workspace
-    ports:
-      - "127.0.0.1:8082:8082"  # за loopback: за сервисом PG-доступ, наружу не торчать
-    environment:
-      - PGHOST=postgres
-      - PGPORT=5432
-      - PGDATABASE=benchmark_ib
-      - PGUSER=${PG_USER:-postgres}
-      - PGPASSWORD=${PG_PASSWORD:-postgres}
-      - STATE_PORT=8082
-    depends_on:
-      postgres:
-        condition: service_healthy
+  # Сайдкар состояния убран (задача #32, упрощение): 1С пишет выгрузку
+  # прогона файлом в /workspace/build/runs/state/<runId>.json (см.
+  # БенчмаркРаннер.СохранитьВыгрузкуПрогонаВФайл), capture-ui-screenshots.sh
+  # читает её с хоста. HTTP-слой и псевдо-контракт больше не нужны.
 
   runner-postgres:
     profiles: ["postgres"]
