@@ -98,8 +98,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = "${{ steps.ver.outputs.tag }}"
+          $prevEAP = $ErrorActionPreference
+          $ErrorActionPreference = 'Continue'
           gh release view $tag *> $null
-          if ($LASTEXITCODE -eq 0) {
+          $rc = $LASTEXITCODE
+          $ErrorActionPreference = $prevEAP
+          if ($rc -eq 0) {
             throw "Release $tag already exists"
           }
 
