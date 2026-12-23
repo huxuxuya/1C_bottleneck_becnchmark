@@ -5994,7 +5994,6 @@
           </userVisible>
           <type>Label</type>
           <autoMaxHeight>true</autoMaxHeight>
-          <horizontalStretch>true</horizontalStretch>
           <textColor xsi:type="core:ColorDef"/>
           <font xsi:type="core:FontDef">
             <height>11.0</height>
