@@ -197,11 +197,136 @@ PG_DB_NAME="benchmark_ib"
 
 # Число сохранённых строк регистра в единственной проектной ИБ benchmark_ib.
 # Таблицы специфичны для данной базы; ошибку подключения нельзя считать нулём.
-# Аргумент: имя таблицы регистра (по умолчанию _inforg105 — результаты прогонов).
+# Результат кэшируется (RESOLVE_CACHE): опрос идёт каждую секунду, а метаданные
+# базы за время прогона не меняются.
+RESOLVE_CACHE=""
 run_result_count() {
   [[ -n "${PG_DB_NAME}" ]] || return 1
   command -v python3 >/dev/null 2>&1 || return 1
-  python3 - "${PG_HOST}" "${PG_PORT}" "${PG_USER}" "${PG_PASSWORD}" "${PG_DB_NAME}" "${1:-${RESULT_TABLE:-_inforg105}}" <<'PYEOF' 2>/dev/null
+  if [[ -n "${RESOLVE_CACHE}" ]]; then
+    python3 - "${PG_HOST}" "${PG_PORT}" "${PG_USER}" "${PG_PASSWORD}" "${PG_DB_NAME}" "${RESOLVE_CACHE}" <<'PYEOF' 2>/dev/null
+import base64, hashlib, hmac, os, socket, struct, sys
+
+host, port, user, password, dbname, table = sys.argv[1:7]
+port = int(port)
+
+def send_msg(sock, typ, body):
+    sock.sendall(typ + struct.pack("!I", len(body) + 4) + body)
+
+def read_msg(sock):
+    hdr = b""
+    while len(hdr) < 5:
+        chunk = sock.recv(5 - len(hdr))
+        if not chunk:
+            return None, None
+        hdr += chunk
+    typ = hdr[:1]
+    ln, = struct.unpack("!I", hdr[1:5])
+    data = b""
+    while len(data) < ln - 4:
+        chunk = sock.recv(ln - 4 - len(data))
+        if not chunk:
+            break
+        data += chunk
+    return typ, data
+
+def auth_code(data):
+    code, = struct.unpack("!I", data[:4])
+    return code
+
+def do_scram(sock, mech):
+    if mech != b"SCRAM-SHA-256":
+        return False
+    c_nonce = base64.b64encode(os.urandom(16)).decode()
+    client_first_bare = "n=,r=" + c_nonce
+    client_first_message = "n,," + client_first_bare
+    body = mech + b"\x00" + struct.pack("!I", len(client_first_message)) + client_first_message.encode()
+    send_msg(sock, b"p", body)
+    typ, data = read_msg(sock)
+    if typ != b"R" or auth_code(data) != 11:
+        return False
+    server_first = data[4:].rstrip(b"\x00").decode()
+    parts = dict(p.split("=", 1) for p in server_first.split(",") if "=" in p)
+    s_nonce = parts.get("r", "")
+    if not s_nonce.startswith(c_nonce):
+        return False
+    salt = base64.b64decode(parts.get("s", ""))
+    iterations = int(parts.get("i", "4096"))
+    salted = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, iterations)
+    client_key = hmac.new(salted, b"Client Key", hashlib.sha256).digest()
+    stored_key = hashlib.sha256(client_key).digest()
+    client_final_no_proof = "c=biws,r=" + s_nonce
+    auth_message = ",".join((client_first_bare, server_first, client_final_no_proof))
+    client_sig = hmac.new(stored_key, auth_message.encode(), hashlib.sha256).digest()
+    client_proof = base64.b64encode(bytes(a ^ b for a, b in zip(client_key, client_sig))).decode()
+    client_final = client_final_no_proof + ",p=" + client_proof
+    send_msg(sock, b"p", client_final.encode())
+    typ, data = read_msg(sock)
+    if typ != b"R":
+        return False
+    return auth_code(data) == 12
+
+def handle_auth(sock, data):
+    code = auth_code(data)
+    if code == 0:
+        return True
+    if code == 3:
+        send_msg(sock, b"p", password.encode() + b"\x00")
+        return True
+    if code == 5:
+        salt = data[4:8]
+        inner = hashlib.md5((password + user).encode()).hexdigest()
+        outer = hashlib.md5(salt + inner.encode()).hexdigest()
+        send_msg(sock, b"p", b"md5" + outer.encode() + b"\x00")
+        return True
+    if code == 10:
+        mech = data[4:].split(b"\x00", 1)[0]
+        return do_scram(sock, mech)
+    return False
+
+try:
+    sock = socket.create_connection((host, port), timeout=5)
+    params = b"".join(
+        k.encode() + b"\x00" + v.encode() + b"\x00"
+        for k, v in (("user", user), ("database", dbname))
+    ) + b"\x00"
+    body = struct.pack("!I", 196608) + params
+    send_msg(sock, b"", body)
+    ready = False
+    while not ready:
+        typ, data = read_msg(sock)
+        if typ is None:
+            break
+        if typ == b"R":
+            if not handle_auth(sock, data):
+                break
+        elif typ == b"Z":
+            ready = True
+    if not ready:
+        sys.exit(1)
+    sql = "SELECT count(*) FROM " + table + ";"
+    send_msg(sock, b"Q", sql.encode() + b"\x00")
+    active = None
+    while True:
+        typ, data = read_msg(sock)
+        if typ is None:
+            break
+        if typ == b"D":
+            ln, = struct.unpack("!I", data[2:6])
+            active = int(data[6:6 + ln].decode().strip() or 0)
+        elif typ == b"Z":
+            break
+    sock.close()
+    if active is None:
+        sys.exit(1)
+    print(active)
+    sys.exit(0)
+except Exception:
+    sys.exit(1)
+PYEOF
+    return $?
+  fi
+  python3 - "${PG_HOST}" "${PG_PORT}" "${PG_USER}" "${PG_PASSWORD}" "${PG_DB_NAME}" <<'PYEOF' 2>/dev/null
 import base64, hashlib, hmac, os, socket, struct, sys
 
 host, port, user, password, dbname = sys.argv[1:6]
@@ -313,6 +438,11 @@ try:
         typ, data = read_msg(sock)
         if typ is None:
             break
+        if typ == b"E":  # ErrorResponse: текст ошибки для диагностики
+            fields = data.split(b"\x00")
+            msg = next((f.decode("utf-8", "replace") for f in fields if len(f) > 2 and f[1:2] == b"M"), "?")
+            sys.stderr.write("PG ERROR: " + msg + "\n")
+            sys.exit(1)
         if typ == b"D":  # DataRow: int16 число полей + int4 длина + текст
             ln, = struct.unpack("!I", data[2:6])
             active = int(data[6:6 + ln].decode().strip() or 0)
@@ -323,10 +453,188 @@ try:
         sys.exit(1)
     print(active)
     sys.exit(0)
-except Exception:
+except Exception as e:
+    sys.stderr.write("EXC: %r\n" % (e,))
+    sys.exit(1)
+PYEOF
+  return $?
+}
+
+# Определение таблицы регистра «РезультатыПрогонов» (РезультатыПрогонов)
+# по сигнатуре колонок в PostgreSQL: колонка-измерение «ИдентификаторПрогона»
+# + ресурс «ДлительностьМс». Имена _inforgNNN зависят от порядка создания
+# объектов конфигурации и не могут быть захардкожены (дефект #32: старый
+# _inforg105 в свежей базе отсутствовал, счётчик всегда падал в ноль).
+resolve_result_table() {
+  [[ -n "${PG_DB_NAME}" ]] || return 1
+  command -v python3 >/dev/null 2>&1 || return 1
+  python3 - "${PG_HOST}" "${PG_PORT}" "${PG_USER}" "${PG_PASSWORD}" "${PG_DB_NAME}" <<'PYEOF' 2>/dev/null
+import base64, hashlib, hmac, os, socket, struct, sys
+
+host, port, user, password, dbname = sys.argv[1:6]
+port = int(port)
+
+def send_msg(sock, typ, body):
+    sock.sendall(typ + struct.pack("!I", len(body) + 4) + body)
+
+def read_msg(sock):
+    hdr = b""
+    while len(hdr) < 5:
+        chunk = sock.recv(5 - len(hdr))
+        if not chunk:
+            return None, None
+        hdr += chunk
+    typ = hdr[:1]
+    ln, = struct.unpack("!I", hdr[1:5])
+    data = b""
+    while len(data) < ln - 4:
+        chunk = sock.recv(ln - 4 - len(data))
+        if not chunk:
+            break
+        data += chunk
+    return typ, data
+
+def auth_code(data):
+    code, = struct.unpack("!I", data[:4])
+    return code
+
+def do_scram(sock, mech):
+    if mech != b"SCRAM-SHA-256":
+        return False
+    c_nonce = base64.b64encode(os.urandom(16)).decode()
+    client_first_bare = "n=,r=" + c_nonce
+    client_first_message = "n,," + client_first_bare
+    body = mech + b"\x00" + struct.pack("!I", len(client_first_message)) + client_first_message.encode()
+    send_msg(sock, b"p", body)
+    typ, data = read_msg(sock)
+    if typ != b"R" or auth_code(data) != 11:
+        return False
+    server_first = data[4:].rstrip(b"\x00").decode()
+    parts = dict(p.split("=", 1) for p in server_first.split(",") if "=" in p)
+    s_nonce = parts.get("r", "")
+    if not s_nonce.startswith(c_nonce):
+        return False
+    salt = base64.b64decode(parts.get("s", ""))
+    iterations = int(parts.get("i", "4096"))
+    salted = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, iterations)
+    client_key = hmac.new(salted, b"Client Key", hashlib.sha256).digest()
+    stored_key = hashlib.sha256(client_key).digest()
+    client_final_no_proof = "c=biws,r=" + s_nonce
+    auth_message = ",".join((client_first_bare, server_first, client_final_no_proof))
+    client_sig = hmac.new(stored_key, auth_message.encode(), hashlib.sha256).digest()
+    client_proof = base64.b64encode(bytes(a ^ b for a, b in zip(client_key, client_sig))).decode()
+    client_final = client_final_no_proof + ",p=" + client_proof
+    send_msg(sock, b"p", client_final.encode())
+    typ, data = read_msg(sock)
+    if typ != b"R":
+        return False
+    return auth_code(data) == 12
+
+def handle_auth(sock, data):
+    code = auth_code(data)
+    if code == 0:
+        return True
+    if code == 3:
+        send_msg(sock, b"p", password.encode() + b"\x00")
+        return True
+    if code == 5:
+        salt = data[4:8]
+        inner = hashlib.md5((password + user).encode()).hexdigest()
+        outer = hashlib.md5(salt + inner.encode()).hexdigest()
+        send_msg(sock, b"p", b"md5" + outer.encode() + b"\x00")
+        return True
+    if code == 10:
+        mech = data[4:].split(b"\x00", 1)[0]
+        return do_scram(sock, mech)
+    return False
+
+def query(sock, sql):
+    send_msg(sock, b"Q", sql.encode() + b"\x00")
+    rows = []
+    err = None
+    while True:
+        typ, data = read_msg(sock)
+        if typ is None:
+            break
+        if typ == b"E":
+            fields = data.split(b"\x00")
+            err = next((f.decode("utf-8", "replace") for f in fields if len(f) > 2 and f[1:2] == b"M"), "?")
+        elif typ == b"D":
+            rows.append(data)
+        elif typ == b"Z":
+            break
+    return rows, err
+
+def data_row_text(row):
+    n, = struct.unpack("!H", row[:2])
+    off = 2
+    vals = []
+    for _ in range(n):
+        ln, = struct.unpack("!i", row[off:off + 4])
+        off += 4
+        if ln < 0:
+            vals.append(None)
+        else:
+            vals.append(row[off:off + ln].decode("utf-8", "replace"))
+            off += ln
+    return vals
+
+try:
+    sock = socket.create_connection((host, port), timeout=5)
+    params = b"".join(
+        k.encode() + b"\x00" + v.encode() + b"\x00"
+        for k, v in (("user", user), ("database", dbname))
+    ) + b"\x00"
+    body = struct.pack("!I", 196608) + params
+    send_msg(sock, b"", body)
+    ready = False
+    while not ready:
+        typ, data = read_msg(sock)
+        if typ is None:
+            break
+        if typ == b"R":
+            if not handle_auth(sock, data):
+                break
+        elif typ == b"Z":
+            ready = True
+    if not ready:
+        sys.exit(1)
+    # 1. Все таблицы _inforgNNN и их колонки.
+    rows, err = query(sock, "SELECT table_name, column_name FROM information_schema.columns WHERE table_name LIKE '_inforg%' ORDER BY table_name, ordinal_position;")
+    if err:
+        sys.stderr.write("PG ERROR: " + err + "\n")
+        sys.exit(1)
+    cols = {}
+    for row in rows:
+        t, c = data_row_text(row)
+        cols.setdefault(t, []).append(c)
+    # 2. Сигнатура регистра результатов прогонов: _fld113=ИдентификаторПрогона
+    # (первое измерение), _fld115=ДлительностьМс (первый ресурс). Имена колонок
+    # фиксированы схемой 1С: _fldNNN, где NN — сквозной номер объекта.
+    candidates = []
+    for t, cs in sorted(cols.items()):
+        if "_fld113" in cs and "_fld115" in cs:
+            candidates.append(t)
+    if not candidates:
+        sys.stderr.write("Регистр результатов не найден: нет таблицы с _fld113+_fld115. Таблицы: %s\n" % ", ".join(sorted(cols)))
+        sys.exit(1)
+    # 3. При нескольких кандидатах выбираем таблицу с максимумом строк
+    # (основной регистр результатов; служебные регистры обычно пусты).
+    best = None
+    best_cnt = -1
+    for t in candidates:
+        rows2, err2 = query(sock, "SELECT count(*) FROM " + t + ";")
+        cnt = int(data_row_text(rows2[0])[0]) if rows2 and not err2 else 0
+        if cnt > best_cnt:
+            best, best_cnt = t, cnt
+    print(best)
+    sys.exit(0)
+except Exception as e:
+    sys.stderr.write("EXC: %r\n" % (e,))
     sys.exit(1)
 PYEOF
 }
+
 ONEC_SERVER_HOST="1c-server"
 ONEC_IB_NAME="benchmark_ib"
 
@@ -498,6 +806,21 @@ fi
 # Даём форме время на полную отрисовку
 sleep 3
 
+# Таблица регистра результатов: явный RESULT_TABLE или автоопределение по
+# сигнатуре колонок (_fld113+_fld115). Без неё счётчик всегда падал в ноль
+# (дефект #32: хардкод _inforg105 не совпадал с фактической базой).
+if [[ "${MODE}" = postgres && -n "${PG_DB_NAME}" ]]; then
+  if [[ -n "${RESULT_TABLE:-}" ]]; then
+    RESOLVE_CACHE="${RESULT_TABLE}"
+  else
+    RESOLVE_CACHE="$(resolve_result_table)" || {
+      echo "Ошибка: не удалось определить таблицу регистра результатов в ${PG_DB_NAME} (задайте RESULT_TABLE)." >&2
+      exit 1
+    }
+  fi
+  echo "Таблица регистра результатов: ${RESOLVE_CACHE}"
+fi
+
 # Форма при сигнале ставит фокус на кнопку вердикта и открывается
 # проскролленной: первый кадр обязан показывать шапку и начало первого
 # экрана, поэтому перед снимком прокручиваем вверх колесом мыши.
@@ -647,7 +970,7 @@ if [[ "${RUN_BENCHMARK}" -eq 1 ]]; then
     # Return по фокусу. При фокусе на другом элементе Return не запускал
     # прогон, и 02-after-run.png оставался байт-идентичен 01-initial.png.
     # Координаты и порядок действий — как в интерактивном режиме.
-    BASE_COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов benchmark_ib (_inforg105)." >&2; exit 1; }
+    BASE_COUNT="$(run_result_count)" || { echo "Ошибка чтения регистра результатов benchmark_ib (${RESOLVE_CACHE:-?})." >&2; exit 1; }
     echo "Строк результатов до прогона: ${BASE_COUNT}"
     xdotool windowactivate --sync "${WIN_ID}" 2>/dev/null || true
     # Форма могла открыться проскролленной к кнопке вердикта; к шапке
@@ -655,19 +978,34 @@ if [[ "${RUN_BENCHMARK}" -eq 1 ]]; then
     ui_move "$((SCREEN_W / 2))" "$((SCREEN_H / 2))"
     ui_wheel 4 12
     sleep 1
-    ui_click "${DIAG_BTN_X:-109}" "${DIAG_BTN_Y:-253}"
-    # Запуск подтверждается ростом строк регистра результатов.
+    # Кандидаты координат кнопки «Запустить диагностику» по раскладкам:
+    # локальный Linux-клиент без баннера разработчика (~419,216) и CI-окно
+    # Windows с баннером (~414,245). Перебираем до подтверждения старта
+    # ростом строк регистра; координаты задаются через DIAG_BTN_X/Y.
+    CLICK_CANDIDATES=()
+    if [[ -n "${DIAG_BTN_X:-}" && -n "${DIAG_BTN_Y:-}" ]]; then
+      CLICK_CANDIDATES+=("${DIAG_BTN_X} ${DIAG_BTN_Y}")
+    else
+      CLICK_CANDIDATES+=("419 216" "414 245")
+    fi
     RUN_START_CONFIRM_SEC="${RUN_START_CONFIRM_SEC:-30}"
     STARTED_OK=0
     COUNT_NOW="${BASE_COUNT}"
-    for ((s=1; s<=RUN_START_CONFIRM_SEC; s++)); do
-      sleep 1
-      COUNT_NOW="$(run_result_count)" || COUNT_NOW="${BASE_COUNT}"
-      if [[ "${COUNT_NOW}" -gt "${BASE_COUNT}" ]]; then STARTED_OK=1; break; fi
+    for cand in "${CLICK_CANDIDATES[@]}"; do
+      read -r CX CY <<<"${cand}"
+      echo "Клик по кнопке прогона: (${CX},${CY})"
+      ui_click "${CX}" "${CY}"
+      for ((s=1; s<=RUN_START_CONFIRM_SEC; s++)); do
+        sleep 1
+        COUNT_NOW="$(run_result_count)" || COUNT_NOW="${BASE_COUNT}"
+        if [[ "${COUNT_NOW}" -gt "${BASE_COUNT}" ]]; then STARTED_OK=1; break; fi
+      done
+      if (( STARTED_OK == 1 )); then break; fi
+      # Клик не дал роста: следующий кандидат.
     done
     if (( STARTED_OK == 0 )); then
       scrot -o "${SCREENSHOTS_DIR}/02-after-run.png"
-      echo "Ошибка: за ${RUN_START_CONFIRM_SEC} с нет новых строк результатов (${BASE_COUNT}); клик по кнопке прогона (${DIAG_BTN_X:-109},${DIAG_BTN_Y:-253}) не запустил прогон. Кадр: 02-after-run.png." >&2
+      echo "Ошибка: за ${RUN_START_CONFIRM_SEC} с на каждого кандидата нет новых строк результатов (${BASE_COUNT}); ни один клик не запустил прогон. Кадр: 02-after-run.png." >&2
       exit 1
     fi
     echo "Прогон стартовал за ${s} с: строк ${BASE_COUNT} → ${COUNT_NOW}."

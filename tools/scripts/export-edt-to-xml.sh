@@ -191,8 +191,10 @@ export_project "${WORKSPACE}/edt/benchmark" "${XML_OUT}/cf"
 validate_configuration_export "основной конфигурации" "${XML_OUT}/cf"
 
 if (( ui_only )); then
+  # EDT во время экспорта сам создаёт .settings/org.eclipse.core.resources.prefs
+  # в снимке проекта; это служебные метаданные IDE, не исходники конфигурации.
   for project in benchmark BenchmarkTests; do
-    diff -qr "$source_root/edt/$project" "$WORKSPACE/edt/$project"
+    diff -qr -x .settings "$source_root/edt/$project" "$WORKSPACE/edt/$project"
   done
   [[ "$(source_signature "$WORKSPACE/edt/benchmark/src")" == "$CF_SOURCE_SIGNATURE" ]]
   printf '%s\n' "$CF_SOURCE_SIGNATURE" > "$XML_OUT/.ui-cf-complete"
