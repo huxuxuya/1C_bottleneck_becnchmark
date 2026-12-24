@@ -1,5 +1,25 @@
 # 1C Bottleneck Benchmark
 
+![Статус: Альфа](https://img.shields.io/badge/status-alpha-orange?style=for-the-badge)
+![Этап: Концептуальное проектирование](https://img.shields.io/badge/stage-conceptual_design_%26_active_dev-4b5563?style=for-the-badge)
+![Релизы: Регулярные альфа-сборки](https://img.shields.io/badge/releases-alpha_builds-2563eb?style=for-the-badge)
+
+> [!WARNING]
+> **Проект находится в активной разработке и на этапе концептуального проектирования.**  
+> Релизы и сборки публикуются регулярно, но продукт **ещё не вышел из альфы** (`alpha`). Интерфейс, структура отчётов, состав проб и форматы данных могут меняться без обратной совместимости.
+
+```mermaid
+flowchart LR
+    A["1. Концептуальное проектирование"] --> B["2. Активная разработка (alpha) · ВЫ ЗДЕСЬ"]
+    B --> C["3. Бета (стабилизация)"]
+    C --> D["4. Релиз 1.0"]
+
+    style A fill:#f4f4f5,stroke:#6b7280,color:#18181b
+    style B fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#18181b
+    style C fill:#f4f4f5,stroke:#d1d5db,color:#6b7280
+    style D fill:#f4f4f5,stroke:#d1d5db,color:#6b7280
+```
+
 [План диагностики из виртуальной машины и 14 заданий для агентов](docs/guest-diagnostics/README.md)
 
 **90 диагностических сценариев для клиент-серверной 1С.** Обычный прогон оценивает семь обязательных показателей. Дополнительные проверки помогают локализовать задержку. Для части сценариев нужны отдельный запуск или внешние данные.
