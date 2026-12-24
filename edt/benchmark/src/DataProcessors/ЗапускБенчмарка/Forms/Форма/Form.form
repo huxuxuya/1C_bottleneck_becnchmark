@@ -1321,6 +1321,9 @@
             <useAlternationRowColor>false</useAlternationRowColor>
             <horizontalStretch>true</horizontalStretch>
             <verticalStretch>false</verticalStretch>
+            <font xsi:type="core:FontDef">
+              <height>9.0</height>
+            </font>
             <searchStringLocation>None</searchStringLocation>
             <viewStatusLocation>None</viewStatusLocation>
             <searchControlLocation>None</searchControlLocation>
@@ -2117,6 +2120,9 @@
             <useAlternationRowColor>true</useAlternationRowColor>
             <horizontalStretch>true</horizontalStretch>
             <verticalStretch>false</verticalStretch>
+            <font xsi:type="core:FontDef">
+              <height>9.0</height>
+            </font>
             <searchStringLocation>None</searchStringLocation>
             <viewStatusLocation>None</viewStatusLocation>
             <searchControlLocation>None</searchControlLocation>
@@ -2283,7 +2289,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Left</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>18</width>
+                    <width>16</width>
                     <autoMaxWidth>false</autoMaxWidth>
                     <horizontalStretch>true</horizontalStretch>
                   </extInfo>
@@ -2309,7 +2315,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>12</width>
+                    <width>10</width>
                     <autoMaxWidth>false</autoMaxWidth>
                     <horizontalStretch>false</horizontalStretch>
                   </extInfo>
