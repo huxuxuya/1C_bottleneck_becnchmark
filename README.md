@@ -45,9 +45,8 @@
 
 | Экран | Снимок |
 |---|---|
-| **Вкладка «Старт»** | ![Вкладка «Старт»](docs/images/ui-diagnosis.png) |
+| **Вкладка «Стенд»** | ![Вкладка «Стенд»](docs/images/ui-diagnosis.png) |
 | **Вкладка «Общие замеры»** | ![Вкладка «Общие замеры»](docs/images/ui-after-run.png) |
-| **Вкладка «Разбор»** | ![Вкладка «Разбор»](docs/images/ui-details.png) |
 <!-- SCREENSHOTS:END -->
 
 ---

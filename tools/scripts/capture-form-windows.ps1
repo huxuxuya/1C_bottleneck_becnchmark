@@ -186,7 +186,7 @@ function Get-TabStripGeometry([string]$path) {
     }
     if ($yEdge -lt 0) {
       Write-Host "TabStripGeometry fallback: no grey horizontal rule found in y=200..360 (scan x=$scanLeft..$scanRight)"
-      return @{ yEdge = 296; yClick = 283; centers = @(43, 110, 227, 322) }
+      return @{ yEdge = 296; yClick = 283; centers = @(43, 110, 227) }
     }
     $rawDivs = @()
     $yTop = [Math]::Max(0, $yEdge - 18)
@@ -209,16 +209,15 @@ function Get-TabStripGeometry([string]$path) {
         $divs += $dx
       }
     }
-    if ($divs.Count -ge 5) {
+    if ($divs.Count -ge 4) {
       $centers = @(
         [int](($divs[0] + $divs[1]) / 2),
         [int](($divs[1] + $divs[2]) / 2),
-        [int](($divs[2] + $divs[3]) / 2),
-        [int](($divs[3] + $divs[4]) / 2)
+        [int](($divs[2] + $divs[3]) / 2)
       )
       return @{ yEdge = $yEdge; yClick = [Math]::Max(0, $yEdge - 13); centers = $centers }
     }
-    return @{ yEdge = $yEdge; yClick = [Math]::Max(0, $yEdge - 13); centers = @(77, 191, 276, 381) }
+    return @{ yEdge = $yEdge; yClick = [Math]::Max(0, $yEdge - 13); centers = @(50, 145, 280) }
   } finally {
     $bitmap.Dispose()
   }
@@ -375,12 +374,11 @@ try {
 
     # Auto-detect exact midpoints of tab headers on 1440x900 from the overview baseline.
     # Capture "start" last so the window is already focused and settled from prior clicks.
-    $geom = if (Test-Path $overviewPng) { Get-TabStripGeometry $overviewPng } else { @{ yEdge = 296; yClick = 283; centers = @(77, 191, 276, 381) } }
+    $geom = if (Test-Path $overviewPng) { Get-TabStripGeometry $overviewPng } else { @{ yEdge = 296; yClick = 283; centers = @(50, 145, 280) } }
     Write-Host "Detected tab geometry: yEdge=$($geom.yEdge) yClick=$($geom.yClick) centers=($($geom.centers -join ','))"
     $tabs = @(
-      @{ name = "start";   x = $rect.Left + $geom.centers[0]; y = $rect.Top + $geom.yClick },
-      @{ name = "details"; x = $rect.Left + $geom.centers[2]; y = $rect.Top + $geom.yClick },
-      @{ name = "files";   x = $rect.Left + $geom.centers[3]; y = $rect.Top + $geom.yClick }
+      @{ name = "start"; x = $rect.Left + $geom.centers[0]; y = $rect.Top + $geom.yClick },
+      @{ name = "files"; x = $rect.Left + $geom.centers[2]; y = $rect.Top + $geom.yClick }
     )
     try {
       foreach ($t in $tabs) {

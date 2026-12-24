@@ -19,9 +19,8 @@ END_MARKER = "<!-- SCREENSHOTS:END -->"
 
 # Mapping: (local filename, Windows CI filename, target in docs/images, title)
 SCREENSHOT_MAP = [
-    ("01-initial.png", "form-1440x900-start.png", "ui-diagnosis.png", "Вкладка «Старт»"),
+    ("01-initial.png", "form-1440x900-start.png", "ui-diagnosis.png", "Вкладка «Стенд»"),
     ("02-after-run.png", "form-1440x900.png", "ui-after-run.png", "Вкладка «Общие замеры»"),
-    ("04-details.png", "form-1440x900-details.png", "ui-details.png", "Вкладка «Разбор»"),
     ("05-files-native.png", "form-1440x900-files.png", "ui-files-native.png", "Вкладка «Сравнение и эталоны»"),
 ]
 
