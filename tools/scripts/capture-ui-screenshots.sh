@@ -1298,27 +1298,19 @@ if [[ "${CAPTURE_TABS}" -eq 1 ]]; then
   if [[ "${DEBUG_TAB_Y:-0}" == "1" ]]; then
     shot() { scrot -o "${SCREENSHOTS_DIR}/$1.png"; md5sum "${SCREENSHOTS_DIR}/$1.png"; }
     shot m0-baseline
-    # Координаты центров вкладок по кадру m0 (1440x900):
-    # «Старт»≈41, «Общие замеры»≈122, «Разбор»≈213, «Сравнение и эталоны»≈318, y=254.
-    ui_click 213 254; sleep 2; shot t1-razbor
-    ui_click 122 254; sleep 2; shot t2-obshie
-    ui_click 318 254; sleep 2; shot t3-sravnenie
-    ui_click 41 254;  sleep 2; shot t4-start
-    ui_click 213 254; sleep 2; shot t5-razbor-again
-    ui_move 720 450; ui_wheel 4 12; sleep 1; shot t6-scrolltop-after-razbor
+    # 3 вкладки (1440x900, форма сверху): «Стенд», «Общие замеры», «Сравнение и эталоны».
+    # Координаты ориентировочные — сверь с 03a-tabs-row.png перед запуском.
+    ui_click "${TAB_FILES_X:-122}" "${TAB_FILES_Y:-254}"; sleep 2; shot t1-obshie
+    ui_click "${TAB_COMPARE_X:-245}" "${TAB_COMPARE_Y:-254}"; sleep 2; shot t2-sravnenie
+    ui_click "${TAB_START_X:-41}" "${TAB_START_Y:-254}"; sleep 2; shot t3-stend
+    ui_move 720 450; ui_wheel 4 12; sleep 1; shot t4-scrolltop
   fi
-  # Координаты ряда вкладок по живому кадру m0 (1440x900, форма сверху):
-  # «Старт» x≈25–57, «Общие замеры» x≈64–180, «Разбор» x≈186–240,
-  # «Сравнение и эталоны» x≈246–390; y≈243–263.
-  # «Разбор» = СтраницаПроверки (таблица деталей проверок),
-  # «Общие замеры» = СтраницаДиагноз (первый экран после прогона, файлы 042/Native CPU).
-  ui_click "${TAB_DETAILS_X:-213}" "${TAB_DETAILS_Y:-254}"
-  sleep 2
-  scrot -o "${SCREENSHOTS_DIR}/04-details.png"
+  # 3 вкладки: «Стенд» (СтраницаСтарт), «Общие замеры» (СтраницаДиагноз),
+  # «Сравнение и эталоны» (СтраницаСравнение, включает сворачиваемую «Сырые результаты и детали»).
   ui_click "${TAB_FILES_X:-122}" "${TAB_FILES_Y:-254}"
   sleep 2
   scrot -o "${SCREENSHOTS_DIR}/05-files-native.png"
-  echo "Сохранены снимки вкладок: 04-details.png, 05-files-native.png"
+  echo "Сохранён снимок вкладки: 05-files-native.png"
 fi
 
 # Манифест к кадрам: версия 1С и состояние экрана сопровождают снимки, чтобы
