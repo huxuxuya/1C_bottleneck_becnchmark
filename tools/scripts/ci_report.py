@@ -574,18 +574,24 @@ def emit_github_annotations(edt: dict[str, Any], junit: dict[str, Any], max_item
 
 def compute_verdict(edt: dict[str, Any], junit: dict[str, Any], timings: list[dict[str, Any]]) -> dict[str, str]:
     failed_steps = [t for t in timings if t["conclusion"] == "failure"]
-    has_error = (
-        edt["errors"] > 0
-        or junit["failures"] > 0
-        or junit["errors"] > 0
-        or bool(failed_steps)
-    )
+    fail_tests = junit["failures"] + junit["errors"]
+    reasons: list[str] = []
+    if fail_tests > 0:
+        reasons.append(f"{fail_tests} тест упал" if fail_tests == 1 else f"{fail_tests} тестов упало")
+    if edt["errors"] > 0:
+        reasons.append(f"{edt['errors']} ош. EDT")
+    if failed_steps:
+        reasons.append(f"шаг «{failed_steps[0]['name']}»")
+
+    has_error = bool(reasons)
     has_warning = (edt["warnings"] > 0) or (not junit["present"] and not has_error)
     if has_error:
-        return {"code": "fail", "emoji": "❌", "label": "Есть ошибки — проверьте детали", "color": "#ef4444"}
+        detail = ", ".join(reasons[:2])
+        return {"code": "fail", "emoji": "❌", "label": f"Есть ошибки: {detail}", "short": "ЕСТЬ ОШИБКИ", "color": "#B91C1C"}
     if has_warning:
-        return {"code": "warn", "emoji": "⚠️", "label": "Пройдено с предупреждениями", "color": "#f59e0b"}
-    return {"code": "pass", "emoji": "✅", "label": "PR готов к мержу", "color": "#10b981"}
+        wlabel = f"Предупреждений EDT: {edt['warnings']}" if edt["warnings"] > 0 else "Тесты не запускались"
+        return {"code": "warn", "emoji": "⚠️", "label": wlabel, "short": "ПРЕДУПРЕЖДЕНИЯ", "color": "#B45309"}
+    return {"code": "pass", "emoji": "✅", "label": "Готово к мержу", "short": "УСПЕШНО", "color": "#0F766E"}
 
 
 def sanitize_mermaid_label(text: str, max_len: int = 24) -> str:
@@ -670,6 +676,24 @@ def build_summary_markdown(
     )
     lines.append("")
 
+    # Failed tests block (always hoisted immediately after status table!)
+    failed_cases = [c for c in junit["cases"] if c["status"] in ("failed", "error")]
+    if failed_cases:
+        lines.append(f"### ❌ Упавшие тесты ({len(failed_cases)})")
+        for c in failed_cases[:15]:
+            lines.append(f"- **`{c['suite']}` → `{c['name']}`** (`{c['time_s']}s`)")
+            snippet = (c["message"] or c["detail"] or "").splitlines()[:3]
+            if snippet:
+                lines.append("  > " + " / ".join(s.strip() for s in snippet if s.strip()))
+        if len(failed_cases) > 15:
+            lines.append(f"- …и ещё {len(failed_cases) - 15} (см. артефакт `ci-html-report`).")
+        lines.append("")
+
+    has_perf_blocks = bool(timings or (history and len(history) >= 2) or junit["cases"])
+    if is_pr_comment and has_perf_blocks:
+        lines.append("<details><summary>⏱️ Таймлайн шагов, тренд и медленные тесты</summary>")
+        lines.append("")
+
     if timings:
         top_steps = sorted([t for t in timings if t["seconds"] >= 1], key=lambda x: -x["seconds"])[:8]
         if top_steps:
@@ -702,19 +726,6 @@ def build_summary_markdown(
         lines.append("```")
         lines.append("")
 
-    # Failed tests block (always visible when there are failures!)
-    failed_cases = [c for c in junit["cases"] if c["status"] in ("failed", "error")]
-    if failed_cases:
-        lines.append(f"### ❌ Упавшие тесты ({len(failed_cases)})")
-        for c in failed_cases[:15]:
-            lines.append(f"- **`{c['suite']}` → `{c['name']}`** (`{c['time_s']}s`)")
-            snippet = (c["message"] or c["detail"] or "").splitlines()[:3]
-            if snippet:
-                lines.append("  > " + " / ".join(s.strip() for s in snippet if s.strip()))
-        if len(failed_cases) > 15:
-            lines.append(f"- …и ещё {len(failed_cases) - 15} (см. артефакт `ci-html-report`).")
-        lines.append("")
-
     # Top-5 slowest tests
     if junit["cases"]:
         slow = sorted(junit["cases"], key=lambda x: -x["time_s"])[:5]
@@ -728,6 +739,10 @@ def build_summary_markdown(
             lines.append(
                 f"| `{c['name']}` | {c['context'] or '—'} | `{c['time_s']:.2f}s` | {fmt_delta(c['time_s'], prev)} |"
             )
+        lines.append("")
+
+    if is_pr_comment and has_perf_blocks:
+        lines.append("</details>")
         lines.append("")
 
     # EDT Diagnostics summary
@@ -853,60 +868,65 @@ def build_summary_markdown(
 
 def _svg_donut(passed: int, failed: int, errors: int, skipped: int) -> str:
     total = passed + failed + errors + skipped
-    r = 54
+    r = 52
     cx = cy = 70
     circ = 2 * 3.141592653589793 * r
     if total == 0:
         return (
             f'<svg viewBox="0 0 140 140" class="donut">'
-            f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="var(--border)" stroke-width="18"/>'
-            f'<text x="{cx}" y="{cy+5}" text-anchor="middle" class="donut-pct">—</text>'
+            f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="var(--border)" stroke-width="14"/>'
+            f'<text x="{cx}" y="{cy+6}" text-anchor="middle" class="donut-pct">—</text>'
             f'</svg>'
         )
 
     segments = [
-        (passed, "#10b981"),
-        (failed, "#ef4444"),
-        (errors, "#f97316"),
-        (skipped, "#94a3b8"),
+        (passed, "var(--pass)"),
+        (failed, "var(--fail)"),
+        (errors, "var(--warn)"),
+        (skipped, "var(--muted)"),
     ]
+    non_zero = sum(1 for c, _ in segments if c > 0)
+    gap = 2.0 if non_zero > 1 else 0.0
     offset = 0.0
-    circles = [f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="var(--border)" stroke-width="18"/>']
+    circles = [f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="var(--surface-2)" stroke-width="14"/>']
     for count, color in segments:
         if count <= 0:
             continue
-        dash = (count / total) * circ
+        raw_dash = (count / total) * circ
+        dash = max(1.0, raw_dash - gap)
         circles.append(
-            f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{color}" stroke-width="18" '
+            f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{color}" stroke-width="14" '
             f'stroke-dasharray="{dash:.2f} {circ:.2f}" stroke-dashoffset="{-offset:.2f}" '
             f'transform="rotate(-90 {cx} {cy})"/>'
         )
-        offset += dash
+        offset += raw_dash
     pct = int(round((passed / total) * 100))
     return (
         f'<svg viewBox="0 0 140 140" class="donut">'
         + "".join(circles)
-        + f'<text x="{cx}" y="{cy+3}" text-anchor="middle" class="donut-pct">{pct}%</text>'
-        + f'<text x="{cx}" y="{cy+20}" text-anchor="middle" class="donut-sub">{passed}/{total}</text>'
+        + f'<text x="{cx}" y="{cy+4}" text-anchor="middle" class="donut-pct">{pct}%</text>'
+        + f'<text x="{cx}" y="{cy+21}" text-anchor="middle" class="donut-sub">{passed} из {total}</text>'
         + "</svg>"
     )
 
 
-def _svg_bars(rows: list[tuple[str, float, str]]) -> str:
+def _svg_bars(rows: list[tuple[str, float, str]], show_share: bool = False) -> str:
     if not rows:
         return '<div class="empty-note">Нет данных для графика</div>'
     max_val = max(v for _, v, _ in rows) or 1.0
+    total_val = sum(v for _, v, _ in rows) or 1.0
     items_html = []
     for label, val, color in rows:
-        pct = max(2.0, (val / max_val) * 100.0)
-        val_txt = f"{val:.2f}s" if val < 1.0 else f"{val:.1f}s"
+        pct = max(1.5, (val / max_val) * 100.0)
+        val_txt = f"{val:.2f}с" if val < 1.0 else f"{val:.1f}с"
+        share_txt = f'<span class="bar-share">{int(round(val / total_val * 100))}%</span>' if show_share else ""
         items_html.append(
             '<div class="bar-row">'
             f'<div class="bar-label" title="{html.escape(label)}">{html.escape(label)}</div>'
             '<div class="bar-track">'
             f'<div class="bar-fill" style="width:{pct:.1f}%;background:{color}"></div>'
             "</div>"
-            f'<div class="bar-val">{val_txt}</div>'
+            f'<div class="bar-val">{val_txt}{share_txt}</div>'
             "</div>"
         )
     return '<div class="bars">' + "".join(items_html) + "</div>"
@@ -914,12 +934,16 @@ def _svg_bars(rows: list[tuple[str, float, str]]) -> str:
 
 def _svg_trend(history: list[dict[str, Any]]) -> str:
     if len(history) < 2:
-        return '<div class="empty-note">Для графика тренда нужно минимум 2 прогона (история копится в `metrics-history.json`).</div>'
+        return '<div class="empty-note">Для графика тренда нужно минимум 2 прогона (история копится в metrics-history.json).</div>'
     pts = history[-20:]
-    w, h, pad_l, pad_r, pad_t, pad_b = 760, 170, 44, 18, 16, 28
+    w, h, pad_l, pad_r, pad_t, pad_b = 860, 186, 48, 92, 26, 30
     vals = [float(x.get("total_step_time_s", 0) or 0) for x in pts]
     vmax = max(vals) or 1.0
-    vmax_nice = vmax * 1.15
+    vmax_nice = max(10.0, vmax * 1.18)
+    avg_val = sum(vals) / len(vals)
+    avg_y = pad_t + (1.0 - (avg_val / vmax_nice)) * (h - pad_t - pad_b)
+    mid_val = vmax_nice / 2.0
+    mid_y = pad_t + (h - pad_t - pad_b) / 2.0
     x_span = max(1, len(pts) - 1)
     coords = []
     for i, v in enumerate(vals):
@@ -928,24 +952,41 @@ def _svg_trend(history: list[dict[str, Any]]) -> str:
         coords.append((cx, cy, v, str(pts[i].get("sha", ""))))
     poly = " ".join(f"{x:.1f},{y:.1f}" for x, y, _, _ in coords)
     area = f"{coords[0][0]:.1f},{h - pad_b} " + poly + f" {coords[-1][0]:.1f},{h - pad_b}"
-    dots = "".join(
-        f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.5" fill="#6366f1"><title>{html.escape(sha)}: {v:.1f}s</title></circle>'
-        for x, y, v, sha in coords
-    )
+    dots_list = []
+    for idx, (x, y, v, sha) in enumerate(coords):
+        is_last = idx == len(coords) - 1
+        if is_last:
+            dots_list.append(
+                f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"/>'
+                f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.6" fill="var(--accent)"><title>{html.escape(sha)}: {v:.1f}с (текущий)</title></circle>'
+                f'<text x="{x:.1f}" y="{max(14, y - 12):.1f}" text-anchor="middle" class="trend-callout">{int(round(v))}с</text>'
+            )
+        else:
+            dots_list.append(
+                f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" fill="var(--accent)"><title>{html.escape(sha)}: {v:.1f}с</title></circle>'
+            )
     labels = "".join(
-        f'<text x="{x:.1f}" y="{h - 8}" text-anchor="middle" class="trend-lbl">{html.escape(sha[:6])}</text>'
+        f'<text x="{x:.1f}" y="{h - 8}" text-anchor="middle" class="trend-lbl">{html.escape(sha[:7])}</text>'
         for idx, (x, _, _, sha) in enumerate(coords)
         if idx == 0 or idx == len(coords) - 1 or len(coords) <= 8 or idx % 3 == 0
     )
     return (
         f'<svg viewBox="0 0 {w} {h}" class="trend-svg">'
+        '<defs><linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">'
+        '<stop offset="0%" stop-color="#0055a4" stop-opacity="0.16"/>'
+        '<stop offset="100%" stop-color="#0055a4" stop-opacity="0.0"/>'
+        '</linearGradient></defs>'
         f'<line x1="{pad_l}" y1="{h - pad_b}" x2="{w - pad_r}" y2="{h - pad_b}" stroke="var(--border)"/>'
-        f'<line x1="{pad_l}" y1="{pad_t}" x2="{w - pad_r}" y2="{pad_t}" stroke="var(--border)" stroke-dasharray="4 4"/>'
-        f'<text x="{pad_l - 6}" y="{pad_t + 4}" text-anchor="end" class="trend-lbl">{int(round(vmax_nice))}s</text>'
-        f'<text x="{pad_l - 6}" y="{h - pad_b + 3}" text-anchor="end" class="trend-lbl">0s</text>'
-        f'<polygon points="{area}" fill="#6366f122"/>'
-        f'<polyline points="{poly}" fill="none" stroke="#6366f1" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'
-        f"{dots}{labels}</svg>"
+        f'<line x1="{pad_l}" y1="{mid_y:.1f}" x2="{w - pad_r}" y2="{mid_y:.1f}" stroke="var(--border)" stroke-dasharray="2 4"/>'
+        f'<line x1="{pad_l}" y1="{pad_t}" x2="{w - pad_r}" y2="{pad_t}" stroke="var(--border)" stroke-dasharray="2 4"/>'
+        f'<line x1="{pad_l}" y1="{avg_y:.1f}" x2="{w - pad_r}" y2="{avg_y:.1f}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="5 3"/>'
+        f'<text x="{w - pad_r + 6}" y="{avg_y + 3:.1f}" class="trend-lbl">средн. {int(round(avg_val))}с</text>'
+        f'<text x="{pad_l - 8}" y="{pad_t + 4}" text-anchor="end" class="trend-lbl">{int(round(vmax_nice))}с</text>'
+        f'<text x="{pad_l - 8}" y="{mid_y + 4:.1f}" text-anchor="end" class="trend-lbl">{int(round(mid_val))}с</text>'
+        f'<text x="{pad_l - 8}" y="{h - pad_b + 3}" text-anchor="end" class="trend-lbl">0с</text>'
+        f'<polygon points="{area}" fill="url(#trendGrad)"/>'
+        f'<polyline points="{poly}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="miter" stroke-linecap="square"/>'
+        + "".join(dots_list) + labels + "</svg>"
     )
 
 
@@ -974,19 +1015,19 @@ def build_html_report(
         (
             t["name"],
             float(t["seconds"]),
-            "#10b981" if t["conclusion"] == "success" else ("#ef4444" if t["conclusion"] == "failure" else "#64748b"),
+            "var(--pass)" if t["conclusion"] == "success" else ("var(--fail)" if t["conclusion"] == "failure" else "var(--muted)"),
         )
         for t in timings
         if t["seconds"] >= 0.5
     ][:12]
-    step_bars_html = _svg_bars(step_bar_rows)
+    step_bars_html = _svg_bars(step_bar_rows, show_share=True)
 
     slow_cases = sorted(junit["cases"], key=lambda x: -x["time_s"])[:8]
     slow_bar_rows = [
         (
             c["name"],
             float(c["time_s"]),
-            "#ef4444" if c["status"] in ("failed", "error") else ("#f59e0b" if c["time_s"] >= 5 else "#6366f1"),
+            "var(--fail)" if c["status"] in ("failed", "error") else ("var(--warn)" if c["time_s"] >= 5 else "var(--accent)"),
         )
         for c in slow_cases
     ]
@@ -1011,17 +1052,113 @@ def build_html_report(
     }
     payload_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
 
-    props_chips = []
-    for key in ("ВерсияПлатформы", "ВерсияКонфигурации", "ВерсияТестовогоДвижка", "ОперационнаяСистемаКлиент"):
+    meta_items: list[str] = []
+    prop_labels = [
+        ("ВерсияПлатформы", "Платформа"),
+        ("ВерсияКонфигурации", "Конфигурация"),
+        ("ВерсияТестовогоДвижка", "YAxUnit"),
+        ("ОперационнаяСистемаКлиент", "ОС"),
+    ]
+    for key, label in prop_labels:
         val = junit["properties"].get(key)
         if val:
-            props_chips.append(f'<span class="chip">{html.escape(key)}: <b>{html.escape(val)}</b></span>')
+            meta_items.append(f'{label}: <b>{html.escape(val)}</b>')
     if meta.get("scope"):
-        props_chips.append(f'<span class="chip">scope: <b>{html.escape(meta["scope"])}</b></span>')
+        meta_items.append(f'Профиль: <b>{html.escape(meta["scope"])}</b>')
     if meta.get("branch"):
-        props_chips.append(f'<span class="chip">branch: <b>{html.escape(meta["branch"])}</b></span>')
+        meta_items.append(f'Ветка: <b>{html.escape(meta["branch"])}</b>')
     if meta.get("sha"):
-        props_chips.append(f'<span class="chip">sha: <b>{html.escape(meta["sha"][:8])}</b></span>')
+        meta_items.append(f'Коммит: <b class="mono">{html.escape(meta["sha"][:8])}</b>')
+    cache_short = "IB hit" if meta.get("ib_cache_hit") == "true" else ("XML hit" if meta.get("xml_cache_hit") == "true" else "холодный запуск")
+    meta_items.append(f'Кэш: <b>{html.escape(cache_short)}</b>')
+    meta_line_html = " <span class=\"meta-sep\">·</span> ".join(meta_items)
+
+    # Hoisted failures panel ("Что упало") right under Executive Summary
+    failed_cases = [c for c in junit["cases"] if c["status"] in ("failed", "error")]
+    failed_steps = [t for t in timings if t["conclusion"] == "failure"]
+    fail_panel = ""
+    if failed_cases or failed_steps:
+        f_items = []
+        for fc in failed_cases[:8]:
+            msg = html.escape((fc["message"] or fc["detail"] or "").strip()[:260])
+            msg_html = f'<div class="fail-msg">{msg}</div>' if msg else ""
+            f_items.append(
+                f'<li><span class="badge b-failed">УПАЛ</span> '
+                f'<span class="mono"><b>{html.escape(fc["name"])}</b></span> '
+                f'<span class="fail-suite">({html.escape(fc["suite"])} · {fc["time_s"]:.1f}с)</span>{msg_html}</li>'
+            )
+        for fs in failed_steps[:5]:
+            f_items.append(
+                f'<li><span class="badge b-error">ШАГ</span> '
+                f'<b>{html.escape(fs["name"])}</b> <span class="fail-suite">({fs["seconds"]:.1f}с)</span></li>'
+            )
+        fail_panel = (
+            '<section class="fail-panel">'
+            '<div class="fail-head"><span class="kicker-fail">ТРЕБУЕТ ВНИМАНИЯ</span>'
+            '<h2>Что упало в этом прогоне</h2></div>'
+            f'<ul class="fail-list">{"".join(f_items)}</ul>'
+            '</section>'
+        )
+
+    # Executive Summary ("Коротко за 5 секунд")
+    summary_bullets = []
+    if verdict["code"] == "fail":
+        summary_bullets.append(f'<b>Итог:</b> {html.escape(verdict["label"])} — разберите выделенные пункты перед мержем.')
+    elif verdict["code"] == "warn":
+        summary_bullets.append(f'<b>Итог:</b> критических сбоев нет, есть предупреждения ({html.escape(verdict["label"])}).')
+    else:
+        summary_bullets.append('<b>Итог:</b> все проверки пройдены успешно, критических замечаний EDT нет.')
+    if edt.get("has_baseline"):
+        summary_bullets.append(
+            f'<b>Изменения к main:</b> EDT <b>+{edt["new_count"]}</b> новых / <b>-{edt["resolved_count"]}</b> закрыто; '
+            f'время CI: <b>{html.escape(fmt_delta(total_step_time, base_total_time))}</b>.'
+        )
+    elif base_total_time is not None:
+        summary_bullets.append(f'<b>Динамика времени:</b> {html.escape(fmt_delta(total_step_time, base_total_time))} относительно baseline.')
+    if slow_cases:
+        top_s = slow_cases[0]
+        summary_bullets.append(
+            f'<b>Самый долгий тест:</b> <span class="mono">{html.escape(top_s["name"])}</span> ({top_s["time_s"]:.1f}с).'
+        )
+    exec_summary_html = (
+        '<section class="exec-strip">'
+        '<div class="exec-title">КОРОТКО ЗА 5 СЕКУНД</div>'
+        '<ul>' + "".join(f'<li>{b}</li>' for b in summary_bullets) + '</ul>'
+        '</section>'
+    )
+
+    # Dynamic Gartner / McKinsey action titles
+    total_tests = junit["total"]
+    fail_total = junit["failures"] + junit["errors"]
+    if total_tests > 0:
+        donut_title = f'Прошли {junit["passed"]} из {total_tests} тестов ({int(round(junit["passed"]/total_tests*100))}%)'
+        if fail_total:
+            donut_title += f' — {fail_total} упало'
+    else:
+        donut_title = "Тесты YAxUnit не запускались"
+    if slow_cases:
+        slow_title = f'Медленнее всех: {slow_cases[0]["name"]} ({slow_cases[0]["time_s"]:.1f}с)'
+    else:
+        slow_title = "Данных по времени тестов нет"
+    if step_bar_rows:
+        top_st = max(step_bar_rows, key=lambda x: x[1])
+        top_st_pct = int(round(top_st[1] / (sum(x[1] for x in step_bar_rows) or 1.0) * 100))
+        steps_title = f'Основное время занял шаг «{top_st[0]}» ({top_st_pct}%)'
+    else:
+        steps_title = "Длительность шагов CI"
+
+    trend_title = "Динамика времени прогона"
+    if history and len(history) >= 2:
+        first_v = float(history[-min(len(history), 20)].get("total_step_time_s", 0) or 0)
+        last_v = float(history[-1].get("total_step_time_s", 0) or 0)
+        if first_v > 0:
+            dpct = int(round((last_v - first_v) / first_v * 100))
+            if abs(dpct) < 5:
+                trend_title = f'Время прогона стабильно за последние {min(len(history), 20)} запусков'
+            elif dpct > 0:
+                trend_title = f'Время прогона выросло на {dpct}% за последние {min(len(history), 20)} запусков'
+            else:
+                trend_title = f'Время прогона снизилось на {abs(dpct)}% за последние {min(len(history), 20)} запусков'
 
     log_section = ""
     if log_tail:
@@ -1093,8 +1230,9 @@ def build_html_report(
     if history:
         trend_svg = _svg_trend(history)
         trend_section = (
-            '<section class="card">'
-            f'<div class="card-head"><h2>Тренд времени CI (последние {min(len(history), 20)} прогонов)</h2></div>'
+            '<section class="exhibit">'
+            '<div class="exhibit-head"><div><div class="kicker">СХЕМА 04 · ИСТОРИЯ ПРОГОНОВ</div>'
+            f'<h2>{html.escape(trend_title)}</h2></div></div>'
             f"{trend_svg}"
             "</section>"
         )
@@ -1112,13 +1250,39 @@ def build_html_report(
                 )
         if cards:
             shots_section = (
-                '<section class="card">'
-                '<div class="card-head"><h2>Скриншоты</h2></div>'
+                '<section class="exhibit">'
+                '<div class="exhibit-head"><div><div class="kicker">ПРИЛОЖЕНИЕ · ЭКРАНЫ</div>'
+                '<h2>Скриншоты интерфейса</h2></div></div>'
                 f'<div class="shots-grid">{"".join(cards)}</div>'
                 "</section>"
             )
 
     pass_rate = f'{(junit["passed"] / junit["total"] * 100):.0f}%' if junit["total"] else "—"
+    if edt.get("has_baseline"):
+        kpi4_label = "Изменения vs main"
+        kpi4_val = f'+{edt["new_count"]} / -{edt["resolved_count"]}'
+        kpi4_note = "новые / закрытые замечания EDT"
+    elif changed_forms:
+        kpi4_label = "Затронуто форм"
+        kpi4_val = str(len(changed_forms))
+        kpi4_note = "форм изменено в этом PR"
+    else:
+        kpi4_label = "Время YAxUnit"
+        kpi4_val = fmt_duration(junit["time_s"])
+        kpi4_note = f'кэш: {cache_short}'
+
+    # Breakdown rows for donut (FT/McKinsey style)
+    def _share(n: int) -> str:
+        return f"{int(round(n / total_tests * 100))}%" if total_tests else "0%"
+
+    donut_legend_html = (
+        '<div class="ft-legend">'
+        f'<div class="ft-row"><span class="ft-bar" style="background:var(--pass)"></span><span class="ft-lbl">Прошли</span><span class="ft-num">{junit["passed"]}</span><span class="ft-pct">{_share(junit["passed"])}</span></div>'
+        f'<div class="ft-row"><span class="ft-bar" style="background:var(--fail)"></span><span class="ft-lbl">Упали</span><span class="ft-num">{junit["failures"]}</span><span class="ft-pct">{_share(junit["failures"])}</span></div>'
+        f'<div class="ft-row"><span class="ft-bar" style="background:var(--warn)"></span><span class="ft-lbl">Ошибки</span><span class="ft-num">{junit["errors"]}</span><span class="ft-pct">{_share(junit["errors"])}</span></div>'
+        f'<div class="ft-row"><span class="ft-bar" style="background:var(--muted)"></span><span class="ft-lbl">Пропущены</span><span class="ft-num">{junit["skipped"]}</span><span class="ft-pct">{_share(junit["skipped"])}</span></div>'
+        '</div>'
+    )
 
     return f"""<!doctype html>
 <html lang="ru">
@@ -1128,247 +1292,361 @@ def build_html_report(
 <title>1C Benchmark CI Report</title>
 <style>
 :root {{
-  --bg: #0b1020;
-  --surface: #121a30;
-  --surface-2: #17213d;
-  --border: #253359;
-  --text: #e6ecf8;
-  --muted: #93a3c7;
-  --accent: #6366f1;
-  --pass: #10b981;
-  --warn: #f59e0b;
-  --fail: #ef4444;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f6f8fa;
+  --border: #d6dce5;
+  --border-strong: #071e3d;
+  --navy: #071e3d;
+  --text: #0f172a;
+  --body: #334155;
+  --muted: #64748b;
+  --accent: #0055a4;
+  --pass: #0f766e;
+  --warn: #b45309;
+  --fail: #b91c1c;
+  --fail-bg: #fef2f2;
 }}
-@media (prefers-color-scheme: light) {{
-  :root {{
-    --bg: #f4f6fb;
-    --surface: #ffffff;
-    --surface-2: #f8faff;
-    --border: #dbe3f3;
-    --text: #111827;
-    --muted: #5b6782;
-    --accent: #4f46e5;
-  }}
+:root[data-theme="dark"] {{
+  --bg: #071426;
+  --surface: #0b1e36;
+  --surface-2: #0f2744;
+  --border: #1e3a5f;
+  --border-strong: #7fb3e0;
+  --navy: #e2ecf7;
+  --text: #f1f5f9;
+  --body: #cbd5e1;
+  --muted: #8aa3be;
+  --accent: #38bdf8;
+  --pass: #2dd4bf;
+  --warn: #fbbf24;
+  --fail: #f87171;
+  --fail-bg: #2a1215;
 }}
 * {{ box-sizing: border-box; }}
 body {{
-  margin: 0; padding: 28px 20px 60px;
+  margin: 0; padding: 0 28px 64px;
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background: var(--bg); color: var(--text);
+  border-top: 5px solid var(--border-strong);
+  -webkit-font-smoothing: antialiased;
 }}
-.wrap {{ max-width: 1220px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }}
+.wrap {{ max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; padding-top: 30px; }}
 .hero {{
-  background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
-  border: 1px solid var(--border); border-radius: 16px; padding: 22px 26px;
-  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px;
+  border-bottom: 2px solid var(--border-strong);
+  padding: 0 0 20px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 18px;
 }}
 .hero > div:first-child {{ flex: 1 1 560px; min-width: 0; }}
-.hero h1 {{ margin: 0 0 6px; font-size: 24px; letter-spacing: -0.02em; }}
-.hero-sub {{ color: var(--muted); font-size: 13px; }}
+.eyebrow {{
+  font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--accent);
+}}
+.eyebrow-rule {{ width: 64px; height: 2.5px; background: var(--navy); margin: 8px 0 14px; }}
+.hero h1 {{
+  margin: 0 0 8px; font-size: 34px; line-height: 1.12; letter-spacing: -0.02em;
+  font-family: Georgia, "Times New Roman", Cambria, serif; color: var(--navy);
+}}
+.hero-meta {{ font-size: 12px; color: var(--muted); line-height: 1.6; }}
+.hero-meta b {{ color: var(--body); font-weight: 600; }}
+.meta-sep {{ margin: 0 5px; color: var(--border); }}
+.hero-actions {{ display: flex; align-items: center; gap: 10px; flex-shrink: 0; }}
+.theme-btn {{
+  background: var(--surface-2); color: var(--body); border: 1px solid var(--border);
+  padding: 7px 11px; font-size: 11px; font-weight: 600; cursor: pointer; border-radius: 2px;
+  letter-spacing: 0.03em;
+}}
+.theme-btn:hover {{ border-color: var(--navy); color: var(--navy); }}
 .verdict {{
-  display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; white-space: nowrap;
-  padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
-  border: 1px solid {verdict['color']}55; background: {verdict['color']}1f; color: {verdict['color']};
+  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  padding: 7px 14px; border-radius: 2px; font-weight: 700; font-size: 11px;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  border: 1.5px solid var(--vcol); color: var(--vcol); background: var(--surface);
 }}
-.chips {{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }}
-.chip {{
-  font-size: 12px; color: var(--muted); background: var(--bg);
-  border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px;
+.verdict-dot {{ width: 8px; height: 8px; background: var(--vcol); display: inline-block; }}
+.verdict.v-fail {{ --vcol: var(--fail); background: var(--fail-bg); }}
+.verdict.v-warn {{ --vcol: var(--warn); }}
+.verdict.v-pass {{ --vcol: var(--pass); }}
+.kpis {{
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--border); padding-bottom: 22px; gap: 0;
 }}
-.kpis {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }}
-.kpi {{
-  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-  padding: 16px 18px;
+@media (max-width: 820px) {{
+  .kpis {{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }}
+  .kpi + .kpi {{ border-left: none; padding-left: 0; }}
 }}
-.kpi-label {{ font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }}
-.kpi-val {{ font-size: 28px; font-weight: 700; margin: 6px 0 2px; letter-spacing: -0.02em; }}
+.kpi {{ padding: 2px 24px 2px 0; }}
+.kpi + .kpi {{ border-left: 1px solid var(--border); padding-left: 24px; }}
+.kpi-label {{
+  font-size: 10px; font-weight: 700; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.1em;
+}}
+.kpi-val {{
+  font-size: 36px; line-height: 1.08; font-weight: 700; margin: 8px 0 4px;
+  font-family: Georgia, "Times New Roman", Cambria, serif; color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}}
 .kpi-note {{ font-size: 12px; color: var(--muted); }}
-.grid-2 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }}
-.card {{
-  background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px;
+.exec-strip {{
+  background: var(--surface-2); border-left: 4px solid var(--navy);
+  padding: 14px 20px;
 }}
-.card-head {{
-  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-  margin-bottom: 14px;
+.exec-title {{
+  font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: var(--navy);
+  text-transform: uppercase; margin-bottom: 8px;
 }}
-.card-head h2 {{ margin: 0; font-size: 16px; }}
-.donut-wrap {{ display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }}
-.donut {{ width: 150px; height: 150px; flex-shrink: 0; }}
-.donut-pct {{ fill: var(--text); font-size: 24px; font-weight: 700; }}
-.donut-sub {{ fill: var(--muted); font-size: 11px; }}
-.legend {{ display: flex; flex-direction: column; gap: 8px; font-size: 13px; }}
-.legend-row {{ display: flex; align-items: center; gap: 8px; }}
-.dot {{ width: 10px; height: 10px; border-radius: 50%; }}
-.bars {{ display: flex; flex-direction: column; gap: 10px; }}
-.bar-row {{ display: grid; grid-template-columns: 230px 1fr 62px; align-items: center; gap: 10px; font-size: 12px; }}
-.bar-label {{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }}
-.bar-track {{ height: 10px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }}
-.bar-fill {{ height: 100%; border-radius: 999px; }}
-.bar-val {{ text-align: right; font-variant-numeric: tabular-nums; }}
-.toolbar {{ display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }}
+.exec-strip ul {{ margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--body); }}
+.fail-panel {{
+  background: var(--fail-bg); border: 1px solid var(--fail); border-left: 5px solid var(--fail);
+  padding: 16px 20px;
+}}
+.kicker-fail {{ font-size: 9.5px; font-weight: 700; letter-spacing: 0.14em; color: var(--fail); }}
+.fail-head h2 {{
+  margin: 4px 0 10px; font-size: 18px; font-family: Georgia, "Times New Roman", Cambria, serif;
+  color: var(--fail);
+}}
+.fail-list {{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; font-size: 13px; }}
+.fail-suite {{ color: var(--muted); font-size: 12px; }}
+.fail-msg {{ margin: 3px 0 0 56px; font-size: 12px; color: var(--body); }}
+.grid-2 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 28px; }}
+.exhibit, .card {{
+  background: transparent; border-top: 2px solid var(--navy); padding: 14px 0 4px;
+}}
+.kicker {{
+  font-size: 9.5px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 4px;
+}}
+.exhibit-head, .card-head {{
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px;
+  margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+}}
+.exhibit-head h2, .card-head h2 {{
+  margin: 0; font-size: 18px; font-family: Georgia, "Times New Roman", Cambria, serif;
+  color: var(--navy); letter-spacing: -0.01em;
+}}
+.donut-wrap {{ display: flex; align-items: center; gap: 28px; flex-wrap: wrap; padding-top: 4px; }}
+.donut {{ width: 142px; height: 142px; flex-shrink: 0; }}
+.donut-pct {{ fill: var(--navy); font-size: 25px; font-weight: 700; font-family: Georgia, serif; }}
+.donut-sub {{ fill: var(--muted); font-size: 10.5px; }}
+.ft-legend {{ flex: 1 1 180px; display: flex; flex-direction: column; }}
+.ft-row {{
+  display: grid; grid-template-columns: 4px 1fr auto 42px; align-items: center; gap: 10px;
+  padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+}}
+.ft-row:last-child {{ border-bottom: none; }}
+.ft-bar {{ width: 4px; height: 16px; display: block; }}
+.ft-lbl {{ color: var(--body); }}
+.ft-num {{ font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; text-align: right; }}
+.ft-pct {{ font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }}
+.bars {{ display: flex; flex-direction: column; gap: 11px; padding-top: 4px; }}
+.bar-row {{ display: grid; grid-template-columns: minmax(150px, 240px) 1fr 92px; align-items: center; gap: 12px; font-size: 12px; }}
+.bar-label {{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--body); }}
+.bar-track {{ height: 12px; background: var(--surface-2); overflow: hidden; }}
+.bar-fill {{ height: 100%; }}
+.bar-val {{ text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--navy); }}
+.bar-share {{ margin-left: 6px; font-weight: 400; color: var(--muted); font-size: 11px; }}
+.toolbar {{ display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }}
+.count-note {{ font-size: 11px; color: var(--muted); margin-right: 4px; }}
 input[type="search"] {{
-  background: var(--bg); color: var(--text); border: 1px solid var(--border);
-  border-radius: 8px; padding: 7px 12px; font-size: 13px; min-width: 220px;
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+  border-radius: 2px; padding: 6px 10px; font-size: 12px; min-width: 210px;
+}}
+input[type="search"]:focus-visible, .pill:focus-visible, .theme-btn:focus-visible {{
+  outline: 2px solid var(--accent); outline-offset: 1px;
 }}
 .pill {{
-  background: var(--bg); color: var(--muted); border: 1px solid var(--border);
-  border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer; font-weight: 500;
+  background: var(--surface); color: var(--body); border: 1px solid var(--border);
+  border-radius: 2px; padding: 5px 10px; font-size: 10.5px; cursor: pointer; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.05em;
 }}
-.pill.active {{ background: var(--accent); border-color: var(--accent); color: #fff; }}
-table {{ width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }}
+.pill.active {{ background: var(--navy); border-color: var(--navy); color: var(--bg); }}
+table {{ width: 100%; border-collapse: collapse; font-size: 12.5px; table-layout: fixed; }}
 th, td {{ text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere; }}
-table.edt-table th:nth-child(1), table.edt-table td:nth-child(1) {{ width: 96px; }}
-table.edt-table th:nth-child(2), table.edt-table td:nth-child(2) {{ width: 118px; }}
-table.edt-table th:nth-child(3), table.edt-table td:nth-child(3) {{ width: 250px; }}
-table.edt-table th:nth-child(4), table.edt-table td:nth-child(4) {{ width: 62px; }}
-table.edt-table th:nth-child(5), table.edt-table td:nth-child(5) {{ width: 245px; }}
-table.tests-table th:nth-child(1), table.tests-table td:nth-child(1) {{ width: 92px; }}
-table.tests-table th:nth-child(2), table.tests-table td:nth-child(2) {{ width: 240px; }}
-table.tests-table th:nth-child(4), table.tests-table td:nth-child(4) {{ width: 96px; }}
+tbody tr:hover {{ background: var(--surface-2); }}
+tr.row-fail td:first-child {{ border-left: 3px solid var(--fail); padding-left: 7px; }}
+th.num, td.num {{ text-align: right; font-variant-numeric: tabular-nums; }}
+table.edt-table th:nth-child(1), table.edt-table td:nth-child(1) {{ width: 92px; }}
+table.edt-table th:nth-child(2), table.edt-table td:nth-child(2) {{ width: 122px; }}
+table.edt-table th:nth-child(3), table.edt-table td:nth-child(3) {{ width: 282px; }}
+table.edt-table th:nth-child(4), table.edt-table td:nth-child(4) {{ width: 76px; }}
+table.edt-table th:nth-child(5), table.edt-table td:nth-child(5) {{ width: 162px; }}
+table.tests-table th:nth-child(1), table.tests-table td:nth-child(1) {{ width: 100px; }}
+table.tests-table th:nth-child(2), table.tests-table td:nth-child(2) {{ width: 220px; }}
+table.tests-table th:nth-child(4), table.tests-table td:nth-child(4) {{ width: 92px; }}
 table.tests-table th:nth-child(5), table.tests-table td:nth-child(5) {{ width: 82px; }}
-th {{ font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }}
+th {{
+  font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--navy);
+  letter-spacing: 0.08em; border-bottom: 1.5px solid var(--border-strong); background: var(--surface-2);
+  white-space: nowrap;
+}}
 tr:last-child td {{ border-bottom: none; }}
 .badge {{
-  display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
-  text-transform: uppercase;
+  display: inline-block; padding: 2px 6px; border-radius: 2px; font-size: 9.5px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap;
 }}
-.b-passed {{ background: #10b98122; color: #10b981; }}
-.b-failed, .b-error, .b-BLOCKER, .b-CRITICAL, .b-ERROR {{ background: #ef444422; color: #ef4444; }}
-.b-skipped, .b-TRIVIAL, .b-INFO {{ background: #94a3b822; color: #94a3b8; }}
-.b-MAJOR, .b-WARNING, .b-MINOR {{ background: #f59e0b22; color: #f59e0b; }}
+.tag-new, .tag-chg {{
+  display: inline-block; padding: 1px 5px; font-size: 9px; font-weight: 700; letter-spacing: 0.05em;
+  border: 1px solid; margin-right: 5px; vertical-align: middle;
+}}
+.tag-new {{ color: var(--fail); border-color: var(--fail); background: var(--fail-bg); }}
+.tag-chg {{ color: var(--warn); border-color: var(--warn); }}
+.b-passed {{ background: #0f766e14; color: var(--pass); border: 1px solid #0f766e44; }}
+.b-failed, .b-error, .b-BLOCKER, .b-CRITICAL, .b-ERROR {{ background: #b91c1c12; color: var(--fail); border: 1px solid #b91c1c44; }}
+.b-skipped, .b-TRIVIAL, .b-INFO {{ background: #64748b12; color: var(--muted); border: 1px solid #64748b33; }}
+.b-MAJOR, .b-WARNING, .b-MINOR {{ background: #b4530912; color: var(--warn); border: 1px solid #b4530944; }}
 .msg-detail {{ margin-top: 4px; font-size: 12px; color: var(--muted); white-space: pre-wrap; }}
-.mono {{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }}
+.mono {{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; }}
 .log-box {{
-  background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
-  padding: 14px; overflow-x: auto; font-size: 12px; line-height: 1.45; margin: 0;
+  background: var(--surface-2); border: 1px solid var(--border);
+  padding: 14px; overflow-x: auto; font-size: 11.5px; line-height: 1.5; margin: 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }}
 .trend-svg {{ width: 100%; height: auto; display: block; }}
-.trend-lbl {{ fill: var(--muted); font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }}
-.shots-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }}
+.trend-lbl {{ fill: var(--muted); font-size: 10.5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }}
+.trend-callout {{ fill: var(--navy); font-size: 11px; font-weight: 700; font-family: Inter, sans-serif; }}
+.shots-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }}
 .pairs-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; }}
-.pair-card {{ background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }}
+.pair-card {{ background: var(--surface-2); border: 1px solid var(--border); padding: 12px; }}
 .pair-head {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }}
-.ba-slider {{ position: relative; overflow: hidden; border-radius: 8px; line-height: 0; user-select: none; border: 1px solid var(--border); }}
+.ba-slider {{ position: relative; overflow: hidden; line-height: 0; user-select: none; border: 1px solid var(--border); }}
 .ba-slider img {{ width: 100%; display: block; }}
 .ba-before-wrap {{ position: absolute; inset: 0; width: 50%; overflow: hidden; }}
 .ba-before-wrap img {{ width: 100%; height: 100%; object-fit: cover; object-position: left top; }}
-.ba-handle {{ position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: #fff; box-shadow: 0 0 8px rgba(0,0,0,.6); pointer-events: none; transform: translateX(-50%); }}
-.ba-handle span {{ position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.45); }}
+.ba-handle {{ position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: var(--navy); pointer-events: none; transform: translateX(-50%); }}
+.ba-handle span {{ position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 28px; height: 28px; background: var(--navy); color: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 13px; }}
 .ba-range {{ position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }}
-.ba-tag {{ position: absolute; bottom: 8px; font-size: 10px; font-weight: 700; letter-spacing: .06em; padding: 3px 8px; border-radius: 6px; background: rgba(11,16,32,.82); backdrop-filter: blur(4px); color: #fff; pointer-events: none; }}
+.ba-tag {{ position: absolute; bottom: 8px; font-size: 10px; font-weight: 700; letter-spacing: .06em; padding: 3px 8px; background: rgba(7,30,61,.88); color: #fff; pointer-events: none; }}
 .ba-tag-l {{ left: 8px; }}
 .ba-tag-r {{ right: 8px; }}
 .ba-sbs {{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }}
 .ba-sbs figure {{ margin: 0; }}
-.ba-sbs img, .ba-single img {{ width: 100%; border-radius: 8px; display: block; border: 1px solid var(--border); }}
-.ba-sbs figcaption {{ font-size: 11px; color: var(--muted); margin-top: 4px; text-align: center; }}
-.shot-card {{
-  margin: 0; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
-}}
+.ba-sbs img, .ba-single img {{ width: 100%; display: block; border: 1px solid var(--border); }}
+.ba-sbs figcaption {{ font-size: 11px; color: var(--muted); margin-top: 6px; text-align: center; }}
+.shot-card {{ margin: 0; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; }}
 .shot-card img {{ width: 100%; display: block; }}
 .shot-card figcaption {{
-  display: flex; justify-content: space-between; padding: 8px 12px; font-size: 12px; color: var(--muted);
+  display: flex; justify-content: space-between; padding: 8px 12px; font-size: 11.5px;
+  color: var(--muted); border-top: 1px solid var(--border);
 }}
 .empty-note {{ color: var(--muted); font-size: 13px; padding: 8px 0; }}
-footer {{ text-align: center; color: var(--muted); font-size: 12px; margin-top: 8px; }}
+footer {{
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+  border-top: 1px solid var(--border); padding-top: 14px; margin-top: 10px;
+  color: var(--muted); font-size: 11px;
+}}
+footer b {{ color: var(--navy); }}
+@media print {{
+  :root {{
+    --bg: #fff; --surface: #fff; --surface-2: #f6f8fa; --border: #d6dce5;
+    --border-strong: #071e3d; --navy: #071e3d; --text: #0f172a; --body: #334155;
+    --muted: #64748b; --accent: #0055a4; --pass: #0f766e; --warn: #b45309; --fail: #b91c1c;
+  }}
+  body {{ padding: 0 12px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }}
+  .toolbar, .theme-btn, .ba-range, .ba-handle {{ display: none !important; }}
+  .exhibit, .card, .kpi, .pair-card, .shot-card, .fail-panel {{ break-inside: avoid; }}
+  thead {{ display: table-header-group; }}
+}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="hero">
     <div>
-      <h1>1C Benchmark CI Dashboard</h1>
-      <div class="hero-sub">Сгенерировано {generated_at}</div>
-      <div class="chips">{"".join(props_chips)}</div>
+      <div class="eyebrow">Автоматическая проверка качества · 1С:Предприятие · Отчёт CI</div>
+      <div class="eyebrow-rule"></div>
+      <h1>Отчёт проверки 1C Bottleneck Benchmark</h1>
+      <div class="hero-meta">{meta_line_html} <span class="meta-sep">·</span> {generated_at}</div>
     </div>
-    <div class="verdict">{verdict['emoji']} {html.escape(verdict['label'])}</div>
+    <div class="hero-actions">
+      <button class="theme-btn" id="themeToggle" type="button" title="Переключить тему">Тёмная тема</button>
+      <div class="verdict v-{verdict['code']}"><span class="verdict-dot"></span>{html.escape(verdict.get('short', verdict['label']))}</div>
+    </div>
   </header>
 
   <section class="kpis">
     <div class="kpi">
-      <div class="kpi-label">YAxUnit Pass Rate</div>
+      <div class="kpi-label">Тесты YAxUnit</div>
       <div class="kpi-val">{pass_rate}</div>
-      <div class="kpi-note">{junit['passed']} / {junit['total']} пройдено · {junit['failures'] + junit['errors']} упало</div>
+      <div class="kpi-note">{(f'{junit["passed"]} из {junit["total"]} пройдено · {fail_total} упало') if junit["present"] else 'не запускались'}</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Диагностика EDT</div>
-      <div class="kpi-val">{edt['errors']} <span style="font-size:15px;color:var(--muted)">err</span> / {edt['warnings']} <span style="font-size:15px;color:var(--muted)">warn</span></div>
-      <div class="kpi-note">{(f'+{edt["new_count"]} новых / -{edt["resolved_count"]} закрыто vs main') if edt.get("has_baseline") else f'{edt["total"]} всего ({edt["in_changed_count"]} в изменённых файлах)'}</div>
+      <div class="kpi-label">Ошибки EDT</div>
+      <div class="kpi-val">{edt['errors']}</div>
+      <div class="kpi-note">{edt['warnings']} предупрежд. · {edt['total']} всего ({edt['in_changed_count']} в изм.)</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">Время шагов CI</div>
       <div class="kpi-val">{fmt_duration(total_step_time)}</div>
-      <div class="kpi-note">vs baseline: {html.escape(fmt_delta(total_step_time, base_total_time))}</div>
+      <div class="kpi-note">к baseline: {html.escape(fmt_delta(total_step_time, base_total_time))}</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Кэш</div>
-      <div class="kpi-val" style="font-size:22px;margin-top:10px">{html.escape(cache_label)}</div>
-      <div class="kpi-note">YAxUnit время: {fmt_duration(junit['time_s'])}</div>
+      <div class="kpi-label">{html.escape(kpi4_label)}</div>
+      <div class="kpi-val">{html.escape(kpi4_val)}</div>
+      <div class="kpi-note">{html.escape(kpi4_note)}</div>
     </div>
   </section>
 
+  {exec_summary_html}
+  {fail_panel}
+
   <section class="grid-2">
-    <div class="card">
-      <div class="card-head"><h2>Распределение тестов</h2></div>
+    <div class="exhibit">
+      <div class="exhibit-head"><div><div class="kicker">СХЕМА 01 · ИТОГИ ТЕСТОВ</div><h2>{html.escape(donut_title)}</h2></div></div>
       <div class="donut-wrap">
         {donut_svg}
-        <div class="legend">
-          <div class="legend-row"><span class="dot" style="background:#10b981"></span>Passed: <b>{junit['passed']}</b></div>
-          <div class="legend-row"><span class="dot" style="background:#ef4444"></span>Failed: <b>{junit['failures']}</b></div>
-          <div class="legend-row"><span class="dot" style="background:#f97316"></span>Errors: <b>{junit['errors']}</b></div>
-          <div class="legend-row"><span class="dot" style="background:#94a3b8"></span>Skipped: <b>{junit['skipped']}</b></div>
-        </div>
+        {donut_legend_html}
       </div>
     </div>
-    <div class="card">
-      <div class="card-head"><h2>Топ самых медленных тестов</h2></div>
+    <div class="exhibit">
+      <div class="exhibit-head"><div><div class="kicker">СХЕМА 02 · САМЫЕ ДОЛГИЕ ТЕСТЫ</div><h2>{html.escape(slow_title)}</h2></div></div>
       {slow_bars_html}
     </div>
   </section>
 
-  <section class="card">
-    <div class="card-head"><h2>Длительность шагов CI</h2></div>
+  <section class="exhibit">
+    <div class="exhibit-head"><div><div class="kicker">СХЕМА 03 · ДЛИТЕЛЬНОСТЬ ШАГОВ</div><h2>{html.escape(steps_title)}</h2></div></div>
     {step_bars_html}
   </section>
 
   {trend_section}
 
-  <section class="card">
-    <div class="card-head">
-      <h2>Тесты YAxUnit ({junit['total']})</h2>
+  <section class="exhibit">
+    <div class="exhibit-head">
+      <div><div class="kicker">ТАБЛИЦА 01 · АВТОТЕСТЫ</div><h2>Тесты YAxUnit ({junit['total']})</h2></div>
       <div class="toolbar">
+        <span class="count-note" id="testsCount"></span>
         <input id="testSearch" type="search" placeholder="Поиск по имени или набору…"/>
         <button class="pill active" data-tfilter="all">Все</button>
         <button class="pill" data-tfilter="failed">Упавшие</button>
-        <button class="pill" data-tfilter="slow">Медленные (&ge;1s)</button>
+        <button class="pill" data-tfilter="slow">Медленные (&ge;1с)</button>
         <button class="pill" data-tfilter="passed">Успешные</button>
       </div>
     </div>
     <div style="overflow-x:auto">
       <table class="tests-table">
-        <thead><tr><th>Статус</th><th>Набор</th><th>Тест</th><th>Контекст</th><th>Время</th></tr></thead>
+        <thead><tr><th>Статус</th><th>Набор</th><th>Тест</th><th>Контекст</th><th class="num">Время</th></tr></thead>
         <tbody id="testsBody"></tbody>
       </table>
     </div>
   </section>
 
-  <section class="card">
-    <div class="card-head">
-      <h2>Диагностика EDT ({edt['total']})</h2>
+  <section class="exhibit">
+    <div class="exhibit-head">
+      <div><div class="kicker">ТАБЛИЦА 02 · СТАТИЧЕСКИЙ АНАЛИЗ</div><h2>Диагностика EDT ({edt['total']})</h2></div>
       <div class="toolbar">
+        <span class="count-note" id="edtCount"></span>
         <input id="edtSearch" type="search" placeholder="Поиск по объекту, правилу…"/>
         <button class="pill active" data-efilter="all">Все</button>
         <button class="pill" data-efilter="new">Новые</button>
         <button class="pill" data-efilter="ERROR">Ошибки</button>
-        <button class="pill" data-efilter="WARNING">Warn/Major</button>
+        <button class="pill" data-efilter="WARNING">Важные</button>
         <button class="pill" data-efilter="changed">Изменённые</button>
       </div>
     </div>
     {edt_truncated_note}
     <div style="overflow-x:auto">
       <table class="edt-table">
-        <thead><tr><th>Уровень</th><th>Проект</th><th>Объект</th><th>Строка</th><th>Правило</th><th>Сообщение</th></tr></thead>
+        <thead><tr><th>Уровень</th><th>Проект</th><th>Объект</th><th class="num">Строка</th><th>Правило</th><th>Сообщение</th></tr></thead>
         <tbody id="edtBody"></tbody>
       </table>
     </div>
@@ -1378,12 +1656,17 @@ footer {{ text-align: center; color: var(--muted); font-size: 12px; margin-top: 
   {shots_section}
   {log_section}
 
-  <footer>1C_bottleneck_becnchmark · self-contained CI report (works offline)</footer>
+  <footer>
+    <span>Источник: YAxUnit JUnit XML · EDT Validate TSV · GitHub Actions timings · автономный отчёт (работает офлайн)</span>
+    <span><b>1C Bottleneck Benchmark</b></span>
+  </footer>
 </div>
 
 <script>
 const DATA = {payload_json};
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}}[c]));
+const TEST_LABELS = {{ passed: "ПРОШЁЛ", failed: "УПАЛ", error: "ОШИБКА", skipped: "ПРОПУЩЕН" }};
+const EDT_LABELS = {{ BLOCKER: "БЛОКЕР", CRITICAL: "КРИТИЧ.", ERROR: "ОШИБКА", MAJOR: "ВАЖНОЕ", WARNING: "ПРЕДУПР.", MINOR: "МЕЛКОЕ", TRIVIAL: "ИНФО", INFO: "ИНФО" }};
 
 let tFilter = "all";
 function renderTests() {{
@@ -1399,19 +1682,22 @@ function renderTests() {{
     const bf = ["failed","error"].includes(b.status) ? 1 : 0;
     return bf - af || b.time_s - a.time_s;
   }});
+  document.getElementById("testsCount").textContent = `${{rows.length}} из ${{DATA.cases.length}}`;
   const body = document.getElementById("testsBody");
   if (!rows.length) {{
     body.innerHTML = '<tr><td colspan="5" class="empty-note">Ничего не найдено</td></tr>';
     return;
   }}
   body.innerHTML = rows.slice(0, 200).map(c => {{
+    const isFail = ["failed","error"].includes(c.status);
     const detail = (c.message || c.detail) ? `<div class="msg-detail">${{esc((c.message || c.detail).slice(0, 320))}}</div>` : "";
-    return `<tr>
-      <td><span class="badge b-${{esc(c.status)}}">${{esc(c.status)}}</span></td>
+    const lbl = TEST_LABELS[c.status] || c.status;
+    return `<tr class="${{isFail ? "row-fail" : ""}}">
+      <td><span class="badge b-${{esc(c.status)}}">${{esc(lbl)}}</span></td>
       <td>${{esc(c.suite)}}</td>
       <td class="mono">${{esc(c.name)}}${{detail}}</td>
       <td>${{esc(c.context || "—")}}</td>
-      <td class="mono">${{c.time_s.toFixed(2)}}s</td>
+      <td class="mono num">${{c.time_s.toFixed(2)}}с</td>
     </tr>`;
   }}).join("");
 }}
@@ -1427,20 +1713,32 @@ function renderEdt() {{
     if (q && !(x.object + " " + x.rule_id + " " + x.message + " " + x.project).toLowerCase().includes(q)) return false;
     return true;
   }});
+  document.getElementById("edtCount").textContent = `${{rows.length}} из ${{DATA.edt.length}}`;
   const body = document.getElementById("edtBody");
   if (!rows.length) {{
     body.innerHTML = '<tr><td colspan="6" class="empty-note">Замечаний нет</td></tr>';
     return;
   }}
-  body.innerHTML = rows.slice(0, 250).map(x => `<tr>
-    <td><span class="badge b-${{esc(x.severity)}}">${{esc(x.severity)}}</span></td>
-    <td class="mono">${{esc(x.project)}}</td>
-    <td class="mono">${{x.diff_status === "new" ? "🆕 " : (x.in_changed ? "🔥 " : "")}}${{esc(x.object)}}</td>
-    <td class="mono">${{x.line ?? "—"}}</td>
-    <td class="mono">${{esc(x.rule_id)}}</td>
-    <td>${{esc(x.message)}}</td>
-  </tr>`).join("");
+  body.innerHTML = rows.slice(0, 250).map(x => {{
+    const tag = x.diff_status === "new" ? '<span class="tag-new">НОВАЯ</span>' : (x.in_changed ? '<span class="tag-chg">ИЗМ.</span>' : "");
+    const lbl = EDT_LABELS[x.severity] || x.severity;
+    return `<tr>
+      <td><span class="badge b-${{esc(x.severity)}}">${{esc(lbl)}}</span></td>
+      <td class="mono">${{esc(x.project)}}</td>
+      <td class="mono">${{tag}}${{esc(x.object)}}</td>
+      <td class="mono num">${{x.line ?? "—"}}</td>
+      <td class="mono">${{esc(x.rule_id)}}</td>
+      <td>${{esc(x.message)}}</td>
+    </tr>`;
+  }}).join("");
 }}
+
+const themeBtn = document.getElementById("themeToggle");
+themeBtn.addEventListener("click", () => {{
+  const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+  document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+  themeBtn.textContent = isDark ? "Тёмная тема" : "Светлая тема";
+}});
 
 document.querySelectorAll("[data-tfilter]").forEach(btn => btn.addEventListener("click", () => {{
   document.querySelectorAll("[data-tfilter]").forEach(b => b.classList.remove("active"));
@@ -1489,6 +1787,8 @@ def build_metrics(edt: dict[str, Any], junit: dict[str, Any], timings: list[dict
             "errors": edt["errors"],
             "warnings": edt["warnings"],
             "minor_info": edt["minor_info"],
+            "new_count": edt.get("new_count", 0),
+            "resolved_count": edt.get("resolved_count", 0),
         },
         "junit": {
             "present": junit["present"],
@@ -1497,6 +1797,7 @@ def build_metrics(edt: dict[str, Any], junit: dict[str, Any], timings: list[dict
             "failures": junit["failures"],
             "errors": junit["errors"],
             "skipped": junit["skipped"],
+            "pass_rate": round((junit["passed"] / junit["total"]) * 100.0, 1) if junit["total"] else None,
             "time_s": junit["time_s"],
         },
         "case_times": {
