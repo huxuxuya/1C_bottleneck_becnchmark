@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="4c5f8b95-4a0a-4e26-88bd-2d7fad8e2ca8">
+  <name>БенчмаркФормаМаршрутСервер</name>
+  <synonym>
+    <key>ru</key>
+    <value>Маршрут формы бенчмарка (сервер)</value>
+  </synonym>
+  <comment>Серверные чистые преобразования дерева маршрута и каталога формы ЗапускБенчмарка (#18)</comment>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+</mdclass:CommonModule>
