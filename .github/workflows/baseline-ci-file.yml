@@ -135,19 +135,27 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $outJson = "$($env:RUN_DIR)\out\ci-file.json"
-          $raw = Get-Content -Path $outJson -Raw -Encoding UTF8
-          $data = $raw | ConvertFrom-Json
-          if ($data.'СхемаОбмена' -ne 'BenchmarkRun/1') {
-            throw "Unexpected schema: $($data.'СхемаОбмена')"
-          }
-          $count = @($data.'Результаты').Count
-          Write-Host "Run ID: $($data.'ИдентификаторПрогона')"
-          Write-Host "Status: $($data.'СтатусПрогона')"
-          Write-Host "Probes: $count"
-          Write-Host "Score:  $($data.'МетаданныеCLI'.'ОбщийБалл')"
-          if ($count -lt 1) { throw "Empty results array in ci-file.json" }
+          $py = @"
+          import json, sys
+          with open(sys.argv[1], encoding='utf-8-sig') as f:
+              data = json.load(f)
+          schema = data.get('\u0421\u0445\u0435\u043c\u0430\u041e\u0431\u043c\u0435\u043d\u0430')
+          if schema != 'BenchmarkRun/1':
+              raise SystemExit(f'Unexpected schema: {schema}')
+          results = data.get('\u0420\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u044b', [])
+          meta = data.get('\u041c\u0435\u0442\u0430\u0434\u0430\u043d\u043d\u044b\u0435CLI', {})
+          print('Run ID:', data.get('\u0418\u0434\u0435\u043d\u0442\u0438\u0444\u0438\u043a\u0430\u0442\u043e\u0440\u041f\u0440\u043e\u0433\u043e\u043d\u0430'))
+          print('Status:', data.get('\u0421\u0442\u0430\u0442\u0443\u0441\u041f\u0440\u043e\u0433\u043e\u043d\u0430'))
+          print('Probes:', len(results))
+          print('Score: ', meta.get('\u041e\u0431\u0449\u0438\u0439\u0411\u0430\u043b\u043b'))
+          if not results:
+              raise SystemExit('Empty results array in ci-file.json')
+          "@
+          $py | python - $outJson
+          if ($LASTEXITCODE -ne 0) { throw "Validation failed (exit=$LASTEXITCODE)" }
 
       - name: Upload baseline-ci-file artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: baseline-ci-file
