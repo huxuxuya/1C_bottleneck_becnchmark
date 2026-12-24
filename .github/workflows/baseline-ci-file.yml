@@ -1,0 +1,157 @@
+name: Baseline CI File IB
+
+on:
+  workflow_dispatch:
+    inputs:
+      scale:
+        description: 'Масштаб нагрузки прогона'
+        required: false
+        default: '1'
+        type: string
+      probes:
+        description: 'Фильтр проб (ALL или список кодов через запятую)'
+        required: false
+        default: 'ALL'
+        type: string
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/baseline-ci-file.yml'
+
+concurrency:
+  group: baseline-ci-file-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  baseline-ci-file:
+    name: Collect ci-file.json (Windows File IB)
+    runs-on: [self-hosted, Windows, X64, palit]
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: powershell
+
+    steps:
+      - name: Enable Git longpaths on Windows
+        run: git config --global core.longpaths true
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Locate 1C, EDT CLI and prepare workspace
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $edtDir = Get-ChildItem "C:\Program Files\1C\1CE\components\1c-edt-20*" -Directory -ErrorAction SilentlyContinue |
+            Sort-Object Name -Descending | Select-Object -First 1
+          if (-not $edtDir) { throw "1C:EDT not found in C:\Program Files\1C\1CE\components" }
+          $edtCli = Join-Path $edtDir.FullName "1cedtcli.exe"
+          if (-not (Test-Path $edtCli)) { throw "1cedtcli.exe not found in $($edtDir.FullName)" }
+
+          $v8 = Get-ChildItem "C:\Program Files\1cv8\8.*" -Directory -ErrorAction SilentlyContinue |
+            Sort-Object Name -Descending | Select-Object -First 1
+          if (-not $v8) { throw "1C:Enterprise 8.x not found in C:\Program Files\1cv8" }
+          $v8cExe = Join-Path $v8.FullName "bin\1cv8c.exe"
+          $v8Exe = Join-Path $v8.FullName "bin\1cv8.exe"
+          $ibcmdExe = Join-Path $v8.FullName "bin\ibcmd.exe"
+          if (-not (Test-Path $v8cExe)) { throw "1cv8c.exe not found at $v8cExe" }
+          if (-not (Test-Path $ibcmdExe)) { throw "ibcmd.exe not found at $ibcmdExe" }
+
+          $prevEAP = $ErrorActionPreference
+          $ErrorActionPreference = 'Continue'
+          $java25 = Get-ChildItem "C:\Program Files\1C\1CE\components" -Recurse -Filter "java.exe" -ErrorAction SilentlyContinue |
+            Where-Object { (& $_.FullName -version 2>&1 | Out-String) -match 'version "25' } | Select-Object -First 1
+          $ErrorActionPreference = $prevEAP
+          if ($java25) {
+            $jBin = Split-Path $java25.FullName
+            $jHome = Split-Path $jBin
+            "JAVA_HOME=$jHome" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+            $jBin | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          } else {
+            throw "Java 25 not found in C:\Program Files\1C\1CE\components"
+          }
+
+          $runDir = Join-Path $env:RUNNER_TEMP "baseline-ci-$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
+          $wsDir = Join-Path $env:RUNNER_TEMP "baseline-ci-ws-$($env:GITHUB_RUN_ID)"
+          New-Item -ItemType Directory -Force -Path $runDir, $wsDir, "$runDir\xml\cf", "$runDir\ib", "$runDir\out", "$runDir\data" | Out-Null
+
+          $cacheDir = "C:\ci-cache"
+          $edtTree = (git rev-parse HEAD:edt).Trim()
+          $cachedCf = Join-Path $cacheDir "xml-$edtTree-$($edtDir.Name)-v1\cf"
+
+          "EDT_CLI=$edtCli" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "EDT_WS=$wsDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "V8_EXE=$v8Exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "V8C_EXE=$v8cExe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "IBCMD_EXE=$ibcmdExe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "RUN_DIR=$runDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "CACHED_CF=$cachedCf" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Export main configuration (or reuse cache)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $targetCf = "$($env:RUN_DIR)\xml\cf"
+          if (Test-Path "$($env:CACHED_CF)\Configuration.xml") {
+            Write-Host "Reusing cached XML export: $($env:CACHED_CF)"
+            Copy-Item "$($env:CACHED_CF)\*" $targetCf -Recurse -Force
+            return
+          }
+          Write-Host "Exporting edt/benchmark via 1cedtcli..."
+          & $env:EDT_CLI -data $env:EDT_WS -command export --project "$PWD\edt\benchmark" --configuration-files $targetCf
+          if ($LASTEXITCODE -ne 0) { throw "1cedtcli export failed (exit=$LASTEXITCODE)" }
+          if (-not (Test-Path "$targetCf\Configuration.xml")) { throw "Configuration.xml missing after export" }
+
+      - name: Build clean file IB and run CLI benchmark
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ib = "$($env:RUN_DIR)\ib"
+          $data = "$($env:RUN_DIR)\data"
+          $cf = "$($env:RUN_DIR)\xml\cf"
+          $outJson = "$($env:RUN_DIR)\out\ci-file.json"
+          $outLog = "$($env:RUN_DIR)\out\ci-file.log"
+          $scale = if ("${{ inputs.scale }}") { "${{ inputs.scale }}" } else { "1" }
+          $probes = if ("${{ inputs.probes }}") { "${{ inputs.probes }}" } else { "ALL" }
+
+          & $env:IBCMD_EXE infobase create --db-path="$ib" --data="$data" --force
+          if ($LASTEXITCODE -ne 0) { throw "ibcmd infobase create failed ($LASTEXITCODE)" }
+          & $env:IBCMD_EXE infobase config import --db-path="$ib" --data="$data" "$cf"
+          if ($LASTEXITCODE -ne 0) { throw "ibcmd import cf failed ($LASTEXITCODE)" }
+          & $env:IBCMD_EXE infobase config apply --db-path="$ib" --data="$data" --force
+          if ($LASTEXITCODE -ne 0) { throw "ibcmd apply cf failed ($LASTEXITCODE)" }
+
+          $cliArg = "mode=bench;label=ci-file;scale=$scale;probes=$probes;out=$outJson"
+          Write-Host "Running 1cv8c with /C `"$cliArg`""
+          $p = Start-Process -FilePath $env:V8C_EXE `
+            -ArgumentList @("ENTERPRISE", "/F`"$ib`"", "/DisableStartupDialogs", "/DisableStartupMessages", "/C`"$cliArg`"", "/Out", "`"$outLog`"") `
+            -Wait -PassThru -NoNewWindow
+          Write-Host "1cv8c exit code: $($p.ExitCode)"
+          if (Test-Path $outLog) {
+            Get-Content $outLog | Write-Host
+          }
+          if (-not (Test-Path $outJson)) {
+            throw "ci-file.json was not created (exit=$($p.ExitCode))"
+          }
+
+      - name: Validate ci-file.json
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $outJson = "$($env:RUN_DIR)\out\ci-file.json"
+          $raw = Get-Content -Path $outJson -Raw -Encoding UTF8
+          $data = $raw | ConvertFrom-Json
+          if ($data.'СхемаОбмена' -ne 'BenchmarkRun/1') {
+            throw "Unexpected schema: $($data.'СхемаОбмена')"
+          }
+          $count = @($data.'Результаты').Count
+          Write-Host "Run ID: $($data.'ИдентификаторПрогона')"
+          Write-Host "Status: $($data.'СтатусПрогона')"
+          Write-Host "Probes: $count"
+          Write-Host "Score:  $($data.'МетаданныеCLI'.'ОбщийБалл')"
+          if ($count -lt 1) { throw "Empty results array in ci-file.json" }
+
+      - name: Upload baseline-ci-file artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: baseline-ci-file
+          path: |
+            ${{ env.RUN_DIR }}\out\ci-file.json
+            ${{ env.RUN_DIR }}\out\ci-file.log
+          retention-days: 30
