@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="a1f4c7e2-2b8a-4e11-9c01-000000000066">
+  <name>БенчмаркЭталоны</name>
+  <synonym>
+    <key>ru</key>
+    <value>Встроенные эталонные замеры</value>
+  </synonym>
+  <comment>Предоставляет и загружает встроенные эталонные замеры (BenchmarkRun/1) даже на пустой ИБ</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>false</clientOrdinaryApplication>
+  <server>true</server>
+  <serverCall>true</serverCall>
+</mdclass:CommonModule>

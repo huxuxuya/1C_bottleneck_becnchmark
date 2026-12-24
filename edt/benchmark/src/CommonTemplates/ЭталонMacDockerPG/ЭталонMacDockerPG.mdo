@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonTemplate xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="a1f4c7e2-2b8a-4e11-9c01-000000000062">
+  <name>ЭталонMacDockerPG</name>
+  <synonym>
+    <key>ru</key>
+    <value>Эталон: MacBook + Docker (PostgreSQL)</value>
+  </synonym>
+  <comment>Эталонный замер #1 (#62): 1С-сервер 8.5.1.1529 Linux ARM64 + PostgreSQL в Docker на MacBook</comment>
+  <templateType>TextDocument</templateType>
+</mdclass:CommonTemplate>
