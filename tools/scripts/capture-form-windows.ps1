@@ -96,13 +96,23 @@ public static class Win32Shot {
   public const uint WM_MOUSEMOVE = 0x0200;
   public const uint WM_LBUTTONDOWN = 0x0201;
   public const uint WM_LBUTTONUP = 0x0202;
+  public const uint WM_MOUSEWHEEL = 0x020A;
   public const int MK_LBUTTON = 0x0001;
 
   public static void ScrollUpAt(int x, int y, int ticks) {
     SetCursorPos(x, y);
     System.Threading.Thread.Sleep(120);
+    POINT pt = new POINT();
+    pt.X = x;
+    pt.Y = y;
+    IntPtr hit = WindowFromPoint(pt);
+    IntPtr lParam = new IntPtr((y << 16) | (x & 0xFFFF));
+    IntPtr wParam = new IntPtr((120 * 3) << 16);
     for (int i = 0; i < ticks; i++) {
-      mouse_event(MOUSEEVENTF_WHEEL, 0, 0, 120, UIntPtr.Zero);
+      if (hit != IntPtr.Zero) {
+        PostMessage(hit, WM_MOUSEWHEEL, wParam, lParam);
+      }
+      mouse_event(MOUSEEVENTF_WHEEL, 0, 0, 360, UIntPtr.Zero);
       System.Threading.Thread.Sleep(40);
     }
   }
@@ -175,6 +185,7 @@ function Get-TabStripGeometry([string]$path) {
       }
     }
     if ($yEdge -lt 0) {
+      Write-Host "TabStripGeometry fallback: no grey horizontal rule found in y=200..360 (scan x=$scanLeft..$scanRight)"
       return @{ yEdge = 296; yClick = 283; centers = @(43, 110, 227, 322) }
     }
     $rawDivs = @()
