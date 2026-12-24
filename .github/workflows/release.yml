@@ -210,11 +210,15 @@ jobs:
           $tag = "${{ steps.ver.outputs.tag }}"
           $cfPath = Join-Path $env:RUN_DIR "dist\benchmark-$tag.cf"
           $sumsPath = Join-Path $env:RUN_DIR "dist\SHA256SUMS.txt"
-          gh release view $tag *>$null
-          if ($LASTEXITCODE -eq 0) {
+          $prevEAP = $ErrorActionPreference
+          $ErrorActionPreference = 'Continue'
+          $null = gh release view $tag 2>&1
+          $relExists = ($LASTEXITCODE -eq 0)
+          $ErrorActionPreference = $prevEAP
+          $global:LASTEXITCODE = 0
+          if ($relExists) {
             gh release upload $tag $cfPath $sumsPath --clobber
           } else {
-            $global:LASTEXITCODE = 0
             $args = @("release", "create", $tag, $cfPath, $sumsPath, "--title", $tag, "--generate-notes")
             if ("${{ github.event_name }}" -eq "workflow_dispatch" -and "${{ inputs.draft }}" -eq "true") {
               $args += "--draft"
