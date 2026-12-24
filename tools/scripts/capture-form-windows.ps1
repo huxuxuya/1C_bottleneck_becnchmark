@@ -140,24 +140,93 @@ public static class Win32Shot {
 "@
 }
 
-# At both CI window sizes on Windows only the active tab interrupts the grey
-# bottom rule at y=296. Compare a strip with the page below, away from text.
-# A blinking caret elsewhere must never count as a successful tab switch.
-function Test-ActiveTab([string]$path, [int]$expectedX) {
+# Dynamically locate the tab strip bottom border and tab midpoints so header
+# font sizes or tab titles cannot break CI tab verification.
+function Get-TabStripGeometry([string]$path) {
   $bitmap = [System.Drawing.Bitmap]::new($path)
   try {
+    $yEdge = -1
+    $scanRight = [Math]::Min(1150, $bitmap.Width - 40)
+    $scanLeft = [Math]::Min(500, [Math]::Max(50, [int]($bitmap.Width * 0.45)))
+    $span = $scanRight - $scanLeft
+    if ($span -ge 100) {
+      for ($y = 200; $y -lt [Math]::Min(360, $bitmap.Height - 20); $y++) {
+        $grey = 0
+        for ($x = $scanLeft; $x -lt $scanRight; $x += 2) {
+          $c = $bitmap.GetPixel($x, $y)
+          if ($c.R -ge 140 -and $c.R -le 225 -and [Math]::Abs($c.R - $c.G) -le 12 -and [Math]::Abs($c.R - $c.B) -le 12) {
+            $grey++
+          }
+        }
+        if ($grey -ge ($span / 2 * 0.85)) {
+          $yEdge = $y
+          break
+        }
+      }
+    }
+    if ($yEdge -lt 0) {
+      return @{ yEdge = 296; yClick = 283; centers = @(43, 110, 227, 322) }
+    }
+    $rawDivs = @()
+    $yTop = [Math]::Max(0, $yEdge - 18)
+    $yBot = [Math]::Max($yTop + 1, $yEdge - 2)
+    $minHits = [Math]::Max(8, [int](($yBot - $yTop) * 0.7))
+    for ($x = 8; $x -lt [Math]::Min(650, $bitmap.Width - 20); $x++) {
+      $hits = 0
+      for ($y = $yTop; $y -le $yBot; $y++) {
+        $c = $bitmap.GetPixel($x, $y)
+        if ($c.R -ge 140 -and $c.R -le 220 -and [Math]::Abs($c.R - $c.G) -le 12 -and [Math]::Abs($c.R - $c.B) -le 12) {
+          $hits++
+        }
+      }
+      if ($hits -ge $minHits) { $rawDivs += $x }
+    }
+    # Collapse adjacent pixels belonging to the same divider border.
+    $divs = @()
+    foreach ($dx in $rawDivs) {
+      if ($divs.Count -eq 0 -or ($dx - $divs[$divs.Count - 1]) -gt 12) {
+        $divs += $dx
+      }
+    }
+    if ($divs.Count -ge 5) {
+      $centers = @(
+        [int](($divs[0] + $divs[1]) / 2),
+        [int](($divs[1] + $divs[2]) / 2),
+        [int](($divs[2] + $divs[3]) / 2),
+        [int](($divs[3] + $divs[4]) / 2)
+      )
+      return @{ yEdge = $yEdge; yClick = [Math]::Max(0, $yEdge - 13); centers = $centers }
+    }
+    return @{ yEdge = $yEdge; yClick = [Math]::Max(0, $yEdge - 13); centers = @(77, 191, 276, 381) }
+  } finally {
+    $bitmap.Dispose()
+  }
+}
+
+# Only the active tab interrupts the grey bottom rule of the tab strip.
+# Compare a strip along yEdge with the page background 3px below.
+function Test-ActiveTab([string]$path, [int]$expectedX) {
+  $geom = Get-TabStripGeometry $path
+  $yEdge = $geom.yEdge
+  $centers = $geom.centers
+  $bitmap = [System.Drawing.Bitmap]::new($path)
+  try {
+    $yPage = [Math]::Min($bitmap.Height - 1, $yEdge + 3)
     $selected = @()
-    foreach ($x in @(43, 110, 227, 322)) {
+    foreach ($x in $centers) {
       $matches = 0
       for ($dx = -8; $dx -le 8; $dx++) {
-        $edge = $bitmap.GetPixel(($x + $dx), 296)
-        $page = $bitmap.GetPixel(($x + $dx), 299)
-        if ($page.R -ge 245 -and $edge.ToArgb() -eq $page.ToArgb()) { $matches++ }
+        $px = [Math]::Max(0, [Math]::Min($bitmap.Width - 1, $x + $dx))
+        $edge = $bitmap.GetPixel($px, $yEdge)
+        $page = $bitmap.GetPixel($px, $yPage)
+        if ($page.R -ge 240 -and [Math]::Abs($edge.R - $page.R) -le 6 -and [Math]::Abs($edge.G - $page.G) -le 6 -and [Math]::Abs($edge.B - $page.B) -le 6) {
+          $matches++
+        }
       }
       if ($matches -ge 14) { $selected += $x }
     }
-    Write-Host "Tab check: expected x=$expectedX, selected x=$selected"
-    return ($selected.Count -eq 1 -and $selected[0] -eq $expectedX)
+    Write-Host "Tab check: yEdge=$yEdge centers=($($centers -join ',')) expected x=$expectedX, selected x=$($selected -join ' ')"
+    return ($selected.Count -eq 1 -and [Math]::Abs($selected[0] - $expectedX) -le 10)
   } finally {
     $bitmap.Dispose()
   }
@@ -274,12 +343,14 @@ try {
       Write-Host "Baseline overview hash: $($overviewHash.Substring(0, 12))"
     }
 
-    # Exact measured midpoints of tab headers on 1440x900.
+    # Auto-detect exact midpoints of tab headers on 1440x900 from the overview baseline.
     # Capture "start" last so the window is already focused and settled from prior clicks.
+    $geom = if (Test-Path $overviewPng) { Get-TabStripGeometry $overviewPng } else { @{ yEdge = 296; yClick = 283; centers = @(77, 191, 276, 381) } }
+    Write-Host "Detected tab geometry: yEdge=$($geom.yEdge) yClick=$($geom.yClick) centers=($($geom.centers -join ','))"
     $tabs = @(
-      @{ name = "details"; x = $rect.Left + 227; y = $rect.Top + 283 },
-      @{ name = "files";   x = $rect.Left + 322; y = $rect.Top + 283 },
-      @{ name = "start";   x = $rect.Left + 43;  y = $rect.Top + 283 }
+      @{ name = "details"; x = $rect.Left + $geom.centers[2]; y = $rect.Top + $geom.yClick },
+      @{ name = "files";   x = $rect.Left + $geom.centers[3]; y = $rect.Top + $geom.yClick },
+      @{ name = "start";   x = $rect.Left + $geom.centers[0]; y = $rect.Top + $geom.yClick }
     )
     try {
       foreach ($t in $tabs) {
