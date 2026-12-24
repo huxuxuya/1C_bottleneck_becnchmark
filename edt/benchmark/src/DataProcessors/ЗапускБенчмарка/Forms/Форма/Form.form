@@ -525,7 +525,7 @@
               <id>20324</id>
               <title>
                 <key>ru</key>
-                <value>Клик — сравнить · 2×клик — по операциям</value>
+                <value>Клик — сравнить · 2× — операции</value>
               </title>
               <visible>true</visible>
               <enabled>true</enabled>
@@ -600,6 +600,8 @@
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
                 <width>16</width>
+                <autoMaxWidth>false</autoMaxWidth>
+                <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
             <items xsi:type="form:FormField">
@@ -623,7 +625,9 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>9</width>
+                <width>8</width>
+                <autoMaxWidth>false</autoMaxWidth>
+                <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
             <items xsi:type="form:FormField">
@@ -647,7 +651,9 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>14</width>
+                <width>12</width>
+                <autoMaxWidth>false</autoMaxWidth>
+                <horizontalStretch>true</horizontalStretch>
               </extInfo>
             </items>
             <items xsi:type="form:FormField">
@@ -672,6 +678,8 @@
               <headerHorizontalAlign>Right</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
                 <width>7</width>
+                <autoMaxWidth>false</autoMaxWidth>
+                <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
             <items xsi:type="form:FormField">
@@ -681,6 +689,10 @@
                 <key>ru</key>
                 <value>Δ</value>
               </title>
+              <toolTip>
+                <key>ru</key>
+                <value>Изменение индекса относительно предыдущего прогона</value>
+              </toolTip>
               <visible>true</visible>
               <enabled>true</enabled>
               <userVisible>
@@ -695,7 +707,9 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Right</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>8</width>
+                <width>7</width>
+                <autoMaxWidth>false</autoMaxWidth>
+                <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
             <items xsi:type="form:FormField">
@@ -705,6 +719,10 @@
                 <key>ru</key>
                 <value>Откл.</value>
               </title>
+              <toolTip>
+                <key>ru</key>
+                <value>Пробы, вышедшие за целевой бюджет</value>
+              </toolTip>
               <visible>true</visible>
               <enabled>true</enabled>
               <userVisible>
@@ -720,6 +738,8 @@
               <headerHorizontalAlign>Right</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
                 <width>5</width>
+                <autoMaxWidth>false</autoMaxWidth>
+                <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
             <items xsi:type="form:FormField">
@@ -872,17 +892,18 @@
             </contextMenu>
             <readOnly>true</readOnly>
             <autoMaxWidth>true</autoMaxWidth>
-            <height>6</height>
+            <height>7</height>
             <autoMaxHeight>true</autoMaxHeight>
-            <heightInTableRows>6</heightInTableRows>
+            <heightInTableRows>7</heightInTableRows>
             <heightControlVariant>InTableRows</heightControlVariant>
             <autoMaxRowsCount>true</autoMaxRowsCount>
-            <maxRowsCount>6</maxRowsCount>
+            <maxRowsCount>7</maxRowsCount>
             <header>true</header>
             <headerHeight>1</headerHeight>
             <footerHeight>1</footerHeight>
             <verticalScrollBar>AutoUse</verticalScrollBar>
             <horizontalLines>true</horizontalLines>
+            <verticalLines>false</verticalLines>
             <useAlternationRowColor>true</useAlternationRowColor>
             <horizontalStretch>true</horizontalStretch>
             <verticalStretch>false</verticalStretch>
@@ -1324,7 +1345,7 @@
                       <autoMaxHeight>true</autoMaxHeight>
                       <horizontalStretch>false</horizontalStretch>
                       <font xsi:type="core:FontDef">
-                        <height>10.0</height>
+                        <height>11.0</height>
                         <bold>true</bold>
                       </font>
                       <extInfo xsi:type="form:LabelDecorationExtInfo">
@@ -1768,6 +1789,10 @@
                   <key>ru</key>
                   <value>Разобрать узкое место →</value>
                 </title>
+                <toolTip>
+                  <key>ru</key>
+                  <value>Открыть детализацию узкого места последнего прогона</value>
+                </toolTip>
                 <visible>true</visible>
                 <enabled>true</enabled>
                 <userVisible>
@@ -1796,6 +1821,10 @@
                   <key>ru</key>
                   <value>По операциям</value>
                 </title>
+                <toolTip>
+                  <key>ru</key>
+                  <value>Открыть пооперационное сравнение последнего прогона с эталоном</value>
+                </toolTip>
                 <visible>true</visible>
                 <enabled>true</enabled>
                 <userVisible>
@@ -1956,7 +1985,7 @@
               <items xsi:type="form:Decoration">
                 <name>ИллюстрацияСтендаКлиент</name>
                 <id>9811</id>
-                <visible>true</visible>
+                <visible>false</visible>
                 <enabled>true</enabled>
                 <userVisible>
                   <common>true</common>
@@ -2096,6 +2125,7 @@
             <userVisible>
               <common>true</common>
             </userVisible>
+            <width>30</width>
             <autoMaxWidth>false</autoMaxWidth>
             <horizontalStretch>true</horizontalStretch>
             <verticalStretch>false</verticalStretch>
@@ -2117,7 +2147,7 @@
               <items xsi:type="form:Decoration">
                 <name>ИллюстрацияСтендаСервер</name>
                 <id>9821</id>
-                <visible>true</visible>
+                <visible>false</visible>
                 <enabled>true</enabled>
                 <userVisible>
                   <common>true</common>
@@ -2257,6 +2287,7 @@
             <userVisible>
               <common>true</common>
             </userVisible>
+            <width>30</width>
             <autoMaxWidth>false</autoMaxWidth>
             <horizontalStretch>true</horizontalStretch>
             <verticalStretch>false</verticalStretch>
@@ -2278,7 +2309,7 @@
               <items xsi:type="form:Decoration">
                 <name>ИллюстрацияСтендаБаза</name>
                 <id>9831</id>
-                <visible>true</visible>
+                <visible>false</visible>
                 <enabled>true</enabled>
                 <userVisible>
                   <common>true</common>
@@ -2418,6 +2449,7 @@
             <userVisible>
               <common>true</common>
             </userVisible>
+            <width>30</width>
             <autoMaxWidth>false</autoMaxWidth>
             <horizontalStretch>true</horizontalStretch>
             <verticalStretch>false</verticalStretch>
@@ -2444,7 +2476,6 @@
             <horizontalSpacing>Double</horizontalSpacing>
             <representation>None</representation>
             <showLeftMargin>false</showLeftMargin>
-            <slaveItemsWidth>Equal</slaveItemsWidth>
             <throughAlign>DontUse</throughAlign>
           </extInfo>
         </items>
@@ -2460,7 +2491,7 @@
         <extInfo xsi:type="form:UsualGroupExtInfo">
           <group>Vertical</group>
           <verticalSpacing>Half</verticalSpacing>
-          <representation>None</representation>
+          <representation>WeakSeparation</representation>
           <showLeftMargin>false</showLeftMargin>
           <united>true</united>
           <throughAlign>DontUse</throughAlign>
