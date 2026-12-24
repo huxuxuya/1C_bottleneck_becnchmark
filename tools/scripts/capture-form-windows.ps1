@@ -92,10 +92,20 @@ public static class Win32Shot {
   public const uint PW_RENDERFULLCONTENT = 0x00000002;
   public const uint MOUSEEVENTF_LEFTDOWN = 0x0002;
   public const uint MOUSEEVENTF_LEFTUP = 0x0004;
+  public const uint MOUSEEVENTF_WHEEL = 0x0800;
   public const uint WM_MOUSEMOVE = 0x0200;
   public const uint WM_LBUTTONDOWN = 0x0201;
   public const uint WM_LBUTTONUP = 0x0202;
   public const int MK_LBUTTON = 0x0001;
+
+  public static void ScrollUpAt(int x, int y, int ticks) {
+    SetCursorPos(x, y);
+    System.Threading.Thread.Sleep(120);
+    for (int i = 0; i < ticks; i++) {
+      mouse_event(MOUSEEVENTF_WHEEL, 0, 0, 120, UIntPtr.Zero);
+      System.Threading.Thread.Sleep(40);
+    }
+  }
 
   public static bool IsPointOnPid(int x, int y, uint pid) {
     POINT pt = new POINT();
@@ -334,9 +344,18 @@ try {
     Write-Host "1C window rect for tabs: ($($rect.Left),$($rect.Top))..($($rect.Right),$($rect.Bottom))"
     $targetPid = [uint32]$proc.Id
 
+    # Windows 1C 8.5.4 can open with the outer form scrolled down to ДеревоМаршрута,
+    # hiding СтатусШапки and the tab strip. Scroll up over empty right-side space first.
+    $scrollX = $rect.Left + [Math]::Min(1150, [int]($w * 0.8))
+    $scrollY = $rect.Top + [Math]::Min(450, [int]($h * 0.5))
+    Write-Host "Scrolling outer form to top at ($scrollX,$scrollY)..."
+    [Win32Shot]::ScrollUpAt($scrollX, $scrollY, 12)
+    Start-Sleep -Milliseconds 800
+
     # Track hashes so we never silently publish a duplicate of another tab.
     $seenHashes = @{}
     $overviewPng = Join-Path $OutDir "form-1440x900.png"
+    Save-WindowScreenshot -hwnd $hwnd -width $w -height $h -filePath $overviewPng
     if (Test-Path $overviewPng) {
       $overviewHash = (Get-FileHash -Path $overviewPng -Algorithm SHA256).Hash
       $seenHashes[$overviewHash] = "overview"
