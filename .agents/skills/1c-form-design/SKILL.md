@@ -12,7 +12,7 @@ description: Проектирование управляемой формы 1С 
 ## Входы
 
 - Задача или сценарий пользователя: кто открывает форму, на какой вопрос отвечает экран и какое решение нужно принять.
-- Проектная документация: `docs/forms/design.md`, `docs/ui-design.md`, `docs/guest-diagnostics/route-ui/minimal.md`, `docs/guest-diagnostics/route-ui/first-screen.md`, `docs/guest-diagnostics/route-ui/acceptance.md`.
+- Проектная документация: `docs/forms/visual-system.md` (единый визуальный стандарт v15: шрифты `13/11/9 pt`, 4 цвета `#18181B` / `#6B7280` / `#993434` / `#226644`, графитовые иконки, ограничения 1С 8.5 и бэклог остальных вкладок), `docs/forms/design.md`, `docs/ui-design.md`, `docs/guest-diagnostics/route-ui/minimal.md`, `docs/guest-diagnostics/route-ui/first-screen.md`, `docs/guest-diagnostics/route-ui/acceptance.md`.
 - Правила проверки — `AGENTS.md` (запрет проверок числа строк исходников; идентификация снимка через хеш или diff).
 - Исходная форма: `edt/benchmark/src/DataProcessors/*/Forms/Форма/Form.form`.
 
