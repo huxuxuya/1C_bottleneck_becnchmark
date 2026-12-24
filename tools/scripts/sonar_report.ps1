@@ -542,15 +542,14 @@ try {
   $pyCmd = Get-Command python -ErrorAction SilentlyContinue
   if (-not $pyCmd) { $pyCmd = Get-Command python3 -ErrorAction SilentlyContinue }
   if ($pyCmd -and (Test-Path "tools/scripts/ci_audit_boards.py")) {
-    $boardsOut = Join-Path "build/sonar" "boards"
-    New-Item -ItemType Directory -Force -Path $boardsOut | Out-Null
+    $boardsOut = (Resolve-Path (New-Item -ItemType Directory -Force -Path (Join-Path "build/sonar" "boards"))).Path
     $env:PYTHONUTF8 = '1'
     & $pyCmd.Source "tools/scripts/ci_audit_boards.py" --sonar-json $sonarAuditPath --out-dir $boardsOut
     $svgs = @(Get-ChildItem $boardsOut -Filter "board-*.svg" -ErrorAction SilentlyContinue)
     $subDir = if ($isPr) { "sonar-pr-$env:PR_NUMBER" } else { "sonar-main" }
     $baseUrl = ""
     if ($svgs.Count -gt 0 -and $env:GH_TOKEN -and $env:GITHUB_REPO) {
-      $prevDir = Join-Path $boardsOut "ci-previews-work"
+      $prevDir = Join-Path $env:RUNNER_TEMP "sonar-ci-previews-$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
       if (Test-Path $prevDir) { Remove-Item $prevDir -Recurse -Force }
       New-Item -ItemType Directory -Force -Path $prevDir | Out-Null
       $remote = "https://x-access-token:$($env:GH_TOKEN)@github.com/$($env:GITHUB_REPO).git"
