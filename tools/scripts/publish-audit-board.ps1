@@ -7,6 +7,11 @@ param(
 $ErrorActionPreference = 'Continue'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
+if ($WorkflowKey -eq "sonar" -and (Test-Path "build/sonar/boards/board-sonar-modules.svg")) {
+  Write-Host "audit-board: rich 5-board SonarQube report already published; skipping generic summary."
+  exit 0
+}
+
 $outDir = Join-Path $env:RUNNER_TEMP "audit-boards-$WorkflowKey-$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 

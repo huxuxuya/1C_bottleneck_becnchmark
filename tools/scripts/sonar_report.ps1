@@ -469,7 +469,136 @@ try {
   }
   $lines += "</details>"
 
+  # Export rich Sonar audit JSON & compare against main snapshot (pure ASCII)
+  $sonarAuditPath = Join-Path "build/sonar" "sonar-audit-data.json"
+  $mainSnapPath = Join-Path $baselineDir "snapshot-main.json"
+  $mainSnap = $null
+  if (Test-Path $mainSnapPath) {
+    try {
+      $mainSnap = Get-Content $mainSnapPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    } catch {
+      Write-Host "Could not read main sonar snapshot: $_"
+    }
+  }
+  $deltaObj = @{
+    has_baseline = ($null -ne $mainSnap)
+    baseline_label = "main"
+    total_issues = $null
+    bugs = $null
+    code_smells = $null
+    sqale_index = $null
+    rule_changes = @()
+  }
+  if ($null -ne $mainSnap) {
+    $mTypes = $mainSnap.types
+    $deltaObj.total_issues = [int]$all.total - [int]$mainSnap.total_issues
+    $deltaObj.bugs = [int]$allType['BUG'] - [int]($mTypes.BUG)
+    $deltaObj.code_smells = [int]$allType['CODE_SMELL'] - [int]($mTypes.CODE_SMELL)
+    if ($mMap['sqale_index'] -and $null -ne $mainSnap.sqale_index) {
+      $deltaObj.sqale_index = [int]$mMap['sqale_index'] - [int]$mainSnap.sqale_index
+    }
+    $mRules = @{}
+    if ($mainSnap.top_rules) {
+      foreach ($mr in $mainSnap.top_rules) { $mRules[$mr.val] = [int]$mr.count }
+    }
+    $allRk = @($currRules.Keys + $mRules.Keys | Sort-Object -Unique)
+    $rChg = @()
+    foreach ($rk in $allRk) {
+      $pv = if ($mRules.ContainsKey($rk)) { [int]$mRules[$rk] } else { 0 }
+      $cv = if ($currRules.ContainsKey($rk)) { [int]$currRules[$rk] } else { 0 }
+      $dv = $cv - $pv
+      if ($dv -ne 0) { $rChg += @{ rule = $rk; prev = $pv; curr = $cv; delta = $dv } }
+    }
+    $deltaObj.rule_changes = @($rChg | Sort-Object { [Math]::Abs($_.delta) } -Descending | Select-Object -First 6)
+  }
+
+  $auditObj = @{
+    sha = "$env:COMMIT_SHA"
+    scan_mode = "$env:SCAN_MODE"
+    quality_gate = "$($qg.projectStatus.status)"
+    total_issues = [int]$all.total
+    new_issues = [int]$new.total
+    types = $allType
+    severities = $allSev
+    sqale_index = $(if ($mMap['sqale_index']) { [int]$mMap['sqale_index'] } else { $null })
+    sqale_rating = $mntR
+    reliability_rating = $relR
+    security_rating = $secR
+    duplicated_lines_density = $(if ($mMap['duplicated_lines_density']) { [double]$mMap['duplicated_lines_density'] } else { $null })
+    security_hotspots = $(if ($mMap['security_hotspots']) { [int]$mMap['security_hotspots'] } else { 0 })
+    ncloc = $locTxt
+    top_files = @($topFiles | ForEach-Object { @{ val = $_.val; count = [int]$_.count } })
+    top_rules = @($topRules | Select-Object -First 15 | ForEach-Object { @{ val = $_.val; count = [int]$_.count } })
+    delta_vs_main = $deltaObj
+  }
+  New-Item -ItemType Directory -Force -Path "build/sonar" | Out-Null
+  [System.IO.File]::WriteAllText($sonarAuditPath, ($auditObj | ConvertTo-Json -Depth 6), [System.Text.UTF8Encoding]::new($false))
+  if (-not $isPr -and "$env:REF_NAME" -eq "main" -and "$env:SCAN_MODE" -eq "full") {
+    Copy-Item $sonarAuditPath $mainSnapPath -Force
+  }
+
   $md = $lines -join "`n"
+  # Render clean 5-board Big4/Gartner pack via Python when available
+  $pyCmd = Get-Command python -ErrorAction SilentlyContinue
+  if (-not $pyCmd) { $pyCmd = Get-Command python3 -ErrorAction SilentlyContinue }
+  if ($pyCmd -and (Test-Path "tools/scripts/ci_audit_boards.py")) {
+    $boardsOut = Join-Path "build/sonar" "boards"
+    New-Item -ItemType Directory -Force -Path $boardsOut | Out-Null
+    $env:PYTHONUTF8 = '1'
+    & $pyCmd.Source "tools/scripts/ci_audit_boards.py" --sonar-json $sonarAuditPath --out-dir $boardsOut
+    $svgs = @(Get-ChildItem $boardsOut -Filter "board-*.svg" -ErrorAction SilentlyContinue)
+    $subDir = if ($isPr) { "sonar-pr-$env:PR_NUMBER" } else { "sonar-main" }
+    $baseUrl = ""
+    if ($svgs.Count -gt 0 -and $env:GH_TOKEN -and $env:GITHUB_REPO) {
+      $prevDir = Join-Path $boardsOut "ci-previews-work"
+      if (Test-Path $prevDir) { Remove-Item $prevDir -Recurse -Force }
+      New-Item -ItemType Directory -Force -Path $prevDir | Out-Null
+      $remote = "https://x-access-token:$($env:GH_TOKEN)@github.com/$($env:GITHUB_REPO).git"
+      Push-Location $prevDir
+      try {
+        git init -q
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git remote add origin $remote
+        git fetch --quiet --depth=1 origin ci-previews *>$null
+        if ($LASTEXITCODE -eq 0) { git checkout -q -b ci-previews FETCH_HEAD } else { $global:LASTEXITCODE = 0; git checkout -q --orphan ci-previews }
+        $dst = Join-Path $prevDir $subDir
+        if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
+        New-Item -ItemType Directory -Force -Path $dst | Out-Null
+        foreach ($f in $svgs) { Copy-Item $f.FullName (Join-Path $dst $f.Name) -Force }
+        git add -A $subDir
+        git commit -q -m "ci(previews): update sonar audit boards ($subDir)" 2>$null
+        if ($LASTEXITCODE -eq 0) { git push --quiet -f origin ci-previews }
+        if ($LASTEXITCODE -eq 0) {
+          $previewSha = (git rev-parse HEAD).Trim()
+          $baseUrl = "https://raw.githubusercontent.com/$($env:GITHUB_REPO)/$previewSha/$subDir"
+        }
+      } finally {
+        Pop-Location
+        $global:LASTEXITCODE = 0
+      }
+    }
+    if ($baseUrl) {
+      $vTag = "$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
+      $bLines = @(
+        "<!-- sonar-bsl-report -->",
+        "## SonarQube & BSL Audit - **$($qg.projectStatus.status)**",
+        "",
+        "![Executive Board]($baseUrl/board-scorecard.svg?v=$vTag)",
+        "",
+        "![Control Objectives Matrix]($baseUrl/board-matrix.svg?v=$vTag)",
+        "",
+        "![Issue Hotspots by Module]($baseUrl/board-sonar-modules.svg?v=$vTag)",
+        "",
+        "![Issue Types and Rules]($baseUrl/board-sonar-rules.svg?v=$vTag)",
+        "",
+        "![Delta vs main]($baseUrl/board-sonar-delta.svg?v=$vTag)",
+        "",
+        "[Open SonarQube Dashboard]($dashUrl)"
+      )
+      $md = ($bLines -join "`n") + "`n"
+    }
+  }
   $md | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
   Write-Host $md
 

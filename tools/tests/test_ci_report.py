@@ -343,6 +343,70 @@ class TestCiReport(unittest.TestCase):
             co2 = [c for c in m2["checks"]["items"] if c["id"] == "CO-02"][0]
             self.assertEqual(co2["status"], "NOT VERIFIED")
 
+    def test_sonar_5_audit_boards(self):
+        import ci_audit_boards
+        import xml.etree.ElementTree as ET
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            data_file = root / "sonar.json"
+            out = root / "boards"
+            data_file.write_text(json.dumps({
+                "sha": "abc12345def",
+                "scan_mode": "full",
+                "quality_gate": "OK",
+                "total_issues": 42,
+                "new_issues": 2,
+                "types": {"BUG": 0, "VULNERABILITY": 0, "CODE_SMELL": 42},
+                "severities": {"BLOCKER": 0, "CRITICAL": 0, "MAJOR": 10, "MINOR": 20, "INFO": 12},
+                "sqale_index": 185,
+                "sqale_rating": "A",
+                "reliability_rating": "A",
+                "security_rating": "A",
+                "duplicated_lines_density": 1.2,
+                "security_hotspots": 1,
+                "ncloc": "12.4k",
+                "top_files": [
+                    {"val": "edt/benchmark/src/CommonModules/БенчмаркРаннер/Module.bsl", "count": 18},
+                    {"val": "edt/benchmark/src/CommonModules/Гость13/Module.bsl", "count": 11},
+                ],
+                "top_rules": [
+                    {"val": "bsl-language-server:CognitiveComplexity", "count": 14},
+                    {"val": "bsl-language-server:LineLength", "count": 9},
+                ],
+                "delta_vs_main": {
+                    "has_baseline": True,
+                    "baseline_label": "main",
+                    "total_issues": -5,
+                    "bugs": 0,
+                    "code_smells": -5,
+                    "sqale_index": -30,
+                    "rule_changes": [
+                        {"rule": "bsl-language-server:LineLength", "prev": 14, "curr": 9, "delta": -5},
+                    ],
+                },
+            }), encoding="utf-8")
+            rc = ci_audit_boards.main(["--sonar-json", str(data_file), "--out-dir", str(out)])
+            self.assertEqual(rc, 0)
+            expected = (
+                "board-scorecard.svg",
+                "board-matrix.svg",
+                "board-sonar-modules.svg",
+                "board-sonar-rules.svg",
+                "board-sonar-delta.svg",
+            )
+            for name in expected:
+                p = out / name
+                self.assertTrue(p.is_file(), f"Missing {name}")
+                ET.parse(p)
+                txt = p.read_text(encoding="utf-8")
+                self.assertNotIn("<script", txt.lower())
+                self.assertNotIn("<foreignobject", txt.lower())
+            self.assertIn("БенчмаркРаннер", (out / "board-sonar-modules.svg").read_text(encoding="utf-8"))
+            self.assertIn("bsl:CognitiveComplexity", (out / "board-sonar-rules.svg").read_text(encoding="utf-8"))
+            delta_svg = (out / "board-sonar-delta.svg").read_text(encoding="utf-8")
+            self.assertIn("-5 ▼ улучшение", delta_svg)
+            self.assertIn("-30m ▼ улучшение", delta_svg)
+
 
 if __name__ == "__main__":
     unittest.main()

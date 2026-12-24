@@ -454,21 +454,343 @@ WORKFLOW_PRESETS: dict[str, dict[str, str]] = {
 }
 
 
+def _short_module_path(path: str, max_len: int = 58) -> str:
+    s = (path or "").replace("\\", "/")
+    for prefix in ("edt/benchmark/src/", "edt/BenchmarkTests/src/"):
+        if s.startswith(prefix):
+            s = s[len(prefix) :]
+    if s.endswith("/Module.bsl"):
+        s = s[: -len("/Module.bsl")]
+    return trunc(s, max_len)
+
+
+def _fmt_debt_minutes(minutes: int | float | None) -> str:
+    if minutes is None:
+        return "—"
+    m = int(round(float(minutes)))
+    if m <= 0:
+        return "0m"
+    d = m // 480
+    rem = m % 480
+    h = rem // 60
+    mm = rem % 60
+    if d > 0:
+        return f"{d}d {h}h"
+    if h > 0:
+        return f"{h}h {mm}m"
+    return f"{mm}m"
+
+
+def _fmt_signed(delta: int | None, suffix: str = "") -> tuple[str, str, str]:
+    """Return (label, fg_color, bg_color) where negative issue delta = improvement."""
+    if delta is None:
+        return "baseline", "#64748B", "#F1F5F9"
+    if delta < 0:
+        return f"{delta}{suffix} ▼ улучшение", "#0F766E", "#ECFDF5"
+    if delta > 0:
+        return f"+{delta}{suffix} ▲ ухудшение", "#B91C1C", "#FEF2F2"
+    return f"0{suffix} = без изм.", "#475569", "#F8FAFC"
+
+
+def render_sonar_modules_svg(data: dict[str, Any]) -> str:
+    """Render 1200x326 board showing modules/files with the highest Sonar issue counts."""
+    top_files = list(data.get("top_files") or [])[:8]
+    total = int(data.get("total_issues", 0) or 0)
+    max_cnt = max((int(f.get("count", 0)) for f in top_files), default=1) or 1
+    row_h = 26
+    height = 104 + max(1, len(top_files)) * row_h + 24
+
+    rows: list[str] = []
+    if top_files:
+        for i, f in enumerate(top_files):
+            ry = 98 + i * row_h
+            cnt = int(f.get("count", 0))
+            pct = (cnt / total * 100.0) if total else 0.0
+            bw = max(6, int(round((cnt / max_cnt) * 340)))
+            color = "#B91C1C" if i == 0 and cnt >= 20 else ("#B45309" if i < 3 else "#0055A4")
+            name = _short_module_path(str(f.get("val", f.get("name", "—"))), 62)
+            bg = "#F8FAFC" if i % 2 == 1 else "#FFFFFF"
+            rows.append(
+                f'<rect x="44" y="{ry - 3}" width="1112" height="{row_h - 2}" fill="{bg}"/>'
+                f'<text x="54" y="{ry + 13}" font-family="{FONT_MONO}" font-size="10.5" fill="#0F172A">{esc(name)}</text>'
+                f'<rect x="640" y="{ry + 2}" width="340" height="14" fill="#F1F5F9"/>'
+                f'<rect x="640" y="{ry + 2}" width="{bw}" height="14" fill="{color}"/>'
+                f'<text x="996" y="{ry + 13}" font-family="{FONT_MONO}" font-size="11" font-weight="700" fill="#071E3D">{cnt}</text>'
+                f'<text x="1142" y="{ry + 13}" text-anchor="end" font-family="{FONT_MONO}" font-size="10.5" fill="#64748B">{pct:.1f}%</text>'
+            )
+    else:
+        rows.append(f'<text x="54" y="124" font-family="{FONT_SANS}" font-size="12" fill="#0F766E">Замечаний по модулям не обнаружено.</text>')
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="{height}" viewBox="0 0 1200 {height}" role="img" aria-label="SonarQube Top Modules with Issues">
+  <rect width="1200" height="{height}" fill="#FFFFFF" stroke="#D6DCE5" stroke-width="1"/>
+  <rect width="1200" height="5" fill="#071E3D"/>
+  <text x="44" y="34" font-family="{FONT_SANS}" font-size="10" font-weight="700" letter-spacing="0.14em" fill="#0055A4">EXHIBIT 02 · ISSUE HOTSPOTS BY MODULE</text>
+  <text x="44" y="62" font-family="{FONT_SERIF}" font-size="22" font-weight="700" fill="#071E3D">Где больше всего ошибок и замечаний (топ модулей)</text>
+  <rect x="976" y="30" width="180" height="24" rx="2" fill="#F5F7FA" stroke="#D6DCE5" stroke-width="1"/>
+  <text x="1066" y="46" text-anchor="middle" font-family="{FONT_MONO}" font-size="10.5" font-weight="700" fill="#071E3D">TOTAL: {total} ISSUES</text>
+  <line x1="44" y1="84" x2="1156" y2="84" stroke="#071E3D" stroke-width="1"/>
+  <text x="54" y="79" font-family="{FONT_SANS}" font-size="9.5" font-weight="700" letter-spacing="0.08em" fill="#64748B">МОДУЛЬ / ФАЙЛ</text>
+  <text x="640" y="79" font-family="{FONT_SANS}" font-size="9.5" font-weight="700" letter-spacing="0.08em" fill="#64748B">КОЛИЧЕСТВО</text>
+  <text x="1142" y="79" text-anchor="end" font-family="{FONT_SANS}" font-size="9.5" font-weight="700" letter-spacing="0.08em" fill="#64748B">ДОЛЯ</text>
+  {"".join(rows)}
+</svg>
+'''
+
+
+def render_sonar_rules_svg(data: dict[str, Any]) -> str:
+    """Render 1200x316 board showing issue types (donut) + severities + top rules."""
+    types = data.get("types") or {}
+    sevs = data.get("severities") or {}
+    top_rules = list(data.get("top_rules") or [])[:7]
+    bugs = int(types.get("BUG", 0))
+    vulns = int(types.get("VULNERABILITY", 0))
+    smells = int(types.get("CODE_SMELL", 0))
+    total = bugs + vulns + smells
+
+    if total > 0:
+        cx, cy, r = 122, 166, 50
+        cur = 0.0
+        arcs: list[str] = []
+        for val, col in ((bugs, "#B91C1C"), (vulns, "#B45309"), (smells, "#0055A4")):
+            if val <= 0:
+                continue
+            deg = (val / total) * 360.0
+            arcs.append(_donut_arc(cx, cy, r, cur, cur + deg, col))
+            cur += deg
+        donut = (
+            "".join(arcs)
+            + f'<text x="{cx}" y="{cy + 5}" text-anchor="middle" font-family="{FONT_SERIF}" font-size="22" font-weight="700" fill="#071E3D">{total}</text>'
+            + f'<text x="{cx}" y="{cy + 20}" text-anchor="middle" font-family="{FONT_SANS}" font-size="9.5" fill="#64748B">issues</text>'
+        )
+    else:
+        donut = (
+            '<circle cx="122" cy="166" r="50" fill="none" stroke="#E2E8F0" stroke-width="18"/>'
+            f'<text x="122" y="170" text-anchor="middle" font-family="{FONT_SANS}" font-size="13" font-weight="700" fill="#0F766E">0</text>'
+        )
+
+    sev_rows = [
+        ("BLOCKER", int(sevs.get("BLOCKER", 0)), "#7F1D1D"),
+        ("CRITICAL", int(sevs.get("CRITICAL", 0)), "#B91C1C"),
+        ("MAJOR", int(sevs.get("MAJOR", 0)), "#B45309"),
+        ("MINOR", int(sevs.get("MINOR", 0)), "#0055A4"),
+        ("INFO", int(sevs.get("INFO", 0)), "#64748B"),
+    ]
+    sev_svg: list[str] = []
+    for i, (sl, sv, sc) in enumerate(sev_rows):
+        sy = 198 + i * 19
+        sev_svg.append(
+            f'<rect x="206" y="{sy - 8}" width="8" height="8" fill="{sc}"/>'
+            f'<text x="220" y="{sy}" font-family="{FONT_MONO}" font-size="10" fill="#334155">{sl}</text>'
+            f'<text x="358" y="{sy}" text-anchor="end" font-family="{FONT_MONO}" font-size="10.5" font-weight="700" fill="#071E3D">{sv}</text>'
+        )
+
+    legend = (
+        f'<rect x="206" y="114" width="10" height="10" fill="#B91C1C"/><text x="224" y="123" font-family="{FONT_SANS}" font-size="11.5" fill="#334155">BUG: <tspan font-weight="700" fill="#071E3D">{bugs}</tspan></text>'
+        f'<rect x="206" y="136" width="10" height="10" fill="#B45309"/><text x="224" y="145" font-family="{FONT_SANS}" font-size="11.5" fill="#334155">VULN: <tspan font-weight="700" fill="#071E3D">{vulns}</tspan></text>'
+        f'<rect x="206" y="158" width="10" height="10" fill="#0055A4"/><text x="224" y="167" font-family="{FONT_SANS}" font-size="11.5" fill="#334155">SMELL: <tspan font-weight="700" fill="#071E3D">{smells}</tspan></text>'
+        f'<line x1="206" y1="180" x2="358" y2="180" stroke="#E2E8F0" stroke-width="1"/>'
+        + "".join(sev_svg)
+    )
+
+    max_r = max((int(r.get("count", 0)) for r in top_rules), default=1) or 1
+    rules_svg: list[str] = []
+    if top_rules:
+        for i, r in enumerate(top_rules):
+            ry = 112 + i * 26
+            cnt = int(r.get("count", 0))
+            bw = max(6, int(round((cnt / max_r) * 200)))
+            rn = str(r.get("val", r.get("rule", "—")))
+            rn = rn.replace("bsl-language-server:", "bsl:")
+            rules_svg.append(
+                f'<text x="418" y="{ry + 12}" font-family="{FONT_MONO}" font-size="10.5" fill="#0F172A">{esc(trunc(rn, 46))}</text>'
+                f'<rect x="880" y="{ry}" width="200" height="14" fill="#F1F5F9"/>'
+                f'<rect x="880" y="{ry}" width="{bw}" height="14" fill="#0055A4"/>'
+                f'<text x="1142" y="{ry + 12}" text-anchor="end" font-family="{FONT_MONO}" font-size="11" font-weight="700" fill="#071E3D">{cnt}</text>'
+            )
+    else:
+        rules_svg.append(f'<text x="418" y="156" font-family="{FONT_SANS}" font-size="12" fill="#0F766E">Сработавших правил не обнаружено.</text>')
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="316" viewBox="0 0 1200 316" role="img" aria-label="SonarQube Issue Types and Top Rules">
+  <rect width="1200" height="316" fill="#FFFFFF" stroke="#D6DCE5" stroke-width="1"/>
+  <rect width="1200" height="5" fill="#071E3D"/>
+  <text x="44" y="34" font-family="{FONT_SANS}" font-size="10" font-weight="700" letter-spacing="0.14em" fill="#0055A4">EXHIBIT 03 · ISSUE TYPES &amp; RULES BREAKDOWN</text>
+  <text x="44" y="62" font-family="{FONT_SERIF}" font-size="22" font-weight="700" fill="#071E3D">Типы ошибок, критичность и топ правил</text>
+  <line x1="390" y1="86" x2="390" y2="292" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="44" y="88" font-family="{FONT_SANS}" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#64748B">ТИПЫ И УРОВНИ КРИТИЧНОСТИ</text>
+  <text x="418" y="88" font-family="{FONT_SANS}" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#64748B">ТОП ПРАВИЛ (КОЛИЧЕСТВО СРАБАТЫВАНИЙ)</text>
+  {donut}
+  {legend}
+  {"".join(rules_svg)}
+</svg>
+'''
+
+
+def render_sonar_delta_svg(data: dict[str, Any]) -> str:
+    """Render 1200x316 board comparing current scan vs main baseline (errors, smells, debt)."""
+    delta = data.get("delta_vs_main") or {}
+    has_base = bool(delta.get("has_baseline"))
+    base_label = str(delta.get("baseline_label") or "main")
+    types = data.get("types") or {}
+
+    def _d_int(key: str) -> int | None:
+        v = delta.get(key)
+        return int(v) if (has_base and v is not None) else None
+
+    cards = [
+        ("ВСЕГО ISSUES", str(int(data.get("total_issues", 0))), _d_int("total_issues"), ""),
+        ("ОШИБКИ (BUGS)", str(int(types.get("BUG", 0))), _d_int("bugs"), ""),
+        ("ЗАМЕЧАНИЯ (SMELLS)", str(int(types.get("CODE_SMELL", 0))), _d_int("code_smells"), ""),
+        ("ТЕХДОЛГ (SQALE)", _fmt_debt_minutes(data.get("sqale_index")), _d_int("sqale_index"), "m"),
+    ]
+
+    cards_svg: list[str] = []
+    cw = 262
+    gap = 21
+    for i, (lbl, val, dval, suf) in enumerate(cards):
+        cx = 44 + i * (cw + gap)
+        d_txt, d_fg, d_bg = _fmt_signed(dval, suf)
+        cards_svg.append(
+            f'<rect x="{cx}" y="94" width="{cw}" height="88" fill="#F8FAFC" stroke="#D6DCE5" stroke-width="1"/>'
+            f'<rect x="{cx}" y="94" width="{cw}" height="3" fill="{d_fg}"/>'
+            f'<text x="{cx + 16}" y="116" font-family="{FONT_SANS}" font-size="9.5" font-weight="700" letter-spacing="0.08em" fill="#64748B">{esc(lbl)}</text>'
+            f'<text x="{cx + 16}" y="148" font-family="{FONT_SERIF}" font-size="25" font-weight="700" fill="#071E3D">{esc(val)}</text>'
+            f'<rect x="{cx + 16}" y="156" width="160" height="18" rx="2" fill="{d_bg}" stroke="{d_fg}" stroke-width="0.8"/>'
+            f'<text x="{cx + 24}" y="169" font-family="{FONT_MONO}" font-size="10" font-weight="700" fill="{d_fg}">{esc(d_txt)}</text>'
+        )
+
+    changes = list(delta.get("rule_changes") or [])[:4]
+    chg_svg: list[str] = []
+    if changes:
+        for i, rc in enumerate(changes):
+            ry = 222 + i * 20
+            d = int(rc.get("delta", 0))
+            col = "#0F766E" if d < 0 else "#B91C1C"
+            sign = f"{d}" if d < 0 else f"+{d}"
+            rn = str(rc.get("rule", "")).replace("bsl-language-server:", "bsl:")
+            chg_svg.append(
+                f'<text x="56" y="{ry}" font-family="{FONT_MONO}" font-size="10.5" fill="#0F172A">{esc(trunc(rn, 58))}</text>'
+                f'<text x="720" y="{ry}" font-family="{FONT_MONO}" font-size="10.5" fill="#64748B">{rc.get("prev", 0)} → {rc.get("curr", 0)}</text>'
+                f'<text x="1142" y="{ry}" text-anchor="end" font-family="{FONT_MONO}" font-size="10.5" font-weight="700" fill="{col}">{sign}</text>'
+            )
+    else:
+        msg = (
+            f"Изменений по отдельным правилам относительно {base_label} не зафиксировано."
+            if has_base
+            else f"Базовый снимок {base_label} ещё не сохранён — текущий прогон зафиксирован как точка отсчёта."
+        )
+        chg_svg.append(f'<text x="56" y="246" font-family="{FONT_SANS}" font-size="11.5" fill="#64748B">{esc(msg)}</text>')
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="316" viewBox="0 0 1200 316" role="img" aria-label="SonarQube Delta vs main">
+  <rect width="1200" height="316" fill="#FFFFFF" stroke="#D6DCE5" stroke-width="1"/>
+  <rect width="1200" height="5" fill="#071E3D"/>
+  <text x="44" y="34" font-family="{FONT_SANS}" font-size="10" font-weight="700" letter-spacing="0.14em" fill="#0055A4">EXHIBIT 04 · DELTA VS {esc(base_label.upper())}</text>
+  <text x="44" y="62" font-family="{FONT_SERIF}" font-size="22" font-weight="700" fill="#071E3D">Динамика ошибок, замечаний и техдолга vs {esc(base_label)}</text>
+  {"".join(cards_svg)}
+  <line x1="44" y1="202" x2="1156" y2="202" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="56" y="200" font-family="{FONT_SANS}" font-size="9.5" font-weight="700" letter-spacing="0.08em" fill="#64748B">КЛЮЧЕВЫЕ ИЗМЕНЕНИЯ ПО ПРАВИЛАМ</text>
+  {"".join(chg_svg)}
+</svg>
+'''
+
+
+def _generate_sonar_boards(sonar_data: dict[str, Any], out_dir: Path) -> None:
+    """Write all 5 SonarQube Big4/Gartner SVG boards from sonar-audit-data.json."""
+    qg_ok = str(sonar_data.get("quality_gate", "")).upper() == "OK"
+    types = sonar_data.get("types") or {}
+    sevs = sonar_data.get("severities") or {}
+    bugs = int(types.get("BUG", 0))
+    vulns = int(types.get("VULNERABILITY", 0))
+    smells = int(types.get("CODE_SMELL", 0))
+    bc = int(sevs.get("BLOCKER", 0)) + int(sevs.get("CRITICAL", 0))
+    total = int(sonar_data.get("total_issues", 0))
+    debt_txt = _fmt_debt_minutes(sonar_data.get("sqale_index"))
+    dup = sonar_data.get("duplicated_lines_density")
+    dup_txt = f"{float(dup):.1f}%" if dup is not None else "—"
+    hotspots = int(sonar_data.get("security_hotspots", 0) or 0)
+    delta = sonar_data.get("delta_vs_main") or {}
+    has_base = bool(delta.get("has_baseline"))
+    base_lbl = str(delta.get("baseline_label") or "main")
+    tot_d = int(delta.get("total_issues", 0)) if (has_base and delta.get("total_issues") is not None) else None
+
+    if not qg_ok or bugs > 0 or vulns > 0 or bc > 0:
+        verdict, v_fg, v_bg = "BLOCKED", "#B91C1C", "#FEF2F2"
+    elif total > 0:
+        verdict, v_fg, v_bg = "CONDITIONAL", "#B45309", "#FFFBEB"
+    else:
+        verdict, v_fg, v_bg = "READY TO MERGE", "#0F766E", "#ECFDF5"
+
+    pillars = [
+        {"label": "QUALITY GATE", "status": "PASS" if qg_ok else "FAIL", "metric": "PASSED" if qg_ok else "FAILED", "note": f"New issues: {int(sonar_data.get('new_issues', 0))}"},
+        {"label": "BUGS / VULN", "status": "FAIL" if (bugs + vulns + bc) > 0 else "PASS", "metric": f"{bugs} / {vulns}", "note": f"Blocker/Critical: {bc}"},
+        {"label": "SMELLS & DEBT", "status": "WARN" if smells > 0 else "PASS", "metric": debt_txt, "note": f"Code smells: {smells}"},
+        {"label": f"VS {base_lbl.upper()}", "status": ("PASS" if (tot_d is not None and tot_d <= 0) else ("WARN" if tot_d and tot_d > 0 else "SKIP")), "metric": (f"{tot_d:+d}" if tot_d is not None else "baseline"), "note": f"Total issues: {total}"},
+    ]
+    controls = [
+        {"id": "CO-01", "domain": "Quality Gate (SonarQube)", "source": "project_status API", "status": "PASS" if qg_ok else "FAIL", "metric": "OK" if qg_ok else "ERROR", "reason": "Гейт пройден" if qg_ok else "Есть блокирующие нарушения"},
+        {"id": "CO-02", "domain": "Ошибки и уязвимости", "source": "types=BUG,VULNERABILITY", "status": "FAIL" if (bugs + vulns) > 0 else "PASS", "metric": f"{bugs} bug / {vulns} vuln", "reason": "Критичных дефектов нет" if (bugs + vulns) == 0 else "Требуется исправление"},
+        {"id": "CO-03", "domain": "Замечания и техдолг", "source": "CODE_SMELL / sqale_index", "status": "WARN" if smells > 0 else "PASS", "metric": f"{smells} / {debt_txt}", "reason": f"Оценка сопровождаемости: {sonar_data.get('sqale_rating', '—')}"},
+        {"id": "CO-04", "domain": "Дублирование кода", "source": "duplicated_lines_density", "status": "WARN" if (dup is not None and float(dup) > 3.0) else "PASS", "metric": dup_txt, "reason": "Порог: <= 3.0%"},
+        {"id": "CO-05", "domain": "Security Hotspots", "source": "security_hotspots", "status": "WARN" if hotspots > 0 else "PASS", "metric": str(hotspots), "reason": "Точек безопасности для ревью"},
+        {"id": "CO-06", "domain": f"Динамика vs {base_lbl}", "source": "snapshot-main.json", "status": ("PASS" if (tot_d is not None and tot_d <= 0) else ("WARN" if tot_d and tot_d > 0 else "NOT VERIFIED")), "metric": (f"{tot_d:+d} issues" if tot_d is not None else "baseline"), "reason": ("Улучшение / без роста долга" if (tot_d is not None and tot_d <= 0) else ("Рост числа замечаний" if tot_d and tot_d > 0 else "Нет базового снимка main"))},
+    ]
+    counts = {k: sum(1 for c in controls if c["status"] == k) for k in ("PASS", "WARN", "FAIL", "SKIP", "NOT VERIFIED")}
+    strip = f"PASS {counts['PASS']}  ·  WARN {counts['WARN']}  ·  FAIL {counts['FAIL']}  ·  SKIP {counts['SKIP']}  ·  N/V {counts['NOT VERIFIED']}"
+    sha8 = str(sonar_data.get("sha") or "local")[:8]
+    scan_mode = str(sonar_data.get("scan_mode") or "full").upper()
+    exec_note = (
+        f"Quality Gate: {'OK' if qg_ok else 'ERROR'} · Bugs: {bugs} · Smells: {smells} · Debt: {debt_txt} · Duplications: {dup_txt}"
+    )
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "board-scorecard.svg").write_text(
+        render_scorecard_svg(
+            kicker="1C BENCHMARK · SONARQUBE & BSL AUDIT",
+            title="Статический анализ качества кода",
+            meta_line=f"MODE: {scan_mode}   ·   SHA: {sha8}   ·   LOC: {sonar_data.get('ncloc', '—')}   ·   RELIABILITY: {sonar_data.get('reliability_rating', '—')}   ·   SECURITY: {sonar_data.get('security_rating', '—')}",
+            verdict_label=verdict,
+            verdict_color=v_fg,
+            verdict_bg=v_bg,
+            pillars=pillars,
+            exec_note=exec_note,
+            summary_strip=strip,
+            aria_label="SonarQube Executive Audit Scorecard",
+        ),
+        encoding="utf-8",
+    )
+    (out_dir / "board-matrix.svg").write_text(
+        render_matrix_svg(controls, title="Матрица целей контроля SonarQube"),
+        encoding="utf-8",
+    )
+    (out_dir / "board-sonar-modules.svg").write_text(render_sonar_modules_svg(sonar_data), encoding="utf-8")
+    (out_dir / "board-sonar-rules.svg").write_text(render_sonar_rules_svg(sonar_data), encoding="utf-8")
+    (out_dir / "board-sonar-delta.svg").write_text(render_sonar_delta_svg(sonar_data), encoding="utf-8")
+    (out_dir / "board-title.txt").write_text("Статический анализ качества кода", encoding="utf-8")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Generate unified Big4/Gartner SVG audit boards for any GitHub Action")
+    parser.add_argument("--sonar-json", type=Path, default=None, help="Generate full 5-board SonarQube audit pack from JSON")
     parser.add_argument("--workflow-key", default="", help="Optional preset key (baseline, sonar, release, probe)")
     parser.add_argument("--kicker", default="")
     parser.add_argument("--title", default="")
     parser.add_argument("--meta-line", default="")
-    parser.add_argument("--verdict", required=True, help="PASS / WARN / FAIL / READY TO MERGE / BLOCKED / CONDITIONAL")
+    parser.add_argument("--verdict", default="PASS", help="PASS / WARN / FAIL / READY TO MERGE / BLOCKED / CONDITIONAL")
     parser.add_argument("--exec-note", default="")
-    parser.add_argument("--pillars-json", type=Path, required=True, help="JSON list of {label,status,metric,note}")
-    parser.add_argument("--controls-json", type=Path, required=True, help="JSON list of {id,domain,source,status,metric,reason}")
+    parser.add_argument("--pillars-json", type=Path, default=None, help="JSON list of {label,status,metric,note}")
+    parser.add_argument("--controls-json", type=Path, default=None, help="JSON list of {id,domain,source,status,metric,reason}")
     parser.add_argument("--timings-json", type=Path, default=None)
     parser.add_argument("--timeline-badge", default="")
     parser.add_argument("--matrix-title", default="Матрица целей контроля и доказательств")
     parser.add_argument("--out-dir", type=Path, required=True)
     args = parser.parse_args(argv)
+
+    if args.sonar_json and args.sonar_json.is_file():
+        sonar_data = json.loads(args.sonar_json.read_text(encoding="utf-8-sig"))
+        _generate_sonar_boards(sonar_data, args.out_dir)
+        return 0
+
+    if not args.pillars_json or not args.controls_json:
+        parser.error("--pillars-json and --controls-json are required unless --sonar-json is passed")
 
     preset = WORKFLOW_PRESETS.get(args.workflow_key.strip().lower(), {})
     kicker = args.kicker or preset.get("kicker") or "1C BENCHMARK · AUDIT REPORT"
