@@ -441,7 +441,7 @@
           <id>20321</id>
           <title>
             <key>ru</key>
-            <value>1 поток rphost · запись в эту ИБ</value>
+            <value>⚠ Запись в эту ИБ · 1 поток</value>
           </title>
           <visible>true</visible>
           <enabled>true</enabled>
@@ -1300,7 +1300,7 @@
                 <id>9513</id>
                 <title>
                   <key>ru</key>
-                  <value>Открыть разбор →</value>
+                  <value>Разбор →</value>
                 </title>
                 <toolTip>
                   <key>ru</key>
@@ -1647,7 +1647,7 @@
               <id>9803</id>
               <title>
                 <key>ru</key>
-                <value>Журнал экспериментов</value>
+                <value>История запусков</value>
               </title>
               <visible>true</visible>
               <enabled>true</enabled>
@@ -1676,7 +1676,7 @@
               <id>20324</id>
               <title>
                 <key>ru</key>
-                <value>2× клик — операции</value>
+                <value>Двойной клик — детали</value>
               </title>
               <visible>true</visible>
               <enabled>true</enabled>
@@ -1838,7 +1838,7 @@
               <id>9847</id>
               <title>
                 <key>ru</key>
-                <value>Δ к пред.</value>
+                <value>К прошлому</value>
               </title>
               <toolTip>
                 <key>ru</key>
@@ -1858,7 +1858,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Right</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>9</width>
+                <width>11</width>
                 <autoMaxWidth>false</autoMaxWidth>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
@@ -1868,7 +1868,7 @@
               <id>9845</id>
               <title>
                 <key>ru</key>
-                <value>Откл.</value>
+                <value>Вне нормы</value>
               </title>
               <toolTip>
                 <key>ru</key>
@@ -1888,7 +1888,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Right</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>5</width>
+                <width>9</width>
                 <autoMaxWidth>false</autoMaxWidth>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
@@ -2154,7 +2154,7 @@
                 <id>9515</id>
                 <title>
                   <key>ru</key>
-                  <value>Все операции</value>
+                  <value>К операциям →</value>
                 </title>
                 <toolTip>
                   <key>ru</key>
@@ -2219,7 +2219,7 @@
                   <id>20352</id>
                   <title>
                     <key>ru</key>
-                    <value>Показатель</value>
+                    <value>Подсистема</value>
                   </title>
                   <visible>true</visible>
                   <enabled>true</enabled>
@@ -2271,7 +2271,7 @@
                   <id>20354</id>
                   <title>
                     <key>ru</key>
-                    <value>К эталону</value>
+                    <value>К ★ эталону</value>
                   </title>
                   <visible>true</visible>
                   <enabled>true</enabled>
@@ -2388,9 +2388,9 @@
                 <selectionShowMode>WhenActive</selectionShowMode>
                 <readOnly>true</readOnly>
                 <autoMaxWidth>false</autoMaxWidth>
-                <height>6</height>
+                <height>7</height>
                 <autoMaxHeight>true</autoMaxHeight>
-                <heightInTableRows>6</heightInTableRows>
+                <heightInTableRows>7</heightInTableRows>
                 <heightControlVariant>InTableRows</heightControlVariant>
                 <autoMaxRowsCount>true</autoMaxRowsCount>
                 <maxRowsCount>7</maxRowsCount>
