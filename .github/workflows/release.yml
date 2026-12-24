@@ -32,6 +32,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   release-cf:
@@ -208,3 +209,15 @@ jobs:
             $args += "--draft"
           }
           gh @args
+
+      - name: Publish Audit Board (Big4/Gartner)
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          & "$PWD\tools\scripts\publish-audit-board.ps1" `
+            -WorkflowKey "release" `
+            -Kicker "1C BENCHMARK · RELEASE AUDIT" `
+            -Title "Сборка и публикация релиза (.cf)" `
+            -TimelineBadge "RELEASE"

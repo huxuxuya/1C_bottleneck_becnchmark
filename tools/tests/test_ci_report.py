@@ -165,10 +165,8 @@ class TestCiReport(unittest.TestCase):
             pr_comment = (out / "pr-comment.md").read_text(encoding="utf-8")
             self.assertIn("ba-slider", html_doc)
             self.assertIn("Сравнение форм: Было / Стало", html_doc)
-            self.assertIn("Form.form", summary)
             self.assertIn("ui-main.png", summary)
-            self.assertIn("изменился", summary)
-            self.assertIn("добавлен", summary)
+            self.assertIn("board-scorecard.svg", summary)
             self.assertIn("![ui-main.png](https://raw.githubusercontent.com/org/repo/ci-previews/pr-38/ui-main.png?v=deadbeef)", pr_comment)
 
     def test_edt_exact_diff_and_history_trend(self):
@@ -258,7 +256,7 @@ class TestCiReport(unittest.TestCase):
                 '</testsuite></testsuites>',
                 encoding="utf-8",
             )
-            designer_exit.write_text("0\n", encoding="utf-8")
+            designer_exit.write_bytes(b"\xef\xbb\xbf0\r\n")
             yax_exit.write_text("0\n", encoding="utf-8")
             timings.write_text(json.dumps([
                 {"name": "EDT Validate & Export to XML", "conclusion": "success", "seconds": 45.0},
@@ -302,6 +300,15 @@ class TestCiReport(unittest.TestCase):
             pr_comment = (out / "pr-comment.md").read_text(encoding="utf-8")
             for doc in (summary, pr_comment):
                 self.assertIn("board-scorecard.svg?v=999-1", doc)
+                self.assertIn("board-matrix.svg?v=999-1", doc)
+                self.assertIn("board-edt.svg?v=999-1", doc)
+                self.assertIn("board-tests.svg?v=999-1", doc)
+                self.assertIn("board-timeline.svg?v=999-1", doc)
+                # Legacy ugly tables, ASCII bars and Mermaid xychart must be gone!
+                self.assertNotIn("██", doc)
+                self.assertNotIn("xychart-beta", doc)
+                self.assertNotIn("CO-01 · Диагностика EDT", doc)
+                self.assertNotIn("Топ-5 самых медленных тестов", doc)
                 # All 4 primary form screenshots must be visible WITHOUT <details> hiding
                 before_details = doc.split("<details>")[0]
                 for img_name in (
@@ -312,7 +319,7 @@ class TestCiReport(unittest.TestCase):
                 ):
                     self.assertIn(img_name, before_details)
 
-            for svg_name in ("board-scorecard.svg", "board-matrix.svg", "board-timeline.svg"):
+            for svg_name in ("board-scorecard.svg", "board-matrix.svg", "board-edt.svg", "board-tests.svg", "board-timeline.svg"):
                 svg_text = (out / svg_name).read_text(encoding="utf-8")
                 self.assertIn("<svg", svg_text)
                 self.assertNotIn("<script", svg_text.lower())

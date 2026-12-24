@@ -22,6 +22,10 @@ concurrency:
   group: baseline-ci-file-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: write
+  actions: read
+
 jobs:
   baseline-ci-file:
     name: Collect ci-file.json (Windows File IB)
@@ -163,3 +167,16 @@ jobs:
             ${{ env.RUN_DIR }}\out\ci-file.json
             ${{ env.RUN_DIR }}\out\ci-file.log
           retention-days: 30
+
+      - name: Publish Audit Board (Big4/Gartner)
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUM: ${{ github.event.pull_request.number || '' }}
+        run: |
+          & "$PWD\tools\scripts\publish-audit-board.ps1" `
+            -WorkflowKey "baseline" `
+            -Kicker "1C BENCHMARK · BASELINE COLLECTION AUDIT" `
+            -Title "Эталон производительности (ci-file.json)" `
+            -TimelineBadge "FILE IB"

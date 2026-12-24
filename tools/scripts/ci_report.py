@@ -30,6 +30,12 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
+_SCRIPTS_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+
+import ci_audit_boards  # noqa: E402
+
 COMMENT_MARKER = "<!-- 1c-benchmark-ci-report -->"
 
 SEVERITY_RANK = {
@@ -575,7 +581,7 @@ def emit_github_annotations(edt: dict[str, Any], junit: dict[str, Any], max_item
 def parse_exit_code(path: Path | None) -> str | None:
     if not path or not path.is_file():
         return None
-    raw = path.read_text(encoding="utf-8", errors="replace").strip()
+    raw = path.read_text(encoding="utf-8-sig", errors="replace").lstrip("\ufeff").strip()
     return raw if raw else None
 
 
@@ -700,7 +706,7 @@ def evaluate_control_objectives(
     required_starts = ["form-1280x720-start.png", "form-1440x900-start.png"]
     form_names = {s["name"].lower() for s in form_shots if s.get("size_kb", 0) >= 0}
     missing_starts = [nm for nm in required_starts if nm not in form_names]
-    has_tabs = any(("-details" in nm or "-files" in nm) for nm in form_names)
+    has_extra_views = any(("-details" in nm or "-files" in nm or nm in ("form-1280x720.png", "form-1440x900.png")) for nm in form_names)
     pair_changed = sum(1 for p in (screenshot_pairs or []) if p.get("status") == "changed")
 
     if not form_shots:
@@ -711,17 +717,17 @@ def evaluate_control_objectives(
         co4_status = "FAIL"
         co4_metric = f"{len(required_starts) - len(missing_starts)}/2 start"
         co4_reason = "Отсутствует обязательный скриншот: " + ", ".join(missing_starts)
-    elif not has_tabs:
+    elif not has_extra_views:
         co4_status = "WARN"
         co4_metric = f"{len(form_shots)} PNG (start)"
-        co4_reason = "Оба start-экрана сняты, дополнительные вкладки не найдены"
+        co4_reason = "Оба start-экрана сняты, дополнительные кадры не найдены"
     else:
         co4_status = "PASS"
         co4_metric = f"{len(form_shots)} PNG"
         co4_reason = (
-            f"Открыты 1280×720 и 1440×900 + вкладки · изменилось пар: {pair_changed}"
+            f"Открыты 1280×720 и 1440×900 · изменилось пар: {pair_changed}"
             if screenshot_pairs
-            else "Оба разрешения (1280×720, 1440×900) и вкладки успешно сняты"
+            else "Оба разрешения (1280×720, 1440×900) успешно сняты"
         )
 
     # CO-05: Pipeline stability & efficiency
@@ -917,183 +923,51 @@ def _preview_img_url(preview_base: str, filename: str, v_tag: str) -> str:
 
 
 def render_board_scorecard_svg(controls: dict[str, Any], meta: dict[str, str]) -> str:
-    """Render 1200x286 executive scorecard SVG in Gartner/Big4 editorial style."""
-    font_sans = "-apple-system, 'Segoe UI', 'Liberation Sans', Arial, sans-serif"
-    font_serif = "Georgia, Cambria, 'Times New Roman', serif"
-    font_mono = "SFMono-Regular, Menlo, Consolas, monospace"
-
+    """Delegate Executive Scorecard SVG rendering to unified ci_audit_boards."""
     sha8 = (meta.get("sha") or "local")[:8]
     scope = (meta.get("effective_scope") or meta.get("scope") or "all").upper()
     v8 = meta.get("v8_ver") or "—"
-    v_label = controls["release_verdict"]
-    v_fg = controls["verdict_color"]
-    v_bg = controls["verdict_bg"]
-    counts = controls["counts"]
-
-    # 4 executive pillars matching the board layout
     by_id = {it["id"]: it for it in controls["items"]}
     co1, co2, co3, co4, co5 = by_id["CO-01"], by_id["CO-02"], by_id["CO-03"], by_id["CO-04"], by_id["CO-05"]
     pillars = [
-        ("CO-01 · КОД (EDT)", co1["status"], _trunc(co1["metric"], 18), _trunc(co1["reason"], 32)),
-        ("CO-03 · ТЕСТЫ (YAxUnit)", co3["status"], _trunc(co3["metric"], 18), _trunc(co3["reason"], 32)),
-        ("CO-04 · ФОРМА UI", co4["status"], _trunc(co4["metric"], 18), _trunc(co4["reason"], 32)),
-        ("CO-05 · КОНВЕЙЕР CI", co5["status"], _trunc(co5["metric"], 18), _trunc(co5["reason"], 32)),
+        {"label": "CO-01 · КОД (EDT)", "status": co1["status"], "metric": co1["metric"], "note": co1["reason"]},
+        {"label": "CO-03 · ТЕСТЫ", "status": co3["status"], "metric": co3["metric"], "note": co3["reason"]},
+        {"label": "CO-04 · ФОРМА UI", "status": co4["status"], "metric": co4["metric"], "note": co4["reason"]},
+        {"label": "CO-05 · КОНВЕЙЕР CI", "status": co5["status"], "metric": co5["metric"], "note": co5["reason"]},
     ]
-
-    cols_svg: list[str] = []
-    col_w = 278
-    start_x = 44
-    for idx, (label, st, metric, note) in enumerate(pillars):
-        cx = start_x + idx * col_w
-        st_s = AUDIT_STATUS_STYLE.get(st, AUDIT_STATUS_STYLE["NOT VERIFIED"])
-        if idx > 0:
-            cols_svg.append(f'<line x1="{cx - 12}" y1="118" x2="{cx - 12}" y2="218" stroke="#D6DCE5" stroke-width="1"/>')
-        cols_svg.append(
-            f'<text x="{cx}" y="136" font-family="{font_sans}" font-size="10.5" font-weight="700" letter-spacing="0.08em" fill="#64748B">{_svg_esc(label)}</text>'
-            f'<rect x="{cx + 188}" y="123" width="66" height="20" rx="2" fill="{st_s["bg"]}" stroke="{st_s["border"]}" stroke-width="1"/>'
-            f'<text x="{cx + 221}" y="137" text-anchor="middle" font-family="{font_sans}" font-size="9.5" font-weight="700" letter-spacing="0.06em" fill="{st_s["fg"]}">{_svg_esc(st_s["label"])}</text>'
-            f'<text x="{cx}" y="180" font-family="{font_serif}" font-size="28" font-weight="700" fill="#071E3D">{_svg_esc(metric)}</text>'
-            f'<text x="{cx}" y="206" font-family="{font_sans}" font-size="11.5" fill="#475569">{_svg_esc(note)}</text>'
-        )
-
     exec_note = (
         "Блокирует релиз: " + "; ".join(controls["blockers"][:2])
         if controls["release_verdict"] == "BLOCKED"
         else (
             "Требуется внимание: " + "; ".join(controls["blockers"][:2])
             if controls["blockers"]
-            else f"Все контрольные цели выполнены. Компиляция Designer: {co2['metric']}. Платформа: {v8}."
+            else f"Все цели контроля выполнены. Designer: {co2['metric']}. Платформа: {v8}."
         )
     )
-    exec_note = _trunc(exec_note, 118)
-    summary_strip = f"PASS {counts['PASS']}  ·  WARN {counts['WARN']}  ·  FAIL {counts['FAIL']}  ·  SKIP {counts['SKIP']}  ·  N/V {counts['NOT VERIFIED']}"
-
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="286" viewBox="0 0 1200 286" role="img" aria-label="1C Benchmark CI Executive Scorecard">
-  <rect width="1200" height="286" fill="#FFFFFF" stroke="#D6DCE5" stroke-width="1"/>
-  <rect width="1200" height="6" fill="#071E3D"/>
-  <text x="44" y="38" font-family="{font_sans}" font-size="10.5" font-weight="700" letter-spacing="0.14em" fill="#0055A4">1C BENCHMARK · CONTROL AUDIT SCORECARD</text>
-  <text x="44" y="72" font-family="{font_serif}" font-size="26" font-weight="700" fill="#071E3D">Executive Board — Итог проверки CI</text>
-  <text x="44" y="94" font-family="{font_mono}" font-size="11" fill="#64748B">SCOPE: {_svg_esc(scope)}   ·   SHA: {_svg_esc(sha8)}   ·   PLATFORM: {_svg_esc(v8)}   ·   DESIGNER: {_svg_esc(co2["status"])}</text>
-  <rect x="920" y="34" width="236" height="52" rx="2" fill="{v_bg}" stroke="{v_fg}" stroke-width="1.5"/>
-  <text x="1038" y="54" text-anchor="middle" font-family="{font_sans}" font-size="9.5" font-weight="700" letter-spacing="0.12em" fill="#64748B">RELEASE VERDICT</text>
-  <text x="1038" y="75" text-anchor="middle" font-family="{font_sans}" font-size="16" font-weight="700" letter-spacing="0.06em" fill="{v_fg}">{_svg_esc(v_label)}</text>
-  <line x1="44" y1="108" x2="1156" y2="108" stroke="#071E3D" stroke-width="1"/>
-  {"".join(cols_svg)}
-  <rect x="44" y="230" width="1112" height="38" fill="#F5F7FA" stroke="#D6DCE5" stroke-width="1"/>
-  <rect x="44" y="230" width="4" height="38" fill="{v_fg}"/>
-  <text x="60" y="253" font-family="{font_sans}" font-size="12" font-weight="600" fill="#0F172A">{_svg_esc(exec_note)}</text>
-  <text x="1142" y="253" text-anchor="end" font-family="{font_mono}" font-size="10.5" fill="#475569">{_svg_esc(summary_strip)}</text>
-</svg>
-'''
+    c = controls["counts"]
+    strip = f"PASS {c['PASS']}  ·  WARN {c['WARN']}  ·  FAIL {c['FAIL']}  ·  SKIP {c['SKIP']}  ·  N/V {c['NOT VERIFIED']}"
+    return ci_audit_boards.render_scorecard_svg(
+        kicker="1C BENCHMARK · CONTROL AUDIT SCORECARD",
+        title="Executive Board — Итог проверки CI",
+        meta_line=f"SCOPE: {scope}   ·   SHA: {sha8}   ·   PLATFORM: {v8}   ·   DESIGNER: {co2['status']}",
+        verdict_label=controls["release_verdict"],
+        verdict_color=controls["verdict_color"],
+        verdict_bg=controls["verdict_bg"],
+        pillars=pillars,
+        exec_note=exec_note,
+        summary_strip=strip,
+        aria_label="1C Benchmark CI Executive Scorecard",
+    )
 
 
 def render_board_matrix_svg(controls: dict[str, Any]) -> str:
-    """Render 1200x374 Control Objectives Audit Matrix SVG."""
-    font_sans = "-apple-system, 'Segoe UI', 'Liberation Sans', Arial, sans-serif"
-    font_serif = "Georgia, Cambria, 'Times New Roman', serif"
-    font_mono = "SFMono-Regular, Menlo, Consolas, monospace"
-
-    rows_svg: list[str] = []
-    y = 112
-    row_h = 40
-    for idx, it in enumerate(controls["items"]):
-        bg = "#FFFFFF" if idx % 2 == 0 else "#F8FAFC"
-        st = AUDIT_STATUS_STYLE.get(it["status"], AUDIT_STATUS_STYLE["NOT VERIFIED"])
-        rows_svg.append(
-            f'<rect x="44" y="{y}" width="1112" height="{row_h}" fill="{bg}"/>'
-            f'<line x1="44" y1="{y + row_h}" x2="1156" y2="{y + row_h}" stroke="#E2E8F0" stroke-width="1"/>'
-            f'<text x="58" y="{y + 25}" font-family="{font_mono}" font-size="11.5" font-weight="700" fill="#071E3D">{_svg_esc(it["id"])}</text>'
-            f'<text x="128" y="{y + 25}" font-family="{font_sans}" font-size="12" font-weight="600" fill="#0F172A">{_svg_esc(_trunc(it["domain"], 34))}</text>'
-            f'<text x="392" y="{y + 25}" font-family="{font_sans}" font-size="11" fill="#64748B">{_svg_esc(_trunc(it["source"], 30))}</text>'
-            f'<rect x="614" y="{y + 10}" width="78" height="20" rx="2" fill="{st["bg"]}" stroke="{st["border"]}" stroke-width="1"/>'
-            f'<text x="653" y="{y + 24}" text-anchor="middle" font-family="{font_sans}" font-size="9.5" font-weight="700" letter-spacing="0.06em" fill="{st["fg"]}">{_svg_esc(st["label"])}</text>'
-            f'<text x="710" y="{y + 25}" font-family="{font_mono}" font-size="11" font-weight="600" fill="#071E3D">{_svg_esc(_trunc(it["metric"], 20))}</text>'
-            f'<text x="866" y="{y + 25}" font-family="{font_sans}" font-size="11" fill="#334155">{_svg_esc(_trunc(it["reason"], 42))}</text>'
-        )
-        y += row_h
-
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="374" viewBox="0 0 1200 374" role="img" aria-label="Control Objectives Audit Matrix">
-  <rect width="1200" height="374" fill="#FFFFFF" stroke="#D6DCE5" stroke-width="1"/>
-  <rect width="1200" height="5" fill="#071E3D"/>
-  <text x="44" y="34" font-family="{font_sans}" font-size="10" font-weight="700" letter-spacing="0.14em" fill="#0055A4">EXHIBIT 01 · CONTROL OBJECTIVES MATRIX</text>
-  <text x="44" y="62" font-family="{font_serif}" font-size="22" font-weight="700" fill="#071E3D">Матрица целей контроля и доказательств</text>
-  <rect x="44" y="80" width="1112" height="32" fill="#071E3D"/>
-  <text x="58" y="100" font-family="{font_sans}" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#FFFFFF">ID</text>
-  <text x="128" y="100" font-family="{font_sans}" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#FFFFFF">ЦЕЛЬ КОНТРОЛЯ</text>
-  <text x="392" y="100" font-family="{font_sans}" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#FFFFFF">ИСТОЧНИК</text>
-  <text x="614" y="100" font-family="{font_sans}" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#FFFFFF">СТАТУС</text>
-  <text x="710" y="100" font-family="{font_sans}" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#FFFFFF">МЕТРИКА</text>
-  <text x="866" y="100" font-family="{font_sans}" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#FFFFFF">ВЫВОД АУДИТОРА</text>
-  {"".join(rows_svg)}
-  <text x="44" y="362" font-family="{font_sans}" font-size="10" fill="#64748B">Примечание: N/V (NOT VERIFIED) означает отсутствие обязательного файла доказательства; PASS не выставляется без подтверждения.</text>
-</svg>
-'''
+    """Delegate Control Objectives Audit Matrix SVG rendering to ci_audit_boards."""
+    return ci_audit_boards.render_matrix_svg(controls["items"])
 
 
 def render_board_timeline_svg(timings: list[dict[str, Any]], history: list[dict[str, Any]] | None, cache_mode: str) -> str:
-    """Render 1200x268 CI pipeline waterfall + trend sparkline SVG."""
-    font_sans = "-apple-system, 'Segoe UI', 'Liberation Sans', Arial, sans-serif"
-    font_serif = "Georgia, Cambria, 'Times New Roman', serif"
-    font_mono = "SFMono-Regular, Menlo, Consolas, monospace"
-
-    top = sorted([t for t in timings if t["seconds"] >= 0.5], key=lambda x: -x["seconds"])[:6]
-    total_s = sum(t["seconds"] for t in timings) or 1.0
-    max_s = max((t["seconds"] for t in top), default=1.0) or 1.0
-
-    bars: list[str] = []
-    if top:
-        for i, t in enumerate(top):
-            ry = 98 + i * 24
-            pct = (t["seconds"] / total_s) * 100.0
-            bw = max(6, int(round((t["seconds"] / max_s) * 320)))
-            color = "#0F766E" if t["conclusion"] == "success" else ("#B91C1C" if t["conclusion"] == "failure" else "#64748B")
-            bars.append(
-                f'<text x="44" y="{ry + 12}" font-family="{font_sans}" font-size="11" fill="#334155">{_svg_esc(_trunc(t["name"], 34))}</text>'
-                f'<rect x="300" y="{ry}" width="320" height="14" fill="#F1F5F9"/>'
-                f'<rect x="300" y="{ry}" width="{bw}" height="14" fill="{color}"/>'
-                f'<text x="632" y="{ry + 12}" font-family="{font_mono}" font-size="10.5" fill="#071E3D">{t["seconds"]:.0f}s ({pct:.0f}%)</text>'
-            )
-    else:
-        bars.append(f'<text x="44" y="135" font-family="{font_sans}" font-size="12" fill="#64748B">Данные timings.json отсутствуют для этого прогона.</text>')
-
-    # Right pane: Trend sparkline
-    trend_svg = ""
-    tail = (history or [])[-12:]
-    if len(tail) >= 2:
-        vals = [float(h.get("total_step_time_s", 0) or 0) for h in tail]
-        vmax = max(vals) or 1.0
-        tx0, ty0, tw, th = 770, 96, 370, 120
-        pts: list[str] = []
-        dots: list[str] = []
-        for i, v in enumerate(vals):
-            px = tx0 + (i / (len(vals) - 1)) * tw
-            py = ty0 + th - (v / vmax) * (th - 16)
-            pts.append(f"{px:.1f},{py:.1f}")
-            dots.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3.2" fill="#0055A4"/>')
-        trend_svg = (
-            f'<line x1="{tx0}" y1="{ty0 + th}" x2="{tx0 + tw}" y2="{ty0 + th}" stroke="#CBD5E1" stroke-width="1"/>'
-            f'<polyline fill="none" stroke="#0055A4" stroke-width="2" points="{" ".join(pts)}"/>'
-            f'{"".join(dots)}'
-            f'<text x="{tx0}" y="{ty0 + th + 18}" font-family="{font_mono}" font-size="10" fill="#64748B">{_svg_esc(_trunc(str(tail[0].get("sha", "")), 8))}</text>'
-            f'<text x="{tx0 + tw}" y="{ty0 + th + 18}" text-anchor="end" font-family="{font_mono}" font-size="10" fill="#64748B">{_svg_esc(_trunc(str(tail[-1].get("sha", "")), 8))} · {vals[-1]:.0f}s</text>'
-        )
-    else:
-        trend_svg = f'<text x="770" y="148" font-family="{font_sans}" font-size="11.5" fill="#64748B">Недостаточно истории (нужно ≥ 2 прогонов).</text>'
-
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="268" viewBox="0 0 1200 268" role="img" aria-label="CI Pipeline Timeline and Trend">
-  <rect width="1200" height="268" fill="#FFFFFF" stroke="#D6DCE5" stroke-width="1"/>
-  <rect width="1200" height="5" fill="#071E3D"/>
-  <text x="44" y="34" font-family="{font_sans}" font-size="10" font-weight="700" letter-spacing="0.14em" fill="#0055A4">EXHIBIT 02 · PIPELINE EFFICIENCY &amp; TREND</text>
-  <text x="44" y="62" font-family="{font_serif}" font-size="22" font-weight="700" fill="#071E3D">Распределение времени CI ({fmt_duration(sum(t["seconds"] for t in timings))})</text>
-  <rect x="1030" y="30" width="126" height="24" rx="2" fill="#F5F7FA" stroke="#D6DCE5" stroke-width="1"/>
-  <text x="1093" y="46" text-anchor="middle" font-family="{font_mono}" font-size="10.5" font-weight="700" fill="#071E3D">CACHE: {_svg_esc(cache_mode.upper())}</text>
-  <line x1="744" y1="86" x2="744" y2="240" stroke="#E2E8F0" stroke-width="1"/>
-  <text x="44" y="84" font-family="{font_sans}" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#64748B">ТОП ШАГОВ КОНВЕЙЕРА</text>
-  <text x="770" y="84" font-family="{font_sans}" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#64748B">ТРЕНД ПОСЛЕДНИХ ПРОГОНОВ</text>
-  {"".join(bars)}
-  {trend_svg}
-</svg>
-'''
+    """Delegate Pipeline Waterfall + Trend SVG rendering to ci_audit_boards."""
+    return ci_audit_boards.render_timeline_svg(timings, history, badge_text=f"CACHE: {cache_mode.upper()}")
 
 
 def compute_verdict(edt: dict[str, Any], junit: dict[str, Any], timings: list[dict[str, Any]]) -> dict[str, str]:
@@ -1172,11 +1046,72 @@ def build_summary_markdown(
         lines.append(" · ".join(meta_chips))
         lines.append("")
 
-    # Visual Executive Scorecard SVG (when published to ci-previews)
+    # Visual Board-Only Mode when ci-previews URL is available: ZERO legacy tables, ASCII bars, or Mermaid clutter!
     if preview_base and controls:
-        sc_url = _preview_img_url(preview_base, "board-scorecard.svg", v_tag)
-        lines.append(f"![1C Benchmark CI Executive Scorecard]({sc_url})")
+        lines.append(f"![Executive Board]({_preview_img_url(preview_base, 'board-scorecard.svg', v_tag)})")
         lines.append("")
+        lines.append(f"![Control Objectives Audit Matrix]({_preview_img_url(preview_base, 'board-matrix.svg', v_tag)})")
+        lines.append("")
+
+        failed_cases = [c for c in junit["cases"] if c["status"] in ("failed", "error")]
+        if failed_cases:
+            lines.append(f"### CO-03 · Упавшие тесты ({len(failed_cases)})")
+            for c in failed_cases[:15]:
+                lines.append(f"- **`{c['suite']}` → `{c['name']}`** (`{c['time_s']}s`)")
+                snippet = (c["message"] or c["detail"] or "").splitlines()[:3]
+                if snippet:
+                    lines.append("  > " + " / ".join(s.strip() for s in snippet if s.strip()))
+            lines.append("")
+
+        ordered_previews = _select_ordered_form_previews(screenshots, screenshot_pairs)
+        if ordered_previews:
+            lines.append("### CO-04 · Результаты открытия формы")
+            lines.append("")
+            primary = ordered_previews[:4]
+            if len(primary) == 1:
+                nm = primary[0]
+                lines.append(f"**`{nm}`**")
+                lines.append(f"![{nm}]({_preview_img_url(preview_base, nm, v_tag)})")
+            else:
+                lines.append("| | |")
+                lines.append("|---|---|")
+                for i in range(0, len(primary), 2):
+                    left = primary[i]
+                    lcell = f"**`{left}`**<br>![{left}]({_preview_img_url(preview_base, left, v_tag)})"
+                    if i + 1 < len(primary):
+                        right = primary[i + 1]
+                        rcell = f"**`{right}`**<br>![{right}]({_preview_img_url(preview_base, right, v_tag)})"
+                    else:
+                        rcell = " "
+                    lines.append(f"| {lcell} | {rcell} |")
+            lines.append("")
+
+        hang_shot = any("hang" in s["name"].lower() for s in screenshots)
+        if (log_tail and verdict["code"] == "fail") or hang_shot:
+            lines.append("<details open><summary>Диагностика сбоя / зависания</summary>")
+            lines.append("")
+            if hang_shot:
+                lines.append("> Снят скриншот зависшего окна 1С (`screen-1c-hang.png` в артефакте `1c-windows-reports`).")
+                lines.append("")
+            if log_tail:
+                lines.append("```text")
+                lines.append(log_tail)
+                lines.append("```")
+            lines.append("</details>")
+            lines.append("")
+
+        lines.append(f"![EDT Static Code Quality Board]({_preview_img_url(preview_base, 'board-edt.svg', v_tag)})")
+        lines.append("")
+        lines.append(f"![YAxUnit Functional Tests Board]({_preview_img_url(preview_base, 'board-tests.svg', v_tag)})")
+        lines.append("")
+        lines.append(f"![CI Pipeline Timeline and Trend]({_preview_img_url(preview_base, 'board-timeline.svg', v_tag)})")
+        lines.append("")
+
+        if meta.get("report_url"):
+            lines.append(f"[Открыть интерактивный `report.html`]({meta['report_url']}) · Артефакт `ci-html-report`")
+        else:
+            lines.append("Полный интерактивный список тестов и ошибок EDT: артефакт **`ci-html-report`** (`report.html`).")
+        return "\n".join(lines) + "\n"
 
     total_step_time = sum(t["seconds"] for t in timings)
     base_total_time = baseline.get("total_step_time_s") if baseline else None
@@ -2496,9 +2431,14 @@ def main(argv: list[str] | None = None) -> int:
     history = append_history(prev_history, metrics, max_points=20)
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    # Render Gartner/Big4 standalone SVG boards (published to ci-previews & uploaded in artifacts)
+    # Render all 5 Gartner/Big4 standalone SVG boards (published to ci-previews & uploaded in artifacts)
     (args.out_dir / "board-scorecard.svg").write_text(render_board_scorecard_svg(controls, meta), encoding="utf-8")
     (args.out_dir / "board-matrix.svg").write_text(render_board_matrix_svg(controls), encoding="utf-8")
+    (args.out_dir / "board-edt.svg").write_text(ci_audit_boards.render_edt_svg(edt), encoding="utf-8")
+    (args.out_dir / "board-tests.svg").write_text(
+        ci_audit_boards.render_tests_svg(junit, meta.get("effective_scope") or meta.get("scope") or ""),
+        encoding="utf-8",
+    )
     (args.out_dir / "board-timeline.svg").write_text(
         render_board_timeline_svg(timings, history, controls["pipeline"]["cache_mode"]),
         encoding="utf-8",
