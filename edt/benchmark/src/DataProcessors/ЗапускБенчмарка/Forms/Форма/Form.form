@@ -2388,9 +2388,9 @@
                 <selectionShowMode>WhenActive</selectionShowMode>
                 <readOnly>true</readOnly>
                 <autoMaxWidth>false</autoMaxWidth>
-                <height>5</height>
+                <height>6</height>
                 <autoMaxHeight>true</autoMaxHeight>
-                <heightInTableRows>5</heightInTableRows>
+                <heightInTableRows>6</heightInTableRows>
                 <heightControlVariant>InTableRows</heightControlVariant>
                 <autoMaxRowsCount>true</autoMaxRowsCount>
                 <maxRowsCount>7</maxRowsCount>
