@@ -8,4 +8,5 @@
   <comment>Серверные чистые преобразования дерева маршрута и каталога формы ЗапускБенчмарка (#18)</comment>
   <server>true</server>
   <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>
