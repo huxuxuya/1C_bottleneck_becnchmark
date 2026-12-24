@@ -2106,7 +2106,7 @@
                   <id>20352</id>
                   <title>
                     <key>ru</key>
-                    <value>Слой</value>
+                    <value>Показатель</value>
                   </title>
                   <visible>true</visible>
                   <enabled>true</enabled>
@@ -2122,7 +2122,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Left</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>12</width>
+                    <width>16</width>
                     <autoMaxWidth>false</autoMaxWidth>
                     <horizontalStretch>false</horizontalStretch>
                   </extInfo>
@@ -2275,17 +2275,17 @@
                 <selectionShowMode>WhenActive</selectionShowMode>
                 <readOnly>true</readOnly>
                 <autoMaxWidth>false</autoMaxWidth>
-                <height>3</height>
+                <height>5</height>
                 <autoMaxHeight>true</autoMaxHeight>
-                <heightInTableRows>3</heightInTableRows>
+                <heightInTableRows>5</heightInTableRows>
                 <heightControlVariant>InTableRows</heightControlVariant>
                 <autoMaxRowsCount>true</autoMaxRowsCount>
-                <maxRowsCount>3</maxRowsCount>
+                <maxRowsCount>7</maxRowsCount>
                 <header>true</header>
                 <headerHeight>1</headerHeight>
                 <footerHeight>1</footerHeight>
                 <horizontalScrollBar>DontUse</horizontalScrollBar>
-                <verticalScrollBar>DontUse</verticalScrollBar>
+                <verticalScrollBar>AutoUse</verticalScrollBar>
                 <horizontalLines>true</horizontalLines>
                 <verticalLines>false</verticalLines>
                 <useAlternationRowColor>false</useAlternationRowColor>
@@ -11645,7 +11645,127 @@
         <common>true</common>
       </edit>
     </columns>
-  </attributes>
+      <columns>
+      <name>ИндексЦП</name>
+      <title>
+        <key>ru</key>
+        <value>Индекс ЦП (BSL)</value>
+      </title>
+      <id>14</id>
+      <valueType>
+        <types>Number</types>
+        <numberQualifiers>
+          <precision>10</precision>
+        </numberQualifiers>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+    <columns>
+      <name>ИндексОЗУ</name>
+      <title>
+        <key>ru</key>
+        <value>Индекс ОЗУ (колл.)</value>
+      </title>
+      <id>15</id>
+      <valueType>
+        <types>Number</types>
+        <numberQualifiers>
+          <precision>10</precision>
+        </numberQualifiers>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+    <columns>
+      <name>ИндексЗапросы</name>
+      <title>
+        <key>ru</key>
+        <value>Индекс СУБД (запросы)</value>
+      </title>
+      <id>16</id>
+      <valueType>
+        <types>Number</types>
+        <numberQualifiers>
+          <precision>10</precision>
+        </numberQualifiers>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+    <columns>
+      <name>ИндексТранзакции</name>
+      <title>
+        <key>ru</key>
+        <value>Индекс СУБД (транзакции)</value>
+      </title>
+      <id>17</id>
+      <valueType>
+        <types>Number</types>
+        <numberQualifiers>
+          <precision>10</precision>
+        </numberQualifiers>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+    <columns>
+      <name>ИндексДиск</name>
+      <title>
+        <key>ru</key>
+        <value>Индекс Диск (файлы)</value>
+      </title>
+      <id>18</id>
+      <valueType>
+        <types>Number</types>
+        <numberQualifiers>
+          <precision>10</precision>
+        </numberQualifiers>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+    <columns>
+      <name>ИндексКлиентСеть</name>
+      <title>
+        <key>ru</key>
+        <value>Индекс Клиент/Сеть</value>
+      </title>
+      <id>19</id>
+      <valueType>
+        <types>Number</types>
+        <numberQualifiers>
+          <precision>10</precision>
+        </numberQualifiers>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+</attributes>
   <attributes>
     <name>СтартПоследнийИД</name>
     <id>9870</id>
@@ -11718,6 +11838,102 @@
       <stringQualifiers>
         <length>24</length>
       </stringQualifiers>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартПоследнийЦП</name>
+    <id>20390</id>
+    <valueType>
+      <types>Number</types>
+      <numberQualifiers>
+        <precision>10</precision>
+      </numberQualifiers>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартПоследнийОЗУ</name>
+    <id>20391</id>
+    <valueType>
+      <types>Number</types>
+      <numberQualifiers>
+        <precision>10</precision>
+      </numberQualifiers>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартПоследнийЗапросы</name>
+    <id>20392</id>
+    <valueType>
+      <types>Number</types>
+      <numberQualifiers>
+        <precision>10</precision>
+      </numberQualifiers>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартПоследнийТранзакции</name>
+    <id>20393</id>
+    <valueType>
+      <types>Number</types>
+      <numberQualifiers>
+        <precision>10</precision>
+      </numberQualifiers>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартПоследнийДиск</name>
+    <id>20394</id>
+    <valueType>
+      <types>Number</types>
+      <numberQualifiers>
+        <precision>10</precision>
+      </numberQualifiers>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартПоследнийКлиентСеть</name>
+    <id>20395</id>
+    <valueType>
+      <types>Number</types>
+      <numberQualifiers>
+        <precision>10</precision>
+      </numberQualifiers>
     </valueType>
     <view>
       <common>true</common>
