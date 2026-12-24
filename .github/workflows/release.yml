@@ -32,6 +32,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   release-cf:
@@ -193,7 +194,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add edt/benchmark/src/Configuration/Configuration.mdo
           git commit -m "chore(release): bump version to ${{ steps.ver.outputs.version }} [skip ci]"
-          git tag -a $tag -m "Release $tag"
+          git fetch --quiet origin main --tags
+          git pull --rebase origin main
+          if (-not (git tag -l $tag)) {
+            git tag -a $tag -m "Release $tag"
+          } else {
+            Write-Host "Tag $tag already exists; skipping tag creation."
+          }
           git push origin HEAD:main --follow-tags
 
       - name: Publish GitHub Release
@@ -203,8 +210,22 @@ jobs:
           $tag = "${{ steps.ver.outputs.tag }}"
           $cfPath = Join-Path $env:RUN_DIR "dist\benchmark-$tag.cf"
           $sumsPath = Join-Path $env:RUN_DIR "dist\SHA256SUMS.txt"
-          $args = @("release", "create", $tag, $cfPath, $sumsPath, "--title", $tag, "--generate-notes")
-          if ("${{ github.event_name }}" -eq "workflow_dispatch" -and "${{ inputs.draft }}" -eq "true") {
-            $args += "--draft"
+          gh release view $tag *>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $cfPath $sumsPath --clobber
+          } else {
+            $global:LASTEXITCODE = 0
+            $args = @("release", "create", $tag, $cfPath, $sumsPath, "--title", $tag, "--generate-notes")
+            if ("${{ github.event_name }}" -eq "workflow_dispatch" -and "${{ inputs.draft }}" -eq "true") {
+              $args += "--draft"
+            }
+            gh @args
           }
-          gh @args
+
+      - name: Publish Audit Board (Big4/Gartner)
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          & "$PWD\tools\scripts\publish-audit-board.ps1" -WorkflowKey "release"

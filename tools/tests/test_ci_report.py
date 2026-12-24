@@ -165,10 +165,8 @@ class TestCiReport(unittest.TestCase):
             pr_comment = (out / "pr-comment.md").read_text(encoding="utf-8")
             self.assertIn("ba-slider", html_doc)
             self.assertIn("Сравнение форм: Было / Стало", html_doc)
-            self.assertIn("Form.form", summary)
             self.assertIn("ui-main.png", summary)
-            self.assertIn("изменился", summary)
-            self.assertIn("добавлен", summary)
+            self.assertIn("board-scorecard.svg", summary)
             self.assertIn("![ui-main.png](https://raw.githubusercontent.com/org/repo/ci-previews/pr-38/ui-main.png?v=deadbeef)", pr_comment)
 
     def test_edt_exact_diff_and_history_trend(self):
@@ -232,6 +230,182 @@ class TestCiReport(unittest.TestCase):
             self.assertEqual(rc, 0)
             self.assertTrue((out / "report.html").is_file())
             self.assertTrue((out / "summary.md").is_file())
+            self.assertTrue((out / "board-scorecard.svg").is_file())
+            self.assertTrue((out / "board-matrix.svg").is_file())
+            self.assertTrue((out / "board-timeline.svg").is_file())
+
+    def test_control_objectives_and_visible_form_grid(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            tsv1 = root / "edt-validate-benchmark.tsv"
+            tsv2 = root / "edt-validate-BenchmarkTests.tsv"
+            junit = root / "junit.xml"
+            designer_exit = root / "designer-check-exit.txt"
+            yax_exit = root / "yaxunit-exit.txt"
+            timings = root / "timings.json"
+            shots = root / "screenshots"
+            out = root / "out"
+
+            tsv1.write_text("", encoding="utf-8")
+            tsv2.write_text("", encoding="utf-8")
+            junit.write_text(
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                '<testsuites><testsuite name="S" tests="2" failures="0" errors="0" skipped="0" time="3.2">'
+                '<testcase name="T1" classname="S.T1" time="1.2"/>'
+                '<testcase name="T2" classname="S.T2" time="2.0"/>'
+                '</testsuite></testsuites>',
+                encoding="utf-8",
+            )
+            designer_exit.write_bytes(b"\xef\xbb\xbf0\r\n")
+            yax_exit.write_text("0\n", encoding="utf-8")
+            timings.write_text(json.dumps([
+                {"name": "EDT Validate & Export to XML", "conclusion": "success", "seconds": 45.0},
+                {"name": "Run YAxUnit Tests", "conclusion": "success", "seconds": 60.0},
+            ]), encoding="utf-8")
+            shots.mkdir()
+            png = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90wS\xde"
+            for name in (
+                "form-1280x720-start.png",
+                "form-1440x900-start.png",
+                "form-1440x900-details.png",
+                "form-1440x900-files.png",
+            ):
+                (shots / name).write_bytes(png)
+
+            rc = ci_report.main([
+                "--edt-tsv", str(tsv1),
+                "--edt-tsv", str(tsv2),
+                "--junit", str(junit),
+                "--designer-exit-file", str(designer_exit),
+                "--yaxunit-exit-file", str(yax_exit),
+                "--timings-json", str(timings),
+                "--screenshots-dir", str(shots),
+                "--preview-base-url", "https://raw.githubusercontent.com/org/repo/abc1234/pr-77",
+                "--run-id", "999-1",
+                "--scope", "all",
+                "--effective-scope", "all",
+                "--v8-ver", "8.5.1.1529",
+                "--sha", "deadbeef1234",
+                "--run-url", "https://github.com/org/repo/actions/runs/999",
+                "--out-dir", str(out),
+            ])
+            self.assertEqual(rc, 0)
+
+            metrics = json.loads((out / "metrics.json").read_text(encoding="utf-8"))
+            self.assertEqual(metrics["checks"]["release_verdict"], "READY TO MERGE")
+            self.assertEqual(metrics["designer"]["ok"], True)
+            self.assertEqual(metrics["screenshots"]["form_count"], 4)
+
+            summary = (out / "summary.md").read_text(encoding="utf-8")
+            pr_comment = (out / "pr-comment.md").read_text(encoding="utf-8")
+            for doc in (summary, pr_comment):
+                self.assertIn("board-scorecard.svg?v=999-1", doc)
+                self.assertIn("board-matrix.svg?v=999-1", doc)
+                self.assertIn("board-edt.svg?v=999-1", doc)
+                self.assertIn("board-tests.svg?v=999-1", doc)
+                self.assertIn("board-timeline.svg?v=999-1", doc)
+                # Legacy ugly tables, ASCII bars and Mermaid xychart must be gone!
+                self.assertNotIn("██", doc)
+                self.assertNotIn("xychart-beta", doc)
+                self.assertNotIn("CO-01 · Диагностика EDT", doc)
+                self.assertNotIn("Топ-5 самых медленных тестов", doc)
+                # CO-04 form screenshots must appear AFTER all SVG boards (at the bottom)
+                self.assertGreater(doc.index("CO-04 · Результаты открытия формы"), doc.index("board-timeline.svg?v=999-1"))
+                # All 4 primary form screenshots must be visible WITHOUT <details> hiding
+                before_details = doc.split("<details>")[0]
+                for img_name in (
+                    "form-1280x720-start.png",
+                    "form-1440x900-start.png",
+                    "form-1440x900-details.png",
+                    "form-1440x900-files.png",
+                ):
+                    self.assertIn(img_name, before_details)
+
+            for svg_name in ("board-scorecard.svg", "board-matrix.svg", "board-edt.svg", "board-tests.svg", "board-timeline.svg"):
+                svg_text = (out / svg_name).read_text(encoding="utf-8")
+                self.assertIn("<svg", svg_text)
+                self.assertNotIn("<script", svg_text.lower())
+                self.assertNotIn("<foreignobject", svg_text.lower())
+
+            # Without designer exit file, CO-02 must honestly be NOT VERIFIED -> CONDITIONAL
+            out2 = root / "out2"
+            rc2 = ci_report.main([
+                "--edt-tsv", str(tsv1),
+                "--edt-tsv", str(tsv2),
+                "--junit", str(junit),
+                "--timings-json", str(timings),
+                "--screenshots-dir", str(shots),
+                "--out-dir", str(out2),
+            ])
+            self.assertEqual(rc2, 0)
+            m2 = json.loads((out2 / "metrics.json").read_text(encoding="utf-8"))
+            self.assertEqual(m2["checks"]["release_verdict"], "CONDITIONAL")
+            co2 = [c for c in m2["checks"]["items"] if c["id"] == "CO-02"][0]
+            self.assertEqual(co2["status"], "NOT VERIFIED")
+
+    def test_sonar_5_audit_boards(self):
+        import ci_audit_boards
+        import xml.etree.ElementTree as ET
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            data_file = root / "sonar.json"
+            out = root / "boards"
+            data_file.write_text(json.dumps({
+                "sha": "abc12345def",
+                "scan_mode": "full",
+                "quality_gate": "OK",
+                "total_issues": 42,
+                "new_issues": 2,
+                "types": {"BUG": 0, "VULNERABILITY": 0, "CODE_SMELL": 42},
+                "severities": {"BLOCKER": 0, "CRITICAL": 0, "MAJOR": 10, "MINOR": 20, "INFO": 12},
+                "sqale_index": 185,
+                "sqale_rating": "A",
+                "reliability_rating": "A",
+                "security_rating": "A",
+                "duplicated_lines_density": 1.2,
+                "security_hotspots": 1,
+                "ncloc": "12.4k",
+                "top_files": [
+                    {"val": "edt/benchmark/src/CommonModules/БенчмаркРаннер/Module.bsl", "count": 18},
+                    {"val": "edt/benchmark/src/CommonModules/Гость13/Module.bsl", "count": 11},
+                ],
+                "top_rules": [
+                    {"val": "bsl-language-server:CognitiveComplexity", "count": 14},
+                    {"val": "bsl-language-server:LineLength", "count": 9},
+                ],
+                "delta_vs_main": {
+                    "has_baseline": True,
+                    "baseline_label": "main",
+                    "total_issues": -5,
+                    "bugs": 0,
+                    "code_smells": -5,
+                    "sqale_index": -30,
+                    "rule_changes": [
+                        {"rule": "bsl-language-server:LineLength", "prev": 14, "curr": 9, "delta": -5},
+                    ],
+                },
+            }), encoding="utf-8")
+            rc = ci_audit_boards.main(["--sonar-json", str(data_file), "--out-dir", str(out)])
+            self.assertEqual(rc, 0)
+            expected = (
+                "board-scorecard.svg",
+                "board-matrix.svg",
+                "board-sonar-modules.svg",
+                "board-sonar-rules.svg",
+                "board-sonar-delta.svg",
+            )
+            for name in expected:
+                p = out / name
+                self.assertTrue(p.is_file(), f"Missing {name}")
+                ET.parse(p)
+                txt = p.read_text(encoding="utf-8")
+                self.assertNotIn("<script", txt.lower())
+                self.assertNotIn("<foreignobject", txt.lower())
+            self.assertIn("БенчмаркРаннер", (out / "board-sonar-modules.svg").read_text(encoding="utf-8"))
+            self.assertIn("bsl:CognitiveComplexity", (out / "board-sonar-rules.svg").read_text(encoding="utf-8"))
+            delta_svg = (out / "board-sonar-delta.svg").read_text(encoding="utf-8")
+            self.assertIn("-5 ▼ улучшение", delta_svg)
+            self.assertIn("-30m ▼ улучшение", delta_svg)
 
 
 if __name__ == "__main__":

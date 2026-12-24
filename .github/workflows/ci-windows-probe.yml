@@ -3,6 +3,10 @@ name: Windows Runner Probe
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+  actions: read
+
 jobs:
   probe:
     name: Inspect DESKTOP-RFSJ0CE capabilities
@@ -57,3 +61,16 @@ jobs:
               Get-ChildItem $path -Depth 2 -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
             }
           }
+
+      - name: Checkout repository for audit board
+        if: always()
+        uses: actions/checkout@v4
+
+      - name: Publish Audit Board (Big4/Gartner)
+        if: always()
+        continue-on-error: true
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          & "$PWD\tools\scripts\publish-audit-board.ps1" -WorkflowKey "probe"

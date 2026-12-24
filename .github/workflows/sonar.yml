@@ -32,8 +32,9 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
   pull-requests: write
+  actions: read
 
 jobs:
   sonar:
@@ -241,21 +242,11 @@ jobs:
           path: build/sonar/bsl-json.json
           if-no-files-found: ignore
 
-      - name: Timing summary
+      - name: Publish Audit Board (Big4/Gartner)
         if: always()
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
+          PR_NUM: ${{ github.event.pull_request.number || '' }}
         run: |
-          try {
-            $h = @{ Authorization = "Bearer $env:GH_TOKEN"; "User-Agent" = "sonar-ci" }
-            $j = Invoke-RestMethod -Headers $h -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/attempts/$env:GITHUB_RUN_ATTEMPT/jobs"
-            $rows = foreach ($s in $j.jobs[0].steps) {
-              if ($s.started_at -and $s.completed_at) {
-                $sec = [int](([datetime]$s.completed_at) - ([datetime]$s.started_at)).TotalSeconds
-                "| $($s.name) | $($s.conclusion) | ${sec}s |"
-              }
-            }
-            $md = "`n### Step timings`n| Step | Result | Time |`n|---|---|---:|`n" + ($rows -join "`n")
-            $md | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
-            Write-Host $md
-          } catch { Write-Host "timing summary unavailable: $_" }
+          & "$PWD\tools\scripts\publish-audit-board.ps1" -WorkflowKey "sonar"

@@ -340,6 +340,7 @@ jobs:
               }
             }
           }
+          "EFFECTIVE_SCOPE=$scope" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           if ($scope -eq 'skip') {
             Write-Host "Test scope: skip (layout/docs-only change or manual skip)"
             exit 0
@@ -410,66 +411,6 @@ jobs:
             if (-not (Test-Path $shot -PathType Leaf) -or (Get-Item $shot).Length -eq 0) {
               throw "No verified Start tab screenshot at $size"
             }
-          }
-
-      - name: Publish Screenshot Previews (ci-previews branch)
-        id: previews
-        if: always() && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
-        continue-on-error: true
-        shell: powershell
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUM: ${{ github.event.pull_request.number || '' }}
-        run: |
-          $shotDir = Join-Path $env:RUN_DIR "reports\screenshots"
-          $pngs = @(Get-ChildItem $shotDir -Filter "form-*.png" -ErrorAction SilentlyContinue)
-          if ($pngs.Count -eq 0) {
-            Write-Host "No form-*.png screenshots to publish."
-            return
-          }
-          $prevDir = Join-Path $env:RUN_DIR "ci-previews-work"
-          if (Test-Path $prevDir) { Remove-Item $prevDir -Recurse -Force }
-          New-Item -ItemType Directory -Force -Path $prevDir | Out-Null
-
-          $subDir = if ($env:PR_NUM) { "pr-$($env:PR_NUM)" } else { "main" }
-          $remote = "https://x-access-token:$($env:GH_TOKEN)@github.com/$($env:GITHUB_REPOSITORY).git"
-          $prevEAP = $ErrorActionPreference
-          $ErrorActionPreference = 'Continue'
-          Push-Location $prevDir
-          try {
-            git init -q
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git remote add origin $remote
-            git fetch --quiet --depth=1 origin ci-previews *>$null
-            if ($LASTEXITCODE -eq 0) {
-              git checkout -q -b ci-previews FETCH_HEAD
-            } else {
-              $global:LASTEXITCODE = 0
-              git checkout -q --orphan ci-previews
-            }
-            $dst = Join-Path $prevDir $subDir
-            if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
-            New-Item -ItemType Directory -Force -Path $dst | Out-Null
-            foreach ($f in $pngs) {
-              Copy-Item $f.FullName (Join-Path $dst $f.Name) -Force
-            }
-            git add -A $subDir
-            git commit -q -m "ci(previews): update screenshots for $subDir" 2>$null
-            if ($LASTEXITCODE -eq 0) {
-              git push --quiet -f origin ci-previews
-            }
-            if ($LASTEXITCODE -eq 0) {
-              $baseUrl = "https://raw.githubusercontent.com/$($env:GITHUB_REPOSITORY)/ci-previews/$subDir"
-              "PREVIEW_BASE_URL=$baseUrl" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-              Write-Host "Published $($pngs.Count) preview PNGs: $baseUrl"
-            } else {
-              Write-Host "Could not push ci-previews branch (non-fatal)"
-            }
-          } finally {
-            Pop-Location
-            $ErrorActionPreference = $prevEAP
-            $global:LASTEXITCODE = 0
           }
 
       - name: Generate CI Dashboard, Charts & Annotations
@@ -557,6 +498,8 @@ jobs:
           }
 
           $v8Ver = if ($env:V8_VER) { $env:V8_VER } else { "" }
+          $effScope = if ($env:EFFECTIVE_SCOPE) { $env:EFFECTIVE_SCOPE } else { $env:TEST_SCOPE }
+          $runTag = "$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
           $xmlHit = if ($env:CACHE_HIT) { $env:CACHE_HIT } else { "false" }
           $ibHit = if ($env:IB_CACHE_HIT) { $env:IB_CACHE_HIT } else { "false" }
           $pagesUrl = if ($env:ENABLE_PAGES_DASHBOARD -eq 'true') {
@@ -567,21 +510,24 @@ jobs:
           $argsList = @(
             "tools/scripts/ci_report.py",
             "--out-dir", $dashDir,
-            "--summary-file", $env:GITHUB_STEP_SUMMARY,
             "--emit-annotations",
             "--scope", $env:TEST_SCOPE,
+            "--effective-scope", $effScope,
+            "--run-id", $runTag,
             "--v8-ver", $v8Ver,
             "--xml-cache-hit", $xmlHit,
             "--ib-cache-hit", $ibHit,
             "--run-url", "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID",
             "--junit", (Join-Path $reports "junit-windows.xml"),
+            "--yaxunit-exit-file", (Join-Path $reports "yaxunit-exit.txt"),
+            "--designer-exit-file", (Join-Path $reports "designer-check-exit.txt"),
+            "--designer-log", (Join-Path $reports "designer-check.log"),
             "--edt-tsv", (Join-Path $reports "edt-validate-benchmark.tsv"),
             "--edt-tsv", (Join-Path $reports "edt-validate-BenchmarkTests.tsv"),
             "--log-file", (Join-Path $reports "yaxunit.log"),
             "--screenshots-dir", $reports
           )
           if ($pagesUrl) { $argsList += @("--report-url", $pagesUrl) }
-          if ($env:PREVIEW_BASE_URL) { $argsList += @("--preview-base-url", $env:PREVIEW_BASE_URL) }
           if ($usePairs) {
             $argsList += @("--baseline-screenshots-dir", $baseShotsDir, "--current-screenshots-dir", $currShotsDir)
           }
@@ -621,6 +567,145 @@ jobs:
             }
           }
 
+      - name: Publish Audit Boards & Screenshot Previews (ci-previews branch)
+        id: previews
+        if: always() && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
+        continue-on-error: true
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUM: ${{ github.event.pull_request.number || '' }}
+        run: |
+          $shotDir = Join-Path $env:RUN_DIR "reports\screenshots"
+          $dashDir = Join-Path $env:RUN_DIR "reports\dashboard"
+          $pngs = @(Get-ChildItem $shotDir -Filter "form-*.png" -ErrorAction SilentlyContinue)
+          $svgs = @(Get-ChildItem $dashDir -Filter "board-*.svg" -ErrorAction SilentlyContinue)
+          if ($pngs.Count -eq 0 -and $svgs.Count -eq 0) {
+            Write-Host "No form-*.png or board-*.svg assets to publish."
+            return
+          }
+          $prevDir = Join-Path $env:RUN_DIR "ci-previews-work"
+          if (Test-Path $prevDir) { Remove-Item $prevDir -Recurse -Force }
+          New-Item -ItemType Directory -Force -Path $prevDir | Out-Null
+
+          $subDir = if ($env:PR_NUM) { "pr-$($env:PR_NUM)" } else { "main" }
+          $remote = "https://x-access-token:$($env:GH_TOKEN)@github.com/$($env:GITHUB_REPOSITORY).git"
+          $prevEAP = $ErrorActionPreference
+          $ErrorActionPreference = 'Continue'
+          Push-Location $prevDir
+          try {
+            git init -q
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git remote add origin $remote
+            git fetch --quiet --depth=1 origin ci-previews *>$null
+            if ($LASTEXITCODE -eq 0) {
+              git checkout -q -b ci-previews FETCH_HEAD
+            } else {
+              $global:LASTEXITCODE = 0
+              git checkout -q --orphan ci-previews
+            }
+            $dst = Join-Path $prevDir $subDir
+            if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
+            New-Item -ItemType Directory -Force -Path $dst | Out-Null
+            foreach ($f in ($pngs + $svgs)) {
+              Copy-Item $f.FullName (Join-Path $dst $f.Name) -Force
+            }
+            git add -A $subDir
+            git commit -q -m "ci(previews): update audit boards & screenshots for $subDir" 2>$null
+            if ($LASTEXITCODE -eq 0) {
+              git push --quiet -f origin ci-previews
+            }
+            if ($LASTEXITCODE -eq 0) {
+              $previewSha = (git rev-parse HEAD).Trim()
+              $baseUrl = "https://raw.githubusercontent.com/$($env:GITHUB_REPOSITORY)/$previewSha/$subDir"
+              "PREVIEW_BASE_URL=$baseUrl" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+              Write-Host "Published $($pngs.Count) PNGs + $($svgs.Count) SVG boards: $baseUrl"
+            } else {
+              Write-Host "Could not push ci-previews branch (non-fatal)"
+            }
+          } finally {
+            Pop-Location
+            $ErrorActionPreference = $prevEAP
+            $global:LASTEXITCODE = 0
+          }
+
+      - name: Finalize GitHub Summary & PR Comment (with Board & Form Previews)
+        if: always()
+        shell: powershell
+        env:
+          TEST_SCOPE: ${{ github.event.inputs.test_scope || 'all' }}
+          ENABLE_PAGES_DASHBOARD: ${{ vars.ENABLE_PAGES_DASHBOARD || 'false' }}
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: 'utf-8'
+        run: |
+          [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+          $reports = Join-Path $env:RUN_DIR "reports"
+          $dashDir = Join-Path $reports "dashboard"
+          $py = Get-Command python -ErrorAction SilentlyContinue
+          if (-not $py) { $py = Get-Command python3 -ErrorAction SilentlyContinue }
+          if (-not $py) { return }
+
+          $v8Ver = if ($env:V8_VER) { $env:V8_VER } else { "" }
+          $effScope = if ($env:EFFECTIVE_SCOPE) { $env:EFFECTIVE_SCOPE } else { $env:TEST_SCOPE }
+          $runTag = "$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
+          $xmlHit = if ($env:CACHE_HIT) { $env:CACHE_HIT } else { "false" }
+          $ibHit = if ($env:IB_CACHE_HIT) { $env:IB_CACHE_HIT } else { "false" }
+          $pagesUrl = if ($env:ENABLE_PAGES_DASHBOARD -eq 'true') {
+            $owner = $env:GITHUB_REPOSITORY_OWNER
+            $repoName = ($env:GITHUB_REPOSITORY -split '/')[1]
+            "https://$owner.github.io/$repoName/"
+          } else { "" }
+          $timingsPath = Join-Path $reports "timings.json"
+          $changedPath = Join-Path $reports "changed-files.txt"
+          $baselinePath = if ($env:CI_CACHE) { Join-Path $env:CI_CACHE "metrics-main.json" } else { "" }
+          $historyPath = if ($env:CI_CACHE) { Join-Path $env:CI_CACHE "metrics-history.json" } else { "" }
+          $edtBaseDir = if ($env:CI_CACHE) { Join-Path $env:CI_CACHE "edt-baseline" } else { "" }
+          $baseShotsDir = Join-Path $reports "baseline-shots"
+          $currShotsDir = Join-Path $reports "screenshots"
+          $cachedBaseShots = if ($env:CI_CACHE) { Join-Path $env:CI_CACHE "screenshots-main" } else { "" }
+          if ((Test-Path $currShotsDir) -and $cachedBaseShots -and (Test-Path $cachedBaseShots)) {
+            $baseShotsDir = $cachedBaseShots
+          }
+
+          $argsList = @(
+            "tools/scripts/ci_report.py",
+            "--out-dir", $dashDir,
+            "--summary-file", $env:GITHUB_STEP_SUMMARY,
+            "--scope", $env:TEST_SCOPE,
+            "--effective-scope", $effScope,
+            "--run-id", $runTag,
+            "--v8-ver", $v8Ver,
+            "--xml-cache-hit", $xmlHit,
+            "--ib-cache-hit", $ibHit,
+            "--run-url", "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID",
+            "--junit", (Join-Path $reports "junit-windows.xml"),
+            "--yaxunit-exit-file", (Join-Path $reports "yaxunit-exit.txt"),
+            "--designer-exit-file", (Join-Path $reports "designer-check-exit.txt"),
+            "--designer-log", (Join-Path $reports "designer-check.log"),
+            "--edt-tsv", (Join-Path $reports "edt-validate-benchmark.tsv"),
+            "--edt-tsv", (Join-Path $reports "edt-validate-BenchmarkTests.tsv"),
+            "--log-file", (Join-Path $reports "yaxunit.log"),
+            "--screenshots-dir", $reports
+          )
+          if ($pagesUrl) { $argsList += @("--report-url", $pagesUrl) }
+          if ($env:PREVIEW_BASE_URL) { $argsList += @("--preview-base-url", $env:PREVIEW_BASE_URL) }
+          if ((Test-Path $baseShotsDir) -and (Test-Path $currShotsDir)) {
+            $argsList += @("--baseline-screenshots-dir", $baseShotsDir, "--current-screenshots-dir", $currShotsDir)
+          }
+          if (Test-Path $timingsPath) { $argsList += @("--timings-json", $timingsPath) }
+          if (Test-Path $changedPath) { $argsList += @("--changed-files", $changedPath) }
+          if ($baselinePath -and (Test-Path $baselinePath)) { $argsList += @("--baseline-json", $baselinePath) }
+          if ($historyPath -and (Test-Path $historyPath)) { $argsList += @("--history-json", $historyPath) }
+          if ($edtBaseDir -and (Test-Path $edtBaseDir)) {
+            foreach ($bf in @("edt-validate-benchmark.tsv", "edt-validate-BenchmarkTests.tsv")) {
+              $bp = Join-Path $edtBaseDir $bf
+              if (Test-Path $bp) { $argsList += @("--baseline-edt-tsv", $bp) }
+            }
+          }
+          & $py.Source @argsList
+          if ($LASTEXITCODE -ne 0) { Write-Host "ci_report.py finalize exited with $LASTEXITCODE (non-fatal)" }
+
       - name: Enforce EDT verdict
         if: always()
         run: |
@@ -657,6 +742,7 @@ jobs:
             ${{ env.RUN_DIR }}/reports/dashboard/report.html
             ${{ env.RUN_DIR }}/reports/dashboard/metrics.json
             ${{ env.RUN_DIR }}/reports/dashboard/summary.md
+            ${{ env.RUN_DIR }}/reports/dashboard/board-*.svg
           if-no-files-found: ignore
 
       - name: Upload 1C CI Reports
