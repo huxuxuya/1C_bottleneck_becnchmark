@@ -294,6 +294,7 @@
         <key>ru</key>
         <value>Статус диагностики</value>
       </title>
+      <visible>false</visible>
       <userVisible>
         <common>true</common>
       </userVisible>
@@ -421,8 +422,14 @@
             </extendedTooltip>
             <commandName>Form.Command.ВыполнитьПрогон</commandName>
             <representation>PictureAndText</representation>
-            <defaultButton>true</defaultButton>
+            <defaultButton>false</defaultButton>
+            <buttonImportance>Normal</buttonImportance>
             <autoMaxWidth>true</autoMaxWidth>
+            <backColor xsi:type="core:ColorDef">
+              <red>244</red>
+              <green>244</green>
+              <blue>245</blue>
+            </backColor>
             <locationInCommandBar>InCommandBar</locationInCommandBar>
           </items>
           <visible>true</visible>
@@ -462,6 +469,96 @@
           </font>
           <extInfo xsi:type="form:LabelDecorationExtInfo">
             <horizontalAlign>Left</horizontalAlign>
+          </extInfo>
+        </items>
+        <items xsi:type="form:FormGroup">
+          <name>ГруппаСтартКнопкиСправа</name>
+          <id>20398</id>
+          <items xsi:type="form:Button">
+            <name>КнопкаСтартДиагноз</name>
+            <id>9513</id>
+            <title>
+              <key>ru</key>
+              <value>Разбор →</value>
+            </title>
+            <toolTip>
+              <key>ru</key>
+              <value>Открыть детализацию узкого места последнего прогона</value>
+            </toolTip>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <extendedTooltip>
+              <name>КнопкаСтартДиагнозРасширеннаяПодсказка</name>
+              <id>20311</id>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <type>UsualButton</type>
+            <commandName>Form.Command.ОткрытьИсториюПрогонов</commandName>
+            <picture xsi:type="core:PictureRef">
+              <picture>CommonPicture.БенчмаркДействиеУглубить</picture>
+            </picture>
+            <representation>PictureAndText</representation>
+            <buttonImportance>Normal</buttonImportance>
+            <autoMaxWidth>true</autoMaxWidth>
+          </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаСтартКЭталонам</name>
+            <id>9515</id>
+            <title>
+              <key>ru</key>
+              <value>К операциям →</value>
+            </title>
+            <toolTip>
+              <key>ru</key>
+              <value>Открыть пооперационное сравнение последнего прогона с эталоном</value>
+            </toolTip>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <extendedTooltip>
+              <name>КнопкаСтартКЭталонамРасширеннаяПодсказка</name>
+              <id>20312</id>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <type>UsualButton</type>
+            <commandName>Form.Command.ОткрытьСравнениеИЭталоны</commandName>
+            <picture xsi:type="core:PictureRef">
+              <picture>CommonPicture.БенчмаркДействиеСравнить</picture>
+            </picture>
+            <representation>PictureAndText</representation>
+            <buttonImportance>Normal</buttonImportance>
+            <autoMaxWidth>true</autoMaxWidth>
+          </items>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <horizontalStretch>false</horizontalStretch>
+          <type>UsualGroup</type>
+          <extInfo xsi:type="form:UsualGroupExtInfo">
+            <group>AlwaysHorizontal</group>
+            <horizontalSpacing>Single</horizontalSpacing>
+            <verticalAlign>Center</verticalAlign>
+            <representation>None</representation>
+            <showLeftMargin>false</showLeftMargin>
+            <united>true</united>
+            <throughAlign>DontUse</throughAlign>
           </extInfo>
         </items>
         <visible>true</visible>
@@ -1293,41 +1390,6 @@
               <horizontalAlign>Left</horizontalAlign>
             </extInfo>
           </items>
-              <items xsi:type="form:Button">
-                <name>КнопкаСтартДиагноз</name>
-                <id>9513</id>
-                <title>
-                  <key>ru</key>
-                  <value>Разбор →</value>
-                </title>
-                <toolTip>
-                  <key>ru</key>
-                  <value>Открыть детализацию узкого места последнего прогона</value>
-                </toolTip>
-                <visible>true</visible>
-                <enabled>true</enabled>
-                <userVisible>
-                  <common>true</common>
-                </userVisible>
-                <extendedTooltip>
-                  <name>КнопкаСтартДиагнозРасширеннаяПодсказка</name>
-                  <id>20311</id>
-                  <type>Label</type>
-                  <autoMaxWidth>true</autoMaxWidth>
-                  <autoMaxHeight>true</autoMaxHeight>
-                  <extInfo xsi:type="form:LabelDecorationExtInfo">
-                    <horizontalAlign>Left</horizontalAlign>
-                  </extInfo>
-                </extendedTooltip>
-                <type>UsualButton</type>
-                <commandName>Form.Command.ОткрытьИсториюПрогонов</commandName>
-                <picture xsi:type="core:PictureRef">
-                  <picture>CommonPicture.БенчмаркДействиеУглубить</picture>
-                </picture>
-                <representation>PictureAndText</representation>
-                <buttonImportance>Normal</buttonImportance>
-                <autoMaxWidth>true</autoMaxWidth>
-              </items>
               <visible>true</visible>
               <enabled>true</enabled>
               <userVisible>
@@ -2144,41 +2206,6 @@
                 <extInfo xsi:type="form:LabelDecorationExtInfo">
                   <horizontalAlign>Left</horizontalAlign>
                 </extInfo>
-              </items>
-              <items xsi:type="form:Button">
-                <name>КнопкаСтартКЭталонам</name>
-                <id>9515</id>
-                <title>
-                  <key>ru</key>
-                  <value>К операциям →</value>
-                </title>
-                <toolTip>
-                  <key>ru</key>
-                  <value>Открыть пооперационное сравнение последнего прогона с эталоном</value>
-                </toolTip>
-                <visible>true</visible>
-                <enabled>true</enabled>
-                <userVisible>
-                  <common>true</common>
-                </userVisible>
-                <extendedTooltip>
-                  <name>КнопкаСтартКЭталонамРасширеннаяПодсказка</name>
-                  <id>20312</id>
-                  <type>Label</type>
-                  <autoMaxWidth>true</autoMaxWidth>
-                  <autoMaxHeight>true</autoMaxHeight>
-                  <extInfo xsi:type="form:LabelDecorationExtInfo">
-                    <horizontalAlign>Left</horizontalAlign>
-                  </extInfo>
-                </extendedTooltip>
-                <type>UsualButton</type>
-                <commandName>Form.Command.ОткрытьСравнениеИЭталоны</commandName>
-                <picture xsi:type="core:PictureRef">
-                  <picture>CommonPicture.БенчмаркДействиеСравнить</picture>
-                </picture>
-                <representation>PictureAndText</representation>
-                <buttonImportance>Normal</buttonImportance>
-                <autoMaxWidth>true</autoMaxWidth>
               </items>
                 <visible>true</visible>
                 <enabled>true</enabled>
