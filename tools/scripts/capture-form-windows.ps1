@@ -378,9 +378,9 @@ try {
     $geom = if (Test-Path $overviewPng) { Get-TabStripGeometry $overviewPng } else { @{ yEdge = 296; yClick = 283; centers = @(77, 191, 276, 381) } }
     Write-Host "Detected tab geometry: yEdge=$($geom.yEdge) yClick=$($geom.yClick) centers=($($geom.centers -join ','))"
     $tabs = @(
+      @{ name = "start";   x = $rect.Left + $geom.centers[0]; y = $rect.Top + $geom.yClick },
       @{ name = "details"; x = $rect.Left + $geom.centers[2]; y = $rect.Top + $geom.yClick },
-      @{ name = "files";   x = $rect.Left + $geom.centers[3]; y = $rect.Top + $geom.yClick },
-      @{ name = "start";   x = $rect.Left + $geom.centers[0]; y = $rect.Top + $geom.yClick }
+      @{ name = "files";   x = $rect.Left + $geom.centers[3]; y = $rect.Top + $geom.yClick }
     )
     try {
       foreach ($t in $tabs) {
