@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="7f3b9c42-4d1e-4b88-9c61-2f5a8e1d6101">
+  <name>БенчмаркCLI</name>
+  <synonym>
+    <key>ru</key>
+    <value>Бенчмарк CLI</value>
+  </synonym>
+  <comment>Серверная точка входа для запуска прогона замеров в командном режиме и формирования единого JSON-артефакта</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>false</clientOrdinaryApplication>
+  <server>true</server>
+  <serverCall>true</serverCall>
+</mdclass:CommonModule>
