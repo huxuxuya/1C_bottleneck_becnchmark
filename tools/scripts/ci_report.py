@@ -676,6 +676,24 @@ def build_summary_markdown(
     )
     lines.append("")
 
+    # Failed tests block (always hoisted immediately after status table!)
+    failed_cases = [c for c in junit["cases"] if c["status"] in ("failed", "error")]
+    if failed_cases:
+        lines.append(f"### ❌ Упавшие тесты ({len(failed_cases)})")
+        for c in failed_cases[:15]:
+            lines.append(f"- **`{c['suite']}` → `{c['name']}`** (`{c['time_s']}s`)")
+            snippet = (c["message"] or c["detail"] or "").splitlines()[:3]
+            if snippet:
+                lines.append("  > " + " / ".join(s.strip() for s in snippet if s.strip()))
+        if len(failed_cases) > 15:
+            lines.append(f"- …и ещё {len(failed_cases) - 15} (см. артефакт `ci-html-report`).")
+        lines.append("")
+
+    has_perf_blocks = bool(timings or (history and len(history) >= 2) or junit["cases"])
+    if is_pr_comment and has_perf_blocks:
+        lines.append("<details><summary>⏱️ Таймлайн шагов, тренд и медленные тесты</summary>")
+        lines.append("")
+
     if timings:
         top_steps = sorted([t for t in timings if t["seconds"] >= 1], key=lambda x: -x["seconds"])[:8]
         if top_steps:
@@ -708,19 +726,6 @@ def build_summary_markdown(
         lines.append("```")
         lines.append("")
 
-    # Failed tests block (always visible when there are failures!)
-    failed_cases = [c for c in junit["cases"] if c["status"] in ("failed", "error")]
-    if failed_cases:
-        lines.append(f"### ❌ Упавшие тесты ({len(failed_cases)})")
-        for c in failed_cases[:15]:
-            lines.append(f"- **`{c['suite']}` → `{c['name']}`** (`{c['time_s']}s`)")
-            snippet = (c["message"] or c["detail"] or "").splitlines()[:3]
-            if snippet:
-                lines.append("  > " + " / ".join(s.strip() for s in snippet if s.strip()))
-        if len(failed_cases) > 15:
-            lines.append(f"- …и ещё {len(failed_cases) - 15} (см. артефакт `ci-html-report`).")
-        lines.append("")
-
     # Top-5 slowest tests
     if junit["cases"]:
         slow = sorted(junit["cases"], key=lambda x: -x["time_s"])[:5]
@@ -734,6 +739,10 @@ def build_summary_markdown(
             lines.append(
                 f"| `{c['name']}` | {c['context'] or '—'} | `{c['time_s']:.2f}s` | {fmt_delta(c['time_s'], prev)} |"
             )
+        lines.append("")
+
+    if is_pr_comment and has_perf_blocks:
+        lines.append("</details>")
         lines.append("")
 
     # EDT Diagnostics summary
@@ -1778,6 +1787,8 @@ def build_metrics(edt: dict[str, Any], junit: dict[str, Any], timings: list[dict
             "errors": edt["errors"],
             "warnings": edt["warnings"],
             "minor_info": edt["minor_info"],
+            "new_count": edt.get("new_count", 0),
+            "resolved_count": edt.get("resolved_count", 0),
         },
         "junit": {
             "present": junit["present"],
@@ -1786,6 +1797,7 @@ def build_metrics(edt: dict[str, Any], junit: dict[str, Any], timings: list[dict
             "failures": junit["failures"],
             "errors": junit["errors"],
             "skipped": junit["skipped"],
+            "pass_rate": round((junit["passed"] / junit["total"]) * 100.0, 1) if junit["total"] else None,
             "time_s": junit["time_s"],
         },
         "case_times": {
