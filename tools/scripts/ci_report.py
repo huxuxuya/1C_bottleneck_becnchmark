@@ -865,10 +865,10 @@ def _svg_donut(passed: int, failed: int, errors: int, skipped: int) -> str:
         )
 
     segments = [
-        (passed, "#10b981"),
-        (failed, "#ef4444"),
-        (errors, "#f97316"),
-        (skipped, "#94a3b8"),
+        (passed, "#0F766E"),
+        (failed, "#B91C1C"),
+        (errors, "#B45309"),
+        (skipped, "#94A3B8"),
     ]
     offset = 0.0
     circles = [f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="var(--border)" stroke-width="18"/>']
@@ -929,7 +929,7 @@ def _svg_trend(history: list[dict[str, Any]]) -> str:
     poly = " ".join(f"{x:.1f},{y:.1f}" for x, y, _, _ in coords)
     area = f"{coords[0][0]:.1f},{h - pad_b} " + poly + f" {coords[-1][0]:.1f},{h - pad_b}"
     dots = "".join(
-        f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.5" fill="#6366f1"><title>{html.escape(sha)}: {v:.1f}s</title></circle>'
+        f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.5" fill="#0055A4"><title>{html.escape(sha)}: {v:.1f}s</title></circle>'
         for x, y, v, sha in coords
     )
     labels = "".join(
@@ -943,8 +943,8 @@ def _svg_trend(history: list[dict[str, Any]]) -> str:
         f'<line x1="{pad_l}" y1="{pad_t}" x2="{w - pad_r}" y2="{pad_t}" stroke="var(--border)" stroke-dasharray="4 4"/>'
         f'<text x="{pad_l - 6}" y="{pad_t + 4}" text-anchor="end" class="trend-lbl">{int(round(vmax_nice))}s</text>'
         f'<text x="{pad_l - 6}" y="{h - pad_b + 3}" text-anchor="end" class="trend-lbl">0s</text>'
-        f'<polygon points="{area}" fill="#6366f122"/>'
-        f'<polyline points="{poly}" fill="none" stroke="#6366f1" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'
+        f'<polygon points="{area}" fill="#0055A414"/>'
+        f'<polyline points="{poly}" fill="none" stroke="#0055A4" stroke-width="2" stroke-linejoin="miter" stroke-linecap="square"/>'
         f"{dots}{labels}</svg>"
     )
 
@@ -974,7 +974,7 @@ def build_html_report(
         (
             t["name"],
             float(t["seconds"]),
-            "#10b981" if t["conclusion"] == "success" else ("#ef4444" if t["conclusion"] == "failure" else "#64748b"),
+            "#0F766E" if t["conclusion"] == "success" else ("#B91C1C" if t["conclusion"] == "failure" else "#64748B"),
         )
         for t in timings
         if t["seconds"] >= 0.5
@@ -986,7 +986,7 @@ def build_html_report(
         (
             c["name"],
             float(c["time_s"]),
-            "#ef4444" if c["status"] in ("failed", "error") else ("#f59e0b" if c["time_s"] >= 5 else "#6366f1"),
+            "#B91C1C" if c["status"] in ("failed", "error") else ("#B45309" if c["time_s"] >= 5 else "#0055A4"),
         )
         for c in slow_cases
     ]
@@ -1128,94 +1128,128 @@ def build_html_report(
 <title>1C Benchmark CI Report</title>
 <style>
 :root {{
-  --bg: #0b1020;
-  --surface: #121a30;
-  --surface-2: #17213d;
-  --border: #253359;
-  --text: #e6ecf8;
-  --muted: #93a3c7;
-  --accent: #6366f1;
-  --pass: #10b981;
-  --warn: #f59e0b;
-  --fail: #ef4444;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f6f8fa;
+  --border: #d6dce5;
+  --border-strong: #071e3d;
+  --navy: #071e3d;
+  --text: #0f172a;
+  --body: #334155;
+  --muted: #64748b;
+  --accent: #0055a4;
+  --pass: #0f766e;
+  --warn: #b45309;
+  --fail: #b91c1c;
 }}
-@media (prefers-color-scheme: light) {{
+@media (prefers-color-scheme: dark) {{
   :root {{
-    --bg: #f4f6fb;
-    --surface: #ffffff;
-    --surface-2: #f8faff;
-    --border: #dbe3f3;
-    --text: #111827;
-    --muted: #5b6782;
-    --accent: #4f46e5;
+    --bg: #071426;
+    --surface: #0b1e36;
+    --surface-2: #0f2744;
+    --border: #1e3a5f;
+    --border-strong: #7fb3e0;
+    --navy: #e2ecf7;
+    --text: #f1f5f9;
+    --body: #cbd5e1;
+    --muted: #8aa3be;
+    --accent: #38bdf8;
+    --pass: #2dd4bf;
+    --warn: #fbbf24;
+    --fail: #f87171;
   }}
 }}
 * {{ box-sizing: border-box; }}
 body {{
-  margin: 0; padding: 28px 20px 60px;
+  margin: 0; padding: 0 24px 64px;
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background: var(--bg); color: var(--text);
+  border-top: 5px solid #071e3d;
 }}
-.wrap {{ max-width: 1220px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }}
+.wrap {{ max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; padding-top: 32px; }}
 .hero {{
-  background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
-  border: 1px solid var(--border); border-radius: 16px; padding: 22px 26px;
-  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px;
+  background: var(--surface);
+  border-bottom: 2px solid var(--border-strong);
+  padding: 4px 0 22px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px;
 }}
 .hero > div:first-child {{ flex: 1 1 560px; min-width: 0; }}
-.hero h1 {{ margin: 0 0 6px; font-size: 24px; letter-spacing: -0.02em; }}
+.eyebrow {{
+  font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 8px;
+}}
+.hero h1 {{
+  margin: 0 0 8px; font-size: 32px; line-height: 1.15; letter-spacing: -0.02em;
+  font-family: Georgia, "Times New Roman", Cambria, serif; color: var(--navy);
+}}
 .hero-sub {{ color: var(--muted); font-size: 13px; }}
 .verdict {{
   display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; white-space: nowrap;
-  padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
-  border: 1px solid {verdict['color']}55; background: {verdict['color']}1f; color: {verdict['color']};
+  padding: 7px 14px; border-radius: 2px; font-weight: 700; font-size: 12px;
+  letter-spacing: 0.05em; text-transform: uppercase;
+  border: 1.5px solid {verdict['color']}; background: {verdict['color']}12; color: {verdict['color']};
 }}
-.chips {{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }}
+.chips {{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }}
 .chip {{
-  font-size: 12px; color: var(--muted); background: var(--bg);
-  border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px;
+  font-size: 11px; color: var(--muted); background: var(--surface-2);
+  border: 1px solid var(--border); padding: 3px 9px; border-radius: 2px;
 }}
-.kpis {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }}
+.kpis {{
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  border-bottom: 1px solid var(--border); padding-bottom: 20px; gap: 0;
+}}
 .kpi {{
-  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-  padding: 16px 18px;
+  background: transparent; padding: 6px 24px 6px 0;
 }}
-.kpi-label {{ font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }}
-.kpi-val {{ font-size: 28px; font-weight: 700; margin: 6px 0 2px; letter-spacing: -0.02em; }}
+.kpi + .kpi {{ border-left: 1px solid var(--border); padding-left: 24px; }}
+.kpi-label {{
+  font-size: 10px; font-weight: 700; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.1em;
+}}
+.kpi-val {{
+  font-size: 34px; font-weight: 700; margin: 6px 0 4px; letter-spacing: -0.02em;
+  font-family: Georgia, "Times New Roman", Cambria, serif; color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}}
 .kpi-note {{ font-size: 12px; color: var(--muted); }}
-.grid-2 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }}
+.grid-2 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 20px; }}
 .card {{
-  background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-top: 3px solid var(--navy); padding: 18px 20px;
 }}
 .card-head {{
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-  margin-bottom: 14px;
+  margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
 }}
-.card-head h2 {{ margin: 0; font-size: 16px; }}
-.donut-wrap {{ display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }}
-.donut {{ width: 150px; height: 150px; flex-shrink: 0; }}
-.donut-pct {{ fill: var(--text); font-size: 24px; font-weight: 700; }}
+.card-head h2 {{
+  margin: 0; font-size: 16px; font-family: Georgia, "Times New Roman", Cambria, serif;
+  color: var(--navy); letter-spacing: -0.01em;
+}}
+.donut-wrap {{ display: flex; align-items: center; gap: 26px; flex-wrap: wrap; }}
+.donut {{ width: 144px; height: 144px; flex-shrink: 0; }}
+.donut-pct {{ fill: var(--navy); font-size: 24px; font-weight: 700; font-family: Georgia, serif; }}
 .donut-sub {{ fill: var(--muted); font-size: 11px; }}
-.legend {{ display: flex; flex-direction: column; gap: 8px; font-size: 13px; }}
+.legend {{ display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--body); }}
 .legend-row {{ display: flex; align-items: center; gap: 8px; }}
-.dot {{ width: 10px; height: 10px; border-radius: 50%; }}
+.dot {{ width: 10px; height: 10px; border-radius: 1px; }}
 .bars {{ display: flex; flex-direction: column; gap: 10px; }}
 .bar-row {{ display: grid; grid-template-columns: 230px 1fr 62px; align-items: center; gap: 10px; font-size: 12px; }}
-.bar-label {{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }}
-.bar-track {{ height: 10px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }}
-.bar-fill {{ height: 100%; border-radius: 999px; }}
-.bar-val {{ text-align: right; font-variant-numeric: tabular-nums; }}
-.toolbar {{ display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }}
+.bar-label {{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--body); }}
+.bar-track {{ height: 10px; background: var(--surface-2); overflow: hidden; border: 1px solid var(--border); }}
+.bar-fill {{ height: 100%; }}
+.bar-val {{ text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--navy); }}
+.toolbar {{ display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }}
 input[type="search"] {{
-  background: var(--bg); color: var(--text); border: 1px solid var(--border);
-  border-radius: 8px; padding: 7px 12px; font-size: 13px; min-width: 220px;
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+  border-radius: 2px; padding: 6px 10px; font-size: 12px; min-width: 220px;
 }}
 .pill {{
-  background: var(--bg); color: var(--muted); border: 1px solid var(--border);
-  border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer; font-weight: 500;
+  background: var(--surface-2); color: var(--body); border: 1px solid var(--border);
+  border-radius: 2px; padding: 5px 10px; font-size: 11px; cursor: pointer; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.04em;
 }}
-.pill.active {{ background: var(--accent); border-color: var(--accent); color: #fff; }}
-table {{ width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }}
+.pill.active {{ background: var(--navy); border-color: var(--navy); color: var(--bg); }}
+table {{ width: 100%; border-collapse: collapse; font-size: 12.5px; table-layout: fixed; }}
 th, td {{ text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere; }}
 table.edt-table th:nth-child(1), table.edt-table td:nth-child(1) {{ width: 96px; }}
 table.edt-table th:nth-child(2), table.edt-table td:nth-child(2) {{ width: 118px; }}
@@ -1226,37 +1260,40 @@ table.tests-table th:nth-child(1), table.tests-table td:nth-child(1) {{ width: 9
 table.tests-table th:nth-child(2), table.tests-table td:nth-child(2) {{ width: 240px; }}
 table.tests-table th:nth-child(4), table.tests-table td:nth-child(4) {{ width: 96px; }}
 table.tests-table th:nth-child(5), table.tests-table td:nth-child(5) {{ width: 82px; }}
-th {{ font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }}
+th {{
+  font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--navy);
+  letter-spacing: 0.08em; border-bottom: 1.5px solid var(--border-strong); background: var(--surface-2);
+}}
 tr:last-child td {{ border-bottom: none; }}
 .badge {{
-  display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
-  text-transform: uppercase;
+  display: inline-block; padding: 2px 7px; border-radius: 2px; font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.04em;
 }}
-.b-passed {{ background: #10b98122; color: #10b981; }}
-.b-failed, .b-error, .b-BLOCKER, .b-CRITICAL, .b-ERROR {{ background: #ef444422; color: #ef4444; }}
-.b-skipped, .b-TRIVIAL, .b-INFO {{ background: #94a3b822; color: #94a3b8; }}
-.b-MAJOR, .b-WARNING, .b-MINOR {{ background: #f59e0b22; color: #f59e0b; }}
+.b-passed {{ background: #0f766e18; color: var(--pass); border: 1px solid #0f766e44; }}
+.b-failed, .b-error, .b-BLOCKER, .b-CRITICAL, .b-ERROR {{ background: #b91c1c14; color: var(--fail); border: 1px solid #b91c1c44; }}
+.b-skipped, .b-TRIVIAL, .b-INFO {{ background: #64748b14; color: var(--muted); border: 1px solid #64748b33; }}
+.b-MAJOR, .b-WARNING, .b-MINOR {{ background: #b4530914; color: var(--warn); border: 1px solid #b4530944; }}
 .msg-detail {{ margin-top: 4px; font-size: 12px; color: var(--muted); white-space: pre-wrap; }}
-.mono {{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }}
+.mono {{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; }}
 .log-box {{
-  background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
-  padding: 14px; overflow-x: auto; font-size: 12px; line-height: 1.45; margin: 0;
+  background: var(--surface-2); border: 1px solid var(--border);
+  padding: 14px; overflow-x: auto; font-size: 11.5px; line-height: 1.5; margin: 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }}
 .trend-svg {{ width: 100%; height: auto; display: block; }}
 .trend-lbl {{ fill: var(--muted); font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }}
 .shots-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }}
 .pairs-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; }}
-.pair-card {{ background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }}
+.pair-card {{ background: var(--surface-2); border: 1px solid var(--border); padding: 12px; }}
 .pair-head {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }}
-.ba-slider {{ position: relative; overflow: hidden; border-radius: 8px; line-height: 0; user-select: none; border: 1px solid var(--border); }}
+.ba-slider {{ position: relative; overflow: hidden; line-height: 0; user-select: none; border: 1px solid var(--border); }}
 .ba-slider img {{ width: 100%; display: block; }}
 .ba-before-wrap {{ position: absolute; inset: 0; width: 50%; overflow: hidden; }}
 .ba-before-wrap img {{ width: 100%; height: 100%; object-fit: cover; object-position: left top; }}
-.ba-handle {{ position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: #fff; box-shadow: 0 0 8px rgba(0,0,0,.6); pointer-events: none; transform: translateX(-50%); }}
-.ba-handle span {{ position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.45); }}
+.ba-handle {{ position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: var(--navy); pointer-events: none; transform: translateX(-50%); }}
+.ba-handle span {{ position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 28px; height: 28px; background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; }}
 .ba-range {{ position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }}
-.ba-tag {{ position: absolute; bottom: 8px; font-size: 10px; font-weight: 700; letter-spacing: .06em; padding: 3px 8px; border-radius: 6px; background: rgba(11,16,32,.82); backdrop-filter: blur(4px); color: #fff; pointer-events: none; }}
+.ba-tag {{ position: absolute; bottom: 8px; font-size: 10px; font-weight: 700; letter-spacing: .06em; padding: 3px 8px; background: rgba(7,30,61,.88); color: #fff; pointer-events: none; }}
 .ba-tag-l {{ left: 8px; }}
 .ba-tag-r {{ right: 8px; }}
 .ba-sbs {{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }}
@@ -1278,7 +1315,8 @@ footer {{ text-align: center; color: var(--muted); font-size: 12px; margin-top: 
 <div class="wrap">
   <header class="hero">
     <div>
-      <h1>1C Benchmark CI Dashboard</h1>
+      <div class="eyebrow">Continuous Integration · 1C:Enterprise · Quality Report</div>
+      <h1>1C Benchmark CI Report</h1>
       <div class="hero-sub">Сгенерировано {generated_at}</div>
       <div class="chips">{"".join(props_chips)}</div>
     </div>
@@ -1314,10 +1352,10 @@ footer {{ text-align: center; color: var(--muted); font-size: 12px; margin-top: 
       <div class="donut-wrap">
         {donut_svg}
         <div class="legend">
-          <div class="legend-row"><span class="dot" style="background:#10b981"></span>Passed: <b>{junit['passed']}</b></div>
-          <div class="legend-row"><span class="dot" style="background:#ef4444"></span>Failed: <b>{junit['failures']}</b></div>
-          <div class="legend-row"><span class="dot" style="background:#f97316"></span>Errors: <b>{junit['errors']}</b></div>
-          <div class="legend-row"><span class="dot" style="background:#94a3b8"></span>Skipped: <b>{junit['skipped']}</b></div>
+          <div class="legend-row"><span class="dot" style="background:#0F766E"></span>Passed: <b>{junit['passed']}</b></div>
+          <div class="legend-row"><span class="dot" style="background:#B91C1C"></span>Failed: <b>{junit['failures']}</b></div>
+          <div class="legend-row"><span class="dot" style="background:#B45309"></span>Errors: <b>{junit['errors']}</b></div>
+          <div class="legend-row"><span class="dot" style="background:#94A3B8"></span>Skipped: <b>{junit['skipped']}</b></div>
         </div>
       </div>
     </div>
