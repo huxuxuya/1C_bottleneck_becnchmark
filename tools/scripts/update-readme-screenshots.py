@@ -17,12 +17,12 @@ DOCS_IMAGES = ROOT / "docs/images"
 START_MARKER = "<!-- SCREENSHOTS:START -->"
 END_MARKER = "<!-- SCREENSHOTS:END -->"
 
-# Mapping: source filename in UI_RUN -> (target filename in docs/images, title)
+# Mapping: (local filename, Windows CI filename, target in docs/images, title)
 SCREENSHOT_MAP = [
-    ("01-initial.png", "ui-diagnosis.png", "Вкладка «Диагноз» (стартовый экран)"),
-    ("02-after-run.png", "ui-after-run.png", "Вкладка «Диагноз» после выполнения прогона"),
-    ("04-details.png", "ui-details.png", "Вкладка «Детали проверок»"),
-    ("05-files-native.png", "ui-files-native.png", "Вкладка «Файлы 042 и Native CPU»"),
+    ("01-initial.png", "form-1440x900-start.png", "ui-diagnosis.png", "Вкладка «Старт»"),
+    ("02-after-run.png", "form-1440x900.png", "ui-after-run.png", "Вкладка «Общие замеры»"),
+    ("04-details.png", "form-1440x900-details.png", "ui-details.png", "Вкладка «Разбор»"),
+    ("05-files-native.png", "form-1440x900-files.png", "ui-files-native.png", "Вкладка «Сравнение и эталоны»"),
 ]
 
 
@@ -77,16 +77,19 @@ def main() -> int:
     DOCS_IMAGES.mkdir(parents=True, exist_ok=True)
     copied: list[tuple[str, str]] = []
 
-    def find_source(src_name: str) -> Path | None:
+    def find_source(*src_names: str) -> Path | None:
         found: Path | None = None
-        for d in args.dirs:
-            candidate = Path(d) / src_name
-            if candidate.is_file() and candidate.stat().st_size > 0:
-                found = candidate
-        return found
+        for src_name in src_names:
+            for d in args.dirs:
+                candidate = Path(d) / src_name
+                if candidate.is_file() and candidate.stat().st_size > 0:
+                    found = candidate
+            if found is not None:
+                return found
+        return None
 
-    for src_name, dst_name, title in SCREENSHOT_MAP:
-        found = find_source(src_name)
+    for local_name, ci_name, dst_name, title in SCREENSHOT_MAP:
+        found = find_source(local_name, ci_name)
         if found is not None:
             shutil.copyfile(found, DOCS_IMAGES / dst_name)
             copied.append((dst_name, title))
@@ -100,14 +103,16 @@ def main() -> int:
     # прогон, сработавший не тот клик) — публикацию такой пары запрещаем.
     #PAIR: 01-initial и 02-after-run сравниваем в одном каталоге прогона,
     # чтобы не смешивать кадры разных прогонов (tabs-каталог и run-каталог).
-    after_run = find_source("02-after-run.png")
+    after_run = find_source("02-after-run.png", "form-1440x900.png")
     initial: Path | None = None
     if after_run is not None:
-        same_dir_candidate = Path(after_run.parent) / "01-initial.png"
-        if same_dir_candidate.is_file():
-            initial = same_dir_candidate
+        for init_name in ("01-initial.png", "form-1440x900-start.png"):
+            same_dir_candidate = Path(after_run.parent) / init_name
+            if same_dir_candidate.is_file():
+                initial = same_dir_candidate
+                break
     if initial is None:
-        initial = find_source("01-initial.png")
+        initial = find_source("01-initial.png", "form-1440x900-start.png")
     if initial is not None and after_run is not None:
         if initial.read_bytes() == after_run.read_bytes():
             print(
