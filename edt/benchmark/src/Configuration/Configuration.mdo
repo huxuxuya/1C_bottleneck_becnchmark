@@ -129,6 +129,7 @@
   <commonModules>CommonModule.БенчмаркРекомендацииДиагностики</commonModules>
   <commonModules>CommonModule.БенчмаркФормаПредставлениеКлиентСервер</commonModules>
   <commonModules>CommonModule.БенчмаркРеестрПроб</commonModules>
+  <commonModules>CommonModule.БенчмаркФормаМаршрутСервер</commonModules>
   <eventSubscriptions>EventSubscription.БенчмаркПроба084ОбработчикРасширения</eventSubscriptions>
   <catalogs>Catalog.Товары</catalogs>
   <catalogs>Catalog.Склады</catalogs>
