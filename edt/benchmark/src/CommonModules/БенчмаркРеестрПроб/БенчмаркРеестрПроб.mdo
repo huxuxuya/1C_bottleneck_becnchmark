@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="cd53a54a-821a-44ec-9ffa-7225721331e8">
+  <name>БенчмаркРеестрПроб</name>
+  <synonym>
+    <key>ru</key>
+    <value>Реестр проб бенчмарка</value>
+  </synonym>
+  <comment>Единый реестр метаданных проб, контракты статусов и точка расширения .cfe (#60, фаза 0)</comment>
+  <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+</mdclass:CommonModule>
