@@ -302,7 +302,7 @@
       <horizontalStretch>true</horizontalStretch>
       <textColor xsi:type="core:ColorDef"/>
       <font xsi:type="core:FontDef">
-        <height>11.0</height>
+        <height>9.0</height>
       </font>
       <extInfo xsi:type="form:LabelDecorationExtInfo">
         <horizontalAlign>Left</horizontalAlign>
@@ -441,7 +441,7 @@
           <id>20321</id>
           <title>
             <key>ru</key>
-            <value>⚠ Запись в эту ИБ · 1 поток</value>
+            <value>Запись в эту ИБ · 1 поток</value>
           </title>
           <visible>true</visible>
           <enabled>true</enabled>
@@ -453,9 +453,9 @@
           <autoMaxHeight>true</autoMaxHeight>
           <horizontalStretch>true</horizontalStretch>
           <textColor xsi:type="core:ColorDef">
-            <red>101</red>
-            <green>109</green>
-            <blue>118</blue>
+            <red>107</red>
+            <green>114</green>
+            <blue>128</blue>
           </textColor>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
@@ -505,13 +505,12 @@
             <autoMaxHeight>true</autoMaxHeight>
             <horizontalStretch>true</horizontalStretch>
             <textColor xsi:type="core:ColorDef">
-              <red>31</red>
-              <green>35</green>
-              <blue>40</blue>
+              <red>107</red>
+              <green>114</green>
+              <blue>128</blue>
             </textColor>
             <font xsi:type="core:FontDef">
-              <height>10.0</height>
-              <bold>true</bold>
+              <height>9.0</height>
             </font>
             <extInfo xsi:type="form:LabelDecorationExtInfo">
               <horizontalAlign>Left</horizontalAlign>
@@ -1283,13 +1282,12 @@
             <autoMaxHeight>true</autoMaxHeight>
             <horizontalStretch>true</horizontalStretch>
             <textColor xsi:type="core:ColorDef">
-              <red>31</red>
-              <green>35</green>
-              <blue>40</blue>
+              <red>107</red>
+              <green>114</green>
+              <blue>128</blue>
             </textColor>
             <font xsi:type="core:FontDef">
-              <height>10.0</height>
-              <bold>true</bold>
+              <height>9.0</height>
             </font>
             <extInfo xsi:type="form:LabelDecorationExtInfo">
               <horizontalAlign>Left</horizontalAlign>
@@ -1365,12 +1363,12 @@
             <autoMaxHeight>true</autoMaxHeight>
             <horizontalStretch>true</horizontalStretch>
             <textColor xsi:type="core:ColorDef">
-              <red>31</red>
-              <green>35</green>
-              <blue>40</blue>
+              <red>24</red>
+              <green>24</green>
+              <blue>27</blue>
             </textColor>
             <font xsi:type="core:FontDef">
-              <height>12.0</height>
+              <height>11.0</height>
               <bold>true</bold>
             </font>
             <extInfo xsi:type="form:LabelDecorationExtInfo">
@@ -1659,13 +1657,12 @@
               <autoMaxHeight>true</autoMaxHeight>
               <horizontalStretch>false</horizontalStretch>
               <textColor xsi:type="core:ColorDef">
-                <red>31</red>
-                <green>35</green>
-                <blue>40</blue>
+                <red>107</red>
+                <green>114</green>
+                <blue>128</blue>
               </textColor>
               <font xsi:type="core:FontDef">
-                <height>10.0</height>
-                <bold>true</bold>
+                <height>9.0</height>
               </font>
               <extInfo xsi:type="form:LabelDecorationExtInfo">
                 <horizontalAlign>Left</horizontalAlign>
@@ -1688,9 +1685,9 @@
               <autoMaxHeight>true</autoMaxHeight>
               <horizontalStretch>true</horizontalStretch>
               <textColor xsi:type="core:ColorDef">
-                <red>101</red>
-                <green>109</green>
-                <blue>118</blue>
+                <red>107</red>
+                <green>114</green>
+                <blue>128</blue>
               </textColor>
               <font xsi:type="core:FontDef">
                 <height>9.0</height>
@@ -1858,7 +1855,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Right</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>11</width>
+                <width>10</width>
                 <autoMaxWidth>false</autoMaxWidth>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
@@ -1868,7 +1865,7 @@
               <id>9845</id>
               <title>
                 <key>ru</key>
-                <value>Вне нормы</value>
+                <value>Откл.</value>
               </title>
               <toolTip>
                 <key>ru</key>
@@ -1888,7 +1885,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Right</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>9</width>
+                <width>6</width>
                 <autoMaxWidth>false</autoMaxWidth>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
@@ -2137,13 +2134,12 @@
                 <autoMaxHeight>true</autoMaxHeight>
                 <horizontalStretch>true</horizontalStretch>
                 <textColor xsi:type="core:ColorDef">
-                  <red>31</red>
-                  <green>35</green>
-                  <blue>40</blue>
+                  <red>107</red>
+                  <green>114</green>
+                  <blue>128</blue>
                 </textColor>
                 <font xsi:type="core:FontDef">
-                  <height>10.0</height>
-                  <bold>true</bold>
+                  <height>9.0</height>
                 </font>
                 <extInfo xsi:type="form:LabelDecorationExtInfo">
                   <horizontalAlign>Left</horizontalAlign>
