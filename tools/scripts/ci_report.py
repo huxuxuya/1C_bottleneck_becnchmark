@@ -666,7 +666,7 @@ def evaluate_control_objectives(
     else:
         co2_status = "PASS"
         co2_metric = "exit 0"
-        co2_reason = "Толстый/тонкий клиент и сервер скомпилированы без ошибок"
+        co2_reason = "Клиент и сервер скомпилированы без ошибок"
 
     # CO-03: Functional correctness (YAxUnit)
     fail_tests = junit["failures"] + junit["errors"]
@@ -698,7 +698,7 @@ def evaluate_control_objectives(
         pass_pct = (junit["passed"] / junit["total"]) * 100.0 if junit["total"] else 0.0
         co3_status = "PASS"
         co3_metric = f"{junit['passed']}/{junit['total']} ({pass_pct:.0f}%)"
-        co3_reason = f"Все тесты ({eff_scope or 'all'}) выполнены успешно за {fmt_duration(junit['time_s'])}"
+        co3_reason = f"Тесты ({eff_scope or 'all'}) пройдены за {fmt_duration(junit['time_s'])}"
 
     # CO-04: Visual verification of form opening
     form_shots = [s for s in screenshots if s["name"].lower().startswith("form-")]
@@ -725,7 +725,7 @@ def evaluate_control_objectives(
         co4_status = "PASS"
         co4_metric = f"{len(form_shots)} PNG"
         co4_reason = (
-            f"Открыты 1280×720 и 1440×900 · изменилось пар: {pair_changed}"
+            f"1280×720 и 1440×900 сняты (изменений: {pair_changed})"
             if screenshot_pairs
             else "Оба разрешения (1280×720, 1440×900) успешно сняты"
         )

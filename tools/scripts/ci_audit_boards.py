@@ -178,11 +178,11 @@ def render_matrix_svg(
             f'<line x1="44" y1="{y + row_h}" x2="1156" y2="{y + row_h}" stroke="#E2E8F0" stroke-width="1"/>'
             f'<text x="58" y="{y + 25}" font-family="{FONT_MONO}" font-size="11.5" font-weight="700" fill="#071E3D">{esc(it.get("id", ""))}</text>'
             f'<text x="128" y="{y + 25}" font-family="{FONT_SANS}" font-size="12" font-weight="600" fill="#0F172A">{esc(trunc(it.get("domain", ""), 34))}</text>'
-            f'<text x="392" y="{y + 25}" font-family="{FONT_SANS}" font-size="11" fill="#64748B">{esc(trunc(it.get("source", ""), 30))}</text>'
+            f'<text x="392" y="{y + 25}" font-family="{FONT_SANS}" font-size="10.5" fill="#64748B">{esc(trunc(it.get("source", ""), 36))}</text>'
             f'<rect x="614" y="{y + 10}" width="78" height="20" rx="2" fill="{st["bg"]}" stroke="{st["border"]}" stroke-width="1"/>'
             f'<text x="653" y="{y + 24}" text-anchor="middle" font-family="{FONT_SANS}" font-size="9.5" font-weight="700" letter-spacing="0.06em" fill="{st["fg"]}">{esc(st["label"])}</text>'
             f'<text x="710" y="{y + 25}" font-family="{FONT_MONO}" font-size="11" font-weight="600" fill="#071E3D">{esc(trunc(it.get("metric", ""), 20))}</text>'
-            f'<text x="866" y="{y + 25}" font-family="{FONT_SANS}" font-size="11" fill="#334155">{esc(trunc(it.get("reason", ""), 42))}</text>'
+            f'<text x="866" y="{y + 25}" font-family="{FONT_SANS}" font-size="10.5" fill="#334155">{esc(trunc(it.get("reason", ""), 50))}</text>'
         )
         y += row_h
 
@@ -225,7 +225,7 @@ def render_timeline_svg(
             conc = str(t.get("conclusion", "success"))
             color = "#0F766E" if conc == "success" else ("#B91C1C" if conc == "failure" else "#64748B")
             bars.append(
-                f'<text x="44" y="{ry + 12}" font-family="{FONT_SANS}" font-size="11" fill="#334155">{esc(trunc(str(t.get("name", "")), 34))}</text>'
+                f'<text x="44" y="{ry + 12}" font-family="{FONT_SANS}" font-size="10.5" fill="#334155">{esc(trunc(str(t.get("name", "")), 38))}</text>'
                 f'<rect x="300" y="{ry}" width="320" height="14" fill="#F1F5F9"/>'
                 f'<rect x="300" y="{ry}" width="{bw}" height="14" fill="{color}"/>'
                 f'<text x="632" y="{ry + 12}" font-family="{FONT_MONO}" font-size="10.5" fill="#071E3D">{sec:.0f}s ({pct:.0f}%)</text>'
@@ -306,6 +306,8 @@ def render_edt_svg(edt: dict[str, Any]) -> str:
     obj_counts: dict[str, int] = {}
     for item in edt.get("items") or []:
         obj = str(item.get("object") or item.get("project") or "—")
+        if obj.endswith(".Модуль"):
+            obj = obj[: -len(".Модуль")]
         obj_counts[obj] = obj_counts.get(obj, 0) + 1
     top_objs = sorted(obj_counts.items(), key=lambda x: -x[1])[:5]
 
@@ -316,7 +318,7 @@ def render_edt_svg(edt: dict[str, Any]) -> str:
             bg = "#F8FAFC" if i % 2 == 1 else "#FFFFFF"
             right_svg.append(
                 f'<rect x="668" y="{ry - 14}" width="488" height="24" fill="{bg}"/>'
-                f'<text x="678" y="{ry + 2}" font-family="{FONT_MONO}" font-size="10.5" fill="#0F172A">{esc(trunc(obj, 50))}</text>'
+                f'<text x="678" y="{ry + 2}" font-family="{FONT_MONO}" font-size="10" fill="#0F172A">{esc(trunc(obj, 58))}</text>'
                 f'<text x="1146" y="{ry + 2}" text-anchor="end" font-family="{FONT_MONO}" font-size="10.5" font-weight="700" fill="#071E3D">{cnt}</text>'
             )
     else:
@@ -402,7 +404,7 @@ def render_tests_svg(junit: dict[str, Any], effective_scope: str = "") -> str:
             bw = max(6, int(round((sec / max_t) * 230)))
             col = "#B91C1C" if c.get("status") in ("failed", "error") else "#0055A4"
             right_svg.append(
-                f'<text x="456" y="{ry + 12}" font-family="{FONT_MONO}" font-size="10.5" fill="#0F172A">{esc(trunc(str(c.get("name", "")), 36))}</text>'
+                f'<text x="456" y="{ry + 12}" font-family="{FONT_MONO}" font-size="10" fill="#0F172A">{esc(trunc(str(c.get("name", "")), 52))}</text>'
                 f'<rect x="850" y="{ry}" width="230" height="14" fill="#F1F5F9"/>'
                 f'<rect x="850" y="{ry}" width="{bw}" height="14" fill="{col}"/>'
                 f'<text x="1092" y="{ry + 12}" font-family="{FONT_MONO}" font-size="10.5" font-weight="600" fill="#071E3D">{sec:.2f}s</text>'
