@@ -1,140 +1,109 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="860" viewBox="0 0 1200 860" role="img" aria-labelledby="title desc">
-<title id="title">Поиск узкого места идёт сверху вниз — от жалобы к причине</title>
-<desc id="desc">Пятиступенчатая схема диагностики 1С в стиле аналитического отчёта: понятна пользователю без знания кодов проб.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+<title id="title">Как найти причину тормозов 1С — на простом примере</title>
+<desc id="desc">Пошаговый пример диагностики: от жалобы «документ проводится 4 сек» к конкретной заявке админу СУБД.</desc>
 <defs>
-  <marker id="m-navy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0A2540"/>
-  </marker>
-  <marker id="m-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0066CC"/>
-  </marker>
-  <marker id="m-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#B45309"/>
-  </marker>
-  <marker id="m-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#071E3D"/>
   </marker>
 </defs>
 
-<rect width="1200" height="860" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
-<!-- Top hairline bar -->
-<rect x="0" y="0" width="1200" height="5" rx="2" fill="#0A2540"/>
+<!-- Pure white editorial paper -->
+<rect width="1200" height="560" fill="#FFFFFF"/>
+<rect x="0" y="0" width="1200" height="5" fill="#071E3D"/>
+<line x1="0" y1="559" x2="1200" y2="559" stroke="#D6DCE5" stroke-width="1"/>
 
-<text x="44" y="38" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#0066CC" font-weight="700" text-anchor="start" letter-spacing="1.0">КАК ЭТО РАБОТАЕТ  ·  АЛГОРИТМ ПОИСКА ПРИЧИНЫ</text>
-<text x="44" y="68" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22.5" fill="#0A2540" font-weight="800" text-anchor="start" letter-spacing="-0.3">Поиск узкого места идёт сверху вниз: от жалобы к причине, без угадывания</text>
-<text x="44" y="92" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.8" fill="#64748B" font-weight="400" text-anchor="start">Каждый следующий уровень запускается только если предыдущий нашёл отклонение. Это экономит время и отсекает лишние гипотезы.</text>
-<line x1="44" y1="108" x2="1156" y2="108" stroke="#E2E8F0" stroke-width="1"/>
-<rect x="44" y="128" width="1044" height="76" rx="8" fill="#EBF4FF" stroke="#93C5FD" stroke-width="1.1"/>
-<rect x="44" y="128" width="6" height="76" rx="3" fill="#0066CC"/>
-<text x="70" y="156" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" fill="#0066CC" font-weight="800" text-anchor="start">01</text>
-<text x="114" y="152" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#0066CC" font-weight="700" text-anchor="start" letter-spacing="0.6">ЖАЛОБА ПОЛЬЗОВАТЕЛЯ (ВЫСОКИЙ УРОВЕНЬ)</text>
-<text x="114" y="174" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15.0" fill="#0A2540" font-weight="700" text-anchor="start">«Документ проводится долго, отчёт висит или форма отвечает с задержкой»</text>
-<rect x="798" y="141" width="272" height="50" rx="6" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1"/>
-<text x="812" y="161" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" fill="#0066CC" font-weight="700" text-anchor="start">Фиксируем до старта:</text>
-<text x="812" y="178" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" fill="#334155" font-weight="400" text-anchor="start">версию 1С, режим базы, объём и нагрузку</text>
-<line x1="566.0" y1="204" x2="566.0" y2="232" stroke="#0066CC" stroke-width="2" marker-end="url(#m-blue)"/>
-<text x="578.0" y="222" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" fill="#0066CC" font-weight="600" text-anchor="start">запускаем быстрый прогон</text>
-<rect x="44" y="236" width="1044" height="122" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.1"/>
-<rect x="44" y="236" width="6" height="122" rx="3" fill="#0A2540"/>
-<text x="70" y="266" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" fill="#0A2540" font-weight="800" text-anchor="start">02</text>
-<text x="114" y="260" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#0A2540" font-weight="700" text-anchor="start" letter-spacing="0.6">БЫСТРЫЙ СРЕЗ — 7 БАЗОВЫХ ПРОВЕРОК</text>
-<text x="114" y="280" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.0" fill="#334155" font-weight="500" text-anchor="start">Сразу видно, какое звено тормозит, а какие работают с обычной скоростью</text>
-<rect x="70" y="294" width="189" height="52" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.9"/>
-<text x="82" y="314" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.8" fill="#0A2540" font-weight="700" text-anchor="start">Проведение</text>
-<text x="82" y="332" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" fill="#64748B" font-weight="400" text-anchor="start">Вся операция целиком</text>
-<text x="249" y="314" font-family="'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="8.6" fill="#0066CC" font-weight="600" text-anchor="end">DOC_POST</text>
-<rect x="272" y="294" width="189" height="52" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.9"/>
-<text x="284" y="314" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.8" fill="#0A2540" font-weight="700" text-anchor="start">Код 1С (CPU)</text>
-<text x="284" y="332" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" fill="#64748B" font-weight="400" text-anchor="start">Скорость вычислений</text>
-<text x="451" y="314" font-family="'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="8.6" fill="#0066CC" font-weight="600" text-anchor="end">026</text>
-<rect x="474" y="294" width="189" height="52" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.9"/>
-<text x="486" y="314" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.8" fill="#0A2540" font-weight="700" text-anchor="start">Память</text>
-<text x="486" y="332" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" fill="#64748B" font-weight="400" text-anchor="start">Работа с коллекциями</text>
-<text x="653" y="314" font-family="'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="8.6" fill="#0066CC" font-weight="600" text-anchor="end">MEM</text>
-<rect x="676" y="294" width="189" height="52" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.9"/>
-<text x="688" y="314" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.8" fill="#0A2540" font-weight="700" text-anchor="start">Чтение из БД</text>
-<text x="688" y="332" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" fill="#64748B" font-weight="400" text-anchor="start">Поиск и сортировка</text>
-<text x="855" y="314" font-family="'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="8.6" fill="#0066CC" font-weight="600" text-anchor="end">DB_POINT</text>
-<rect x="878" y="294" width="189" height="52" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.9"/>
-<text x="890" y="314" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.8" fill="#0A2540" font-weight="700" text-anchor="start">Запись в БД</text>
-<text x="890" y="332" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.8" fill="#64748B" font-weight="400" text-anchor="start">Сохранение данных</text>
-<text x="1057" y="314" font-family="'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="8.6" fill="#0066CC" font-weight="600" text-anchor="end">TX_SPLIT</text>
-<line x1="566.0" y1="358" x2="566.0" y2="388" stroke="#0A2540" stroke-width="2" marker-end="url(#m-navy)"/>
-<rect x="371.0" y="362" width="390" height="20" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.9"/>
-<text x="566.0" y="376" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.1" fill="#0A2540" font-weight="600" text-anchor="middle">разбираем только проблемное звено (плюс клиент и пик)</text>
-<rect x="44" y="392" width="1044" height="148" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.1"/>
-<rect x="44" y="392" width="6" height="148" rx="3" fill="#0066CC"/>
-<text x="70" y="422" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" fill="#0066CC" font-weight="800" text-anchor="start">03</text>
-<text x="114" y="416" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#0066CC" font-weight="700" text-anchor="start" letter-spacing="0.6">ТОЧЕЧНАЯ ПРОВЕРКА — МЕНЯЕМ ПО ОДНОМУ УСЛОВИЮ</text>
-<text x="114" y="436" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.0" fill="#334155" font-weight="500" text-anchor="start">Простой принцип A/B: если после одного изменения проблема ушла — причина найдена</text>
-<rect x="70" y="450" width="238" height="76" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.9"/>
-<text x="82" y="468" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.6" fill="#0A2540" font-weight="700" text-anchor="start">Сервер 1С и нагрузка</text>
-<text x="82" y="484" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.4" fill="#334155" font-weight="400" text-anchor="start">· Медленно только вначале → прогрев</text>
-<text x="82" y="497" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.4" fill="#334155" font-weight="400" text-anchor="start">· Только под нагрузкой → очередь</text>
-<text x="82" y="510" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.4" fill="#334155" font-weight="400" text-anchor="start">· Рост памяти процесса → утечки / кэш</text>
-<text x="82" y="520" font-family="'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="8.4" fill="#64748B" font-weight="400" text-anchor="start">028 · 029 · 030 · 032 · 034</text>
-<rect x="321" y="450" width="238" height="76" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.9"/>
-<text x="333" y="468" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.6" fill="#0A2540" font-weight="700" text-anchor="start">Клиент и сеть</text>
-<text x="333" y="484" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.4" fill="#334155" font-weight="400" text-anchor="start">· Медленно даже на малом → сервер</text>
-<text x="333" y="497" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.4" fill="#334155" font-weight="400" text-anchor="start">· Растёт с размером → канал / сжатие</text>
-<text x="333" y="510" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.4" fill="#334155" font-weight="400" text-anchor="start">· Ответ пришёл, форма ждёт → UI</text>
-<text x="333" y="520" font-family="'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="8.4" fill="#64748B" font-weight="400" text-anchor="start">027 · 070 · 074 · 078 · 088</text>
-<rect x="572" y="450" width="238" height="76" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.9"/>
-<text x="584" y="468" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.6" fill="#0A2540" font-weight="700" text-anchor="start">Запросы и база</text>
-<text x="584" y="484" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.4" fill="#334155" font-weight="400" text-anchor="start">· Повторный поиск быстрее → кэш</text>
-<text x="584" y="497" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.4" fill="#334155" font-weight="400" text-anchor="start">· Медленно только с сортировкой → план</text>
-<text x="584" y="510" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.4" fill="#334155" font-weight="400" text-anchor="start">· Зависит от числа строк → индекс</text>
-<text x="584" y="520" font-family="'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="8.4" fill="#64748B" font-weight="400" text-anchor="start">047–050 · 053 · 054 · 055</text>
-<rect x="823" y="450" width="238" height="76" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.9"/>
-<text x="835" y="468" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.6" fill="#0A2540" font-weight="700" text-anchor="start">Запись и блокировки</text>
-<text x="835" y="484" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.4" fill="#334155" font-weight="400" text-anchor="start">· Пакет быстрее одиночных → commit</text>
-<text x="835" y="497" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.4" fill="#334155" font-weight="400" text-anchor="start">· Хуже на общих ключах → блокировки</text>
-<text x="835" y="510" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.4" fill="#334155" font-weight="400" text-anchor="start">· Конкуренция итогов регистра</text>
-<text x="835" y="520" font-family="'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="8.4" fill="#64748B" font-weight="400" text-anchor="start">059↔060 · 062 · 063 · 080 · 081</text>
-<line x1="566.0" y1="540" x2="566.0" y2="570" stroke="#0A2540" stroke-width="2" marker-end="url(#m-navy)"/>
-<rect x="386.0" y="544" width="360" height="20" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.9"/>
-<text x="566.0" y="558" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.0" fill="#334155" font-weight="600" text-anchor="middle">если нужно копнуть глубже (по желанию, Native API)</text>
-<rect x="44" y="574" width="1044" height="102" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.1"/>
-<rect x="44" y="574" width="6" height="102" rx="3" fill="#334155"/>
-<text x="70" y="602" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" fill="#334155" font-weight="800" text-anchor="start">04</text>
-<text x="114" y="596" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#334155" font-weight="700" text-anchor="start" letter-spacing="0.6">НИЗКИЙ УРОВЕНЬ ВНУТРИ ВМ (БЕЗ ПРАВ ХОСТА)</text>
-<text x="114" y="613" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.0" fill="#64748B" font-weight="400" text-anchor="start">Проверяем саму виртуальную машину, когда код 1С не объясняет задержку</text>
-<rect x="70" y="622" width="322" height="44" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.9"/>
-<text x="82" y="639" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.0" fill="#0A2540" font-weight="700" text-anchor="start">Процессор и задержки</text>
-<text x="382" y="639" font-family="'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="8.6" fill="#0066CC" font-weight="600" text-anchor="end">001–017</text>
-<text x="82" y="656" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.4" fill="#64748B" font-weight="400" text-anchor="start">Паузы пробуждения и скорость ядра</text>
-<rect x="405" y="622" width="322" height="44" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.9"/>
-<text x="417" y="639" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.0" fill="#0A2540" font-weight="700" text-anchor="start">Память и NUMA</text>
-<text x="717" y="639" font-family="'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="8.6" fill="#0066CC" font-weight="600" text-anchor="end">018–025</text>
-<text x="417" y="656" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.4" fill="#64748B" font-weight="400" text-anchor="start">Задержки кэша и пропускная способность</text>
-<rect x="740" y="622" width="322" height="44" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.9"/>
-<text x="752" y="639" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.0" fill="#0A2540" font-weight="700" text-anchor="start">Диск внутри ВМ</text>
-<text x="1052" y="639" font-family="'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="8.6" fill="#0066CC" font-weight="600" text-anchor="end">038–042</text>
-<text x="752" y="656" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.4" fill="#64748B" font-weight="400" text-anchor="start">Синхронная запись (файл гостя ≠ WAL)</text>
-<line x1="44" y1="698" x2="1088" y2="698" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="6 5"/>
-<rect x="361.0" y="686" width="410" height="24" rx="12" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.0"/>
-<text x="566.0" y="702" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.4" fill="#B45309" font-weight="700" text-anchor="middle" letter-spacing="0.4">ГРАНИЦА ВИРТУАЛЬНОЙ МАШИНЫ · ДАЛЬШЕ НУЖНЫ ВНЕШНИЕ ЛОГИ</text>
-<line x1="566.0" y1="710" x2="566.0" y2="722" stroke="#B45309" stroke-width="2" marker-end="url(#m-amber)"/>
-<rect x="44" y="726" width="1044" height="86" rx="8" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.1"/>
-<rect x="44" y="726" width="6" height="86" rx="3" fill="#B45309"/>
-<text x="70" y="758" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" fill="#B45309" font-weight="800" text-anchor="start">05</text>
-<text x="114" y="750" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#B45309" font-weight="700" text-anchor="start" letter-spacing="0.6">ПОНЯТНАЯ ЗАЯВКА СПЕЦИАЛИСТУ (ФАКТЫ, А НЕ ДОГАДКИ)</text>
-<rect x="70" y="764" width="238" height="38" rx="6" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1"/>
-<text x="82" y="781" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" fill="#0A2540" font-weight="700" text-anchor="start">Админу ВМ / хоста</text>
-<text x="82" y="795" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.3" fill="#64748B" font-weight="400" text-anchor="start">очередь CPU и лимиты</text>
-<rect x="321" y="764" width="238" height="38" rx="6" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1"/>
-<text x="333" y="781" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" fill="#0A2540" font-weight="700" text-anchor="start">Админу СУБД</text>
-<text x="333" y="795" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.3" fill="#64748B" font-weight="400" text-anchor="start">планы, WAL и реплики</text>
-<rect x="572" y="764" width="238" height="38" rx="6" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1"/>
-<text x="584" y="781" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" fill="#0A2540" font-weight="700" text-anchor="start">Админу сети / диска</text>
-<text x="584" y="795" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.3" fill="#64748B" font-weight="400" text-anchor="start">потери и задержки тома</text>
-<rect x="823" y="764" width="238" height="38" rx="6" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1"/>
-<text x="835" y="781" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" fill="#0A2540" font-weight="700" text-anchor="start">Специалисту 1С</text>
-<text x="835" y="795" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.3" fill="#64748B" font-weight="400" text-anchor="start">код, движения и блокировки</text>
-<path d="M 1088 769 H 1138 V 166 H 1093" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#m-green)"/>
-<rect x="1122" y="366" width="32" height="200" rx="8" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
-<text x="1138" y="466" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#065F46" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 1138 466)" letter-spacing="0.6">МЕНЯЕМ 1 УСЛОВИЕ → ПОВТОР</text>
-<line x1="44" y1="828" x2="1156" y2="828" stroke="#E2E8F0" stroke-width="1"/>
-<text x="44" y="845" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748B" font-weight="400" text-anchor="start">Правило отчёта: передаём ID прогона, интервал, объём и контроль. Причина считается подтверждённой, только если повтор дал эффект выше обычного разброса.</text>
-<text x="1156" y="845" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.6" fill="#64748B" font-weight="400" text-anchor="end">1C Bottleneck Benchmark · docs/guest-diagnostics</text>
+<text x="44" y="38" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#0055A4" font-weight="700" text-anchor="start" letter-spacing="1.4">КАК ЭТО РАБОТАЕТ  ·  РАЗБОР НА ОДНОМ ПРИМЕРЕ</text>
+<text x="44" y="72" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="23.5" fill="#071E3D" font-weight="700" text-anchor="start" letter-spacing="-0.3">«Документ проводится 4 секунды вместо 1» — находим причину за 4 шага</text>
+<text x="44" y="96" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.6" fill="#64748B" font-weight="400" text-anchor="start">Не гадаем, что сломалось: сначала отсекаем здоровое, потом проверяем один подозрительный пункт и отдаём факт нужному админу.</text>
+<line x1="44" y1="112" x2="1156" y2="112" stroke="#071E3D" stroke-width="1.5"/>
+<line x1="304" y1="267.0" x2="323" y2="267.0" stroke="#071E3D" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="589" y1="267.0" x2="608" y2="267.0" stroke="#071E3D" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="874" y1="267.0" x2="893" y2="267.0" stroke="#071E3D" stroke-width="1.8" marker-end="url(#arr)"/>
+<rect x="44" y="136" width="256" height="286" fill="#F6F8FA" stroke="#D6DCE5" stroke-width="1"/>
+<rect x="44" y="136" width="256" height="4" fill="#071E3D"/>
+<text x="64" y="166" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#0055A4" font-weight="700" text-anchor="start" letter-spacing="1.4">ШАГ 1</text>
+<text x="64" y="190" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="17" fill="#071E3D" font-weight="700" text-anchor="start">Жалоба</text>
+<line x1="64" y1="204" x2="280" y2="204" stroke="#D6DCE5" stroke-width="1"/>
+<text x="64" y="232" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#334155" font-weight="400" text-anchor="start">Бухгалтер нажимает</text>
+<text x="64" y="250" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#071E3D" font-weight="700" text-anchor="start">«Провести документ».</text>
+<text x="64" y="272" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#334155" font-weight="400" text-anchor="start">Раньше было быстро,</text>
+<text x="64" y="290" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#334155" font-weight="400" text-anchor="start">теперь — заметно дольше.</text>
+<text x="64" y="326" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" fill="#64748B" font-weight="600" text-anchor="start">Обычно (бюджет)</text>
+<rect x="64" y="334" width="44" height="14" fill="#0F766E"/>
+<text x="116" y="345" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#0F766E" font-weight="700" text-anchor="start">1 сек</text>
+<text x="64" y="368" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" fill="#64748B" font-weight="600" text-anchor="start">Сейчас (факт)</text>
+<rect x="64" y="376" width="176" height="14" fill="#DC2626"/>
+<text x="248" y="387" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#B91C1C" font-weight="700" text-anchor="start">4 сек</text>
+<rect x="329" y="136" width="256" height="286" fill="#FFFFFF" stroke="#D6DCE5" stroke-width="1"/>
+<rect x="329" y="136" width="256" height="4" fill="#071E3D"/>
+<text x="349" y="166" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#0055A4" font-weight="700" text-anchor="start" letter-spacing="1.4">ШАГ 2</text>
+<text x="349" y="190" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="16.5" fill="#071E3D" font-weight="700" text-anchor="start">Смотрим, что просело</text>
+<line x1="349" y1="204" x2="565" y2="204" stroke="#D6DCE5" stroke-width="1"/>
+<circle cx="355" cy="232" r="4" fill="#0F766E"/>
+<text x="367" y="236" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.3" fill="#334155" font-weight="500" text-anchor="start">Код 1С (BSL)</text>
+<text x="563" y="236" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.0" fill="#0F766E" font-weight="600" text-anchor="end">норма</text>
+<circle cx="355" cy="265" r="4" fill="#0F766E"/>
+<text x="367" y="269" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.3" fill="#334155" font-weight="500" text-anchor="start">Память сервера</text>
+<text x="563" y="269" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.0" fill="#0F766E" font-weight="600" text-anchor="end">норма</text>
+<circle cx="355" cy="298" r="4" fill="#0F766E"/>
+<text x="367" y="302" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.3" fill="#334155" font-weight="500" text-anchor="start">Чтение из базы</text>
+<text x="563" y="302" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.0" fill="#0F766E" font-weight="600" text-anchor="end">норма</text>
+<rect x="341" y="315" width="232" height="32" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1"/>
+<circle cx="355" cy="331" r="4.5" fill="#DC2626"/>
+<text x="367" y="335" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.6" fill="#B91C1C" font-weight="700" text-anchor="start">Запись (commit)</text>
+<text x="563" y="335" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" fill="#B91C1C" font-weight="700" text-anchor="end">медленно</text>
+<circle cx="355" cy="364" r="4" fill="#0F766E"/>
+<text x="367" y="368" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.3" fill="#334155" font-weight="500" text-anchor="start">Отклик формы</text>
+<text x="563" y="368" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.0" fill="#0F766E" font-weight="600" text-anchor="end">норма</text>
+<text x="349" y="404" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748B" font-weight="600" text-anchor="start">Здоровые части сразу отсекли.</text>
+<rect x="614" y="136" width="256" height="286" fill="#FFFFFF" stroke="#D6DCE5" stroke-width="1"/>
+<rect x="614" y="136" width="256" height="4" fill="#0055A4"/>
+<text x="634" y="166" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#0055A4" font-weight="700" text-anchor="start" letter-spacing="1.4">ШАГ 3</text>
+<text x="634" y="190" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="16.5" fill="#071E3D" font-weight="700" text-anchor="start">Один честный тест</text>
+<line x1="634" y1="204" x2="850" y2="204" stroke="#D6DCE5" stroke-width="1"/>
+<text x="634" y="232" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#334155" font-weight="400" text-anchor="start">Пишем те же 100 строк</text>
+<text x="634" y="250" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#071E3D" font-weight="700" text-anchor="start">двумя способами:</text>
+<text x="634" y="284" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" fill="#334155" font-weight="600" text-anchor="start">А · По одной строке (100 commit)</text>
+<rect x="634" y="292" width="178" height="15" fill="#DC2626"/>
+<text x="820" y="303.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#B91C1C" font-weight="700" text-anchor="start">долго</text>
+<text x="634" y="326" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" fill="#334155" font-weight="600" text-anchor="start">Б · Одним пакетом (1 commit)</text>
+<rect x="634" y="334" width="38" height="15" fill="#0F766E"/>
+<text x="680" y="345.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#0F766E" font-weight="700" text-anchor="start">быстро</text>
+<line x1="634" y1="364" x2="850" y2="364" stroke="#D6DCE5" stroke-width="1"/>
+<text x="634" y="384" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.0" fill="#071E3D" font-weight="700" text-anchor="start">Значит тормозит не объём,</text>
+<text x="634" y="402" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.0" fill="#071E3D" font-weight="700" text-anchor="start">а подтверждение записи (commit).</text>
+<rect x="899" y="136" width="256" height="286" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1"/>
+<rect x="899" y="136" width="256" height="4" fill="#B45309"/>
+<text x="919" y="166" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#B45309" font-weight="700" text-anchor="start" letter-spacing="1.4">ШАГ 4</text>
+<text x="919" y="190" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="16.5" fill="#071E3D" font-weight="700" text-anchor="start">Понятный результат</text>
+<line x1="919" y1="204" x2="1135" y2="204" stroke="#FDE68A" stroke-width="1"/>
+<text x="919" y="232" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.0" fill="#B45309" font-weight="700" text-anchor="start" letter-spacing="0.8">КОМУ ПЕРЕДАЁМ</text>
+<text x="919" y="252" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" fill="#071E3D" font-weight="800" text-anchor="start">Администратору СУБД</text>
+<rect x="915" y="264" width="224" height="82" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1"/>
+<text x="925" y="284" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#334155" font-weight="400" text-anchor="start">«В 14:00–14:15 вырос commit.</text>
+<text x="925" y="301" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#334155" font-weight="400" text-anchor="start">CPU и чтение в норме.</text>
+<text x="925" y="318" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#071E3D" font-weight="700" text-anchor="start">Проверь журнал транзакций</text>
+<text x="925" y="335" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#071E3D" font-weight="700" text-anchor="start">(WAL) и репликацию.»</text>
+<text x="919" y="372" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.4" fill="#64748B" font-weight="600" text-anchor="start">После исправления:</text>
+<text x="919" y="390" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.0" fill="#0F766E" font-weight="700" text-anchor="start">повторяем Шаг 1. Снова 1 сек?</text>
+<text x="919" y="407" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.0" fill="#0F766E" font-weight="700" text-anchor="start">Значит причина устранена.</text>
+<line x1="44" y1="446" x2="1156" y2="446" stroke="#D6DCE5" stroke-width="1"/>
+<text x="44" y="470" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.6" fill="#0055A4" font-weight="700" text-anchor="start" letter-spacing="1.1">А ЕСЛИ НА ШАГЕ 2 ПОКРАСНЕЛО ДРУГОЕ?</text>
+<rect x="44" y="482" width="352" height="46" fill="#F6F8FA" stroke="#D6DCE5" stroke-width="1"/>
+<rect x="44" y="482" width="4" height="46" fill="#071E3D"/>
+<text x="58" y="501" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2" fill="#071E3D" font-weight="700" text-anchor="start">Код 1С (BSL)</text>
+<text x="150.8" y="501" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" fill="#334155" font-weight="400" text-anchor="start">Сравниваем в покое и под нагрузкой</text>
+<text x="58" y="518" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.0" fill="#0055A4" font-weight="600" text-anchor="start">→ Админу ВМ / хоста (процессор, очередь)</text>
+<rect x="424" y="482" width="352" height="46" fill="#F6F8FA" stroke="#D6DCE5" stroke-width="1"/>
+<rect x="424" y="482" width="4" height="46" fill="#071E3D"/>
+<text x="438" y="501" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2" fill="#071E3D" font-weight="700" text-anchor="start">Чтение из базы</text>
+<text x="544.6" y="501" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" fill="#334155" font-weight="400" text-anchor="start">Поиск по ключу vs полный обход таблицы</text>
+<text x="438" y="518" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.0" fill="#0055A4" font-weight="600" text-anchor="start">→ Админу СУБД (планы, индексы)</text>
+<rect x="804" y="482" width="352" height="46" fill="#F6F8FA" stroke="#D6DCE5" stroke-width="1"/>
+<rect x="804" y="482" width="4" height="46" fill="#071E3D"/>
+<text x="818" y="501" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2" fill="#071E3D" font-weight="700" text-anchor="start">Отклик формы</text>
+<text x="910.8" y="501" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.2" fill="#334155" font-weight="400" text-anchor="start">Малый запрос vs большой ответ по сети</text>
+<text x="818" y="518" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.0" fill="#0055A4" font-weight="600" text-anchor="start">→ Админу сети / 1С (канал, сериализация)</text>
+<text x="44" y="548" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748B" font-weight="400" text-anchor="start">Условный пример (цифры иллюстративные) по сценарию docs/guest-diagnostics/test-tree.md#example. Внешняя причина до проверки логов считается гипотезой.</text>
+<text x="1156" y="548" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#071E3D" font-weight="700" text-anchor="end">1C Bottleneck Benchmark</text>
 </svg>
