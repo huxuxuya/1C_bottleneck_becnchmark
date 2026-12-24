@@ -175,8 +175,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUM: ${{ github.event.pull_request.number || '' }}
         run: |
-          & "$PWD\tools\scripts\publish-audit-board.ps1" `
-            -WorkflowKey "baseline" `
-            -Kicker "1C BENCHMARK · BASELINE COLLECTION AUDIT" `
-            -Title "Эталон производительности (ci-file.json)" `
-            -TimelineBadge "FILE IB"
+          & "$PWD\tools\scripts\publish-audit-board.ps1" -WorkflowKey "baseline"

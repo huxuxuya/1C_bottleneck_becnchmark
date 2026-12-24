@@ -216,8 +216,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          & "$PWD\tools\scripts\publish-audit-board.ps1" `
-            -WorkflowKey "release" `
-            -Kicker "1C BENCHMARK · RELEASE AUDIT" `
-            -Title "Сборка и публикация релиза (.cf)" `
-            -TimelineBadge "RELEASE"
+          & "$PWD\tools\scripts\publish-audit-board.ps1" -WorkflowKey "release"

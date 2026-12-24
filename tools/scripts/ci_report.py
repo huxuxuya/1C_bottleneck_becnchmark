@@ -1063,6 +1063,27 @@ def build_summary_markdown(
                     lines.append("  > " + " / ".join(s.strip() for s in snippet if s.strip()))
             lines.append("")
 
+        hang_shot = any("hang" in s["name"].lower() for s in screenshots)
+        if (log_tail and verdict["code"] == "fail") or hang_shot:
+            lines.append("<details open><summary>Диагностика сбоя / зависания</summary>")
+            lines.append("")
+            if hang_shot:
+                lines.append("> Снят скриншот зависшего окна 1С (`screen-1c-hang.png` в артефакте `1c-windows-reports`).")
+                lines.append("")
+            if log_tail:
+                lines.append("```text")
+                lines.append(log_tail)
+                lines.append("```")
+            lines.append("</details>")
+            lines.append("")
+
+        lines.append(f"![EDT Static Code Quality Board]({_preview_img_url(preview_base, 'board-edt.svg', v_tag)})")
+        lines.append("")
+        lines.append(f"![YAxUnit Functional Tests Board]({_preview_img_url(preview_base, 'board-tests.svg', v_tag)})")
+        lines.append("")
+        lines.append(f"![CI Pipeline Timeline and Trend]({_preview_img_url(preview_base, 'board-timeline.svg', v_tag)})")
+        lines.append("")
+
         ordered_previews = _select_ordered_form_previews(screenshots, screenshot_pairs)
         if ordered_previews:
             lines.append("### CO-04 · Результаты открытия формы")
@@ -1085,27 +1106,6 @@ def build_summary_markdown(
                         rcell = " "
                     lines.append(f"| {lcell} | {rcell} |")
             lines.append("")
-
-        hang_shot = any("hang" in s["name"].lower() for s in screenshots)
-        if (log_tail and verdict["code"] == "fail") or hang_shot:
-            lines.append("<details open><summary>Диагностика сбоя / зависания</summary>")
-            lines.append("")
-            if hang_shot:
-                lines.append("> Снят скриншот зависшего окна 1С (`screen-1c-hang.png` в артефакте `1c-windows-reports`).")
-                lines.append("")
-            if log_tail:
-                lines.append("```text")
-                lines.append(log_tail)
-                lines.append("```")
-            lines.append("</details>")
-            lines.append("")
-
-        lines.append(f"![EDT Static Code Quality Board]({_preview_img_url(preview_base, 'board-edt.svg', v_tag)})")
-        lines.append("")
-        lines.append(f"![YAxUnit Functional Tests Board]({_preview_img_url(preview_base, 'board-tests.svg', v_tag)})")
-        lines.append("")
-        lines.append(f"![CI Pipeline Timeline and Trend]({_preview_img_url(preview_base, 'board-timeline.svg', v_tag)})")
-        lines.append("")
 
         if meta.get("report_url"):
             lines.append(f"[Открыть интерактивный `report.html`]({meta['report_url']}) · Артефакт `ci-html-report`")

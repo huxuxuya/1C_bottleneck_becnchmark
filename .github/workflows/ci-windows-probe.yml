@@ -73,8 +73,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          & "$PWD\tools\scripts\publish-audit-board.ps1" `
-            -WorkflowKey "probe" `
-            -Kicker "1C BENCHMARK · RUNNER CAPABILITY AUDIT" `
-            -Title "Диагностика Windows-раннера" `
-            -TimelineBadge "RUNNER PROBE"
+          & "$PWD\tools\scripts\publish-audit-board.ps1" -WorkflowKey "probe"

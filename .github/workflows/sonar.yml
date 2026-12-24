@@ -249,8 +249,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUM: ${{ github.event.pull_request.number || '' }}
         run: |
-          & "$PWD\tools\scripts\publish-audit-board.ps1" `
-            -WorkflowKey "sonar" `
-            -Kicker "1C BENCHMARK · SONARQUBE & BSL AUDIT" `
-            -Title "Статический анализ качества кода" `
-            -TimelineBadge "SONARQUBE"
+          & "$PWD\tools\scripts\publish-audit-board.ps1" -WorkflowKey "sonar"

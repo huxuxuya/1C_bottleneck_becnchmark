@@ -1,7 +1,5 @@
-﻿param(
+param(
   [Parameter(Mandatory=$true)][string]$WorkflowKey,
-  [Parameter(Mandatory=$true)][string]$Kicker,
-  [Parameter(Mandatory=$true)][string]$Title,
   [string]$TimelineBadge = "GITHUB ACTIONS",
   [string]$ExtraJsonPath = ""
 )
@@ -40,7 +38,7 @@ $skippedCount = @($timings | Where-Object { $_.conclusion -eq "skipped" }).Count
 $failCount = $failedSteps.Count
 $verdict = if ($failCount -gt 0) { "FAIL" } elseif ($timings.Count -eq 0) { "WARN" } else { "PASS" }
 
-# 2. Build honest control objectives directly from step results
+# 2. Build honest control objectives directly from step results (ASCII-safe for PS 5.1)
 $controls = @()
 $idx = 1
 foreach ($t in ($timings | Select-Object -First 8)) {
@@ -51,22 +49,23 @@ foreach ($t in ($timings | Select-Object -First 8)) {
     source = "GitHub Actions step"
     status = $st
     metric = ("{0:N0}s" -f [double]$t.seconds)
-    reason = if ($st -eq "PASS") { "Выполнен успешно" } elseif ($st -eq "FAIL") { "Шаг завершился с ошибкой" } elseif ($st -eq "SKIP") { "Пропущен по условию" } else { "Статус: $($t.conclusion)" }
+    reason = if ($st -eq "PASS") { "Completed successfully" } elseif ($st -eq "FAIL") { "Step failed" } elseif ($st -eq "SKIP") { "Skipped by condition" } else { "Status: $($t.conclusion)" }
   }
   $idx++
 }
 if ($controls.Count -eq 0) {
   $controls += @{
-    id = "CO-01"; domain = "Выполнение workflow"; source = "GitHub Actions"
-    status = "NOT VERIFIED"; metric = "нет данных"; reason = "API шагов недоступен"
+    id = "CO-01"; domain = "Workflow execution"; source = "GitHub Actions"
+    status = "NOT VERIFIED"; metric = "no data"; reason = "Step API unavailable"
   }
 }
 
+$sha8 = if ($env:GITHUB_SHA) { $env:GITHUB_SHA.Substring(0, [Math]::Min(8, $env:GITHUB_SHA.Length)) } else { "local" }
 $pillars = @(
-  @{ label = "СТАТУС ПРОГОНА"; status = $verdict; metric = $verdict; note = if ($failCount -gt 0) { "Сбойных шагов: $failCount" } else { "Все активные шаги успешны" } },
-  @{ label = "ШАГИ ВЫПОЛНЕНИЯ"; status = $(if ($failCount -gt 0) { "FAIL" } else { "PASS" }); metric = "$passedCount / $($timings.Count)"; note = "Пропущено: $skippedCount" },
-  @{ label = "ОБЩЕЕ ВРЕМЯ"; status = "PASS"; metric = ("{0:N0}s" -f $totalSec); note = "Суммарно по шагам job" },
-  @{ label = "ИСТОЧНИК"; status = "PASS"; metric = ($env:GITHUB_SHA.Substring(0, [Math]::Min(8, $env:GITHUB_SHA.Length))); note = "Ветка: $($env:GITHUB_REF_NAME)" }
+  @{ label = "RUN STATUS"; status = $verdict; metric = $verdict; note = if ($failCount -gt 0) { "Failed steps: $failCount" } else { "All active steps succeeded" } },
+  @{ label = "STEPS PASSED"; status = $(if ($failCount -gt 0) { "FAIL" } else { "PASS" }); metric = "$passedCount / $($timings.Count)"; note = "Skipped: $skippedCount" },
+  @{ label = "TOTAL TIME"; status = "PASS"; metric = ("{0:N0}s" -f $totalSec); note = "Sum of job step durations" },
+  @{ label = "SOURCE REF"; status = "PASS"; metric = $sha8; note = "Ref: $($env:GITHUB_REF_NAME)" }
 )
 
 if ($ExtraJsonPath -and (Test-Path $ExtraJsonPath)) {
@@ -94,14 +93,12 @@ if (-not $py) {
   exit 0
 }
 
-$sha8 = if ($env:GITHUB_SHA) { $env:GITHUB_SHA.Substring(0, [Math]::Min(8, $env:GITHUB_SHA.Length)) } else { "local" }
-$metaLine = "WORKFLOW: $($WorkflowKey.ToUpper())   ·   REF: $($env:GITHUB_REF_NAME)   ·   SHA: $sha8   ·   RUN: $($env:GITHUB_RUN_ID)"
-$execNote = if ($failCount -gt 0) { "Блокирующий сбой в шаге: $($failedSteps[0])" } else { "Конвейер завершён штатно. Подробные артефакты и логи доступны в разделе Artifacts." }
+$metaLine = "WORKFLOW: $($WorkflowKey.ToUpper())  |  REF: $($env:GITHUB_REF_NAME)  |  SHA: $sha8  |  RUN: $($env:GITHUB_RUN_ID)"
+$execNote = if ($failCount -gt 0) { "Failed step: $($failedSteps[0])" } else { "Workflow completed cleanly. Full logs and artifacts are available in the Artifacts tab." }
 
 $env:PYTHONUTF8 = '1'
 & $py.Source "tools/scripts/ci_audit_boards.py" `
-  --kicker $Kicker `
-  --title $Title `
+  --workflow-key $WorkflowKey `
   --meta-line $metaLine `
   --verdict $verdict `
   --exec-note $execNote `
@@ -149,10 +146,12 @@ if ($svgs.Count -gt 0 -and $env:GH_TOKEN -and $env:GITHUB_REPOSITORY) {
   }
 }
 
-# 4. Write clean board-only summary into GITHUB_STEP_SUMMARY
+# 4. Write clean board-only summary into GITHUB_STEP_SUMMARY (read UTF-8 title from Python output)
+$titlePath = Join-Path $outDir "board-title.txt"
+$boardTitle = if (Test-Path $titlePath) { (Get-Content -LiteralPath $titlePath -Raw -Encoding UTF8).Trim() } else { $WorkflowKey }
 $vTag = "$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
 $md = @()
-$md += "## $Title — **$verdict**"
+$md += "## $boardTitle - **$verdict**"
 $md += ""
 if ($baseUrl) {
   $md += "![Executive Board]($baseUrl/board-scorecard.svg?v=$vTag)"
@@ -161,7 +160,9 @@ if ($baseUrl) {
   $md += ""
   $md += "![Pipeline Timing]($baseUrl/board-timeline.svg?v=$vTag)"
 } else {
-  $md += "SVG-борды сохранены в каталоге ``$outDir`` (публикация в ``ci-previews`` пропущена)."
+  $md += "SVG boards saved to ``$outDir``."
 }
-$md -join "`n" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+$mdText = ($md -join "`n") + "`n"
+[System.IO.File]::AppendAllText($env:GITHUB_STEP_SUMMARY, $mdText, [System.Text.UTF8Encoding]::new($false))
 Write-Host "Audit boards published for $WorkflowKey ($verdict)"
+

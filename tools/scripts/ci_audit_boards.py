@@ -430,20 +430,50 @@ def render_tests_svg(junit: dict[str, Any], effective_scope: str = "") -> str:
 '''
 
 
+WORKFLOW_PRESETS: dict[str, dict[str, str]] = {
+    "baseline": {
+        "kicker": "1C BENCHMARK · BASELINE COLLECTION AUDIT",
+        "title": "Эталон производительности (ci-file.json)",
+        "timeline_badge": "FILE IB",
+    },
+    "sonar": {
+        "kicker": "1C BENCHMARK · SONARQUBE & BSL AUDIT",
+        "title": "Статический анализ качества кода",
+        "timeline_badge": "SONARQUBE",
+    },
+    "release": {
+        "kicker": "1C BENCHMARK · RELEASE AUDIT",
+        "title": "Сборка и публикация релиза (.cf)",
+        "timeline_badge": "RELEASE",
+    },
+    "probe": {
+        "kicker": "1C BENCHMARK · RUNNER CAPABILITY AUDIT",
+        "title": "Диагностика Windows-раннера",
+        "timeline_badge": "RUNNER PROBE",
+    },
+}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Generate unified Big4/Gartner SVG audit boards for any GitHub Action")
-    parser.add_argument("--kicker", required=True)
-    parser.add_argument("--title", required=True)
+    parser.add_argument("--workflow-key", default="", help="Optional preset key (baseline, sonar, release, probe)")
+    parser.add_argument("--kicker", default="")
+    parser.add_argument("--title", default="")
     parser.add_argument("--meta-line", default="")
     parser.add_argument("--verdict", required=True, help="PASS / WARN / FAIL / READY TO MERGE / BLOCKED / CONDITIONAL")
     parser.add_argument("--exec-note", default="")
     parser.add_argument("--pillars-json", type=Path, required=True, help="JSON list of {label,status,metric,note}")
     parser.add_argument("--controls-json", type=Path, required=True, help="JSON list of {id,domain,source,status,metric,reason}")
     parser.add_argument("--timings-json", type=Path, default=None)
-    parser.add_argument("--timeline-badge", default="GITHUB ACTIONS")
+    parser.add_argument("--timeline-badge", default="")
     parser.add_argument("--matrix-title", default="Матрица целей контроля и доказательств")
     parser.add_argument("--out-dir", type=Path, required=True)
     args = parser.parse_args(argv)
+
+    preset = WORKFLOW_PRESETS.get(args.workflow_key.strip().lower(), {})
+    kicker = args.kicker or preset.get("kicker") or "1C BENCHMARK · AUDIT REPORT"
+    title = args.title or preset.get("title") or "Итог проверки CI"
+    timeline_badge = args.timeline_badge or preset.get("timeline_badge") or "GITHUB ACTIONS"
 
     pillars = json.loads(args.pillars_json.read_text(encoding="utf-8-sig"))
     controls = json.loads(args.controls_json.read_text(encoding="utf-8-sig"))
@@ -465,8 +495,8 @@ def main(argv: list[str] | None = None) -> int:
     args.out_dir.mkdir(parents=True, exist_ok=True)
     (args.out_dir / "board-scorecard.svg").write_text(
         render_scorecard_svg(
-            kicker=args.kicker,
-            title=args.title,
+            kicker=kicker,
+            title=title,
             meta_line=args.meta_line,
             verdict_label=v_up,
             verdict_color=v_fg,
@@ -482,9 +512,11 @@ def main(argv: list[str] | None = None) -> int:
         encoding="utf-8",
     )
     (args.out_dir / "board-timeline.svg").write_text(
-        render_timeline_svg(timings, None, badge_text=args.timeline_badge, kicker="EXHIBIT 02 · PIPELINE TIMING"),
+        render_timeline_svg(timings, None, badge_text=timeline_badge, kicker="EXHIBIT 02 · PIPELINE TIMING"),
         encoding="utf-8",
     )
+    # Write resolved UTF-8 title for summary markdown wrapper
+    (args.out_dir / "board-title.txt").write_text(title, encoding="utf-8")
     return 0
 
 

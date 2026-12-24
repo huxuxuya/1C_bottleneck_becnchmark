@@ -309,6 +309,8 @@ class TestCiReport(unittest.TestCase):
                 self.assertNotIn("xychart-beta", doc)
                 self.assertNotIn("CO-01 · Диагностика EDT", doc)
                 self.assertNotIn("Топ-5 самых медленных тестов", doc)
+                # CO-04 form screenshots must appear AFTER all SVG boards (at the bottom)
+                self.assertGreater(doc.index("CO-04 · Результаты открытия формы"), doc.index("board-timeline.svg?v=999-1"))
                 # All 4 primary form screenshots must be visible WITHOUT <details> hiding
                 before_details = doc.split("<details>")[0]
                 for img_name in (
