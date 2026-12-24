@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonTemplate xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="a1f4c7e2-2b8a-4e11-9c01-000000000063">
+  <name>ЭталонMacFile</name>
+  <synonym>
+    <key>ru</key>
+    <value>Эталон: MacBook, файловая ИБ</value>
+  </synonym>
+  <comment>Эталонный замер #2 (#63): локальная файловая ИБ, платформа 8.5.1.1621 MacOS x86-64</comment>
+  <templateType>TextDocument</templateType>
+</mdclass:CommonTemplate>
