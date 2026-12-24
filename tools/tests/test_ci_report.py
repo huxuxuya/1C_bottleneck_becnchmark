@@ -232,6 +232,107 @@ class TestCiReport(unittest.TestCase):
             self.assertEqual(rc, 0)
             self.assertTrue((out / "report.html").is_file())
             self.assertTrue((out / "summary.md").is_file())
+            self.assertTrue((out / "board-scorecard.svg").is_file())
+            self.assertTrue((out / "board-matrix.svg").is_file())
+            self.assertTrue((out / "board-timeline.svg").is_file())
+
+    def test_control_objectives_and_visible_form_grid(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            tsv1 = root / "edt-validate-benchmark.tsv"
+            tsv2 = root / "edt-validate-BenchmarkTests.tsv"
+            junit = root / "junit.xml"
+            designer_exit = root / "designer-check-exit.txt"
+            yax_exit = root / "yaxunit-exit.txt"
+            timings = root / "timings.json"
+            shots = root / "screenshots"
+            out = root / "out"
+
+            tsv1.write_text("", encoding="utf-8")
+            tsv2.write_text("", encoding="utf-8")
+            junit.write_text(
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                '<testsuites><testsuite name="S" tests="2" failures="0" errors="0" skipped="0" time="3.2">'
+                '<testcase name="T1" classname="S.T1" time="1.2"/>'
+                '<testcase name="T2" classname="S.T2" time="2.0"/>'
+                '</testsuite></testsuites>',
+                encoding="utf-8",
+            )
+            designer_exit.write_text("0\n", encoding="utf-8")
+            yax_exit.write_text("0\n", encoding="utf-8")
+            timings.write_text(json.dumps([
+                {"name": "EDT Validate & Export to XML", "conclusion": "success", "seconds": 45.0},
+                {"name": "Run YAxUnit Tests", "conclusion": "success", "seconds": 60.0},
+            ]), encoding="utf-8")
+            shots.mkdir()
+            png = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90wS\xde"
+            for name in (
+                "form-1280x720-start.png",
+                "form-1440x900-start.png",
+                "form-1440x900-details.png",
+                "form-1440x900-files.png",
+            ):
+                (shots / name).write_bytes(png)
+
+            rc = ci_report.main([
+                "--edt-tsv", str(tsv1),
+                "--edt-tsv", str(tsv2),
+                "--junit", str(junit),
+                "--designer-exit-file", str(designer_exit),
+                "--yaxunit-exit-file", str(yax_exit),
+                "--timings-json", str(timings),
+                "--screenshots-dir", str(shots),
+                "--preview-base-url", "https://raw.githubusercontent.com/org/repo/abc1234/pr-77",
+                "--run-id", "999-1",
+                "--scope", "all",
+                "--effective-scope", "all",
+                "--v8-ver", "8.5.1.1529",
+                "--sha", "deadbeef1234",
+                "--run-url", "https://github.com/org/repo/actions/runs/999",
+                "--out-dir", str(out),
+            ])
+            self.assertEqual(rc, 0)
+
+            metrics = json.loads((out / "metrics.json").read_text(encoding="utf-8"))
+            self.assertEqual(metrics["checks"]["release_verdict"], "READY TO MERGE")
+            self.assertEqual(metrics["designer"]["ok"], True)
+            self.assertEqual(metrics["screenshots"]["form_count"], 4)
+
+            summary = (out / "summary.md").read_text(encoding="utf-8")
+            pr_comment = (out / "pr-comment.md").read_text(encoding="utf-8")
+            for doc in (summary, pr_comment):
+                self.assertIn("board-scorecard.svg?v=999-1", doc)
+                # All 4 primary form screenshots must be visible WITHOUT <details> hiding
+                before_details = doc.split("<details>")[0]
+                for img_name in (
+                    "form-1280x720-start.png",
+                    "form-1440x900-start.png",
+                    "form-1440x900-details.png",
+                    "form-1440x900-files.png",
+                ):
+                    self.assertIn(img_name, before_details)
+
+            for svg_name in ("board-scorecard.svg", "board-matrix.svg", "board-timeline.svg"):
+                svg_text = (out / svg_name).read_text(encoding="utf-8")
+                self.assertIn("<svg", svg_text)
+                self.assertNotIn("<script", svg_text.lower())
+                self.assertNotIn("<foreignobject", svg_text.lower())
+
+            # Without designer exit file, CO-02 must honestly be NOT VERIFIED -> CONDITIONAL
+            out2 = root / "out2"
+            rc2 = ci_report.main([
+                "--edt-tsv", str(tsv1),
+                "--edt-tsv", str(tsv2),
+                "--junit", str(junit),
+                "--timings-json", str(timings),
+                "--screenshots-dir", str(shots),
+                "--out-dir", str(out2),
+            ])
+            self.assertEqual(rc2, 0)
+            m2 = json.loads((out2 / "metrics.json").read_text(encoding="utf-8"))
+            self.assertEqual(m2["checks"]["release_verdict"], "CONDITIONAL")
+            co2 = [c for c in m2["checks"]["items"] if c["id"] == "CO-02"][0]
+            self.assertEqual(co2["status"], "NOT VERIFIED")
 
 
 if __name__ == "__main__":

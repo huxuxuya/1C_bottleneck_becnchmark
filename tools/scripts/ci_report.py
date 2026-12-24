@@ -572,6 +572,530 @@ def emit_github_annotations(edt: dict[str, Any], junit: dict[str, Any], max_item
         emitted += 1
 
 
+def parse_exit_code(path: Path | None) -> str | None:
+    if not path or not path.is_file():
+        return None
+    raw = path.read_text(encoding="utf-8", errors="replace").strip()
+    return raw if raw else None
+
+
+def parse_designer_check(exit_path: Path | None, log_path: Path | None) -> dict[str, Any]:
+    exit_code = parse_exit_code(exit_path)
+    tail = read_tail(log_path, lines=20)
+    return {
+        "present": exit_code is not None,
+        "exit_code": exit_code,
+        "ok": exit_code == "0" if exit_code is not None else None,
+        "log_tail": tail,
+    }
+
+
+def _svg_esc(value: Any) -> str:
+    return html.escape(str(value), quote=True)
+
+
+def _trunc(text: str, max_len: int) -> str:
+    s = " ".join((text or "").split())
+    if len(s) <= max_len:
+        return s
+    return s[: max_len - 1].rstrip() + "…"
+
+
+AUDIT_STATUS_STYLE: dict[str, dict[str, str]] = {
+    "PASS": {"fg": "#0F766E", "bg": "#ECFDF5", "border": "#0F766E", "label": "PASS"},
+    "WARN": {"fg": "#B45309", "bg": "#FFFBEB", "border": "#B45309", "label": "WARN"},
+    "FAIL": {"fg": "#B91C1C", "bg": "#FEF2F2", "border": "#B91C1C", "label": "FAIL"},
+    "SKIP": {"fg": "#64748B", "bg": "#F1F5F9", "border": "#94A3B8", "label": "SKIP"},
+    "NOT VERIFIED": {"fg": "#475569", "bg": "#F8FAFC", "border": "#94A3B8", "label": "N/V"},
+}
+
+
+def evaluate_control_objectives(
+    *,
+    edt: dict[str, Any],
+    designer: dict[str, Any],
+    junit: dict[str, Any],
+    yaxunit_exit_code: str | None,
+    screenshots: list[dict[str, Any]],
+    screenshot_pairs: list[dict[str, Any]] | None,
+    timings: list[dict[str, Any]],
+    baseline: dict[str, Any] | None,
+    meta: dict[str, str],
+) -> dict[str, Any]:
+    """Compute honest Big4/Gartner control objectives CO-01..CO-06 from real CI evidence."""
+    eff_scope = (meta.get("effective_scope") or meta.get("scope") or "").strip().lower()
+    files_read = edt.get("files_read") or []
+
+    # CO-01: Static metadata & code integrity (EDT Validate)
+    if len(files_read) < 2 and edt["total"] == 0:
+        co1_status = "NOT VERIFIED"
+        co1_metric = f"{len(files_read)}/2 TSV"
+        co1_reason = "Недостаточно TSV-отчётов EDT (ожидается benchmark + BenchmarkTests)"
+    elif edt["errors"] > 0:
+        co1_status = "FAIL"
+        co1_metric = f"{edt['errors']} err / {edt['warnings']} warn"
+        co1_reason = f"Блокирующие ошибки EDT: {edt['errors']}"
+    elif edt["warnings"] > 0:
+        co1_status = "WARN"
+        co1_metric = f"0 err / {edt['warnings']} warn"
+        co1_reason = (
+            f"Новых: +{edt['new_count']} / закрыто: -{edt['resolved_count']} vs main"
+            if edt.get("has_baseline")
+            else f"Есть предупреждения EDT ({edt['warnings']})"
+        )
+    else:
+        co1_status = "PASS"
+        co1_metric = "0 err / 0 warn"
+        co1_reason = "Оба проекта EDT прошли проверку без ошибок и предупреждений"
+
+    # CO-02: 1C Designer Compilation
+    if not designer.get("present"):
+        co2_status = "NOT VERIFIED"
+        co2_metric = "нет exit-файла"
+        co2_reason = "designer-check-exit.txt не передан в отчёт"
+    elif designer.get("exit_code") != "0":
+        co2_status = "FAIL"
+        co2_metric = f"exit {designer.get('exit_code')}"
+        co2_reason = "Компиляция модулей в 1C Designer завершилась с ошибкой"
+    else:
+        co2_status = "PASS"
+        co2_metric = "exit 0"
+        co2_reason = "Толстый/тонкий клиент и сервер скомпилированы без ошибок"
+
+    # CO-03: Functional correctness (YAxUnit)
+    fail_tests = junit["failures"] + junit["errors"]
+    if eff_scope == "skip" and not junit["present"]:
+        co3_status = "SKIP"
+        co3_metric = "scope=skip"
+        co3_reason = "Пропущено политикой scope для изменений только разметки/документации"
+    elif (yaxunit_exit_code is not None and yaxunit_exit_code != "0") or fail_tests > 0:
+        co3_status = "FAIL"
+        co3_metric = (
+            f"{junit['passed']}/{junit['total']} ({fail_tests} fail)"
+            if junit["present"]
+            else f"exit {yaxunit_exit_code}"
+        )
+        co3_reason = (
+            f"Упало тестов: {fail_tests}"
+            if fail_tests > 0
+            else f"YAxUnit завершился с кодом {yaxunit_exit_code}"
+        )
+    elif not junit["present"]:
+        co3_status = "NOT VERIFIED"
+        co3_metric = "нет JUnit"
+        co3_reason = "Отчёт junit-windows.xml не сформирован"
+    elif junit["total"] == 0 or junit["skipped"] > 0:
+        co3_status = "WARN"
+        co3_metric = f"{junit['passed']}/{junit['total']} ({junit['skipped']} skip)"
+        co3_reason = "Часть тестов пропущена" if junit["skipped"] > 0 else "В JUnit 0 выполненных тестов"
+    else:
+        pass_pct = (junit["passed"] / junit["total"]) * 100.0 if junit["total"] else 0.0
+        co3_status = "PASS"
+        co3_metric = f"{junit['passed']}/{junit['total']} ({pass_pct:.0f}%)"
+        co3_reason = f"Все тесты ({eff_scope or 'all'}) выполнены успешно за {fmt_duration(junit['time_s'])}"
+
+    # CO-04: Visual verification of form opening
+    form_shots = [s for s in screenshots if s["name"].lower().startswith("form-")]
+    hang_shots = [s for s in screenshots if "hang" in s["name"].lower()]
+    required_starts = ["form-1280x720-start.png", "form-1440x900-start.png"]
+    form_names = {s["name"].lower() for s in form_shots if s.get("size_kb", 0) >= 0}
+    missing_starts = [nm for nm in required_starts if nm not in form_names]
+    has_tabs = any(("-details" in nm or "-files" in nm) for nm in form_names)
+    pair_changed = sum(1 for p in (screenshot_pairs or []) if p.get("status") == "changed")
+
+    if not form_shots:
+        co4_status = "NOT VERIFIED"
+        co4_metric = "0 form PNG"
+        co4_reason = "Скриншоты открытия формы (form-*.png) не переданы"
+    elif missing_starts:
+        co4_status = "FAIL"
+        co4_metric = f"{len(required_starts) - len(missing_starts)}/2 start"
+        co4_reason = "Отсутствует обязательный скриншот: " + ", ".join(missing_starts)
+    elif not has_tabs:
+        co4_status = "WARN"
+        co4_metric = f"{len(form_shots)} PNG (start)"
+        co4_reason = "Оба start-экрана сняты, дополнительные вкладки не найдены"
+    else:
+        co4_status = "PASS"
+        co4_metric = f"{len(form_shots)} PNG"
+        co4_reason = (
+            f"Открыты 1280×720 и 1440×900 + вкладки · изменилось пар: {pair_changed}"
+            if screenshot_pairs
+            else "Оба разрешения (1280×720, 1440×900) и вкладки успешно сняты"
+        )
+
+    # CO-05: Pipeline stability & efficiency
+    total_s = sum(t["seconds"] for t in timings)
+    base_total_s = baseline.get("total_step_time_s") if baseline else None
+    failed_steps = [t["name"] for t in timings if t["conclusion"] == "failure"]
+    cache_mode = (
+        "IB hit"
+        if meta.get("ib_cache_hit") == "true"
+        else ("XML hit" if meta.get("xml_cache_hit") == "true" else "miss")
+    )
+    delta_s = (total_s - float(base_total_s)) if (base_total_s is not None and timings) else None
+    delta_pct = (
+        ((total_s - float(base_total_s)) / float(base_total_s)) * 100.0
+        if (base_total_s and float(base_total_s) > 0 and timings)
+        else None
+    )
+    if not timings:
+        co5_status = "NOT VERIFIED"
+        co5_metric = "нет таймингов"
+        co5_reason = "timings.json не передан"
+    elif failed_steps or hang_shots:
+        co5_status = "FAIL"
+        co5_metric = f"{fmt_duration(total_s)} · {cache_mode}"
+        co5_reason = (
+            f"Сбойный шаг: {failed_steps[0]}"
+            if failed_steps
+            else "Зафиксировано зависание окна 1С (screen-1c-hang.png)"
+        )
+    elif delta_pct is not None and delta_pct > 20.0:
+        co5_status = "WARN"
+        co5_metric = f"{fmt_duration(total_s)} (+{delta_pct:.0f}%)"
+        co5_reason = f"Замедление vs baseline ({fmt_delta(total_s, base_total_s)}) · кэш: {cache_mode}"
+    else:
+        co5_status = "PASS"
+        co5_metric = f"{fmt_duration(total_s)} · {cache_mode}"
+        co5_reason = f"Дельта vs baseline: {fmt_delta(total_s, base_total_s)}" if base_total_s is not None else f"Кэш сборки/ИБ: {cache_mode}"
+
+    # CO-06: Artifact traceability
+    trace_parts = [
+        bool(meta.get("v8_ver")),
+        bool(meta.get("sha")),
+        bool(meta.get("run_url")),
+        bool(junit["properties"].get("ВерсияТестовогоДвижка") or meta.get("scope")),
+    ]
+    trace_score = sum(1 for x in trace_parts if x)
+    co6_status = "PASS" if trace_score >= 3 else "WARN"
+    co6_metric = f"{trace_score}/4 метаданных"
+    co6_reason = (
+        f"Платформа {meta.get('v8_ver') or '—'} · SHA {(meta.get('sha') or '—')[:8]}"
+        if trace_score >= 2
+        else "Неполные метаданные прогона (v8_ver / sha / run_url)"
+    )
+
+    items = [
+        {
+            "id": "CO-01",
+            "domain": "Целостность кода и метаданных",
+            "short": "КОД (EDT)",
+            "source": "EDT Validate (2 проекта)",
+            "status": co1_status,
+            "metric": co1_metric,
+            "reason": co1_reason,
+            "anchor": "#edt",
+        },
+        {
+            "id": "CO-02",
+            "domain": "Компиляция конфигурации",
+            "short": "1C DESIGNER",
+            "source": "CheckConfig (Client/Server)",
+            "status": co2_status,
+            "metric": co2_metric,
+            "reason": co2_reason,
+            "anchor": "#controls",
+        },
+        {
+            "id": "CO-03",
+            "domain": "Функциональная корректность",
+            "short": "ТЕСТЫ (YAxUnit)",
+            "source": f"YAxUnit File IB ({eff_scope or '—'})",
+            "status": co3_status,
+            "metric": co3_metric,
+            "reason": co3_reason,
+            "anchor": "#tests",
+        },
+        {
+            "id": "CO-04",
+            "domain": "Визуальная верификация формы",
+            "short": "ФОРМА UI",
+            "source": "Скриншоты 1280×720 / 1440×900",
+            "status": co4_status,
+            "metric": co4_metric,
+            "reason": co4_reason,
+            "anchor": "#screens",
+        },
+        {
+            "id": "CO-05",
+            "domain": "Стабильность и скорость CI",
+            "short": "КОНВЕЙЕР CI",
+            "source": "Тайминги шагов и кэш",
+            "status": co5_status,
+            "metric": co5_metric,
+            "reason": co5_reason,
+            "anchor": "#timings",
+        },
+        {
+            "id": "CO-06",
+            "domain": "Трассируемость артефактов",
+            "short": "АУДИТ-СЛЕД",
+            "source": "metrics.json · report.html · SHA",
+            "status": co6_status,
+            "metric": co6_metric,
+            "reason": co6_reason,
+            "anchor": "#controls",
+        },
+    ]
+
+    core = items[:5]
+    if any(i["status"] == "FAIL" for i in core):
+        release_verdict = "BLOCKED"
+        verdict_color = "#B91C1C"
+        verdict_bg = "#FEF2F2"
+        blockers = [f"{i['id']} ({i['short']}): {i['reason']}" for i in core if i["status"] == "FAIL"]
+    elif any(i["status"] in ("WARN", "NOT VERIFIED") for i in core):
+        release_verdict = "CONDITIONAL"
+        verdict_color = "#B45309"
+        verdict_bg = "#FFFBEB"
+        blockers = [f"{i['id']}: {i['reason']}" for i in core if i["status"] in ("WARN", "NOT VERIFIED")]
+    else:
+        release_verdict = "READY TO MERGE"
+        verdict_color = "#0F766E"
+        verdict_bg = "#ECFDF5"
+        blockers = []
+
+    counts = {k: sum(1 for i in items if i["status"] == k) for k in ("PASS", "WARN", "FAIL", "SKIP", "NOT VERIFIED")}
+    return {
+        "release_verdict": release_verdict,
+        "verdict_color": verdict_color,
+        "verdict_bg": verdict_bg,
+        "blockers": blockers,
+        "counts": counts,
+        "items": items,
+        "pipeline": {
+            "cache_mode": cache_mode,
+            "timings_present": bool(timings),
+            "delta_s": round(delta_s, 1) if delta_s is not None else None,
+            "delta_pct": round(delta_pct, 1) if delta_pct is not None else None,
+            "failed_steps": failed_steps,
+        },
+        "screenshots_meta": {
+            "required_sizes": ["1280x720", "1440x900"],
+            "missing_sizes": missing_starts,
+            "form_count": len(form_shots),
+            "pair_changed": pair_changed,
+            "hang_captured": bool(hang_shots),
+        },
+    }
+
+
+def _select_ordered_form_previews(
+    screenshots: list[dict[str, Any]],
+    screenshot_pairs: list[dict[str, Any]] | None,
+) -> list[str]:
+    """Select form preview PNG names with 1280x720-start and 1440x900-start first."""
+    priority = [
+        "form-1280x720-start.png",
+        "form-1440x900-start.png",
+        "form-1440x900-details.png",
+        "form-1440x900-files.png",
+        "form-1280x720.png",
+        "form-1440x900.png",
+    ]
+    raw_names = [s["name"] for s in screenshots if s["name"].lower().startswith("form-")]
+    if not raw_names and screenshot_pairs:
+        raw_names = [p["name"] for p in screenshot_pairs if p.get("after")]
+    seen: set[str] = set()
+    ordered: list[str] = []
+    for p in priority:
+        for nm in raw_names:
+            if nm.lower() == p and nm not in seen:
+                seen.add(nm)
+                ordered.append(nm)
+    for nm in sorted(raw_names):
+        if nm not in seen:
+            seen.add(nm)
+            ordered.append(nm)
+    return ordered
+
+
+def _preview_img_url(preview_base: str, filename: str, v_tag: str) -> str:
+    base = preview_base.rstrip("/")
+    return f"{base}/{filename}?v={v_tag}" if v_tag else f"{base}/{filename}"
+
+
+def render_board_scorecard_svg(controls: dict[str, Any], meta: dict[str, str]) -> str:
+    """Render 1200x286 executive scorecard SVG in Gartner/Big4 editorial style."""
+    font_sans = "-apple-system, 'Segoe UI', 'Liberation Sans', Arial, sans-serif"
+    font_serif = "Georgia, Cambria, 'Times New Roman', serif"
+    font_mono = "SFMono-Regular, Menlo, Consolas, monospace"
+
+    sha8 = (meta.get("sha") or "local")[:8]
+    scope = (meta.get("effective_scope") or meta.get("scope") or "all").upper()
+    v8 = meta.get("v8_ver") or "—"
+    v_label = controls["release_verdict"]
+    v_fg = controls["verdict_color"]
+    v_bg = controls["verdict_bg"]
+    counts = controls["counts"]
+
+    # 4 executive pillars matching the board layout
+    by_id = {it["id"]: it for it in controls["items"]}
+    co1, co2, co3, co4, co5 = by_id["CO-01"], by_id["CO-02"], by_id["CO-03"], by_id["CO-04"], by_id["CO-05"]
+    pillars = [
+        ("CO-01 · КОД (EDT)", co1["status"], _trunc(co1["metric"], 18), _trunc(co1["reason"], 32)),
+        ("CO-03 · ТЕСТЫ (YAxUnit)", co3["status"], _trunc(co3["metric"], 18), _trunc(co3["reason"], 32)),
+        ("CO-04 · ФОРМА UI", co4["status"], _trunc(co4["metric"], 18), _trunc(co4["reason"], 32)),
+        ("CO-05 · КОНВЕЙЕР CI", co5["status"], _trunc(co5["metric"], 18), _trunc(co5["reason"], 32)),
+    ]
+
+    cols_svg: list[str] = []
+    col_w = 278
+    start_x = 44
+    for idx, (label, st, metric, note) in enumerate(pillars):
+        cx = start_x + idx * col_w
+        st_s = AUDIT_STATUS_STYLE.get(st, AUDIT_STATUS_STYLE["NOT VERIFIED"])
+        if idx > 0:
+            cols_svg.append(f'<line x1="{cx - 12}" y1="118" x2="{cx - 12}" y2="218" stroke="#D6DCE5" stroke-width="1"/>')
+        cols_svg.append(
+            f'<text x="{cx}" y="136" font-family="{font_sans}" font-size="10.5" font-weight="700" letter-spacing="0.08em" fill="#64748B">{_svg_esc(label)}</text>'
+            f'<rect x="{cx + 188}" y="123" width="66" height="20" rx="2" fill="{st_s["bg"]}" stroke="{st_s["border"]}" stroke-width="1"/>'
+            f'<text x="{cx + 221}" y="137" text-anchor="middle" font-family="{font_sans}" font-size="9.5" font-weight="700" letter-spacing="0.06em" fill="{st_s["fg"]}">{_svg_esc(st_s["label"])}</text>'
+            f'<text x="{cx}" y="180" font-family="{font_serif}" font-size="28" font-weight="700" fill="#071E3D">{_svg_esc(metric)}</text>'
+            f'<text x="{cx}" y="206" font-family="{font_sans}" font-size="11.5" fill="#475569">{_svg_esc(note)}</text>'
+        )
+
+    exec_note = (
+        "Блокирует релиз: " + "; ".join(controls["blockers"][:2])
+        if controls["release_verdict"] == "BLOCKED"
+        else (
+            "Требуется внимание: " + "; ".join(controls["blockers"][:2])
+            if controls["blockers"]
+            else f"Все контрольные цели выполнены. Компиляция Designer: {co2['metric']}. Платформа: {v8}."
+        )
+    )
+    exec_note = _trunc(exec_note, 118)
+    summary_strip = f"PASS {counts['PASS']}  ·  WARN {counts['WARN']}  ·  FAIL {counts['FAIL']}  ·  SKIP {counts['SKIP']}  ·  N/V {counts['NOT VERIFIED']}"
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="286" viewBox="0 0 1200 286" role="img" aria-label="1C Benchmark CI Executive Scorecard">
+  <rect width="1200" height="286" fill="#FFFFFF" stroke="#D6DCE5" stroke-width="1"/>
+  <rect width="1200" height="6" fill="#071E3D"/>
+  <text x="44" y="38" font-family="{font_sans}" font-size="10.5" font-weight="700" letter-spacing="0.14em" fill="#0055A4">1C BENCHMARK · CONTROL AUDIT SCORECARD</text>
+  <text x="44" y="72" font-family="{font_serif}" font-size="26" font-weight="700" fill="#071E3D">Executive Board — Итог проверки CI</text>
+  <text x="44" y="94" font-family="{font_mono}" font-size="11" fill="#64748B">SCOPE: {_svg_esc(scope)}   ·   SHA: {_svg_esc(sha8)}   ·   PLATFORM: {_svg_esc(v8)}   ·   DESIGNER: {_svg_esc(co2["status"])}</text>
+  <rect x="920" y="34" width="236" height="52" rx="2" fill="{v_bg}" stroke="{v_fg}" stroke-width="1.5"/>
+  <text x="1038" y="54" text-anchor="middle" font-family="{font_sans}" font-size="9.5" font-weight="700" letter-spacing="0.12em" fill="#64748B">RELEASE VERDICT</text>
+  <text x="1038" y="75" text-anchor="middle" font-family="{font_sans}" font-size="16" font-weight="700" letter-spacing="0.06em" fill="{v_fg}">{_svg_esc(v_label)}</text>
+  <line x1="44" y1="108" x2="1156" y2="108" stroke="#071E3D" stroke-width="1"/>
+  {"".join(cols_svg)}
+  <rect x="44" y="230" width="1112" height="38" fill="#F5F7FA" stroke="#D6DCE5" stroke-width="1"/>
+  <rect x="44" y="230" width="4" height="38" fill="{v_fg}"/>
+  <text x="60" y="253" font-family="{font_sans}" font-size="12" font-weight="600" fill="#0F172A">{_svg_esc(exec_note)}</text>
+  <text x="1142" y="253" text-anchor="end" font-family="{font_mono}" font-size="10.5" fill="#475569">{_svg_esc(summary_strip)}</text>
+</svg>
+'''
+
+
+def render_board_matrix_svg(controls: dict[str, Any]) -> str:
+    """Render 1200x374 Control Objectives Audit Matrix SVG."""
+    font_sans = "-apple-system, 'Segoe UI', 'Liberation Sans', Arial, sans-serif"
+    font_serif = "Georgia, Cambria, 'Times New Roman', serif"
+    font_mono = "SFMono-Regular, Menlo, Consolas, monospace"
+
+    rows_svg: list[str] = []
+    y = 112
+    row_h = 40
+    for idx, it in enumerate(controls["items"]):
+        bg = "#FFFFFF" if idx % 2 == 0 else "#F8FAFC"
+        st = AUDIT_STATUS_STYLE.get(it["status"], AUDIT_STATUS_STYLE["NOT VERIFIED"])
+        rows_svg.append(
+            f'<rect x="44" y="{y}" width="1112" height="{row_h}" fill="{bg}"/>'
+            f'<line x1="44" y1="{y + row_h}" x2="1156" y2="{y + row_h}" stroke="#E2E8F0" stroke-width="1"/>'
+            f'<text x="58" y="{y + 25}" font-family="{font_mono}" font-size="11.5" font-weight="700" fill="#071E3D">{_svg_esc(it["id"])}</text>'
+            f'<text x="128" y="{y + 25}" font-family="{font_sans}" font-size="12" font-weight="600" fill="#0F172A">{_svg_esc(_trunc(it["domain"], 34))}</text>'
+            f'<text x="392" y="{y + 25}" font-family="{font_sans}" font-size="11" fill="#64748B">{_svg_esc(_trunc(it["source"], 30))}</text>'
+            f'<rect x="614" y="{y + 10}" width="78" height="20" rx="2" fill="{st["bg"]}" stroke="{st["border"]}" stroke-width="1"/>'
+            f'<text x="653" y="{y + 24}" text-anchor="middle" font-family="{font_sans}" font-size="9.5" font-weight="700" letter-spacing="0.06em" fill="{st["fg"]}">{_svg_esc(st["label"])}</text>'
+            f'<text x="710" y="{y + 25}" font-family="{font_mono}" font-size="11" font-weight="600" fill="#071E3D">{_svg_esc(_trunc(it["metric"], 20))}</text>'
+            f'<text x="866" y="{y + 25}" font-family="{font_sans}" font-size="11" fill="#334155">{_svg_esc(_trunc(it["reason"], 42))}</text>'
+        )
+        y += row_h
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="374" viewBox="0 0 1200 374" role="img" aria-label="Control Objectives Audit Matrix">
+  <rect width="1200" height="374" fill="#FFFFFF" stroke="#D6DCE5" stroke-width="1"/>
+  <rect width="1200" height="5" fill="#071E3D"/>
+  <text x="44" y="34" font-family="{font_sans}" font-size="10" font-weight="700" letter-spacing="0.14em" fill="#0055A4">EXHIBIT 01 · CONTROL OBJECTIVES MATRIX</text>
+  <text x="44" y="62" font-family="{font_serif}" font-size="22" font-weight="700" fill="#071E3D">Матрица целей контроля и доказательств</text>
+  <rect x="44" y="80" width="1112" height="32" fill="#071E3D"/>
+  <text x="58" y="100" font-family="{font_sans}" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#FFFFFF">ID</text>
+  <text x="128" y="100" font-family="{font_sans}" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#FFFFFF">ЦЕЛЬ КОНТРОЛЯ</text>
+  <text x="392" y="100" font-family="{font_sans}" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#FFFFFF">ИСТОЧНИК</text>
+  <text x="614" y="100" font-family="{font_sans}" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#FFFFFF">СТАТУС</text>
+  <text x="710" y="100" font-family="{font_sans}" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#FFFFFF">МЕТРИКА</text>
+  <text x="866" y="100" font-family="{font_sans}" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#FFFFFF">ВЫВОД АУДИТОРА</text>
+  {"".join(rows_svg)}
+  <text x="44" y="362" font-family="{font_sans}" font-size="10" fill="#64748B">Примечание: N/V (NOT VERIFIED) означает отсутствие обязательного файла доказательства; PASS не выставляется без подтверждения.</text>
+</svg>
+'''
+
+
+def render_board_timeline_svg(timings: list[dict[str, Any]], history: list[dict[str, Any]] | None, cache_mode: str) -> str:
+    """Render 1200x268 CI pipeline waterfall + trend sparkline SVG."""
+    font_sans = "-apple-system, 'Segoe UI', 'Liberation Sans', Arial, sans-serif"
+    font_serif = "Georgia, Cambria, 'Times New Roman', serif"
+    font_mono = "SFMono-Regular, Menlo, Consolas, monospace"
+
+    top = sorted([t for t in timings if t["seconds"] >= 0.5], key=lambda x: -x["seconds"])[:6]
+    total_s = sum(t["seconds"] for t in timings) or 1.0
+    max_s = max((t["seconds"] for t in top), default=1.0) or 1.0
+
+    bars: list[str] = []
+    if top:
+        for i, t in enumerate(top):
+            ry = 98 + i * 24
+            pct = (t["seconds"] / total_s) * 100.0
+            bw = max(6, int(round((t["seconds"] / max_s) * 320)))
+            color = "#0F766E" if t["conclusion"] == "success" else ("#B91C1C" if t["conclusion"] == "failure" else "#64748B")
+            bars.append(
+                f'<text x="44" y="{ry + 12}" font-family="{font_sans}" font-size="11" fill="#334155">{_svg_esc(_trunc(t["name"], 34))}</text>'
+                f'<rect x="300" y="{ry}" width="320" height="14" fill="#F1F5F9"/>'
+                f'<rect x="300" y="{ry}" width="{bw}" height="14" fill="{color}"/>'
+                f'<text x="632" y="{ry + 12}" font-family="{font_mono}" font-size="10.5" fill="#071E3D">{t["seconds"]:.0f}s ({pct:.0f}%)</text>'
+            )
+    else:
+        bars.append(f'<text x="44" y="135" font-family="{font_sans}" font-size="12" fill="#64748B">Данные timings.json отсутствуют для этого прогона.</text>')
+
+    # Right pane: Trend sparkline
+    trend_svg = ""
+    tail = (history or [])[-12:]
+    if len(tail) >= 2:
+        vals = [float(h.get("total_step_time_s", 0) or 0) for h in tail]
+        vmax = max(vals) or 1.0
+        tx0, ty0, tw, th = 770, 96, 370, 120
+        pts: list[str] = []
+        dots: list[str] = []
+        for i, v in enumerate(vals):
+            px = tx0 + (i / (len(vals) - 1)) * tw
+            py = ty0 + th - (v / vmax) * (th - 16)
+            pts.append(f"{px:.1f},{py:.1f}")
+            dots.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3.2" fill="#0055A4"/>')
+        trend_svg = (
+            f'<line x1="{tx0}" y1="{ty0 + th}" x2="{tx0 + tw}" y2="{ty0 + th}" stroke="#CBD5E1" stroke-width="1"/>'
+            f'<polyline fill="none" stroke="#0055A4" stroke-width="2" points="{" ".join(pts)}"/>'
+            f'{"".join(dots)}'
+            f'<text x="{tx0}" y="{ty0 + th + 18}" font-family="{font_mono}" font-size="10" fill="#64748B">{_svg_esc(_trunc(str(tail[0].get("sha", "")), 8))}</text>'
+            f'<text x="{tx0 + tw}" y="{ty0 + th + 18}" text-anchor="end" font-family="{font_mono}" font-size="10" fill="#64748B">{_svg_esc(_trunc(str(tail[-1].get("sha", "")), 8))} · {vals[-1]:.0f}s</text>'
+        )
+    else:
+        trend_svg = f'<text x="770" y="148" font-family="{font_sans}" font-size="11.5" fill="#64748B">Недостаточно истории (нужно ≥ 2 прогонов).</text>'
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="268" viewBox="0 0 1200 268" role="img" aria-label="CI Pipeline Timeline and Trend">
+  <rect width="1200" height="268" fill="#FFFFFF" stroke="#D6DCE5" stroke-width="1"/>
+  <rect width="1200" height="5" fill="#071E3D"/>
+  <text x="44" y="34" font-family="{font_sans}" font-size="10" font-weight="700" letter-spacing="0.14em" fill="#0055A4">EXHIBIT 02 · PIPELINE EFFICIENCY &amp; TREND</text>
+  <text x="44" y="62" font-family="{font_serif}" font-size="22" font-weight="700" fill="#071E3D">Распределение времени CI ({fmt_duration(sum(t["seconds"] for t in timings))})</text>
+  <rect x="1030" y="30" width="126" height="24" rx="2" fill="#F5F7FA" stroke="#D6DCE5" stroke-width="1"/>
+  <text x="1093" y="46" text-anchor="middle" font-family="{font_mono}" font-size="10.5" font-weight="700" fill="#071E3D">CACHE: {_svg_esc(cache_mode.upper())}</text>
+  <line x1="744" y1="86" x2="744" y2="240" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="44" y="84" font-family="{font_sans}" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#64748B">ТОП ШАГОВ КОНВЕЙЕРА</text>
+  <text x="770" y="84" font-family="{font_sans}" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#64748B">ТРЕНД ПОСЛЕДНИХ ПРОГОНОВ</text>
+  {"".join(bars)}
+  {trend_svg}
+</svg>
+'''
+
+
 def compute_verdict(edt: dict[str, Any], junit: dict[str, Any], timings: list[dict[str, Any]]) -> dict[str, str]:
     failed_steps = [t for t in timings if t["conclusion"] == "failure"]
     fail_tests = junit["failures"] + junit["errors"]
@@ -614,72 +1138,93 @@ def build_summary_markdown(
     screenshot_pairs: list[dict[str, Any]] | None = None,
     changed_forms: list[str] | None = None,
     history: list[dict[str, Any]] | None = None,
+    controls: dict[str, Any] | None = None,
     is_pr_comment: bool = False,
 ) -> str:
     lines: list[str] = []
     if is_pr_comment:
         lines.append(COMMENT_MARKER)
 
-    title_prefix = "1C Benchmark CI" if not is_pr_comment else "1C Benchmark CI — Отчёт проверки"
-    lines.append(f"## {verdict['emoji']} {title_prefix}: {verdict['label']}")
+    preview_base = (meta.get("preview_base_url") or "").rstrip("/")
+    v_tag = meta["run_id"][:24] if meta.get("run_id") else (meta.get("sha") or "latest")[:8]
+    release_label = controls["release_verdict"] if controls else verdict["short"]
+    title = (
+        f"1C Benchmark CI — Control Audit: **{release_label}**"
+        if not is_pr_comment
+        else f"1C Benchmark CI — Аудит PR: **{release_label}**"
+    )
+    lines.append(f"## {title}")
     lines.append("")
 
-    # Compact KPI badges/meta line
     meta_chips: list[str] = []
-    if meta.get("scope"):
-        meta_chips.append(f"**Профиль:** `{meta['scope']}`")
+    eff_scope = meta.get("effective_scope") or meta.get("scope")
+    if eff_scope:
+        meta_chips.append(f"**Профиль:** `{eff_scope}`")
     if meta.get("v8_ver"):
         meta_chips.append(f"**Платформа:** `{meta['v8_ver']}`")
     if junit["properties"].get("ВерсияТестовогоДвижка"):
         meta_chips.append(f"**YAxUnit:** `{junit['properties']['ВерсияТестовогоДвижка']}`")
+    if meta.get("sha"):
+        meta_chips.append(f"**SHA:** `{meta['sha'][:8]}`")
     if meta.get("run_url"):
         meta_chips.append(f"[Логи запуска]({meta['run_url']})")
     if meta_chips:
         lines.append(" · ".join(meta_chips))
         lines.append("")
 
+    # Visual Executive Scorecard SVG (when published to ci-previews)
+    if preview_base and controls:
+        sc_url = _preview_img_url(preview_base, "board-scorecard.svg", v_tag)
+        lines.append(f"![1C Benchmark CI Executive Scorecard]({sc_url})")
+        lines.append("")
+
     total_step_time = sum(t["seconds"] for t in timings)
     base_total_time = baseline.get("total_step_time_s") if baseline else None
     cache_text = "miss"
     if meta.get("ib_cache_hit") == "true":
-        cache_text = "⚡ IB hit"
+        cache_text = "IB hit"
     elif meta.get("xml_cache_hit") == "true":
-        cache_text = "⚡ XML hit"
+        cache_text = "XML hit"
 
-    edt_icon = "❌" if edt["errors"] > 0 else ("⚠️" if edt["warnings"] > 0 else "✅")
-    edt_detail = f"`{edt['errors']}` ошибок · `{edt['warnings']}` warn · `{edt['minor_info']}` minor/info"
-    if edt.get("has_baseline"):
-        edt_detail += f" (**+{edt['new_count']} новых** / `-{edt['resolved_count']}` закрыто vs `main`)"
-    elif edt["in_changed_count"]:
-        edt_detail += f" (**{edt['in_changed_count']}** в изменённых файлах)"
-
-    if junit["present"]:
-        yax_icon = "❌" if (junit["failures"] + junit["errors"]) > 0 else "✅"
-        pass_pct = (junit["passed"] / junit["total"] * 100.0) if junit["total"] else 100.0
-        yax_detail = (
-            f"**{junit['passed']} / {junit['total']}** ({pass_pct:.0f}%)"
-            f" · `{junit['failures'] + junit['errors']}` fail · `{junit['skipped']}` skip"
-        )
-        yax_time = fmt_duration(junit["time_s"])
+    # Control Objectives Matrix (always visible, goal-driven Big4 layout)
+    if controls:
+        lines.append("### Матрица целей контроля (`CO-01..CO-06`)")
+        lines.append("")
+        lines.append("| ID | Цель контроля | Статус | Ключевая метрика | Вывод аудитора |")
+        lines.append("|---|---|---|---|---|")
+        for it in controls["items"]:
+            st = it["status"]
+            st_badge = f"**{st}**"
+            lines.append(
+                f"| `{it['id']}` | {it['domain']} | {st_badge} | `{it['metric']}` | {it['reason']} |"
+            )
+        lines.append("")
+        if controls["blockers"]:
+            heading = "**Блокирует релиз:** " if controls["release_verdict"] == "BLOCKED" else "**Примечания к решению:** "
+            lines.append("> " + heading + "; ".join(controls["blockers"][:4]))
+            lines.append("")
     else:
-        yax_icon = "⏭️"
-        yax_detail = "Отчёт JUnit не создан"
-        yax_time = "—"
+        # Legacy fallback table
+        edt_detail = f"`{edt['errors']}` ошибок · `{edt['warnings']}` warn · `{edt['minor_info']}` minor/info"
+        lines.append("| Контур | Статус | Детали | Время |")
+        lines.append("|---|---|---|---|")
+        lines.append(f"| EDT Validate | `{verdict['short']}` | {edt_detail} | — |")
+        lines.append(f"| Кэш сборки / ИБ | `{cache_text}` | Дельта vs baseline: `{fmt_delta(total_step_time, base_total_time)}` | `{fmt_duration(total_step_time)}` |")
+        lines.append("")
 
-    lines.append("| Контур | Статус | Детали | Время |")
-    lines.append("|---|---|---|---|")
-    lines.append(f"| EDT Validate (`benchmark` + `BenchmarkTests`) | {edt_icon} | {edt_detail} | — |")
-    lines.append(f"| YAxUnit (File IB) | {yax_icon} | {yax_detail} | `{yax_time}` |")
-    lines.append(f"| Кэш сборки / ИБ | ⚡ | `{cache_text}` | — |")
-    lines.append(
-        f"| Полное время шагов | ⏱️ | Дельта vs baseline: `{fmt_delta(total_step_time, base_total_time)}` | `{fmt_duration(total_step_time)}` |"
-    )
+    # Preserve exact EDT delta wording for quick scanning & test compatibility
+    edt_delta_line = f"**EDT:** `{edt['errors']}` ошибок · `{edt['warnings']}` warn · `{edt['minor_info']}` minor/info"
+    if edt.get("has_baseline"):
+        edt_delta_line += f" (**+{edt['new_count']} новых** / `-{edt['resolved_count']}` закрыто vs `main`)"
+    elif edt["in_changed_count"]:
+        edt_delta_line += f" (**{edt['in_changed_count']}** в изменённых файлах)"
+    lines.append(f"{edt_delta_line} · **Кэш:** `{cache_text}` · **Время:** `{fmt_duration(total_step_time)}` (дельта: `{fmt_delta(total_step_time, base_total_time)}`)")
     lines.append("")
 
-    # Failed tests block (always hoisted immediately after status table!)
+    # Failed tests block (always hoisted immediately after executive matrix!)
     failed_cases = [c for c in junit["cases"] if c["status"] in ("failed", "error")]
     if failed_cases:
-        lines.append(f"### ❌ Упавшие тесты ({len(failed_cases)})")
+        lines.append(f"### CO-03 · Упавшие тесты ({len(failed_cases)})")
         for c in failed_cases[:15]:
             lines.append(f"- **`{c['suite']}` → `{c['name']}`** (`{c['time_s']}s`)")
             snippet = (c["message"] or c["detail"] or "").splitlines()[:3]
@@ -689,9 +1234,92 @@ def build_summary_markdown(
             lines.append(f"- …и ещё {len(failed_cases) - 15} (см. артефакт `ci-html-report`).")
         lines.append("")
 
+    # CO-04: Form opening screenshots — ALWAYS VISIBLE (no <details> hiding!) in BOTH summary.md and pr-comment.md
+    ordered_previews = _select_ordered_form_previews(screenshots, screenshot_pairs)
+    if preview_base and ordered_previews:
+        lines.append("### CO-04 · Результаты открытия формы")
+        lines.append("")
+        primary = ordered_previews[:4]
+        if len(primary) == 1:
+            nm = primary[0]
+            lines.append(f"**`{nm}`**")
+            lines.append(f"![{nm}]({_preview_img_url(preview_base, nm, v_tag)})")
+        else:
+            # 2-column visual gallery directly rendered in GitHub Markdown
+            lines.append("| Экран | Экран |")
+            lines.append("|---|---|")
+            for i in range(0, len(primary), 2):
+                left = primary[i]
+                left_cell = f"**`{left}`**<br>![{left}]({_preview_img_url(preview_base, left, v_tag)})"
+                if i + 1 < len(primary):
+                    right = primary[i + 1]
+                    right_cell = f"**`{right}`**<br>![{right}]({_preview_img_url(preview_base, right, v_tag)})"
+                else:
+                    right_cell = "—"
+                lines.append(f"| {left_cell} | {right_cell} |")
+        lines.append("")
+        extra = ordered_previews[4:]
+        if extra:
+            lines.append(f"<details><summary>Дополнительные кадры формы ({len(extra)})</summary>")
+            lines.append("")
+            for nm in extra:
+                lines.append(f"**`{nm}`**")
+                lines.append(f"![{nm}]({_preview_img_url(preview_base, nm, v_tag)})")
+                lines.append("")
+            lines.append("</details>")
+            lines.append("")
+    elif screenshots and not is_pr_comment:
+        lines.append(f"### CO-04 · Скриншоты формы ({len(screenshots)})")
+        names = ", ".join(f"`{s['name']}` ({s['size_kb']} KB)" for s in screenshots)
+        lines.append(f"Встроены в интерактивный дашборд `report.html` (артефакт `ci-html-report`): {names}.")
+        lines.append("")
+
+    # Before/After visual comparison table (when form or baseline changed)
+    if screenshot_pairs or changed_forms:
+        lines.append("### Сравнение форм (Было / Стало)")
+        if changed_forms:
+            forms_txt = ", ".join(f"`{Path(f).name}`" for f in changed_forms[:8])
+            lines.append(f"Изменены файлы форм (`{len(changed_forms)}`): {forms_txt}")
+        if screenshot_pairs:
+            status_map = {"changed": "изменился", "unchanged": "без изменений", "added": "добавлен", "removed": "удалён"}
+            lines.append("")
+            lines.append("| Экран | Статус | SHA (было → стало) |")
+            lines.append("|---|---|---|")
+            for p in screenshot_pairs:
+                b_sha = f"`{p['before']['sha256']}`" if p.get("before") else "—"
+                a_sha = f"`{p['after']['sha256']}`" if p.get("after") else "—"
+                lines.append(f"| `{p['name']}` | {status_map.get(p['status'], p['status'])} | {b_sha} → {a_sha} |")
+            lines.append("")
+            lines.append("*Интерактивный слайдер «Было / Стало» и режим Side-by-side доступны внутри `report.html`.*")
+        lines.append("")
+
+    # Hang / error log tail (always open when failure/hang)
+    hang_shot = any("hang" in s["name"].lower() for s in screenshots)
+    if (log_tail and verdict["code"] == "fail") or hang_shot:
+        lines.append("<details open><summary>Диагностика сбоя / зависания</summary>")
+        lines.append("")
+        if hang_shot:
+            lines.append("> Снят скриншот зависшего окна 1С (`screen-1c-hang.png` в артефакте `1c-windows-reports` и внутри `report.html`).")
+            lines.append("")
+        if log_tail:
+            lines.append("```text")
+            lines.append(log_tail)
+            lines.append("```")
+        lines.append("</details>")
+        lines.append("")
+
+    # Visual Exhibit Boards (matrix + pipeline waterfall) when published to ci-previews
+    if preview_base and not is_pr_comment:
+        mx_url = _preview_img_url(preview_base, "board-matrix.svg", v_tag)
+        tl_url = _preview_img_url(preview_base, "board-timeline.svg", v_tag)
+        lines.append(f"![Control Objectives Audit Matrix]({mx_url})")
+        lines.append("")
+        lines.append(f"![CI Pipeline Timeline and Trend]({tl_url})")
+        lines.append("")
+
     has_perf_blocks = bool(timings or (history and len(history) >= 2) or junit["cases"])
     if is_pr_comment and has_perf_blocks:
-        lines.append("<details><summary>⏱️ Таймлайн шагов, тренд и медленные тесты</summary>")
+        lines.append("<details><summary>Таймлайн шагов, тренд и медленные тесты (CO-05)</summary>")
         lines.append("")
 
     if timings:
@@ -699,7 +1327,7 @@ def build_summary_markdown(
         if top_steps:
             total_s = sum(t["seconds"] for t in timings) or 1.0
             max_s = max(t["seconds"] for t in top_steps) or 1.0
-            lines.append(f"### ⏱️ Таймлайн шагов ({fmt_duration(total_s)})")
+            lines.append(f"### CO-05 · Таймлайн шагов ({fmt_duration(total_s)})")
             lines.append("| Шаг | Время | Доля | |")
             lines.append("|---|---:|---:|---|")
             for t in top_steps:
@@ -726,11 +1354,10 @@ def build_summary_markdown(
         lines.append("```")
         lines.append("")
 
-    # Top-5 slowest tests
     if junit["cases"]:
         slow = sorted(junit["cases"], key=lambda x: -x["time_s"])[:5]
         base_case_map: dict[str, float] = (baseline or {}).get("case_times", {}) or {}
-        lines.append("### 🐢 Топ-5 самых медленных тестов")
+        lines.append("### Топ-5 самых медленных тестов")
         lines.append("| Тест | Контекст | Время | vs baseline |")
         lines.append("|---|---|---|---|")
         for c in slow:
@@ -745,18 +1372,18 @@ def build_summary_markdown(
         lines.append("</details>")
         lines.append("")
 
-    # EDT Diagnostics summary
+    # EDT Diagnostics summary (CO-01 evidence)
     if edt["total"] > 0:
         limit = 10 if is_pr_comment else 25
-        lines.append(f"<details><summary>🔍 Диагностика EDT ({edt['total']} всего · {edt['errors']} ошибок · {edt['warnings']} warn)</summary>")
+        lines.append(f"<details><summary>CO-01 · Диагностика EDT ({edt['total']} всего · {edt['errors']} ошибок · {edt['warnings']} warn)</summary>")
         lines.append("")
         lines.append("| Уровень | Проект | Объект | Строка | Правило | Сообщение |")
         lines.append("|---|---|---|---|---|---|")
         for item in edt["items"][:limit]:
             if item.get("diff_status") == "new":
-                mark = "🆕 "
+                mark = "[NEW] "
             elif item.get("in_changed"):
-                mark = "🔥 "
+                mark = "[CHG] "
             else:
                 mark = ""
             msg = item["message"].replace("|", "\\|").replace("\n", " ")
@@ -772,96 +1399,16 @@ def build_summary_markdown(
         lines.append("</details>")
         lines.append("")
 
-    # Step timings table
-    if timings and not is_pr_comment:
-        lines.append("<details><summary>⏱️ Все шаги запуска</summary>")
-        lines.append("")
-        lines.append("| Шаг | Результат | Время |")
-        lines.append("|---|---|---|")
-        for t in timings:
-            icon = "✅" if t["conclusion"] == "success" else ("❌" if t["conclusion"] == "failure" else "⏭️")
-            lines.append(f"| {t['name']} | {icon} `{t['conclusion']}` | `{t['seconds']:.0f}s` |")
-        lines.append("")
-        lines.append("</details>")
-        lines.append("")
-
-    # Hang / error log tail
-    hang_shot = any("hang" in s["name"].lower() for s in screenshots)
-    if (log_tail and verdict["code"] == "fail") or hang_shot:
-        lines.append("<details open><summary>🚨 Диагностика сбоя / зависания</summary>")
-        lines.append("")
-        if hang_shot:
-            lines.append("> 📸 Снят скриншот зависшего окна 1С (`screen-1c-hang.png` в артефакте `1c-windows-reports` и внутри `report.html`).")
-            lines.append("")
-        if log_tail:
-            lines.append("```text")
-            lines.append(log_tail)
-            lines.append("```")
-        lines.append("</details>")
-        lines.append("")
-
-    if screenshots and not is_pr_comment:
-        lines.append(f"### 📸 Скриншоты ({len(screenshots)})")
-        names = ", ".join(f"`{s['name']}` ({s['size_kb']} KB)" for s in screenshots)
-        lines.append(f"Встроены в интерактивный дашборд `report.html` (артефакт `ci-html-report`): {names}.")
-        lines.append("")
-
-    if screenshot_pairs or changed_forms:
-        lines.append("### 🖼️ Сравнение форм (Было / Стало)")
-        if changed_forms:
-            forms_txt = ", ".join(f"`{Path(f).name}`" for f in changed_forms[:8])
-            lines.append(f"Изменены файлы форм (`{len(changed_forms)}`): {forms_txt}")
-        if screenshot_pairs:
-            status_map = {"changed": "🟡 изменился", "unchanged": "⚪ без изменений", "added": "🟢 добавлен", "removed": "🔴 удалён"}
-            lines.append("")
-            lines.append("| Экран | Статус | SHA (было → стало) |")
-            lines.append("|---|---|---|")
-            for p in screenshot_pairs:
-                b_sha = f"`{p['before']['sha256']}`" if p.get("before") else "—"
-                a_sha = f"`{p['after']['sha256']}`" if p.get("after") else "—"
-                lines.append(f"| `{p['name']}` | {status_map.get(p['status'], p['status'])} | {b_sha} → {a_sha} |")
-            lines.append("")
-            lines.append("*Интерактивный слайдер «Было / Стало» и режим Side-by-side доступны внутри `report.html`.*")
-        lines.append("")
-
-    preview_base = (meta.get("preview_base_url") or "").rstrip("/")
-    preview_names = [s["name"] for s in screenshots if s["name"].lower().startswith("form-")]
-    if not preview_names and screenshot_pairs:
-        preview_names = [p["name"] for p in screenshot_pairs if p.get("after")]
-    if preview_base and preview_names:
-        v_tag = (meta.get("sha") or "latest")[:8]
-        # Deduplicate while preserving order, put 1280x720 first
-        seen: set[str] = set()
-        ordered: list[str] = []
-        for nm in sorted(preview_names, key=lambda n: (0 if "1280x720" in n else 1, n)):
-            if nm not in seen:
-                seen.add(nm)
-                ordered.append(nm)
-        lines.append("### 📸 Скриншоты формы")
-        first = ordered[0]
-        lines.append(f"**`{first}`**")
-        lines.append(f"![{first}]({preview_base}/{first}?v={v_tag})")
-        if len(ordered) > 1:
-            lines.append("")
-            lines.append(f"<details><summary>Другие экраны ({len(ordered) - 1})</summary>")
-            lines.append("")
-            for nm in ordered[1:]:
-                lines.append(f"**`{nm}`**")
-                lines.append(f"![{nm}]({preview_base}/{nm}?v={v_tag})")
-                lines.append("")
-            lines.append("</details>")
-        lines.append("")
-
     lines.append("---")
     if meta.get("report_url"):
         lines.append(
-            f"📊 **Интерактивный дашборд:** [Открыть live-версию `report.html`]({meta['report_url']}) "
+            f"**Интерактивный дашборд:** [Открыть live-версию `report.html`]({meta['report_url']}) "
             "или скачать артефакт **`ci-html-report`**."
         )
     else:
         lines.append(
-            "📊 **Интерактивный дашборд:** скачай артефакт **`ci-html-report`** (`report.html`) — "
-            "там SVG-графики, поиск по тестам, фильтр ошибок EDT и галерея скриншотов."
+            "**Интерактивный дашборд:** скачай артефакт **`ci-html-report`** (`report.html`) — "
+            "там матрица контролей, SVG-графики, поиск по тестам, фильтр EDT и галерея скриншотов."
         )
     return "\n".join(lines) + "\n"
 
@@ -1003,8 +1550,34 @@ def build_html_report(
     screenshot_pairs: list[dict[str, Any]] | None = None,
     changed_forms: list[str] | None = None,
     history: list[dict[str, Any]] | None = None,
+    controls: dict[str, Any] | None = None,
 ) -> str:
     generated_at = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    controls_html = ""
+    if controls:
+        c_rows = []
+        for it in controls["items"]:
+            st = AUDIT_STATUS_STYLE.get(it["status"], AUDIT_STATUS_STYLE["NOT VERIFIED"])
+            c_rows.append(
+                f"<tr>"
+                f"<td class=\"mono\"><b>{html.escape(it['id'])}</b></td>"
+                f"<td>{html.escape(it['domain'])}</td>"
+                f"<td class=\"muted\">{html.escape(it['source'])}</td>"
+                f"<td><span class=\"badge\" style=\"background:{st['bg']};color:{st['fg']};border:1px solid {st['border']}\">{html.escape(st['label'])}</span></td>"
+                f"<td class=\"mono\">{html.escape(it['metric'])}</td>"
+                f"<td>{html.escape(it['reason'])}</td>"
+                f"</tr>"
+            )
+        controls_html = (
+            '<section class="exhibit" id="controls">'
+            '<div class="exhibit-head"><div><div class="kicker">EXHIBIT 00 · CONTROL OBJECTIVES MATRIX</div>'
+            '<h2>Матрица целей контроля и доказательств</h2></div>'
+            f'<div class="badge" style="background:{controls["verdict_bg"]};color:{controls["verdict_color"]};border:1px solid {controls["verdict_color"]}">{html.escape(controls["release_verdict"])}</div></div>'
+            '<div class="table-wrap"><table><thead><tr>'
+            '<th>ID</th><th>Цель контроля</th><th>Источник</th><th>Статус</th><th>Метрика</th><th>Вывод аудитора</th>'
+            '</tr></thead><tbody>' + "".join(c_rows) + '</tbody></table></div>'
+            '</section>'
+        )
     total_step_time = sum(t["seconds"] for t in timings)
     base_total_time = baseline.get("total_step_time_s") if baseline else None
     cache_label = "IB cache hit" if meta.get("ib_cache_hit") == "true" else ("XML cache hit" if meta.get("xml_cache_hit") == "true" else "Cold run")
@@ -1587,6 +2160,7 @@ footer b {{ color: var(--navy); }}
   </section>
 
   {exec_summary_html}
+  {controls_html}
   {fail_panel}
 
   <section class="grid-2">
@@ -1778,8 +2352,16 @@ renderEdt();
 """
 
 
-def build_metrics(edt: dict[str, Any], junit: dict[str, Any], timings: list[dict[str, Any]], meta: dict[str, str]) -> dict[str, Any]:
-    return {
+def build_metrics(
+    edt: dict[str, Any],
+    junit: dict[str, Any],
+    timings: list[dict[str, Any]],
+    meta: dict[str, str],
+    designer: dict[str, Any] | None = None,
+    controls: dict[str, Any] | None = None,
+    yaxunit_exit_code: str | None = None,
+) -> dict[str, Any]:
+    out: dict[str, Any] = {
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         "total_step_time_s": round(sum(t["seconds"] for t in timings), 1),
         "edt": {
@@ -1789,6 +2371,8 @@ def build_metrics(edt: dict[str, Any], junit: dict[str, Any], timings: list[dict
             "minor_info": edt["minor_info"],
             "new_count": edt.get("new_count", 0),
             "resolved_count": edt.get("resolved_count", 0),
+            "files_read": edt.get("files_read", []),
+            "has_baseline": bool(edt.get("has_baseline")),
         },
         "junit": {
             "present": junit["present"],
@@ -1799,6 +2383,8 @@ def build_metrics(edt: dict[str, Any], junit: dict[str, Any], timings: list[dict
             "skipped": junit["skipped"],
             "pass_rate": round((junit["passed"] / junit["total"]) * 100.0, 1) if junit["total"] else None,
             "time_s": junit["time_s"],
+            "effective_scope": meta.get("effective_scope") or meta.get("scope") or "",
+            "exit_code": yaxunit_exit_code,
         },
         "case_times": {
             (c["classname"] or c["name"]): c["time_s"]
@@ -1806,6 +2392,22 @@ def build_metrics(edt: dict[str, Any], junit: dict[str, Any], timings: list[dict
         },
         "meta": meta,
     }
+    if designer is not None:
+        out["designer"] = {
+            "present": designer["present"],
+            "exit_code": designer["exit_code"],
+            "ok": designer["ok"],
+        }
+    if controls is not None:
+        out["checks"] = {
+            "release_verdict": controls["release_verdict"],
+            "counts": controls["counts"],
+            "blockers": controls["blockers"],
+            "items": controls["items"],
+        }
+        out["pipeline"] = controls["pipeline"]
+        out["screenshots"] = controls["screenshots_meta"]
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1838,6 +2440,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--run-url", default="")
     parser.add_argument("--report-url", default="", help="Optional published URL for live report.html (e.g. GitHub Pages)")
     parser.add_argument("--preview-base-url", default="", help="Optional raw URL prefix for inline PR screenshot previews")
+    parser.add_argument("--designer-exit-file", type=Path, default=None, help="Optional path to designer-check-exit.txt")
+    parser.add_argument("--designer-log", type=Path, default=None, help="Optional path to designer-check.log")
+    parser.add_argument("--yaxunit-exit-file", type=Path, default=None, help="Optional path to yaxunit-exit.txt")
+    parser.add_argument("--effective-scope", default="", help="Actual computed YAxUnit scope (skip/smoke/all)")
+    parser.add_argument("--run-id", default="", help="Optional unique run tag for cache-busting preview URLs")
     args = parser.parse_args(argv)
 
     changed_files: set[str] | None = None
@@ -1849,6 +2456,8 @@ def main(argv: list[str] | None = None) -> int:
         }
 
     edt = parse_edt_tsv(args.edt_tsv, changed_files=changed_files, baseline_paths=args.baseline_edt_tsv or None)
+    designer = parse_designer_check(args.designer_exit_file, args.designer_log)
+    yaxunit_exit_code = parse_exit_code(args.yaxunit_exit_file)
     junit = parse_junit_xml(args.junit)
     timings = parse_timings(args.timings_json)
     baseline = parse_baseline(args.baseline_json)
@@ -1860,20 +2469,41 @@ def main(argv: list[str] | None = None) -> int:
 
     meta = {
         "scope": args.scope,
+        "effective_scope": args.effective_scope or args.scope,
         "v8_ver": args.v8_ver,
         "xml_cache_hit": str(args.xml_cache_hit).lower(),
         "ib_cache_hit": str(args.ib_cache_hit).lower(),
         "branch": args.branch,
         "sha": args.sha,
+        "run_id": args.run_id,
         "run_url": args.run_url,
         "report_url": args.report_url,
         "preview_base_url": args.preview_base_url,
     }
     verdict = compute_verdict(edt, junit, timings)
-    metrics = build_metrics(edt, junit, timings, meta)
+    controls = evaluate_control_objectives(
+        edt=edt,
+        designer=designer,
+        junit=junit,
+        yaxunit_exit_code=yaxunit_exit_code,
+        screenshots=screenshots,
+        screenshot_pairs=screenshot_pairs,
+        timings=timings,
+        baseline=baseline,
+        meta=meta,
+    )
+    metrics = build_metrics(edt, junit, timings, meta, designer=designer, controls=controls, yaxunit_exit_code=yaxunit_exit_code)
     history = append_history(prev_history, metrics, max_points=20)
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
+    # Render Gartner/Big4 standalone SVG boards (published to ci-previews & uploaded in artifacts)
+    (args.out_dir / "board-scorecard.svg").write_text(render_board_scorecard_svg(controls, meta), encoding="utf-8")
+    (args.out_dir / "board-matrix.svg").write_text(render_board_matrix_svg(controls), encoding="utf-8")
+    (args.out_dir / "board-timeline.svg").write_text(
+        render_board_timeline_svg(timings, history, controls["pipeline"]["cache_mode"]),
+        encoding="utf-8",
+    )
+
     summary_md = build_summary_markdown(
         verdict=verdict,
         edt=edt,
@@ -1886,6 +2516,7 @@ def main(argv: list[str] | None = None) -> int:
         screenshot_pairs=screenshot_pairs,
         changed_forms=changed_forms,
         history=history,
+        controls=controls,
         is_pr_comment=False,
     )
     pr_comment_md = build_summary_markdown(
@@ -1900,6 +2531,7 @@ def main(argv: list[str] | None = None) -> int:
         screenshot_pairs=screenshot_pairs,
         changed_forms=changed_forms,
         history=history,
+        controls=controls,
         is_pr_comment=True,
     )
     report_html = build_html_report(
@@ -1914,6 +2546,7 @@ def main(argv: list[str] | None = None) -> int:
         screenshot_pairs=screenshot_pairs,
         changed_forms=changed_forms,
         history=history,
+        controls=controls,
     )
 
     (args.out_dir / "summary.md").write_text(summary_md, encoding="utf-8")
