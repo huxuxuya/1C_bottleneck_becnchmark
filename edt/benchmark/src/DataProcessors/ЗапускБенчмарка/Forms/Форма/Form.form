@@ -1056,7 +1056,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>40</width>
+                <width>26</width>
                 <autoMaxWidth>false</autoMaxWidth>
                 <horizontalStretch>true</horizontalStretch>
               </extInfo>
@@ -1082,7 +1082,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>40</width>
+                <width>24</width>
                 <autoMaxWidth>false</autoMaxWidth>
                 <horizontalStretch>true</horizontalStretch>
               </extInfo>
@@ -1108,7 +1108,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>40</width>
+                <width>20</width>
                 <autoMaxWidth>false</autoMaxWidth>
                 <horizontalStretch>true</horizontalStretch>
               </extInfo>
@@ -1205,6 +1205,8 @@
               <id>20347</id>
               <autoFill>true</autoFill>
             </contextMenu>
+            <skipOnInput>true</skipOnInput>
+            <selectionShowMode>WhenActive</selectionShowMode>
             <readOnly>true</readOnly>
             <autoMaxWidth>false</autoMaxWidth>
             <height>1</height>
@@ -1762,7 +1764,7 @@
               <id>9847</id>
               <title>
                 <key>ru</key>
-                <value>Δ</value>
+                <value>Δ к пред.</value>
               </title>
               <toolTip>
                 <key>ru</key>
@@ -1782,7 +1784,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Right</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>7</width>
+                <width>9</width>
                 <autoMaxWidth>false</autoMaxWidth>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
@@ -2252,6 +2254,8 @@
                   <id>20366</id>
                   <autoFill>true</autoFill>
                 </contextMenu>
+                <skipOnInput>true</skipOnInput>
+                <selectionShowMode>WhenActive</selectionShowMode>
                 <readOnly>true</readOnly>
                 <autoMaxWidth>false</autoMaxWidth>
                 <height>3</height>
@@ -2343,7 +2347,7 @@
                         <key>ru</key>
                         <value>—</value>
                       </title>
-                      <visible>true</visible>
+                      <visible>false</visible>
                       <enabled>true</enabled>
                       <userVisible>
                         <common>true</common>
@@ -2728,7 +2732,7 @@
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
               <group>Vertical</group>
-              <verticalSpacing>Single</verticalSpacing>
+              <verticalSpacing>Half</verticalSpacing>
               <representation>None</representation>
               <showLeftMargin>false</showLeftMargin>
               <throughAlign>DontUse</throughAlign>
@@ -2861,7 +2865,7 @@
                 <id>20329</id>
                 <title>
                   <key>ru</key>
-                  <value>★ Закрепить эталон</value>
+                  <value>★ Сделать эталоном</value>
                 </title>
                 <visible>false</visible>
                 <enabled>true</enabled>
@@ -2974,7 +2978,7 @@
       <type>Page</type>
       <extInfo xsi:type="form:PageGroupExtInfo">
         <group>Vertical</group>
-        <verticalSpacing>Single</verticalSpacing>
+        <verticalSpacing>Half</verticalSpacing>
         <showTitle>true</showTitle>
       </extInfo>
     </items>
