@@ -1,58 +1,59 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="350" viewBox="0 0 1200 350" role="img" aria-labelledby="title desc">
 <title id="title">1C Bottleneck Benchmark — диагностический стандарт</title>
-<desc id="desc">Титульная обложка репозитория в стиле аналитического отчёта Gartner/McKinsey.</desc>
+<desc id="desc">Титульная обложка репозитория на чистом белом фоне в стиле аналитического отчёта Gartner/McKinsey.</desc>
 
-<!-- Sharp editorial dark navy canvas (no rounded SaaS corners) -->
-<rect width="1200" height="350" fill="#071E3D"/>
-<!-- Razor top accent rule -->
-<rect x="0" y="0" width="1200" height="5" fill="#1976B5"/>
+<!-- Pure white editorial paper (seamless on GitHub README) -->
+<rect width="1200" height="350" fill="#FFFFFF"/>
+<!-- Crisp top & bottom hairlines -->
+<rect x="0" y="0" width="1200" height="5" fill="#071E3D"/>
+<line x1="0" y1="349" x2="1200" y2="349" stroke="#D6DCE5" stroke-width="1"/>
 
-<!-- Right architectural visual motif: minimalist narrowing diagnostic bars -->
-<g opacity="0.95">
-  <rect x="850" y="0" width="350" height="350" fill="#0B294E"/>
-  <line x1="850" y1="0" x2="850" y2="350" stroke="#1E4976" stroke-width="1"/>
+<!-- Right architectural visual motif on soft tint panel -->
+<g>
+  <rect x="850" y="5" width="350" height="344" fill="#F5F7FA"/>
+  <line x1="850" y1="5" x2="850" y2="349" stroke="#D6DCE5" stroke-width="1"/>
   <!-- Abstract editorial funnel layers (5 crisp stepped bars = 5 diagnostic tiers) -->
-  <text x="888" y="54" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#7FB3E0" letter-spacing="1.8">МОДЕЛЬ ДИАГНОСТИКИ</text>
-  <rect x="888" y="78" width="270" height="22" fill="#2A6EA6"/>
-  <text x="898" y="93" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#FFFFFF">01  Жалоба пользователя</text>
-  <rect x="888" y="110" width="224" height="22" fill="#1F5D92"/>
-  <text x="898" y="125" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#FFFFFF">02  7 быстрых проверок</text>
-  <rect x="888" y="142" width="178" height="22" fill="#174D7D"/>
-  <text x="898" y="157" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#FFFFFF">03  A/B локализация</text>
-  <rect x="888" y="174" width="132" height="22" fill="#0B7A75"/>
-  <text x="898" y="189" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#FFFFFF">04  Уровень ВМ</text>
-  <rect x="888" y="206" width="88" height="22" fill="#B85C00"/>
-  <text x="898" y="221" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#FFFFFF">05  Факт</text>
+  <text x="888" y="54" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#0055A4" letter-spacing="1.8">МОДЕЛЬ ДИАГНОСТИКИ</text>
+  <rect x="888" y="78" width="270" height="23" fill="#071E3D"/>
+  <text x="898" y="93.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#FFFFFF">01  Жалоба пользователя</text>
+  <rect x="888" y="111" width="224" height="23" fill="#113D6B"/>
+  <text x="898" y="126.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#FFFFFF">02  7 быстрых проверок</text>
+  <rect x="888" y="144" width="178" height="23" fill="#0055A4"/>
+  <text x="898" y="159.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#FFFFFF">03  A/B локализация</text>
+  <rect x="888" y="177" width="132" height="23" fill="#0B7A75"/>
+  <text x="898" y="192.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#FFFFFF">04  Уровень ВМ</text>
+  <rect x="888" y="210" width="88" height="23" fill="#B85C00"/>
+  <text x="898" y="225.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#FFFFFF">05  Факт</text>
 
   <!-- Crisp stage ruler below motif -->
-  <line x1="888" y1="264" x2="1158" y2="264" stroke="#2D557E" stroke-width="1"/>
-  <text x="888" y="284" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#7FB3E0" letter-spacing="1.4">ЭТАП ПРОЕКТА</text>
-  <rect x="888" y="297" width="60" height="4" fill="#3B82B6"/>
-  <rect x="954" y="297" width="60" height="4" fill="#7DD3FC"/>
-  <rect x="1020" y="297" width="60" height="4" fill="#1E4166"/>
-  <rect x="1086" y="297" width="60" height="4" fill="#1E4166"/>
-  <text x="888" y="317" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" fill="#94B5D4">Концепт</text>
-  <text x="954" y="317" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#FFFFFF">Альфа ★</text>
-  <text x="1020" y="317" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" fill="#5D7FA0">Бета</text>
-  <text x="1086" y="317" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" fill="#5D7FA0">1.0</text>
+  <line x1="888" y1="266" x2="1158" y2="266" stroke="#D6DCE5" stroke-width="1"/>
+  <text x="888" y="285" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#64748B" letter-spacing="1.4">ЭТАП ПРОЕКТА</text>
+  <rect x="888" y="298" width="60" height="4" fill="#93C5FD"/>
+  <rect x="954" y="298" width="60" height="4" fill="#0055A4"/>
+  <rect x="1020" y="298" width="60" height="4" fill="#D6DCE5"/>
+  <rect x="1086" y="298" width="60" height="4" fill="#D6DCE5"/>
+  <text x="888" y="318" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" fill="#64748B">Концепт</text>
+  <text x="954" y="318" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#071E3D">Альфа ★</text>
+  <text x="1020" y="318" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" fill="#64748B">Бета</text>
+  <text x="1086" y="318" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" fill="#64748B">1.0</text>
 </g>
 
-<text x="52" y="54" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#7FB3E0" font-weight="700" text-anchor="start" letter-spacing="1.8">TECHNICAL BENCHMARK  ·  1C:ENTERPRISE  ·  ALPHA EDITION</text>
-<line x1="52" y1="68" x2="120" y2="68" stroke="#1976B5" stroke-width="2.5"/>
-<text x="52" y="126" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="44" fill="#FFFFFF" font-weight="700" text-anchor="start" letter-spacing="-0.4">1C Bottleneck Benchmark</text>
-<text x="52" y="162" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16.5" fill="#E2EAF2" font-weight="400" text-anchor="start">Независимая диагностика производительности 1С внутри виртуальной машины.</text>
-<text x="52" y="186" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" fill="#9DB6CE" font-weight="400" text-anchor="start">Отделяем реальную причину тормозов от догадок — понятным языком для всех.</text>
-<line x1="52" y1="224" x2="800" y2="224" stroke="#24486E" stroke-width="1"/>
-<text x="52" y="286" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="40" fill="#FFFFFF" font-weight="700" text-anchor="start">90</text>
-<text x="110" y="270" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" font-weight="700" text-anchor="start">диагностических сценариев</text>
-<text x="110" y="288" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#9DB6CE" font-weight="400" text-anchor="start">в 10 группах от клика до диска</text>
-<line x1="288" y1="244" x2="288" y2="314" stroke="#24486E" stroke-width="1"/>
-<text x="316" y="286" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="40" fill="#FFFFFF" font-weight="700" text-anchor="start">7</text>
-<text x="352" y="270" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" font-weight="700" text-anchor="start">базовых проверок</text>
-<text x="352" y="288" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#9DB6CE" font-weight="400" text-anchor="start">оцениваются за один прогон</text>
-<line x1="546" y1="244" x2="546" y2="314" stroke="#24486E" stroke-width="1"/>
-<text x="574" y="286" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="40" fill="#FFFFFF" font-weight="700" text-anchor="start">0</text>
-<text x="610" y="270" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.0" fill="#FFFFFF" font-weight="700" text-anchor="start">прав администратора хоста</text>
-<text x="610" y="288" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#9DB6CE" font-weight="400" text-anchor="start">работает штатно внутри ВМ</text>
-<text x="52" y="330" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.6" fill="#6C8AA8" font-weight="400" text-anchor="start">Релиз конфигурации: 0.0.12-alpha  ·  В исходниках: 0.0.13  ·  Пакет Native API: 0.9.0</text>
+<text x="44" y="54" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#0055A4" font-weight="700" text-anchor="start" letter-spacing="1.8">TECHNICAL BENCHMARK  ·  1C:ENTERPRISE  ·  ALPHA EDITION</text>
+<line x1="44" y1="68" x2="112" y2="68" stroke="#071E3D" stroke-width="2.5"/>
+<text x="44" y="126" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="44" fill="#071E3D" font-weight="700" text-anchor="start" letter-spacing="-0.4">1C Bottleneck Benchmark</text>
+<text x="44" y="162" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16.5" fill="#334155" font-weight="400" text-anchor="start">Независимая диагностика производительности 1С внутри виртуальной машины.</text>
+<text x="44" y="186" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" fill="#64748B" font-weight="400" text-anchor="start">Отделяем реальную причину тормозов от догадок — понятным языком для всех.</text>
+<line x1="44" y1="224" x2="800" y2="224" stroke="#D6DCE5" stroke-width="1"/>
+<text x="44" y="286" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="40" fill="#071E3D" font-weight="700" text-anchor="start">90</text>
+<text x="102" y="270" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.0" fill="#071E3D" font-weight="700" text-anchor="start">диагностических сценариев</text>
+<text x="102" y="288" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748B" font-weight="400" text-anchor="start">в 10 группах от клика до диска</text>
+<line x1="284" y1="244" x2="284" y2="314" stroke="#D6DCE5" stroke-width="1"/>
+<text x="312" y="286" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="40" fill="#071E3D" font-weight="700" text-anchor="start">7</text>
+<text x="348" y="270" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.0" fill="#071E3D" font-weight="700" text-anchor="start">базовых проверок</text>
+<text x="348" y="288" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748B" font-weight="400" text-anchor="start">оцениваются за один прогон</text>
+<line x1="544" y1="244" x2="544" y2="314" stroke="#D6DCE5" stroke-width="1"/>
+<text x="572" y="286" font-family="Georgia, 'Times New Roman', Cambria, serif" font-size="40" fill="#071E3D" font-weight="700" text-anchor="start">0</text>
+<text x="608" y="270" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.0" fill="#071E3D" font-weight="700" text-anchor="start">прав администратора хоста</text>
+<text x="608" y="288" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748B" font-weight="400" text-anchor="start">работает штатно внутри ВМ</text>
+<text x="44" y="330" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.6" fill="#64748B" font-weight="400" text-anchor="start">Релиз конфигурации: 0.0.12-alpha  ·  В исходниках: 0.0.13  ·  Пакет Native API: 0.9.0</text>
 </svg>
