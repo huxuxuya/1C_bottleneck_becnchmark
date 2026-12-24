@@ -552,7 +552,7 @@
                       <common>true</common>
                     </userVisible>
                     <type>Label</type>
-                    <width>8</width>
+                    <width>6</width>
                     <autoMaxHeight>true</autoMaxHeight>
                     <horizontalStretch>false</horizontalStretch>
                     <textColor xsi:type="core:ColorDef">
@@ -580,7 +580,7 @@
                       <common>true</common>
                     </userVisible>
                     <type>Label</type>
-                    <width>8</width>
+                    <width>6</width>
                     <autoMaxHeight>true</autoMaxHeight>
                     <horizontalStretch>false</horizontalStretch>
                     <textColor xsi:type="core:ColorDef">
@@ -608,7 +608,7 @@
                       <common>true</common>
                     </userVisible>
                     <type>Label</type>
-                    <width>8</width>
+                    <width>6</width>
                     <autoMaxHeight>true</autoMaxHeight>
                     <horizontalStretch>false</horizontalStretch>
                     <textColor xsi:type="core:ColorDef">
@@ -730,7 +730,7 @@
                 <type>UsualGroup</type>
                 <extInfo xsi:type="form:UsualGroupExtInfo">
                   <group>AlwaysHorizontal</group>
-                  <horizontalSpacing>Single</horizontalSpacing>
+                  <horizontalSpacing>Half</horizontalSpacing>
                   <united>true</united>
                   <throughAlign>DontUse</throughAlign>
                 </extInfo>
@@ -884,7 +884,7 @@
                       <common>true</common>
                     </userVisible>
                     <type>Label</type>
-                    <width>8</width>
+                    <width>6</width>
                     <autoMaxHeight>true</autoMaxHeight>
                     <horizontalStretch>false</horizontalStretch>
                     <textColor xsi:type="core:ColorDef">
@@ -912,7 +912,7 @@
                       <common>true</common>
                     </userVisible>
                     <type>Label</type>
-                    <width>8</width>
+                    <width>6</width>
                     <autoMaxHeight>true</autoMaxHeight>
                     <horizontalStretch>false</horizontalStretch>
                     <textColor xsi:type="core:ColorDef">
@@ -940,7 +940,7 @@
                       <common>true</common>
                     </userVisible>
                     <type>Label</type>
-                    <width>8</width>
+                    <width>6</width>
                     <autoMaxHeight>true</autoMaxHeight>
                     <horizontalStretch>false</horizontalStretch>
                     <textColor xsi:type="core:ColorDef">
@@ -1062,7 +1062,7 @@
                 <type>UsualGroup</type>
                 <extInfo xsi:type="form:UsualGroupExtInfo">
                   <group>AlwaysHorizontal</group>
-                  <horizontalSpacing>Single</horizontalSpacing>
+                  <horizontalSpacing>Half</horizontalSpacing>
                   <united>true</united>
                   <throughAlign>DontUse</throughAlign>
                 </extInfo>
@@ -1216,7 +1216,7 @@
                       <common>true</common>
                     </userVisible>
                     <type>Label</type>
-                    <width>8</width>
+                    <width>6</width>
                     <autoMaxHeight>true</autoMaxHeight>
                     <horizontalStretch>false</horizontalStretch>
                     <textColor xsi:type="core:ColorDef">
@@ -1244,7 +1244,7 @@
                       <common>true</common>
                     </userVisible>
                     <type>Label</type>
-                    <width>8</width>
+                    <width>6</width>
                     <autoMaxHeight>true</autoMaxHeight>
                     <horizontalStretch>false</horizontalStretch>
                     <textColor xsi:type="core:ColorDef">
@@ -1272,7 +1272,7 @@
                       <common>true</common>
                     </userVisible>
                     <type>Label</type>
-                    <width>8</width>
+                    <width>6</width>
                     <autoMaxHeight>true</autoMaxHeight>
                     <horizontalStretch>false</horizontalStretch>
                     <textColor xsi:type="core:ColorDef">
@@ -1394,7 +1394,7 @@
                 <type>UsualGroup</type>
                 <extInfo xsi:type="form:UsualGroupExtInfo">
                   <group>AlwaysHorizontal</group>
-                  <horizontalSpacing>Single</horizontalSpacing>
+                  <horizontalSpacing>Half</horizontalSpacing>
                   <united>true</united>
                   <throughAlign>DontUse</throughAlign>
                 </extInfo>
@@ -1586,7 +1586,7 @@
                 <type>UsualGroup</type>
                 <extInfo xsi:type="form:UsualGroupExtInfo">
                   <group>AlwaysHorizontal</group>
-                  <horizontalSpacing>Double</horizontalSpacing>
+                  <horizontalSpacing>Single</horizontalSpacing>
                   <united>true</united>
                   <throughAlign>DontUse</throughAlign>
                 </extInfo>
@@ -1808,7 +1808,7 @@
                 <type>UsualGroup</type>
                 <extInfo xsi:type="form:UsualGroupExtInfo">
                   <group>AlwaysHorizontal</group>
-                  <horizontalSpacing>Double</horizontalSpacing>
+                  <horizontalSpacing>Single</horizontalSpacing>
                   <united>true</united>
                   <throughAlign>DontUse</throughAlign>
                 </extInfo>
@@ -1843,7 +1843,7 @@
                   <id>9514</id>
                   <title>
                     <key>ru</key>
-                    <value>Общие замеры</value>
+                    <value>Замеры</value>
                   </title>
                   <visible>true</visible>
                   <enabled>true</enabled>
@@ -1882,7 +1882,7 @@
                 <type>UsualGroup</type>
                 <extInfo xsi:type="form:UsualGroupExtInfo">
                   <group>AlwaysHorizontal</group>
-                  <horizontalSpacing>Double</horizontalSpacing>
+                  <horizontalSpacing>Single</horizontalSpacing>
                   <horizontalAlign>Left</horizontalAlign>
                   <united>true</united>
                   <throughAlign>DontUse</throughAlign>
@@ -2031,7 +2031,7 @@
                 <type>UsualGroup</type>
                 <extInfo xsi:type="form:UsualGroupExtInfo">
                   <group>AlwaysHorizontal</group>
-                  <horizontalSpacing>Double</horizontalSpacing>
+                  <horizontalSpacing>Single</horizontalSpacing>
                   <united>true</united>
                   <throughAlign>DontUse</throughAlign>
                 </extInfo>
@@ -2050,7 +2050,7 @@
                     <id>20122</id>
                     <title>
                       <key>ru</key>
-                      <value>Индекс эталона</value>
+                      <value>Индекс</value>
                     </title>
                     <visible>true</visible>
                     <enabled>true</enabled>
@@ -2186,7 +2186,7 @@
                 <type>UsualGroup</type>
                 <extInfo xsi:type="form:UsualGroupExtInfo">
                   <group>AlwaysHorizontal</group>
-                  <horizontalSpacing>Double</horizontalSpacing>
+                  <horizontalSpacing>Single</horizontalSpacing>
                   <united>true</united>
                   <throughAlign>DontUse</throughAlign>
                 </extInfo>
