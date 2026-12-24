@@ -723,3 +723,39 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  update-readme-screenshots:
+    name: Update README Screenshots (main)
+    needs: edt-and-yaxunit
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download 1C CI reports artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: 1c-windows-reports
+          path: ci-reports
+      - name: Update docs/images and README gallery
+        run: |
+          if [ ! -f ci-reports/screenshots/form-1440x900-start.png ]; then
+            echo "form-1440x900-start.png not found in artifact; skipping README update."
+            exit 0
+          fi
+          python3 tools/scripts/update-readme-screenshots.py ci-reports/screenshots
+      - name: Commit and push updated screenshots
+        run: |
+          if git diff --quiet docs/images README.md; then
+            echo "No screenshot changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/images README.md
+          git commit -m "docs: auto-update README screenshots from CI [skip ci]"
+          git push origin HEAD:main

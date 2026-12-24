@@ -17,7 +17,7 @@
   <defaultRunMode>ManagedApplication</defaultRunMode>
   <usePurposes>PersonalComputer</usePurposes>
   <scriptVariant>Russian</scriptVariant>
-  <version>0.0.14</version>
+  <version>0.1.0</version>
   <defaultLanguage>Language.Русский</defaultLanguage>
   <dataLockControlMode>Managed</dataLockControlMode>
   <objectAutonumerationMode>NotAutoFree</objectAutonumerationMode>
@@ -130,6 +130,7 @@
   <commonModules>CommonModule.БенчмаркФормаПредставлениеКлиентСервер</commonModules>
   <commonModules>CommonModule.БенчмаркРеестрПроб</commonModules>
   <commonModules>CommonModule.БенчмаркФормаМаршрутСервер</commonModules>
+  <commonModules>CommonModule.БенчмаркCLI</commonModules>
   <eventSubscriptions>EventSubscription.БенчмаркПроба084ОбработчикРасширения</eventSubscriptions>
   <catalogs>Catalog.Товары</catalogs>
   <catalogs>Catalog.Склады</catalogs>
