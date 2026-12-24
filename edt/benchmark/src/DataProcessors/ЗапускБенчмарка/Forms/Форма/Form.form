@@ -2238,6 +2238,31 @@
                 </dataPath>
                 <titleLocation>None</titleLocation>
                 <items xsi:type="form:FormField">
+                  <name>СтартСравнениеКолонкаКартинка</name>
+                  <id>20399</id>
+                  <title>
+                    <key>ru</key>
+                    <value> </value>
+                  </title>
+                  <visible>true</visible>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <dataPath xsi:type="form:DataPath">
+                    <segments>СтартСравнениеТаблица.Картинка</segments>
+                  </dataPath>
+                  <type>PictureField</type>
+                  <editMode>EnterOnInput</editMode>
+                  <showInHeader>true</showInHeader>
+                  <extInfo xsi:type="form:PictureFieldExtInfo">
+                    <width>2</width>
+                    <autoMaxWidth>false</autoMaxWidth>
+                    <horizontalStretch>false</horizontalStretch>
+                    <pictureSize>Proportionally</pictureSize>
+                  </extInfo>
+                </items>
+                <items xsi:type="form:FormField">
                   <name>СтартСравнениеКолонкаСлой</name>
                   <id>20352</id>
                   <title>
@@ -12101,6 +12126,23 @@
     <edit>
       <common>true</common>
     </edit>
+    <columns>
+      <name>Картинка</name>
+      <title>
+        <key>ru</key>
+        <value>Картинка</value>
+      </title>
+      <id>4</id>
+      <valueType>
+        <types>Picture</types>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
     <columns>
       <name>Слой</name>
       <title>
