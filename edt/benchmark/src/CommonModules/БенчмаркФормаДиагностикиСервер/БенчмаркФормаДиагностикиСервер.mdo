@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="be04f879-f1e5-4629-87a4-b1dc3e4ce511">
+  <name>БенчмаркФормаДиагностикиСервер</name>
+  <synonym>
+    <key>ru</key>
+    <value>Диагностика и вердикт формы бенчмарка (сервер)</value>
+  </synonym>
+  <comment>Серверная логика диагностики, триажа, проб 027/078 и подготовки контекста вердикта формы ЗапускБенчмарка (#97)</comment>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+</mdclass:CommonModule>
