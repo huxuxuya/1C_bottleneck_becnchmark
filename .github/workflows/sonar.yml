@@ -88,8 +88,6 @@ jobs:
             "mode=diff" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
             "skip=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
             "run_bsl_ls=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-            "## SonarQube (diff mode)`nNo changed ``.bsl`` / ``.os`` files in PR - analysis skipped." |
-              Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
             return
           }
 
@@ -271,6 +269,7 @@ jobs:
             --bsl-json "build/sonar/bsl-json.json" `
             --changed-files "build/sonar/changed-bsl.txt" `
             --out-md "build/sonar/pr-comment.md" `
+            --extra-json "build/sonar/diff-board-extra.json" `
             --repo "${{ github.repository }}" `
             --sha "${{ github.sha }}" `
             --pr-number "${{ github.event.pull_request.number }}"
@@ -366,13 +365,14 @@ jobs:
           if-no-files-found: ignore
 
       - name: Publish Audit Board (Big4/Gartner)
-        if: always() && steps.diff.outputs.mode != 'diff' && hashFiles('build/sonar/boards/board-sonar-modules.svg') == ''
+        if: always() && hashFiles('build/sonar/boards/board-sonar-modules.svg') == ''
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUM: ${{ github.event.pull_request.number || '' }}
         run: |
-          & "$PWD\tools\scripts\publish-audit-board.ps1" -WorkflowKey "sonar"
+          $extraJson = if (Test-Path "build\sonar\diff-board-extra.json") { "build\sonar\diff-board-extra.json" } else { "" }
+          & "$PWD\tools\scripts\publish-audit-board.ps1" -WorkflowKey "sonar" -TimelineBadge "BSL / SONAR" -ExtraJsonPath $extraJson
 
       - name: Publish Fast-Skip Explanation Board
         if: steps.diff.outputs.skip == 'true'
@@ -417,7 +417,6 @@ jobs:
             git fetch --quiet --depth=1 origin ci-previews-sonar 2>$null
             if ($LASTEXITCODE -eq 0) { git checkout -q -f -B ci-previews-sonar FETCH_HEAD } else { $global:LASTEXITCODE = 0; git checkout -q --orphan ci-previews-sonar }
             $dst = Join-Path $prevDir $subDir
-            if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
             New-Item -ItemType Directory -Force -Path $dst | Out-Null
             Copy-Item $svg (Join-Path $dst "board-skipped.svg") -Force
             git add -A $subDir

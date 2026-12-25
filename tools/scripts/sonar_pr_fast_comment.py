@@ -24,6 +24,7 @@ def main() -> int:
     ap.add_argument("--repo", required=True)
     ap.add_argument("--sha", required=True)
     ap.add_argument("--pr-number", required=True)
+    ap.add_argument("--extra-json", default="", help="Optional path to write extra JSON for publish-audit-board.ps1")
     args = ap.parse_args()
 
     changed = {
@@ -102,8 +103,93 @@ def main() -> int:
     md = "\n".join(lines) + "\n"
     Path(args.out_md).write_text(md, encoding="utf-8")
 
+    if args.extra_json:
+        verdict = "FAIL" if err_cnt > 0 else ("WARN" if warn_cnt > 0 else "PASS")
+        extra = {
+            "verdict": verdict,
+            "pillars": [
+                {
+                    "label": "BSL AUDIT",
+                    "status": verdict,
+                    "metric": status,
+                    "note": f"Fast diff mode (PR #{args.pr_number})",
+                },
+                {
+                    "label": "CHANGED .BSL",
+                    "status": "PASS",
+                    "metric": str(len(changed)),
+                    "note": "Scanned changed PR files only",
+                },
+                {
+                    "label": "ERRORS / WARN",
+                    "status": "FAIL" if err_cnt > 0 else ("WARN" if warn_cnt > 0 else "PASS"),
+                    "metric": f"{err_cnt} / {warn_cnt}",
+                    "note": "BSL Language Server",
+                },
+                {
+                    "label": "INFO / HINT",
+                    "status": "PASS",
+                    "metric": str(info_cnt),
+                    "note": "Full SonarQube runs on main",
+                },
+            ],
+            "controls": [
+                {
+                    "id": "CO-01",
+                    "domain": "Changed .bsl files scanned",
+                    "source": "BSL LS diff",
+                    "status": "PASS",
+                    "metric": f"{len(changed)} file(s)",
+                    "reason": "Diff-only scan in PR",
+                },
+                {
+                    "id": "CO-02",
+                    "domain": "Error diagnostics",
+                    "source": "BSL LS JSON",
+                    "status": "FAIL" if err_cnt > 0 else "PASS",
+                    "metric": str(err_cnt),
+                    "reason": "Action required" if err_cnt > 0 else "No errors",
+                },
+                {
+                    "id": "CO-03",
+                    "domain": "Warning diagnostics",
+                    "source": "BSL LS JSON",
+                    "status": "WARN" if warn_cnt > 0 else "PASS",
+                    "metric": str(warn_cnt),
+                    "reason": "Review warnings" if warn_cnt > 0 else "No warnings",
+                },
+                {
+                    "id": "CO-04",
+                    "domain": "Info & Hint diagnostics",
+                    "source": "BSL LS JSON",
+                    "status": "PASS",
+                    "metric": str(info_cnt),
+                    "reason": "Informational only",
+                },
+                {
+                    "id": "CO-05",
+                    "domain": "PR Audit Comment",
+                    "source": "GitHub API",
+                    "status": "PASS",
+                    "metric": f"PR #{args.pr_number}",
+                    "reason": "Posted / updated comment",
+                },
+                {
+                    "id": "CO-06",
+                    "domain": "Full SonarQube Server Scan",
+                    "source": "SonarQube",
+                    "status": "SKIP",
+                    "metric": "on main",
+                    "reason": "Runs after merge to main",
+                },
+            ],
+        }
+        ep = Path(args.extra_json)
+        ep.parent.mkdir(parents=True, exist_ok=True)
+        ep.write_text(json.dumps(extra, ensure_ascii=False, indent=2), encoding="utf-8")
+
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
-    if summary:
+    if summary and issues:
         with open(summary, "a", encoding="utf-8") as f:
             f.write(md + "\n")
 
