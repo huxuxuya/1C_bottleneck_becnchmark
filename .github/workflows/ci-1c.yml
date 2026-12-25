@@ -38,7 +38,7 @@ permissions:
 jobs:
   edt-and-yaxunit:
     name: EDT Validate, Export & YAxUnit (File IB)
-    runs-on: [self-hosted, Windows, X64, palit]
+    runs-on: [self-hosted, Windows, X64, p1360]
     timeout-minutes: 45
     defaults:
       run:
