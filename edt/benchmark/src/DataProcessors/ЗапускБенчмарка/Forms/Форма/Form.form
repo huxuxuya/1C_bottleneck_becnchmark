@@ -188,6 +188,7 @@
               </extInfo>
             </extendedTooltip>
             <commandName>Form.Command.ОткрытьИсториюПрогонов</commandName>
+            <buttonImportance>Normal</buttonImportance>
             <representation>PictureAndText</representation>
             <autoMaxWidth>true</autoMaxWidth>
             <picture xsi:type="core:PictureRef">
@@ -218,6 +219,7 @@
               </extInfo>
             </extendedTooltip>
             <commandName>Form.Command.ОткрытьСравнениеИЭталоны</commandName>
+            <buttonImportance>Normal</buttonImportance>
             <representation>PictureAndText</representation>
             <autoMaxWidth>true</autoMaxWidth>
             <picture xsi:type="core:PictureRef">
@@ -230,7 +232,7 @@
           <userVisible>
             <common>true</common>
           </userVisible>
-          <horizontalStretch>true</horizontalStretch>
+          <horizontalStretch>false</horizontalStretch>
           <type>CommandBar</type>
           <extInfo xsi:type="form:CommandBarExtInfo">
             <horizontalAlign>Right</horizontalAlign>
@@ -261,8 +263,8 @@
           <behavior>Auto</behavior>
           <verticalAlign>Center</verticalAlign>
           <united>true</united>
-          <showLeftMargin>true</showLeftMargin>
-          <throughAlign>Auto</throughAlign>
+          <showLeftMargin>false</showLeftMargin>
+          <throughAlign>DontUse</throughAlign>
           <currentRowUse>Auto</currentRowUse>
         </extInfo>
       </items>
@@ -450,6 +452,7 @@
               <extInfo xsi:type="form:UsualGroupExtInfo">
                 <group>Vertical</group>
                 <verticalSpacing>None</verticalSpacing>
+                <united>true</united>
                 <throughAlign>DontUse</throughAlign>
               </extInfo>
             </items>
@@ -601,6 +604,7 @@
               <extInfo xsi:type="form:UsualGroupExtInfo">
                 <group>Vertical</group>
                 <verticalSpacing>None</verticalSpacing>
+                <united>true</united>
                 <throughAlign>DontUse</throughAlign>
               </extInfo>
             </items>
@@ -752,6 +756,7 @@
               <extInfo xsi:type="form:UsualGroupExtInfo">
                 <group>Vertical</group>
                 <verticalSpacing>None</verticalSpacing>
+                <united>true</united>
                 <throughAlign>DontUse</throughAlign>
               </extInfo>
             </items>
@@ -764,7 +769,9 @@
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
               <group>AlwaysHorizontal</group>
-              <horizontalSpacing>Double</horizontalSpacing>
+              <horizontalSpacing>Single</horizontalSpacing>
+              <verticalAlign>Top</verticalAlign>
+              <united>true</united>
               <throughAlign>DontUse</throughAlign>
             </extInfo>
           </items>
@@ -1778,7 +1785,7 @@
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
           <group>AlwaysHorizontal</group>
-          <horizontalSpacing>Double</horizontalSpacing>
+          <horizontalSpacing>Single</horizontalSpacing>
           <verticalAlign>Top</verticalAlign>
           <united>true</united>
           <throughAlign>DontUse</throughAlign>
@@ -1859,7 +1866,7 @@
             <extInfo xsi:type="form:UsualGroupExtInfo">
               <group>AlwaysHorizontal</group>
               <horizontalSpacing>Single</horizontalSpacing>
-              <verticalAlign>Bottom</verticalAlign>
+              <verticalAlign>Center</verticalAlign>
               <united>true</united>
               <throughAlign>DontUse</throughAlign>
             </extInfo>
@@ -1922,7 +1929,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>8</width>
+                <width>7</width>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
@@ -1947,7 +1954,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>12</width>
+                <width>18</width>
                 <horizontalStretch>true</horizontalStretch>
               </extInfo>
             </items>
@@ -2001,7 +2008,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Right</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>10</width>
+                <width>9</width>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
@@ -2030,7 +2037,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Right</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>6</width>
+                <width>5</width>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
@@ -3099,7 +3106,7 @@
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
           <group>AlwaysHorizontal</group>
-          <horizontalSpacing>Double</horizontalSpacing>
+          <horizontalSpacing>Single</horizontalSpacing>
           <verticalAlign>Top</verticalAlign>
           <united>true</united>
           <throughAlign>DontUse</throughAlign>
