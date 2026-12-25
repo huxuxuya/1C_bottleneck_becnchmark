@@ -17,13 +17,14 @@ class StandTopologyTests(unittest.TestCase):
         self.assertEqual(text.count("Функция НормализоватьХост("), 1)
         self.assertEqual(text.count("Функция СравнитьХосты("), 1)
         self.assertEqual(text.count("Функция ПостроитьТопологиюСтенда("), 1)
-        self.assertIn("Одна машина · общие ресурсы · 1CD", text)
-        self.assertIn("Стенд · 1 узел · все роли делят ресурсы", text)
-        self.assertIn("Стенд · 2 узла · Клиент и Сервер 1С на одном хосте", text)
-        self.assertIn("Стенд · 2 узла · Сервер 1С и СУБД на одном хосте", text)
-        self.assertIn("Стенд · 2 узла · Клиент и СУБД на одном хосте", text)
-        self.assertIn("Стенд · 3 узла · раздельные машины", text)
-        self.assertIn("размещение СУБД не подтверждено", text)
+        self.assertNotIn("НормализованныйХост(ХостБ)", text)
+        self.assertIn("Стенд · 1 узел · Файловая ИБ (1CD)", text)
+        self.assertIn("Стенд · 1 узел · Все роли на одной машине", text)
+        self.assertIn("Стенд · 2 узла · Клиент и сервер 1С вместе", text)
+        self.assertIn("Стенд · 2 узла · Сервер 1С и СУБД вместе", text)
+        self.assertIn("Стенд · 2 узла · Клиент и СУБД вместе", text)
+        self.assertIn("Стенд · 3 узла · Раздельные машины", text)
+        self.assertIn("СУБД не подтверждена", text)
         self.assertIn("ЭтоLoopbackХост", text)
 
     def test_ram_unit_fix_and_hostname_in_json_passports(self):
@@ -35,7 +36,7 @@ class StandTopologyTests(unittest.TestCase):
             self.assertIn('"hostname"', text)
             self.assertIn("ИмяКомпьютера()", text)
 
-    def test_form_has_host_slots_and_unique_ids(self):
+    def test_form_has_host_slots_calligrapher_spacing_and_unique_ids(self):
         text = FORM_XML.read_text(encoding="utf-8")
         for name in (
             "ГруппаСтендХосты",
@@ -57,21 +58,28 @@ class StandTopologyTests(unittest.TestCase):
         new_ids = [i for i in ids if i >= 20420]
         self.assertEqual(len(new_ids), len(set(new_ids)), "Duplicate new IDs found in Form.form")
 
+        self.assertIn("<horizontalSpacing>Half</horizontalSpacing>", text)
+        self.assertIn("<verticalAlign>Center</verticalAlign>", text)
+        self.assertIn("<value>Запись в ИБ · 1 поток</value>", text)
+
         table_match = re.search(
             r"<name>ТаблицаСтартСтенд</name>.*?<visible>(.*?)</visible>", text, re.S
         )
         self.assertIsNotNone(table_match)
         self.assertEqual(table_match.group(1), "false")
 
-    def test_form_module_collects_client_host_and_applies_topology(self):
+    def test_form_module_reads_cpu_cores_in_file_mode_and_keeps_quiet_badge(self):
         raw = FORM_BSL.read_bytes()
         self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), "Missing UTF-8 BOM on form Module.bsl")
         text = raw.decode("utf-8-sig")
         self.assertIn("СтартКлиентХост = ХостКл;", text)
+        self.assertIn("physicalCoresReportedByOS", text)
+        self.assertIn("ОписатьЯдраЦПСтарта(", text)
+        self.assertIn('Если Среда.РежимИБ = "Файловый" Или Среда.РежимИБ = "Клиент-серверный" Тогда', text)
         self.assertIn("БенчмаркВозможностиСреды.ПостроитьТопологиюСтенда", text)
-        self.assertIn("ПрименитьСлотТопологииСтарта(", text)
-        self.assertIn("РазделительСтендХост12.Видимость", text)
-        self.assertIn("РазделительСтендХост23.Видимость", text)
+        self.assertIn("ПометкаЭл.ЦветТекста = Новый Цвет(107, 114, 128);", text)
+        self.assertIn("ПометкаЭл.Видимость = Не ПустаяСтрока(СокрЛП(Слот.Пометка));", text)
+        self.assertIn("ПодсказкаФонаСтарта()", text)
 
 
 if __name__ == "__main__":

@@ -448,7 +448,7 @@
           <id>20321</id>
           <title>
             <key>ru</key>
-            <value>Запись в эту ИБ · 1 поток</value>
+            <value>Запись в ИБ · 1 поток</value>
           </title>
           <visible>true</visible>
           <enabled>true</enabled>
@@ -1212,7 +1212,7 @@
               <type>UsualGroup</type>
               <extInfo xsi:type="form:UsualGroupExtInfo">
                 <group>Vertical</group>
-                <verticalSpacing>None</verticalSpacing>
+                <verticalSpacing>Half</verticalSpacing>
                 <representation>None</representation>
                 <showLeftMargin>false</showLeftMargin>
                 <throughAlign>DontUse</throughAlign>
@@ -1231,7 +1231,8 @@
                 <common>true</common>
               </userVisible>
               <type>Label</type>
-              <autoMaxWidth>true</autoMaxWidth>
+              <width>2</width>
+              <autoMaxWidth>false</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
               <horizontalStretch>false</horizontalStretch>
               <textColor xsi:type="core:ColorDef">
@@ -1344,7 +1345,7 @@
               <type>UsualGroup</type>
               <extInfo xsi:type="form:UsualGroupExtInfo">
                 <group>Vertical</group>
-                <verticalSpacing>None</verticalSpacing>
+                <verticalSpacing>Half</verticalSpacing>
                 <representation>None</representation>
                 <showLeftMargin>false</showLeftMargin>
                 <throughAlign>DontUse</throughAlign>
@@ -1363,7 +1364,8 @@
                 <common>true</common>
               </userVisible>
               <type>Label</type>
-              <autoMaxWidth>true</autoMaxWidth>
+              <width>2</width>
+              <autoMaxWidth>false</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
               <horizontalStretch>false</horizontalStretch>
               <textColor xsi:type="core:ColorDef">
@@ -1476,7 +1478,7 @@
               <type>UsualGroup</type>
               <extInfo xsi:type="form:UsualGroupExtInfo">
                 <group>Vertical</group>
-                <verticalSpacing>None</verticalSpacing>
+                <verticalSpacing>Half</verticalSpacing>
                 <representation>None</representation>
                 <showLeftMargin>false</showLeftMargin>
                 <throughAlign>DontUse</throughAlign>
@@ -1493,7 +1495,8 @@
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
               <group>AlwaysHorizontal</group>
-              <horizontalSpacing>Double</horizontalSpacing>
+              <horizontalSpacing>Half</horizontalSpacing>
+              <verticalAlign>Center</verticalAlign>
               <representation>None</representation>
               <showLeftMargin>false</showLeftMargin>
               <throughAlign>DontUse</throughAlign>
@@ -1834,9 +1837,9 @@
             <autoMaxHeight>true</autoMaxHeight>
             <horizontalStretch>true</horizontalStretch>
             <textColor xsi:type="core:ColorDef">
-              <red>101</red>
-              <green>109</green>
-              <blue>118</blue>
+              <red>107</red>
+              <green>114</green>
+              <blue>128</blue>
             </textColor>
             <font xsi:type="core:FontDef">
               <height>9.0</height>
