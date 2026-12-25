@@ -384,7 +384,7 @@ jobs:
           if (-not $py -or -not (Test-Path "tools\scripts\yaxunit_shards.py")) { $shards = 1 }
 
           if ($shards -gt 1) {
-            Write-Host "Test scope: $scope ($cfgFile) — running $shards parallel LPT-balanced shards"
+            Write-Host "Test scope: $scope ($cfgFile) - running $shards parallel LPT-balanced shards"
             $shardDir = Join-Path $reports "shards"
             New-Item -ItemType Directory -Force -Path $shardDir | Out-Null
             $weightsFile = Join-Path $env:CI_CACHE "yaxunit-weights.json"
@@ -412,7 +412,7 @@ jobs:
               $null = $p.Handle
               $procs += [PSCustomObject]@{ Index = $n; Proc = $p; Log = $s.log; ExitFile = $s.exitFile; Junit = $s.junit; PlatLog = $platLog; Done = $false; Elapsed = 0 }
             }
-            Write-Host ("Cloned $shards File IBs & launched all shards in {0:N1}s" -f $swTotal.Elapsed.TotalSeconds)
+            Write-Host ("Cloned $shards File IBs and launched all shards in {0:N1}s" -f $swTotal.Elapsed.TotalSeconds)
 
             $shot = $false
             while ($true) {
@@ -486,7 +486,7 @@ jobs:
             return
           }
 
-          Write-Host "Test scope: $scope ($cfgFile) — single process"
+          Write-Host "Test scope: $scope ($cfgFile) - single process"
           $cfgObj = Get-Content (Join-Path $PWD "tools\config\$cfgFile") -Raw -Encoding UTF8 | ConvertFrom-Json
           $cfgObj.reportPath = $junit
           $cfgObj.exitCode = $exitFile
