@@ -142,6 +142,7 @@
   <commonModules>CommonModule.БенчмаркФормаПредставлениеКлиентСервер</commonModules>
   <commonModules>CommonModule.БенчмаркРеестрПроб</commonModules>
   <commonModules>CommonModule.БенчмаркФормаМаршрутСервер</commonModules>
+  <commonModules>CommonModule.БенчмаркФормаНативныеПробыСервер</commonModules>
   <commonModules>CommonModule.БенчмаркCLI</commonModules>
   <commonModules>CommonModule.БенчмаркЭталоны</commonModules>
   <eventSubscriptions>EventSubscription.БенчмаркПроба084ОбработчикРасширения</eventSubscriptions>
