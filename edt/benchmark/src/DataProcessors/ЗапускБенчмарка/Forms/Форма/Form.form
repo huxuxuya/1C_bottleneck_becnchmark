@@ -799,12 +799,12 @@
                   <type>LabelField</type>
                   <horizontalAlign>Left</horizontalAlign>
                   <height>1</height>
-                  <horizontalStretch>true</horizontalStretch>
+                  <horizontalStretch>false</horizontalStretch>
                   <verticalStretch>false</verticalStretch>
                   <extInfo xsi:type="form:LabelFieldExtInfo">
-                    <autoMaxWidth>false</autoMaxWidth>
+                    <autoMaxWidth>true</autoMaxWidth>
                     <autoMaxHeight>true</autoMaxHeight>
-                    <horizontalStretch>true</horizontalStretch>
+                    <horizontalStretch>false</horizontalStretch>
                   </extInfo>
                 </items>
                 <items xsi:type="form:Decoration">
