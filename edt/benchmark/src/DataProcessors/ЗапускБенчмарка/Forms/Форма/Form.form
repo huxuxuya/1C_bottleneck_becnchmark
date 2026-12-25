@@ -1464,15 +1464,13 @@
           <userVisible>
             <common>true</common>
           </userVisible>
-          <width>58</width>
           <horizontalStretch>true</horizontalStretch>
           <verticalStretch>false</verticalStretch>
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
             <verticalSpacing>Half</verticalSpacing>
-            <showAsCard>true</showAsCard>
-            <representationType>Usual</representationType>
+            <representation>NormalSeparation</representation>
             <united>true</united>
             <throughAlign>DontUse</throughAlign>
           </extInfo>
@@ -1766,15 +1764,13 @@
             <key>ru</key>
             <value>Главное узкое место · время (↓ лучше)</value>
           </title>
-          <width>46</width>
           <horizontalStretch>true</horizontalStretch>
           <verticalStretch>false</verticalStretch>
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
             <verticalSpacing>Half</verticalSpacing>
-            <showAsCard>true</showAsCard>
-            <representationType>Usual</representationType>
+            <representation>NormalSeparation</representation>
             <united>true</united>
             <throughAlign>DontUse</throughAlign>
           </extInfo>
