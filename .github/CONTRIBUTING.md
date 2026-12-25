@@ -4,8 +4,8 @@
 
 ## Сообщение об ошибках и идеи
 
-- Для багов используйте шаблон [Bug report](.github/ISSUE_TEMPLATE/bug_report.yml).
-- Для предложений новых проб, метрик или улучшений UX используйте [Feature request](.github/ISSUE_TEMPLATE/feature_request.yml).
+- Для багов используйте шаблон [Bug report](ISSUE_TEMPLATE/bug_report.yml).
+- Для предложений новых проб, метрик или улучшений UX используйте [Feature request](ISSUE_TEMPLATE/feature_request.yml).
 - Если проблема связана с безопасностью или утечкой данных, **не создавайте публичный Issue** — см. [SECURITY.md](SECURITY.md).
 
 ## Как устроен репозиторий
@@ -14,9 +14,9 @@
 - `edt/BenchmarkTests` — расширение с тестами YAxUnit.
 - `native/` — нативные компоненты (Native API).
 - `tools/` — скрипты валидации, экспорта, запуска тестов и снятия скриншотов UI.
-- `docs/` — документация, [каталог 90 проб](docs/probes/README.md), [архитектура](docs/architecture.md), [runbook](docs/runbook.md).
+- `docs/` — документация, [каталог 90 проб](../docs/probes/README.md), [архитектура](../docs/architecture.md), [runbook](../docs/runbook.md).
 
-Подробное описание окружения, режимов запуска (файловая ИБ и Docker + PostgreSQL) и экспорта из EDT находится в [docs/development.md](docs/development.md).
+Подробное описание окружения, режимов запуска (файловая ИБ и Docker + PostgreSQL) и экспорта из EDT находится в [docs/development.md](../docs/development.md).
 
 ## Рабочий процесс
 
@@ -29,7 +29,7 @@
 
 ## Проверки перед PR
 
-Выбирайте команды под тип изменения (полный перечень — в [Makefile](Makefile) и [AGENTS.md](AGENTS.md)):
+Выбирайте команды под тип изменения (полный перечень — в [Makefile](../Makefile) и [AGENTS.md](../AGENTS.md)):
 
 | Что менялось | Команда |
 |---|---|
