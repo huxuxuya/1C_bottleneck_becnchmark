@@ -88,8 +88,13 @@ jobs:
           $wsDir = Join-Path $runDir "edt-ws"
           New-Item -ItemType Directory -Force -Path $runDir, "$runDir\xml\cf", "$runDir\ib", "$runDir\dist", "$runDir\server-data" | Out-Null
 
+          $cfTree = (git rev-parse HEAD:edt/benchmark).Trim()
           $edtTree = (git rev-parse HEAD:edt).Trim()
-          $xmlCacheCf = Join-Path "C:\ci-cache" "xml-$edtTree-$($edtDir.Name)-v1\cf"
+          $xmlCacheCf = Join-Path "C:\ci-cache" "xml-cf-$cfTree-$($edtDir.Name)-v1\cf"
+          if (-not (Test-Path (Join-Path $xmlCacheCf "Configuration.xml"))) {
+            $legacy = Join-Path "C:\ci-cache" "xml-$edtTree-$($edtDir.Name)-v1\cf"
+            if (Test-Path (Join-Path $legacy "Configuration.xml")) { $xmlCacheCf = $legacy }
+          }
 
           "EDT_CLI=$edtCli" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "EDT_WS=$wsDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8

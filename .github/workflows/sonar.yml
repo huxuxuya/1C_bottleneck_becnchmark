@@ -168,15 +168,38 @@ jobs:
             Move-Item "$jarPath.tmp" $jarPath
           }
 
-          # Reuse bsl-json.json when edt/benchmark/src and .bsl-language-server.json are unchanged
+          $isDiffMode = ("${{ steps.diff.outputs.mode }}" -eq "diff")
+          $srcDir = "$PWD\edt\benchmark\src"
           $srcTree = (git rev-parse HEAD:edt/benchmark/src).Trim()
           $cfgHash = (Get-FileHash -LiteralPath ".bsl-language-server.json" -Algorithm SHA256).Hash.Substring(0, 12).ToLower()
           $bslCacheKey = "$srcTree-$cfgHash-$ver"
           $bslCacheFile = "C:\ci-cache\sonar\bsl-json-$bslCacheKey.json"
+
           if (Test-Path $bslCacheFile) {
             Copy-Item $bslCacheFile "build\sonar\bsl-json.json" -Force
             Write-Host "BSL LS cache hit: $bslCacheFile"
             return
+          }
+
+          if ($isDiffMode -and (Test-Path "build\sonar\changed-bsl.txt")) {
+            $diffSrc = Join-Path $PWD "build\sonar\bsl-diff-src"
+            if (Test-Path $diffSrc) { Remove-Item $diffSrc -Recurse -Force }
+            New-Item -ItemType Directory -Force -Path $diffSrc | Out-Null
+            $copied = 0
+            foreach ($rel in (Get-Content "build\sonar\changed-bsl.txt" -Encoding UTF8)) {
+              $relTrim = $rel.Trim()
+              if ($relTrim -like "edt/benchmark/src/*" -and (Test-Path -LiteralPath $relTrim)) {
+                $sub = $relTrim.Substring("edt/benchmark/src/".Length)
+                $dst = Join-Path $diffSrc ($sub -replace '/', '\')
+                New-Item -ItemType Directory -Force -Path (Split-Path $dst) | Out-Null
+                Copy-Item -LiteralPath $relTrim -Destination $dst -Force
+                $copied++
+              }
+            }
+            if ($copied -gt 0) {
+              $srcDir = $diffSrc
+              Write-Host "Fast PR BSL LS mode: scanning only $copied changed file(s)"
+            }
           }
 
           $javaCmd = Get-Command java -ErrorAction SilentlyContinue
@@ -203,7 +226,7 @@ jobs:
               "-Dsun.jnu.encoding=UTF-8",
               "--enable-native-access=ALL-UNNAMED",
               "-jar", $jarPath,
-              "-a", "-s", "$PWD\edt\benchmark\src",
+              "-a", "-s", $srcDir,
               "-o", "$PWD\build\sonar",
               "-r", "json",
               "-c", "$PWD\.bsl-language-server.json"
@@ -231,8 +254,10 @@ jobs:
             throw "Expected report build\sonar\bsl-json.json was not produced"
           }
           Write-Host ("BSL LS finished in {0:N1}s" -f $sw.Elapsed.TotalSeconds)
-          Copy-Item "build\sonar\bsl-json.json" $bslCacheFile -Force
-          Get-ChildItem "C:\ci-cache\sonar" -Filter "bsl-json-*.json" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 5 | Remove-Item -Force -ErrorAction SilentlyContinue
+          if ($srcDir -eq "$PWD\edt\benchmark\src") {
+            Copy-Item "build\sonar\bsl-json.json" $bslCacheFile -Force
+            Get-ChildItem "C:\ci-cache\sonar" -Filter "bsl-json-*.json" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 5 | Remove-Item -Force -ErrorAction SilentlyContinue
+          }
 
       - name: Publish Fast PR BSL Comment (no sonar-scanner)
         if: steps.diff.outputs.skip != 'true' && steps.diff.outputs.mode == 'diff'
