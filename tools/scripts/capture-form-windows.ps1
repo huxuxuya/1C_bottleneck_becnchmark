@@ -170,7 +170,7 @@ function Get-TabStripGeometry([string]$path) {
     $scanLeft = [Math]::Min(500, [Math]::Max(50, [int]($bitmap.Width * 0.45)))
     $span = $scanRight - $scanLeft
     if ($span -ge 100) {
-      for ($y = 200; $y -lt [Math]::Min(360, $bitmap.Height - 20); $y++) {
+      for ($y = 200; $y -lt [Math]::Min(520, $bitmap.Height - 20); $y++) {
         $grey = 0
         for ($x = $scanLeft; $x -lt $scanRight; $x += 2) {
           $c = $bitmap.GetPixel($x, $y)
@@ -179,45 +179,41 @@ function Get-TabStripGeometry([string]$path) {
           }
         }
         if ($grey -ge ($span / 2 * 0.85)) {
-          $yEdge = $y
-          break
+          # Verify this grey rule actually has vertical tab dividers above it,
+          # skipping banner/toolbar horizontal lines (e.g. "developer version" banner).
+          $rawDivs = @()
+          $yTop = [Math]::Max(0, $y - 18)
+          $yBot = [Math]::Max($yTop + 1, $y - 2)
+          $minHits = [Math]::Max(8, [int](($yBot - $yTop) * 0.7))
+          for ($x = 8; $x -lt [Math]::Min(650, $bitmap.Width - 20); $x++) {
+            $hits = 0
+            for ($yy = $yTop; $yy -le $yBot; $yy++) {
+              $c = $bitmap.GetPixel($x, $yy)
+              if ($c.R -ge 140 -and $c.R -le 220 -and [Math]::Abs($c.R - $c.G) -le 12 -and [Math]::Abs($c.R - $c.B) -le 12) {
+                $hits++
+              }
+            }
+            if ($hits -ge $minHits) { $rawDivs += $x }
+          }
+          $divs = @()
+          foreach ($dx in $rawDivs) {
+            if ($divs.Count -eq 0 -or ($dx - $divs[$divs.Count - 1]) -gt 12) {
+              $divs += $dx
+            }
+          }
+          if ($divs.Count -ge 4) {
+            $centers = @(
+              [int](($divs[0] + $divs[1]) / 2),
+              [int](($divs[1] + $divs[2]) / 2),
+              [int](($divs[2] + $divs[3]) / 2)
+            )
+            return @{ yEdge = $y; yClick = [Math]::Max(0, $y - 13); centers = $centers }
+          }
         }
       }
     }
-    if ($yEdge -lt 0) {
-      Write-Host "TabStripGeometry fallback: no grey horizontal rule found in y=200..360 (scan x=$scanLeft..$scanRight)"
-      return @{ yEdge = 296; yClick = 283; centers = @(43, 110, 227) }
-    }
-    $rawDivs = @()
-    $yTop = [Math]::Max(0, $yEdge - 18)
-    $yBot = [Math]::Max($yTop + 1, $yEdge - 2)
-    $minHits = [Math]::Max(8, [int](($yBot - $yTop) * 0.7))
-    for ($x = 8; $x -lt [Math]::Min(650, $bitmap.Width - 20); $x++) {
-      $hits = 0
-      for ($y = $yTop; $y -le $yBot; $y++) {
-        $c = $bitmap.GetPixel($x, $y)
-        if ($c.R -ge 140 -and $c.R -le 220 -and [Math]::Abs($c.R - $c.G) -le 12 -and [Math]::Abs($c.R - $c.B) -le 12) {
-          $hits++
-        }
-      }
-      if ($hits -ge $minHits) { $rawDivs += $x }
-    }
-    # Collapse adjacent pixels belonging to the same divider border.
-    $divs = @()
-    foreach ($dx in $rawDivs) {
-      if ($divs.Count -eq 0 -or ($dx - $divs[$divs.Count - 1]) -gt 12) {
-        $divs += $dx
-      }
-    }
-    if ($divs.Count -ge 4) {
-      $centers = @(
-        [int](($divs[0] + $divs[1]) / 2),
-        [int](($divs[1] + $divs[2]) / 2),
-        [int](($divs[2] + $divs[3]) / 2)
-      )
-      return @{ yEdge = $yEdge; yClick = [Math]::Max(0, $yEdge - 13); centers = $centers }
-    }
-    return @{ yEdge = $yEdge; yClick = [Math]::Max(0, $yEdge - 13); centers = @(50, 145, 280) }
+    Write-Host "TabStripGeometry fallback: no tab strip rule with 4+ dividers found in y=200..520 (scan x=$scanLeft..$scanRight)"
+    return @{ yEdge = 296; yClick = 283; centers = @(43, 110, 227) }
   } finally {
     $bitmap.Dispose()
   }
@@ -394,21 +390,25 @@ try {
             [void][Win32Shot]::SetForegroundWindow($hwnd)
             $cy = if ($attempt -eq 3) { $t.y - 2 } else { $t.y }
             $on1c = [Win32Shot]::IsPointOnPid($t.x, $cy, $targetPid)
-            if (-not $on1c -or $attempt -eq 3) {
-              Write-Host "Tab '$($t.name)' attempt $attempt (on1C=$on1c); switching via Ctrl+Tab"
-              Add-Type -AssemblyName System.Windows.Forms -ErrorAction SilentlyContinue
-              [System.Windows.Forms.SendKeys]::SendWait("^{TAB}")
-            } elseif ($attempt -eq 1) {
+            if (-not $on1c) { continue }
+            if ($attempt -eq 1) {
               $info = [Win32Shot]::PostClickAt($t.x, $cy)
               Write-Host "Tab '$($t.name)' attempt $attempt PostMessage ($($t.x),$cy) $info"
-            } else {
+            } elseif ($attempt -eq 2) {
               Write-Host "Tab '$($t.name)' attempt $attempt mouse_event ($($t.x),$cy) on1C=$on1c"
+              [Win32Shot]::ClickAt($t.x, $cy)
+            } else {
+              $info = [Win32Shot]::PostClickAt($t.x, $cy)
+              Write-Host "Tab '$($t.name)' attempt $attempt PostMessage+Click ($($t.x),$cy) $info"
+              Start-Sleep -Milliseconds 300
               [Win32Shot]::ClickAt($t.x, $cy)
             }
             Start-Sleep -Milliseconds 350
             Save-WindowScreenshot -hwnd $hwnd -width $w -height $h -filePath $pngPath
             if (-not (Test-ActiveTab $pngPath ($t.x - $rect.Left))) {
-              Write-Host "Tab '$($t.name)' pixel check did not match 8.3 Taxi theme; relying on hash uniqueness"
+              Write-Host "Tab '$($t.name)' not active on attempt $attempt; retrying"
+              Remove-Item -LiteralPath $pngPath -Force
+              continue
             }
             $hash = (Get-FileHash -Path $pngPath -Algorithm SHA256).Hash
             if (-not $seenHashes.ContainsKey($hash)) {
@@ -430,7 +430,8 @@ try {
             $smallPath = Join-Path $OutDir "form-1280x720-start.png"
             Save-WindowScreenshot -hwnd $hwnd -width 1280 -height 720 -filePath $smallPath
             if (-not (Test-ActiveTab $smallPath ($t.x - $rect.Left))) {
-              Write-Host "Start tab pixel check did not match 8.3 Taxi theme after resize to 1280x720"
+              Write-Warning "Start tab lost after resize to 1280x720"
+              Remove-Item -LiteralPath $smallPath -Force
             }
           }
         } catch {
