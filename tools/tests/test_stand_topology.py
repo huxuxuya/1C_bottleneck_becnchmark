@@ -119,10 +119,18 @@ class StandTopologyTests(unittest.TestCase):
         text = raw.decode("utf-8-sig")
         self.assertIn("КартинкаТопологииСтенда(", text)
         self.assertIn("СформироватьЗаголовокСлотаСтарта(", text)
-        self.assertIn("Новый ФорматированнаяСтрока(", text)
         self.assertIn("БенчмаркФормаПредставлениеКлиентСервер.ОписатьЯдраЦПСтарта(", text)
         pres_text = PRESENTATION_MODULE.read_text(encoding="utf-8-sig")
         self.assertIn("ФизическихЯдер * 2", pres_text)
+
+        start_srv_bsl = (
+            Path(__file__).resolve().parents[2]
+            / "edt/benchmark/src/CommonModules/БенчмаркФормаСтартСервер/Module.bsl"
+        )
+        srv_raw = start_srv_bsl.read_bytes()
+        self.assertTrue(srv_raw.startswith(b"\xef\xbb\xbf"), "Missing UTF-8 BOM on БенчмаркФормаСтартСервер/Module.bsl")
+        srv_text = srv_raw.decode("utf-8-sig")
+        self.assertIn("Новый ФорматированнаяСтрока(", srv_text)
 
 
 if __name__ == "__main__":
