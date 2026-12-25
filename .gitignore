@@ -50,8 +50,9 @@ Thumbs.db
 *.swp
 *~
 
-# Command Code local state
+# Command Code / OpenCode local state
 .commandcode/
+opencode.jsonc
 
 # Generated one-off previews
 output/
