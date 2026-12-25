@@ -813,13 +813,12 @@
                   <titleLocation>None</titleLocation>
                   <type>LabelField</type>
                   <horizontalAlign>Left</horizontalAlign>
-                  <width>34</width>
-                  <height>3</height>
+                  <height>1</height>
                   <horizontalStretch>true</horizontalStretch>
                   <verticalStretch>false</verticalStretch>
                   <extInfo xsi:type="form:LabelFieldExtInfo">
                     <autoMaxWidth>false</autoMaxWidth>
-                    <autoMaxHeight>false</autoMaxHeight>
+                    <autoMaxHeight>true</autoMaxHeight>
                     <horizontalStretch>true</horizontalStretch>
                   </extInfo>
                 </items>
@@ -964,12 +963,12 @@
                   <titleLocation>None</titleLocation>
                   <type>LabelField</type>
                   <horizontalAlign>Left</horizontalAlign>
-                  <height>3</height>
+                  <height>1</height>
                   <horizontalStretch>true</horizontalStretch>
                   <verticalStretch>false</verticalStretch>
                   <extInfo xsi:type="form:LabelFieldExtInfo">
                     <autoMaxWidth>false</autoMaxWidth>
-                    <autoMaxHeight>false</autoMaxHeight>
+                    <autoMaxHeight>true</autoMaxHeight>
                     <horizontalStretch>true</horizontalStretch>
                   </extInfo>
                 </items>
@@ -1113,12 +1112,12 @@
                   <titleLocation>None</titleLocation>
                   <type>LabelField</type>
                   <horizontalAlign>Left</horizontalAlign>
-                  <height>3</height>
+                  <height>1</height>
                   <horizontalStretch>true</horizontalStretch>
                   <verticalStretch>false</verticalStretch>
                   <extInfo xsi:type="form:LabelFieldExtInfo">
                     <autoMaxWidth>false</autoMaxWidth>
-                    <autoMaxHeight>false</autoMaxHeight>
+                    <autoMaxHeight>true</autoMaxHeight>
                     <horizontalStretch>true</horizontalStretch>
                   </extInfo>
                 </items>

@@ -117,7 +117,7 @@ class StandTopologyTests(unittest.TestCase):
         self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), "Missing UTF-8 BOM on form Module.bsl")
         text = raw.decode("utf-8-sig")
         self.assertIn("КартинкаТопологииСтенда(", text)
-        self.assertIn("СформироватьФорматированныйСлотСтарта(", text)
+        self.assertIn("СформироватьЗаголовокСлотаСтарта(", text)
         self.assertIn("Новый ФорматированнаяСтрока(", text)
         self.assertIn("ФизическихЯдер * 2", text)
 
