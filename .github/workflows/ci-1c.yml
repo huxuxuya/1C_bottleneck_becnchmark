@@ -335,7 +335,7 @@ jobs:
 
       - name: Run YAxUnit Tests
         env:
-          YAXUNIT_SHARDS: ${{ vars.YAXUNIT_SHARDS || '6' }}
+          YAXUNIT_SHARDS: ${{ vars.YAXUNIT_SHARDS || '4' }}
           PYTHONUTF8: '1'
         run: |
           $ib = "$($env:RUN_DIR)\ib"
@@ -734,23 +734,27 @@ jobs:
             Write-Host "No form-*.png or board-*.svg assets to publish."
             return
           }
-          $prevDir = Join-Path $env:RUN_DIR "ci-previews-work"
-          if (Test-Path $prevDir) { Remove-Item $prevDir -Recurse -Force }
-          New-Item -ItemType Directory -Force -Path $prevDir | Out-Null
-
+          $prevDir = "C:\ci-cache\ci-previews-1c"
           $subDir = if ($env:PR_NUM) { "pr-$($env:PR_NUM)" } else { "main" }
           $remote = "https://x-access-token:$($env:GH_TOKEN)@github.com/$($env:GITHUB_REPOSITORY).git"
           $prevEAP = $ErrorActionPreference
           $ErrorActionPreference = 'Continue'
+          if (-not (Test-Path (Join-Path $prevDir ".git"))) {
+            New-Item -ItemType Directory -Force -Path $prevDir | Out-Null
+            Push-Location $prevDir
+            try {
+              git init -q
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git remote add origin $remote
+            } finally { Pop-Location }
+          }
           Push-Location $prevDir
           try {
-            git init -q
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git remote add origin $remote
+            git remote set-url origin $remote
             git fetch --quiet --depth=1 origin ci-previews *>$null
             if ($LASTEXITCODE -eq 0) {
-              git checkout -q -b ci-previews FETCH_HEAD
+              git checkout -q -f -B ci-previews FETCH_HEAD
             } else {
               $global:LASTEXITCODE = 0
               git checkout -q --orphan ci-previews
@@ -762,9 +766,12 @@ jobs:
               Copy-Item $f.FullName (Join-Path $dst $f.Name) -Force
             }
             git add -A $subDir
-            git commit -q -m "ci(previews): update audit boards & screenshots for $subDir" 2>$null
-            if ($LASTEXITCODE -eq 0) {
-              git push --quiet -f origin ci-previews
+            $dirty = (git status --porcelain -- $subDir)
+            if ($dirty) {
+              git commit -q -m "ci(previews): update audit boards & screenshots for $subDir" 2>$null
+              if ($LASTEXITCODE -eq 0) {
+                git push --quiet -f origin ci-previews
+              }
             }
             if ($LASTEXITCODE -eq 0) {
               $previewSha = (git rev-parse HEAD).Trim()
