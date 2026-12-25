@@ -2694,12 +2694,11 @@
                     <segments>СтартСравнениеТаблица.Картинка</segments>
                   </dataPath>
                   <type>PictureField</type>
+                  <readOnly>true</readOnly>
                   <editMode>EnterOnInput</editMode>
                   <showInHeader>true</showInHeader>
-                  <extInfo xsi:type="form:PictureFieldExtInfo">
+                  <extInfo xsi:type="form:ImageFieldExtInfo">
                     <width>2</width>
-                    <autoMaxWidth>false</autoMaxWidth>
-                    <horizontalStretch>false</horizontalStretch>
                     <pictureSize>Proportionally</pictureSize>
                   </extInfo>
                 </items>
