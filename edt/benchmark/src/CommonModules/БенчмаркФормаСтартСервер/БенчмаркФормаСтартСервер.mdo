@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="53b6ff4c-3f24-49e1-ba36-6c02019036de">
+  <name>БенчмаркФормаСтартСервер</name>
+  <synonym>
+    <key>ru</key>
+    <value>Старт формы бенчмарка (сервер)</value>
+  </synonym>
+  <comment>Серверные чистые расчёты вкладки Старт, паспорта стенда, эталонов и оценок слоёв формы ЗапускБенчмарка (#98)</comment>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+</mdclass:CommonModule>
