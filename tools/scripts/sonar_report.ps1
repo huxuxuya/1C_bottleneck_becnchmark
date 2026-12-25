@@ -16,7 +16,7 @@ try {
     if (-not $ce.queue -or $ce.queue.Count -eq 0) {
       if ($ce.current -and $ce.current.status -in @("SUCCESS", "FAILED", "CANCELED")) { break }
     }
-    Start-Sleep -Seconds 1
+    Start-Sleep -Milliseconds 300
   }
   Write-Host ("Timing: CE wait = {0:N1}s (status=$($ce.current.status))" -f $swRep.Elapsed.TotalSeconds)
   $swRep.Restart()

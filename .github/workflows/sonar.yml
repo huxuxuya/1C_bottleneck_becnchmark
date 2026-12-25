@@ -191,6 +191,7 @@ jobs:
               Write-Host "Using native BSL LS (no CDS archive): $javaExe"
             }
             $javaArgs += @(
+              "-XX:+UseParallelGC",
               "-Dfile.encoding=UTF-8",
               "-Dsun.jnu.encoding=UTF-8",
               "--enable-native-access=ALL-UNNAMED",
@@ -231,6 +232,7 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL || 'http://127.0.0.1:9000' }}
+          SONAR_SCANNER_OPTS: "-XX:+UseParallelGC -XX:TieredStopAtLevel=1 -Xmx1g"
         run: |
           if (-not $env:SONAR_TOKEN) {
             throw "Missing SONAR_TOKEN repository secret"
@@ -296,6 +298,7 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL || 'http://127.0.0.1:9000' }}
+          SONAR_SCANNER_OPTS: "-XX:+UseParallelGC -XX:TieredStopAtLevel=1 -Xmx1g"
           GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
           PR_NUMBER: ${{ github.event.pull_request.number || '' }}
@@ -307,7 +310,7 @@ jobs:
         run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/scripts/sonar_report.ps1
 
       - name: Upload BSL LS JSON report
-        if: always()
+        if: always() && steps.diff.outputs.skip != 'true' && steps.diff.outputs.run_bsl_ls == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: sonar-bsl-report
