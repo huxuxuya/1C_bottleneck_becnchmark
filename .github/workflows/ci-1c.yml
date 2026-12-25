@@ -189,44 +189,54 @@ jobs:
         if: env.CACHE_HIT != 'true'
         run: |
           $root = ($PWD.Path -replace '\\', '/')
-          $log = Join-Path $env:RUN_DIR "reports\edt-batch.log"
-          $batchFile = Join-Path $env:RUN_DIR "edt-batch.txt"
-          $cmds = @()
+          $log = Join-Path $env:RUN_DIR "reports\edt-export.log"
+          $exportBatch = Join-Path $env:RUN_DIR "edt-export.txt"
+          $valBatch = Join-Path $env:RUN_DIR "edt-validate.txt"
+          $valLog = Join-Path $env:RUN_DIR "reports\edt-validate.log"
+          $valWs = Join-Path $env:LOCALAPPDATA "1c-ci-edt-ws-val"
+          New-Item -ItemType Directory -Force -Path $valWs | Out-Null
+
+          $exportCmds = @()
+          $valCmds = @()
           $cfTmp = "$($env:XML_CF_CACHE).tmp"
           $cfeTmp = "$($env:XML_CFE_CACHE).tmp"
 
           if ($env:CF_HIT -ne 'true') {
             if (Test-Path $cfTmp) { Remove-Item $cfTmp -Recurse -Force }
             New-Item -ItemType Directory -Force -Path "$cfTmp\cf" | Out-Null
-            $cfFwd = ($cfTmp -replace '\\', '/')
-            $cmds += "validate --file $cfFwd/edt-validate-benchmark.tsv --project-list $root/edt/benchmark"
-            $cmds += "export --project $root/edt/benchmark --configuration-files $cfFwd/cf"
+            $cfTmpFwd = ($cfTmp -replace '\\', '/')
+            $cfFinalFwd = ($env:XML_CF_CACHE -replace '\\', '/')
+            $exportCmds += "export --project $root/edt/benchmark --configuration-files $cfTmpFwd/cf"
+            $valCmds += "validate --file $cfFinalFwd/edt-validate-benchmark.tsv --project-list $root/edt/benchmark"
           }
           if ($env:CFE_HIT -ne 'true') {
             if (Test-Path $cfeTmp) { Remove-Item $cfeTmp -Recurse -Force }
             New-Item -ItemType Directory -Force -Path "$cfeTmp\BenchmarkTests" | Out-Null
-            $cfeFwd = ($cfeTmp -replace '\\', '/')
-            $cmds += "validate --file $cfeFwd/edt-validate-BenchmarkTests.tsv --project-list $root/edt/BenchmarkTests"
-            $cmds += "export --project $root/edt/BenchmarkTests --configuration-files $cfeFwd/BenchmarkTests"
+            $cfeTmpFwd = ($cfeTmp -replace '\\', '/')
+            $cfeFinalFwd = ($env:XML_CFE_CACHE -replace '\\', '/')
+            $exportCmds += "export --project $root/edt/BenchmarkTests --configuration-files $cfeTmpFwd/BenchmarkTests"
+            $valCmds += "validate --file $cfeFinalFwd/edt-validate-BenchmarkTests.tsv --project-list $root/edt/BenchmarkTests"
           }
-          Write-Host "Running EDT batch (cf_hit=$($env:CF_HIT), cfe_hit=$($env:CFE_HIT)): $($cmds.Count) commands"
-          [System.IO.File]::WriteAllText($batchFile, (($cmds -join "`n") + "`n"), [System.Text.UTF8Encoding]::new($false))
 
+          # 1. Run export-only on the critical path to unblock ibcmd + YAxUnit immediately.
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          Write-Host "Running EDT export-only (cf_hit=$($env:CF_HIT), cfe_hit=$($env:CFE_HIT)): $($exportCmds.Count) command(s)"
+          [System.IO.File]::WriteAllText($exportBatch, (($exportCmds -join "`n") + "`n"), [System.Text.UTF8Encoding]::new($false))
           Push-Location (Split-Path $env:EDT_CLI)
-          & $env:EDT_CLI -data "$($env:EDT_WS)" -timeout 1800 -file $batchFile *>&1 | Tee-Object -FilePath $log
+          & $env:EDT_CLI -data "$($env:EDT_WS)" -timeout 1800 -file $exportBatch *>&1 | Tee-Object -FilePath $log
           $rc = $LASTEXITCODE
           Pop-Location
-
           if ($rc -ne 0) {
             $metaLog = Join-Path $env:EDT_WS ".metadata\.log"
             if (Test-Path $metaLog) {
               Write-Host "--- .metadata/.log (tail 40) ---"
               Get-Content $metaLog -Tail 40 | Write-Host
             }
-            throw "EDT batch (validate+export) failed with exit code $rc"
+            throw "EDT export failed with exit code $rc"
           }
+          Write-Host ("EDT export-only finished in {0:N1}s" -f $sw.Elapsed.TotalSeconds)
 
-          function Finalize-XmlCache([string]$tmpDir, [string]$finalDir, [string]$subDir) {
+          function Move-ExportedXml([string]$tmpDir, [string]$finalDir, [string]$subDir) {
             $xmlDir = Join-Path $tmpDir $subDir
             if (-not (Test-Path (Join-Path $xmlDir "Configuration.xml"))) {
               throw "EDT export did not produce Configuration.xml in $xmlDir"
@@ -237,20 +247,38 @@ jobs:
                 (Get-Content $f -Raw) -replace 'format="2\.(19|2[0-9])"', 'format="2.18"' | Set-Content $f -Encoding utf8 -NoNewline
               }
             }
-            "ok" | Out-File (Join-Path $tmpDir ".complete") -Encoding ascii
             if (Test-Path $finalDir) { Remove-Item $finalDir -Recurse -Force }
             Move-Item $tmpDir $finalDir
           }
 
-          if ($env:CF_HIT -ne 'true') { Finalize-XmlCache $cfTmp $env:XML_CF_CACHE "cf" }
-          if ($env:CFE_HIT -ne 'true') { Finalize-XmlCache $cfeTmp $env:XML_CFE_CACHE "BenchmarkTests" }
+          if ($env:CF_HIT -ne 'true') { Move-ExportedXml $cfTmp $env:XML_CF_CACHE "cf" }
+          if ($env:CFE_HIT -ne 'true') { Move-ExportedXml $cfeTmp $env:XML_CFE_CACHE "BenchmarkTests" }
+
+          # 2. Launch EDT validate in the background (separate -data workspace) while ibcmd + YAxUnit run.
+          [System.IO.File]::WriteAllText($valBatch, (($valCmds -join "`n") + "`n"), [System.Text.UTF8Encoding]::new($false))
+          $edtDir = Split-Path $env:EDT_CLI
+          $valCmd = "Set-Location '$($edtDir -replace "'","''")'; & '$($env:EDT_CLI -replace "'","''")' -data '$($valWs -replace "'","''")' -timeout 1800 -file '$($valBatch -replace "'","''")'"
+          $encVal = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($valCmd))
+          $valProc = Start-Process -FilePath "powershell.exe" `
+            -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-EncodedCommand", $encVal) `
+            -RedirectStandardOutput $valLog `
+            -RedirectStandardError (Join-Path $env:RUN_DIR "reports\edt-validate.err.log") `
+            -PassThru -WindowStyle Hidden
+          $null = $valProc.Handle
+          "EDT_VAL_PID=$($valProc.Id)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "EDT_VAL_STARTED=true" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "Started background EDT validate (pid=$($valProc.Id), ws=$valWs)"
 
       - name: Restore EDT reports and XML from cache
         run: |
-          Copy-Item (Join-Path $env:XML_CF_CACHE "edt-validate-benchmark.tsv") (Join-Path $env:RUN_DIR "reports") -Force
-          Copy-Item (Join-Path $env:XML_CFE_CACHE "edt-validate-BenchmarkTests.tsv") (Join-Path $env:RUN_DIR "reports") -Force
-          (Get-Item $env:XML_CF_CACHE).LastWriteTime = Get-Date
-          (Get-Item $env:XML_CFE_CACHE).LastWriteTime = Get-Date
+          if ($env:CF_HIT -eq 'true') {
+            Copy-Item (Join-Path $env:XML_CF_CACHE "edt-validate-benchmark.tsv") (Join-Path $env:RUN_DIR "reports") -Force
+            (Get-Item $env:XML_CF_CACHE).LastWriteTime = Get-Date
+          }
+          if ($env:CFE_HIT -eq 'true') {
+            Copy-Item (Join-Path $env:XML_CFE_CACHE "edt-validate-BenchmarkTests.tsv") (Join-Path $env:RUN_DIR "reports") -Force
+            (Get-Item $env:XML_CFE_CACHE).LastWriteTime = Get-Date
+          }
 
       - name: Create File IB and Load Configurations
         run: |
@@ -642,6 +670,50 @@ jobs:
             }
           }
 
+      - name: Wait for Background EDT Validate
+        if: always() && env.EDT_VAL_STARTED == 'true'
+        run: |
+          $valPid = [int]$env:EDT_VAL_PID
+          $valLog = Join-Path $env:RUN_DIR "reports\edt-validate.log"
+          $valErr = Join-Path $env:RUN_DIR "reports\edt-validate.err.log"
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          try {
+            $p = Get-Process -Id $valPid -ErrorAction SilentlyContinue
+            if ($p) {
+              Write-Host "Waiting for background EDT validate (pid=$valPid)..."
+              if (-not $p.WaitForExit(300000)) {
+                Stop-Process -Id $valPid -Force -ErrorAction SilentlyContinue
+                throw "Background EDT validate timed out after 300s"
+              }
+              Write-Host ("Background EDT validate wait finished in {0:N1}s (exit=$($p.ExitCode))" -f $sw.Elapsed.TotalSeconds)
+            } else {
+              Write-Host "Background EDT validate already finished before this step (0s wait!)"
+            }
+          } catch {
+            Write-Host "WARNING: wait error: $_"
+          }
+          if (Test-Path $valLog) { Get-Content $valLog -Tail 30 -ErrorAction SilentlyContinue | Write-Host }
+          if (Test-Path $valErr) { Get-Content $valErr -Tail 30 -ErrorAction SilentlyContinue | Write-Host }
+
+          if ($env:CF_HIT -ne 'true') {
+            $tsv = Join-Path $env:XML_CF_CACHE "edt-validate-benchmark.tsv"
+            if (Test-Path $tsv -PathType Leaf) {
+              Copy-Item $tsv (Join-Path $env:RUN_DIR "reports") -Force
+              "ok" | Out-File (Join-Path $env:XML_CF_CACHE ".complete") -Encoding ascii
+            } else {
+              throw "Background EDT validate did not produce $tsv"
+            }
+          }
+          if ($env:CFE_HIT -ne 'true') {
+            $tsv = Join-Path $env:XML_CFE_CACHE "edt-validate-BenchmarkTests.tsv"
+            if (Test-Path $tsv -PathType Leaf) {
+              Copy-Item $tsv (Join-Path $env:RUN_DIR "reports") -Force
+              "ok" | Out-File (Join-Path $env:XML_CFE_CACHE ".complete") -Encoding ascii
+            } else {
+              throw "Background EDT validate did not produce $tsv"
+            }
+          }
+
       - name: Generate CI Dashboard, Charts & Annotations
         id: dash
         if: always()
@@ -798,7 +870,7 @@ jobs:
 
       - name: Publish Audit Boards & Screenshot Previews (ci-previews branch)
         id: previews
-        if: always() && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
+        if: always() && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch')
         continue-on-error: true
         shell: powershell
         env:
@@ -814,7 +886,7 @@ jobs:
             return
           }
           $prevDir = "C:\ci-cache\ci-previews-1c"
-          $subDir = if ($env:PR_NUM) { "pr-$($env:PR_NUM)" } else { "main" }
+          $subDir = if ($env:PR_NUM) { "pr-$($env:PR_NUM)" } elseif ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') { "dispatch" } else { "main" }
           $remote = "https://x-access-token:$($env:GH_TOKEN)@github.com/$($env:GITHUB_REPOSITORY).git"
           $prevEAP = $ErrorActionPreference
           $ErrorActionPreference = 'Continue'
