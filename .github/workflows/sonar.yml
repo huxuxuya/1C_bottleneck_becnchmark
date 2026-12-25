@@ -26,6 +26,15 @@ on:
         required: false
         default: true
         type: boolean
+      runner:
+        description: 'Target runner (auto uses vars.SONAR_RUNNER_LABEL, default palit-sonar)'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - palit-sonar
+          - p1360
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -39,7 +48,7 @@ permissions:
 jobs:
   sonar:
     name: BSL LS & SonarQube Scan
-    runs-on: [self-hosted, Windows, X64, palit-sonar]
+    runs-on: ${{ fromJSON(format('["self-hosted","Windows","X64","{0}"]', (inputs.runner != '' && inputs.runner != 'auto') && inputs.runner || vars.SONAR_RUNNER_LABEL || 'palit-sonar')) }}
     timeout-minutes: 20
     defaults:
       run:
@@ -354,7 +363,7 @@ jobs:
       - name: Run sonar-scanner (native)
         if: steps.diff.outputs.skip != 'true' && steps.diff.outputs.mode != 'diff'
         env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_TOKEN: ${{ (inputs.runner == 'p1360' || ((inputs.runner == '' || inputs.runner == 'auto') && vars.SONAR_RUNNER_LABEL == 'p1360')) && secrets.SONAR_TOKEN_P1360 || secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL || 'http://127.0.0.1:9000' }}
           SONAR_SCANNER_OPTS: "-XX:+UseParallelGC -Xmx1g"
         run: |
@@ -420,7 +429,7 @@ jobs:
       - name: Publish SonarQube Summary Report
         if: always() && steps.diff.outputs.skip != 'true' && steps.diff.outputs.mode != 'diff'
         env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_TOKEN: ${{ (inputs.runner == 'p1360' || ((inputs.runner == '' || inputs.runner == 'auto') && vars.SONAR_RUNNER_LABEL == 'p1360')) && secrets.SONAR_TOKEN_P1360 || secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL || 'http://127.0.0.1:9000' }}
           SONAR_SCANNER_OPTS: "-XX:+UseParallelGC -XX:TieredStopAtLevel=1 -Xmx1g"
           GH_TOKEN: ${{ github.token }}

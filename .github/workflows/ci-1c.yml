@@ -24,6 +24,15 @@ on:
           - skip
           - smoke
           - all
+      runner:
+        description: 'Target runner (auto uses vars.CI_RUNNER_LABEL, default palit)'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - palit
+          - p1360
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -38,7 +47,7 @@ permissions:
 jobs:
   edt-and-yaxunit:
     name: EDT Validate, Export & YAxUnit (File IB)
-    runs-on: [self-hosted, Windows, X64, palit]
+    runs-on: ${{ fromJSON(format('["self-hosted","Windows","X64","{0}"]', (inputs.runner != '' && inputs.runner != 'auto') && inputs.runner || vars.CI_RUNNER_LABEL || 'palit')) }}
     timeout-minutes: 45
     defaults:
       run:
