@@ -1122,8 +1122,8 @@
               <userVisible>
                 <common>true</common>
               </userVisible>
-              <width>16</width>
-              <height>3</height>
+              <width>14</width>
+              <height>2</height>
               <autoMaxWidth>false</autoMaxWidth>
               <horizontalStretch>false</horizontalStretch>
               <verticalStretch>false</verticalStretch>
@@ -1549,7 +1549,7 @@
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>AlwaysHorizontal</group>
             <horizontalSpacing>Single</horizontalSpacing>
-            <verticalAlign>Top</verticalAlign>
+            <verticalAlign>Center</verticalAlign>
             <representation>None</representation>
             <showLeftMargin>false</showLeftMargin>
             <throughAlign>DontUse</throughAlign>
