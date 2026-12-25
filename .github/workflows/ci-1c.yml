@@ -459,11 +459,13 @@ jobs:
             }
             if ($needShots -and (Test-Path (Join-Path $ib "1Cv8.1CD") -PathType Leaf)) {
               $shotScript = Join-Path $PWD "tools\scripts\capture-form-windows.ps1"
-              $shotCmd = "& `"$shotScript`" -V8Exe `"$($env:V8_EXE)`" -IbPath `"$ib`" -OutDir `"$shotOut`" -Sizes @('1280x720','1440x900') -CaptureTabs"
+              $shotCmd = "& '$($shotScript -replace "'","''")' -V8Exe '$($env:V8_EXE -replace "'","''")' -IbPath '$($ib -replace "'","''")' -OutDir '$($shotOut -replace "'","''")' -Sizes @('1280x720','1440x900') -CaptureTabs"
+              $encodedShot = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($shotCmd))
               $shotProc = Start-Process -FilePath "powershell.exe" `
-                -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", $shotCmd) `
+                -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-EncodedCommand", $encodedShot) `
                 -RedirectStandardOutput $shotLog -RedirectStandardError (Join-Path $reports "shot-bg.err.log") `
                 -PassThru -WindowStyle Hidden
+              $null = $shotProc.Handle
               Write-Host "Started overlapped form screenshot capture (pid=$($shotProc.Id))"
             }
 
