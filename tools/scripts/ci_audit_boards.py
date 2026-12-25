@@ -693,6 +693,69 @@ def render_sonar_delta_svg(data: dict[str, Any]) -> str:
 '''
 
 
+def render_sonar_top_issues_svg(sonar_data: dict[str, Any]) -> str:
+    """Render Exhibit 05: Top actionable errors & findings (max 8 rows, Big4/Gartner editorial style)."""
+    items = list(sonar_data.get("top_issues") or [])[:8]
+    w = 1200
+    if not items:
+        h = 200
+        return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Top Errors and Findings">
+  <rect width="{w}" height="{h}" fill="#FFFFFF" stroke="#D6DCE5" stroke-width="1"/>
+  <rect width="{w}" height="4" fill="#071E3D"/>
+  <text x="44" y="34" font-family="{FONT_SANS}" font-size="11" font-weight="700" letter-spacing="1.5" fill="#64748B">EXHIBIT 05 · TOP FINDINGS</text>
+  <text x="44" y="62" font-family="{FONT_SERIF}" font-size="22" font-weight="700" fill="#071E3D">Топ ошибок и замечаний</text>
+  <line x1="44" y1="80" x2="1156" y2="80" stroke="#E2E8F0" stroke-width="1"/>
+  <rect x="44" y="102" width="1112" height="62" rx="3" fill="#ECFDF5" stroke="#0F766E" stroke-width="1"/>
+  <text x="64" y="138" font-family="{FONT_SANS}" font-size="14" font-weight="600" fill="#0F766E">0 ошибок и замечаний в текущем скоупе — код чистый.</text>
+</svg>"""
+
+    row_h = 38
+    header_y = 104
+    h = header_y + 26 + len(items) * row_h + 26
+
+    def _sev_badge(sev: str) -> tuple[str, str, str]:
+        s = (sev or "").upper()
+        if s in ("BLOCKER", "CRITICAL", "ERROR"):
+            return "#B91C1C", "#FEF2F2", s[:8]
+        if s in ("MAJOR", "WARNING"):
+            return "#B45309", "#FFFBEB", s[:8]
+        return "#475569", "#F1F5F9", (s or "INFO")[:8]
+
+    rows_svg: list[str] = []
+    y = header_y + 26
+    for idx, it in enumerate(items):
+        bg = "#FFFFFF" if idx % 2 == 0 else "#F8FAFC"
+        fg, sbg, slbl = _sev_badge(str(it.get("severity", "INFO")))
+        rule = trunc(str(it.get("rule", "—")).replace("bsl-language-server:", ""), 24)
+        loc_raw = str(it.get("location", "—")).replace("\\", "/")
+        parts = loc_raw.split("/")
+        loc = trunc("/".join(parts[-2:]) if len(parts) >= 2 else loc_raw, 34)
+        msg = trunc(str(it.get("message", "")), 58)
+        rows_svg.append(f"""  <rect x="44" y="{y}" width="1112" height="{row_h}" fill="{bg}"/>
+  <line x1="44" y1="{y + row_h}" x2="1156" y2="{y + row_h}" stroke="#E2E8F0" stroke-width="1"/>
+  <rect x="54" y="{y + 8}" width="84" height="22" rx="3" fill="{sbg}" stroke="{fg}" stroke-width="0.9"/>
+  <text x="96" y="{y + 23}" text-anchor="middle" font-family="{FONT_MONO}" font-size="10.5" font-weight="700" fill="{fg}">{esc(slbl)}</text>
+  <text x="156" y="{y + 23}" font-family="{FONT_MONO}" font-size="11.5" fill="#071E3D">{esc(rule)}</text>
+  <text x="380" y="{y + 23}" font-family="{FONT_MONO}" font-size="11.5" fill="#334155">{esc(loc)}</text>
+  <text x="690" y="{y + 23}" font-family="{FONT_SANS}" font-size="12" fill="#0F172A">{esc(msg)}</text>""")
+        y += row_h
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Top Errors and Findings">
+  <rect width="{w}" height="{h}" fill="#FFFFFF" stroke="#D6DCE5" stroke-width="1"/>
+  <rect width="{w}" height="4" fill="#071E3D"/>
+  <text x="44" y="34" font-family="{FONT_SANS}" font-size="11" font-weight="700" letter-spacing="1.5" fill="#64748B">EXHIBIT 05 · TOP FINDINGS (MAX 8)</text>
+  <text x="44" y="62" font-family="{FONT_SERIF}" font-size="22" font-weight="700" fill="#071E3D">Топ ошибок и замечаний</text>
+  <text x="1156" y="58" text-anchor="end" font-family="{FONT_MONO}" font-size="11.5" fill="#64748B">Показано: {len(items)} · Всего: {int(sonar_data.get('total_issues', len(items)))}</text>
+  <line x1="44" y1="80" x2="1156" y2="80" stroke="#CBD5E1" stroke-width="1.2"/>
+  <rect x="44" y="{header_y}" width="1112" height="26" fill="#071E3D"/>
+  <text x="96" y="{header_y + 17}" text-anchor="middle" font-family="{FONT_SANS}" font-size="10" font-weight="700" letter-spacing="1" fill="#FFFFFF">SEVERITY</text>
+  <text x="156" y="{header_y + 17}" font-family="{FONT_SANS}" font-size="10" font-weight="700" letter-spacing="1" fill="#FFFFFF">RULE</text>
+  <text x="380" y="{header_y + 17}" font-family="{FONT_SANS}" font-size="10" font-weight="700" letter-spacing="1" fill="#FFFFFF">MODULE:LINE</text>
+  <text x="690" y="{header_y + 17}" font-family="{FONT_SANS}" font-size="10" font-weight="700" letter-spacing="1" fill="#FFFFFF">MESSAGE</text>
+{chr(10).join(rows_svg)}
+</svg>"""
+
+
 def _generate_sonar_boards(sonar_data: dict[str, Any], out_dir: Path) -> None:
     """Write all 5 SonarQube Big4/Gartner SVG boards from sonar-audit-data.json."""
     qg_ok = str(sonar_data.get("quality_gate", "")).upper() == "OK"
@@ -764,6 +827,7 @@ def _generate_sonar_boards(sonar_data: dict[str, Any], out_dir: Path) -> None:
     (out_dir / "board-sonar-modules.svg").write_text(render_sonar_modules_svg(sonar_data), encoding="utf-8")
     (out_dir / "board-sonar-rules.svg").write_text(render_sonar_rules_svg(sonar_data), encoding="utf-8")
     (out_dir / "board-sonar-delta.svg").write_text(render_sonar_delta_svg(sonar_data), encoding="utf-8")
+    (out_dir / "board-sonar-top-issues.svg").write_text(render_sonar_top_issues_svg(sonar_data), encoding="utf-8")
     (out_dir / "board-title.txt").write_text("Статический анализ качества кода", encoding="utf-8")
 
 

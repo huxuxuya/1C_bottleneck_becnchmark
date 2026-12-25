@@ -515,6 +515,23 @@ try {
     $deltaObj.rule_changes = @($rChg | Sort-Object { [Math]::Abs($_.delta) } -Descending | Select-Object -First 6)
   }
 
+  $topIssuesList = @()
+  $seenKeys = @{}
+  foreach ($iss in (@($errList.issues) + @($new.issues))) {
+    if (-not $iss -or -not $iss.key) { continue }
+    if ($seenKeys.ContainsKey($iss.key)) { continue }
+    $seenKeys[$iss.key] = $true
+    $fn = ($iss.component -replace "^$([regex]::Escape($projKey)):", '')
+    $loc = if ($iss.line) { "${fn}:$($iss.line)" } else { $fn }
+    $topIssuesList += @{
+      severity = "$($iss.severity)"
+      rule     = "$($iss.rule)"
+      location = $loc
+      message  = ($iss.message -replace "`r?`n", ' ')
+    }
+    if ($topIssuesList.Count -ge 8) { break }
+  }
+
   $auditObj = @{
     sha = "$env:COMMIT_SHA"
     scan_mode = "$env:SCAN_MODE"
@@ -532,6 +549,7 @@ try {
     ncloc = $locTxt
     top_files = @($topFiles | ForEach-Object { @{ val = $_.val; count = [int]$_.count } })
     top_rules = @($topRules | Select-Object -First 15 | ForEach-Object { @{ val = $_.val; count = [int]$_.count } })
+    top_issues = $topIssuesList
     delta_vs_main = $deltaObj
   }
   New-Item -ItemType Directory -Force -Path "build/sonar" | Out-Null
@@ -608,6 +626,8 @@ try {
         "![Issue Hotspots by Module]($baseUrl/board-sonar-modules.svg?v=$vTag)",
         "",
         "![Issue Types and Rules]($baseUrl/board-sonar-rules.svg?v=$vTag)",
+        "",
+        "![Top Errors and Findings]($baseUrl/board-sonar-top-issues.svg?v=$vTag)",
         "",
         "![Delta vs main]($baseUrl/board-sonar-delta.svg?v=$vTag)",
         "",
