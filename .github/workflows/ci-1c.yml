@@ -870,7 +870,7 @@ jobs:
 
       - name: Publish Audit Boards & Screenshot Previews (ci-previews branch)
         id: previews
-        if: always() && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
+        if: always() && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch')
         continue-on-error: true
         shell: powershell
         env:
@@ -886,7 +886,7 @@ jobs:
             return
           }
           $prevDir = "C:\ci-cache\ci-previews-1c"
-          $subDir = if ($env:PR_NUM) { "pr-$($env:PR_NUM)" } else { "main" }
+          $subDir = if ($env:PR_NUM) { "pr-$($env:PR_NUM)" } elseif ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') { "dispatch" } else { "main" }
           $remote = "https://x-access-token:$($env:GH_TOKEN)@github.com/$($env:GITHUB_REPOSITORY).git"
           $prevEAP = $ErrorActionPreference
           $ErrorActionPreference = 'Continue'
