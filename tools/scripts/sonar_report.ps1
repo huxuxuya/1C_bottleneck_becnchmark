@@ -10,12 +10,12 @@ try {
   }
 
   $ce = $null
-  for ($i = 0; $i -lt 24; $i++) {
+  for ($i = 0; $i -lt 90; $i++) {
     $ce = Invoke-SonarJson "$base/api/ce/component?component=$projKey"
     if (-not $ce.queue -or $ce.queue.Count -eq 0) {
       if ($ce.current -and $ce.current.status -in @("SUCCESS", "FAILED", "CANCELED")) { break }
     }
-    Start-Sleep -Seconds 5
+    Start-Sleep -Seconds 1
   }
 
   $scopeParam = ""

@@ -147,10 +147,10 @@ jobs:
             }
           }
 
-      - name: Run BSL Language Server report via Docker
+      - name: Run BSL Language Server report (native + CDS cache)
         if: steps.diff.outputs.skip != 'true' && steps.diff.outputs.run_bsl_ls == 'true'
         run: |
-          New-Item -ItemType Directory -Force -Path "build\sonar", "C:\ci-cache\deps" | Out-Null
+          New-Item -ItemType Directory -Force -Path "build\sonar", "C:\ci-cache\deps", "C:\ci-cache\sonar" | Out-Null
           Remove-Item -Force -ErrorAction SilentlyContinue "build\sonar\bsl-json.json"
           $ver = "1.0.7"
           $jarPath = "C:\ci-cache\deps\bsl-language-server-$ver-exec.jar"
@@ -160,24 +160,73 @@ jobs:
             Invoke-WebRequest -Uri $url -OutFile "$jarPath.tmp"
             Move-Item "$jarPath.tmp" $jarPath
           }
-          $work = ($PWD.Path -replace '\\', '/')
-          # Uses .bsl-language-server.json from repo root and writes build/sonar/bsl-json.json
-          docker run --rm `
-            -e LANG=C.UTF-8 `
-            -e LC_ALL=C.UTF-8 `
-            -v "${work}:/usr/src" `
-            -v "C:/ci-cache/deps:/deps:ro" `
-            eclipse-temurin:21-jre `
-            java "-Dfile.encoding=UTF-8" "-Dsun.jnu.encoding=UTF-8" -jar "/deps/bsl-language-server-$ver-exec.jar" `
-            -a -s /usr/src/edt/benchmark/src -o /usr/src/build/sonar -r json -c /usr/src/.bsl-language-server.json
-          if ($LASTEXITCODE -ne 0) {
-            throw "BSL Language Server failed with exit code $LASTEXITCODE"
+
+          # Reuse bsl-json.json when edt/benchmark/src and .bsl-language-server.json are unchanged
+          $srcTree = (git rev-parse HEAD:edt/benchmark/src).Trim()
+          $cfgHash = (Get-FileHash -LiteralPath ".bsl-language-server.json" -Algorithm SHA256).Hash.Substring(0, 12).ToLower()
+          $bslCacheKey = "$srcTree-$cfgHash-$ver"
+          $bslCacheFile = "C:\ci-cache\sonar\bsl-json-$bslCacheKey.json"
+          if (Test-Path $bslCacheFile) {
+            Copy-Item $bslCacheFile "build\sonar\bsl-json.json" -Force
+            Write-Host "BSL LS cache hit: $bslCacheFile"
+            return
+          }
+
+          $javaCmd = Get-Command java -ErrorAction SilentlyContinue
+          if ($javaCmd) {
+            $javaExe = $javaCmd.Source
+          } else {
+            $axiom = Get-ChildItem "C:\Program Files\Axiom", "C:\Program Files\1C\1CE\components" -Recurse -Filter "java.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($axiom) { $javaExe = $axiom.FullName } else { $javaExe = $null }
+          }
+
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          if ($javaExe) {
+            $jsaPath = "C:\ci-cache\deps\bsl-ls-$ver-full.jsa"
+            $javaArgs = @()
+            if (Test-Path $jsaPath) {
+              $javaArgs += "-XX:SharedArchiveFile=$jsaPath"
+              Write-Host "Using native BSL LS with CDS archive: $jsaPath"
+            } else {
+              Write-Host "Using native BSL LS (no CDS archive): $javaExe"
+            }
+            $javaArgs += @(
+              "-Dfile.encoding=UTF-8",
+              "-Dsun.jnu.encoding=UTF-8",
+              "--enable-native-access=ALL-UNNAMED",
+              "-jar", $jarPath,
+              "-a", "-s", "$PWD\edt\benchmark\src",
+              "-o", "$PWD\build\sonar",
+              "-r", "json",
+              "-c", "$PWD\.bsl-language-server.json"
+            )
+            & $javaExe @javaArgs
+            if ($LASTEXITCODE -ne 0) {
+              throw "Native BSL Language Server failed with exit code $LASTEXITCODE"
+            }
+          } else {
+            Write-Host "Native java not found - falling back to Docker"
+            $work = ($PWD.Path -replace '\\', '/')
+            docker run --rm `
+              -e LANG=C.UTF-8 `
+              -e LC_ALL=C.UTF-8 `
+              -v "${work}:/usr/src" `
+              -v "C:/ci-cache/deps:/deps:ro" `
+              eclipse-temurin:21-jre `
+              java "-Dfile.encoding=UTF-8" "-Dsun.jnu.encoding=UTF-8" -jar "/deps/bsl-language-server-$ver-exec.jar" `
+              -a -s /usr/src/edt/benchmark/src -o /usr/src/build/sonar -r json -c /usr/src/.bsl-language-server.json
+            if ($LASTEXITCODE -ne 0) {
+              throw "BSL Language Server failed with exit code $LASTEXITCODE"
+            }
           }
           if (-not (Test-Path "build\sonar\bsl-json.json")) {
             throw "Expected report build\sonar\bsl-json.json was not produced"
           }
+          Write-Host ("BSL LS finished in {0:N1}s" -f $sw.Elapsed.TotalSeconds)
+          Copy-Item "build\sonar\bsl-json.json" $bslCacheFile -Force
+          Get-ChildItem "C:\ci-cache\sonar" -Filter "bsl-json-*.json" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 5 | Remove-Item -Force -ErrorAction SilentlyContinue
 
-      - name: Run sonar-scanner via Docker
+      - name: Run sonar-scanner (native)
         if: steps.diff.outputs.skip != 'true'
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -186,10 +235,13 @@ jobs:
           if (-not $env:SONAR_TOKEN) {
             throw "Missing SONAR_TOKEN repository secret"
           }
-          New-Item -ItemType Directory -Force -Path "C:\ci-cache\sonar" | Out-Null
-          $work = ($PWD.Path -replace '\\', '/')
+          $sonarHome = "C:\ci-cache\sonar-home"
+          New-Item -ItemType Directory -Force -Path $sonarHome, "C:\ci-cache\deps" | Out-Null
+          $scannerBat = "C:\ci-cache\deps\sonar-scanner\bin\sonar-scanner.bat"
+          $hostUrl = $env:SONAR_HOST_URL.TrimEnd('/')
+
           $scannerArgs = @(
-            "-Dsonar.host.url=http://sonarqube:9000",
+            "-Dsonar.host.url=$hostUrl",
             "-Dsonar.token=$($env:SONAR_TOKEN)",
             "-Dsonar.externalIssuesReportPaths="
           )
@@ -205,19 +257,38 @@ jobs:
           } else {
             $scannerArgs += "-Dsonar.branch.name=${{ github.ref_name }}"
           }
-          docker run --rm `
-            --network benchmark-1c-sonar_default `
-            -e LANG=C.UTF-8 `
-            -e LC_ALL=C.UTF-8 `
-            -e SONAR_USER_HOME=/opt/sonar-scanner/.sonar `
-            -v "C:/ci-cache/sonar:/opt/sonar-scanner/.sonar/cache" `
-            -v "${work}:/usr/src" `
-            -w /usr/src `
-            sonarsource/sonar-scanner-cli:latest `
-            @scannerArgs
-          if ($LASTEXITCODE -ne 0) {
-            throw "sonar-scanner failed with exit code $LASTEXITCODE"
+
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          if (Test-Path $scannerBat) {
+            Write-Host "Using native sonar-scanner: $scannerBat"
+            $env:SONAR_USER_HOME = $sonarHome
+            & $scannerBat @scannerArgs
+            if ($LASTEXITCODE -ne 0) {
+              throw "Native sonar-scanner failed with exit code $LASTEXITCODE"
+            }
+          } else {
+            Write-Host "Native sonar-scanner not found - falling back to Docker"
+            $work = ($PWD.Path -replace '\\', '/')
+            $dockerArgs = @(
+              "-Dsonar.host.url=http://sonarqube:9000",
+              "-Dsonar.token=$($env:SONAR_TOKEN)",
+              "-Dsonar.externalIssuesReportPaths="
+            ) + ($scannerArgs | Where-Object { $_ -notlike "-Dsonar.host.url=*" -and $_ -notlike "-Dsonar.token=*" -and $_ -ne "-Dsonar.externalIssuesReportPaths=" })
+            docker run --rm `
+              --network benchmark-1c-sonar_default `
+              -e LANG=C.UTF-8 `
+              -e LC_ALL=C.UTF-8 `
+              -e SONAR_USER_HOME=/opt/sonar-scanner/.sonar `
+              -v "C:/ci-cache/sonar:/opt/sonar-scanner/.sonar/cache" `
+              -v "${work}:/usr/src" `
+              -w /usr/src `
+              sonarsource/sonar-scanner-cli:latest `
+              @dockerArgs
+            if ($LASTEXITCODE -ne 0) {
+              throw "sonar-scanner failed with exit code $LASTEXITCODE"
+            }
           }
+          Write-Host ("sonar-scanner finished in {0:N1}s" -f $sw.Elapsed.TotalSeconds)
 
       - name: Publish SonarQube Summary Report
         if: always() && steps.diff.outputs.skip != 'true'

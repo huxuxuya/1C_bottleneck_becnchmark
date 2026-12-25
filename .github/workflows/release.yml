@@ -71,6 +71,8 @@ jobs:
           $v8Exe = Join-Path $v8.FullName "bin\1cv8.exe"
           if (-not (Test-Path $v8Exe)) { throw "1cv8.exe not found at $v8Exe" }
 
+          $ibcmdExe = Join-Path $v8.FullName "bin\ibcmd.exe"
+
           $prevEAP = $ErrorActionPreference
           $ErrorActionPreference = 'Continue'
           $java25 = Get-ChildItem "C:\Program Files\1C\1CE\components" -Recurse -Filter "java.exe" -ErrorAction SilentlyContinue |
@@ -84,12 +86,17 @@ jobs:
 
           $runDir = Join-Path $env:RUNNER_TEMP "release-1c-$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
           $wsDir = Join-Path $runDir "edt-ws"
-          New-Item -ItemType Directory -Force -Path $runDir, "$runDir\xml\cf", "$runDir\ib", "$runDir\dist" | Out-Null
+          New-Item -ItemType Directory -Force -Path $runDir, "$runDir\xml\cf", "$runDir\ib", "$runDir\dist", "$runDir\server-data" | Out-Null
+
+          $edtTree = (git rev-parse HEAD:edt).Trim()
+          $xmlCacheCf = Join-Path "C:\ci-cache" "xml-$edtTree-$($edtDir.Name)-v1\cf"
 
           "EDT_CLI=$edtCli" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "EDT_WS=$wsDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "V8_EXE=$v8Exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "IBCMD_EXE=$ibcmdExe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "RUN_DIR=$runDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "XML_CACHE_CF=$xmlCacheCf" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Compute / bump configuration version
         id: ver
@@ -129,6 +136,21 @@ jobs:
 
       - name: Export configuration from EDT to XML
         run: |
+          $xmlDir = Join-Path $env:RUN_DIR "xml\cf"
+          $newVer = "${{ steps.ver.outputs.version }}"
+          if ($env:XML_CACHE_CF -and (Test-Path (Join-Path $env:XML_CACHE_CF "Configuration.xml"))) {
+            Write-Host "Reusing cached XML export: $($env:XML_CACHE_CF)"
+            robocopy "$($env:XML_CACHE_CF)" "$xmlDir" /E /NFL /NDL /NJH /NJS /NP | Out-Null
+            if ($LASTEXITCODE -ge 8) { throw "robocopy restore XML failed ($LASTEXITCODE)" }
+            $global:LASTEXITCODE = 0
+            $cfgXml = Join-Path $xmlDir "Configuration.xml"
+            $raw = [IO.File]::ReadAllText($cfgXml, [Text.Encoding]::UTF8)
+            $updated = $raw -replace '<Version>[^<]*</Version>', "<Version>$newVer</Version>"
+            [IO.File]::WriteAllText($cfgXml, $updated, [Text.UTF8Encoding]::new($false))
+            Write-Host "Patched Configuration.xml <Version> to $newVer"
+            return
+          }
+
           $root = ($PWD.Path -replace '\\', '/')
           $runFwd = ($env:RUN_DIR -replace '\\', '/')
           $batchFile = Join-Path $env:RUN_DIR "edt-export.txt"
@@ -143,7 +165,6 @@ jobs:
           Pop-Location
           if ($rc -ne 0) { throw "EDT export failed with exit code $rc" }
 
-          $xmlDir = Join-Path $env:RUN_DIR "xml\cf"
           if (-not (Test-Path (Join-Path $xmlDir "Configuration.xml"))) {
             throw "EDT export did not produce Configuration.xml in $xmlDir"
           }
@@ -154,32 +175,51 @@ jobs:
             }
           }
 
-      - name: Build .cf via 1C Designer
+      - name: Build .cf via ibcmd (fallback to 1C Designer)
         run: |
           $ibDir = Join-Path $env:RUN_DIR "ib"
+          $srvData = Join-Path $env:RUN_DIR "server-data"
           $xmlDir = Join-Path $env:RUN_DIR "xml\cf"
           $cfPath = Join-Path $env:RUN_DIR "dist\benchmark-${{ steps.ver.outputs.tag }}.cf"
           $logCreate = Join-Path $env:RUN_DIR "create-ib.log"
           $logLoad = Join-Path $env:RUN_DIR "load-cfg.log"
           $logDump = Join-Path $env:RUN_DIR "dump-cfg.log"
 
-          $p = Start-Process -FilePath $env:V8_EXE -Wait -PassThru -NoNewWindow -ArgumentList @(
-            "CREATEINFOBASE", "File=`"$ibDir`"", "/DisableStartupDialogs", "/Out", "`"$logCreate`""
-          )
-          if ($p.ExitCode -ne 0) { Get-Content $logCreate; throw "CREATEINFOBASE failed ($($p.ExitCode))" }
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          $built = $false
+          if ($env:IBCMD_EXE -and (Test-Path $env:IBCMD_EXE)) {
+            try {
+              & $env:IBCMD_EXE infobase create --db-path="$ibDir" --data="$srvData" --force
+              if ($LASTEXITCODE -ne 0) { throw "ibcmd infobase create failed ($LASTEXITCODE)" }
+              & $env:IBCMD_EXE infobase config import --db-path="$ibDir" --data="$srvData" "$xmlDir"
+              if ($LASTEXITCODE -ne 0) { throw "ibcmd config import failed ($LASTEXITCODE)" }
+              & $env:IBCMD_EXE infobase config save --db-path="$ibDir" --data="$srvData" "$cfPath"
+              if ($LASTEXITCODE -ne 0) { throw "ibcmd config save failed ($LASTEXITCODE)" }
+              if (-not (Test-Path $cfPath)) { throw ".cf file was not created by ibcmd at $cfPath" }
+              $built = $true
+              Write-Host ("ibcmd built .cf in {0:N1}s" -f $sw.Elapsed.TotalSeconds)
+            } catch {
+              Write-Host "ibcmd fast path failed ($_), falling back to 1cv8 DESIGNER..."
+              Get-ChildItem $ibDir -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+              New-Item -ItemType Directory -Force -Path $ibDir | Out-Null
+              $global:LASTEXITCODE = 0
+            }
+          }
 
-          $p = Start-Process -FilePath $env:V8_EXE -Wait -PassThru -NoNewWindow -ArgumentList @(
-            "DESIGNER", "/F", "`"$ibDir`"", "/LoadConfigFromFiles", "`"$xmlDir`"",
-            "/UpdateDBCfg", "/DisableStartupDialogs", "/Out", "`"$logLoad`""
-          )
-          if ($p.ExitCode -ne 0) { Get-Content $logLoad; throw "LoadConfigFromFiles failed ($($p.ExitCode))" }
+          if (-not $built) {
+            $p = Start-Process -FilePath $env:V8_EXE -Wait -PassThru -NoNewWindow -ArgumentList @(
+              "CREATEINFOBASE", "File=`"$ibDir`"", "/DisableStartupDialogs", "/Out", "`"$logCreate`""
+            )
+            if ($p.ExitCode -ne 0) { Get-Content $logCreate; throw "CREATEINFOBASE failed ($($p.ExitCode))" }
 
-          $p = Start-Process -FilePath $env:V8_EXE -Wait -PassThru -NoNewWindow -ArgumentList @(
-            "DESIGNER", "/F", "`"$ibDir`"", "/DumpCfg", "`"$cfPath`"",
-            "/DisableStartupDialogs", "/Out", "`"$logDump`""
-          )
-          if ($p.ExitCode -ne 0) { Get-Content $logDump; throw "DumpCfg failed ($($p.ExitCode))" }
-          if (-not (Test-Path $cfPath)) { throw ".cf file was not created at $cfPath" }
+            $p = Start-Process -FilePath $env:V8_EXE -Wait -PassThru -NoNewWindow -ArgumentList @(
+              "DESIGNER", "/F", "`"$ibDir`"", "/LoadConfigFromFiles", "`"$xmlDir`"",
+              "/DumpCfg", "`"$cfPath`"", "/DisableStartupDialogs", "/Out", "`"$logLoad`""
+            )
+            if ($p.ExitCode -ne 0) { Get-Content $logLoad; throw "LoadConfigFromFiles/DumpCfg failed ($($p.ExitCode))" }
+            if (-not (Test-Path $cfPath)) { throw ".cf file was not created at $cfPath" }
+            Write-Host ("DESIGNER built .cf in {0:N1}s" -f $sw.Elapsed.TotalSeconds)
+          }
 
           $hash = (Get-FileHash -Path $cfPath -Algorithm SHA256).Hash.ToLower()
           $fileName = Split-Path $cfPath -Leaf
