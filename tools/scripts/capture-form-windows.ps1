@@ -394,20 +394,15 @@ try {
             [void][Win32Shot]::SetForegroundWindow($hwnd)
             $cy = if ($attempt -eq 3) { $t.y - 2 } else { $t.y }
             $on1c = [Win32Shot]::IsPointOnPid($t.x, $cy, $targetPid)
-            if (-not $on1c) {
-              Write-Host "Tab '$($t.name)' attempt $attempt IsPointOnPid=false; switching via Ctrl+Tab"
+            if (-not $on1c -or $attempt -eq 3) {
+              Write-Host "Tab '$($t.name)' attempt $attempt (on1C=$on1c); switching via Ctrl+Tab"
               Add-Type -AssemblyName System.Windows.Forms -ErrorAction SilentlyContinue
               [System.Windows.Forms.SendKeys]::SendWait("^{TAB}")
             } elseif ($attempt -eq 1) {
               $info = [Win32Shot]::PostClickAt($t.x, $cy)
               Write-Host "Tab '$($t.name)' attempt $attempt PostMessage ($($t.x),$cy) $info"
-            } elseif ($attempt -eq 2) {
-              Write-Host "Tab '$($t.name)' attempt $attempt mouse_event ($($t.x),$cy) on1C=$on1c"
-              [Win32Shot]::ClickAt($t.x, $cy)
             } else {
-              $info = [Win32Shot]::PostClickAt($t.x, $cy)
-              Write-Host "Tab '$($t.name)' attempt $attempt PostMessage+Click ($($t.x),$cy) $info"
-              Start-Sleep -Milliseconds 300
+              Write-Host "Tab '$($t.name)' attempt $attempt mouse_event ($($t.x),$cy) on1C=$on1c"
               [Win32Shot]::ClickAt($t.x, $cy)
             }
             Start-Sleep -Milliseconds 350
