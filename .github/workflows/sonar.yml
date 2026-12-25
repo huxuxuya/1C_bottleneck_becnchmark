@@ -406,9 +406,11 @@ jobs:
             } finally { Pop-Location }
           }
           Push-Location $prevDir
+          $prevEAP = $ErrorActionPreference
           try {
+            $ErrorActionPreference = 'Continue'
             git remote set-url origin $remote
-            git fetch --quiet --depth=1 origin ci-previews-sonar *>$null
+            git fetch --quiet --depth=1 origin ci-previews-sonar 2>$null
             if ($LASTEXITCODE -eq 0) { git checkout -q -f -B ci-previews-sonar FETCH_HEAD } else { $global:LASTEXITCODE = 0; git checkout -q --orphan ci-previews-sonar }
             $dst = Join-Path $prevDir $subDir
             if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
@@ -418,15 +420,18 @@ jobs:
             $dirty = (git status --porcelain -- $subDir)
             if ($dirty) {
               git commit -q -m "ci(previews): publish skip explanation board ($subDir)" 2>$null
-              if ($LASTEXITCODE -eq 0) { git push --quiet -f origin ci-previews-sonar }
+              if ($LASTEXITCODE -eq 0) { git push --quiet -f origin ci-previews-sonar 2>$null }
             }
             if ($LASTEXITCODE -eq 0) {
               $sha = (git rev-parse HEAD).Trim()
               $url = "https://raw.githubusercontent.com/$($env:GITHUB_REPOSITORY)/$sha/$subDir/board-skipped.svg"
               "![SonarQube Fast Skip]($url)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
               Write-Host "Published skip board: $url"
+            } else {
+              Write-Host "::warning::Failed to push skip board to ci-previews-sonar (exit=$LASTEXITCODE)"
             }
           } finally {
+            $ErrorActionPreference = $prevEAP
             Pop-Location
             $global:LASTEXITCODE = 0
           }
