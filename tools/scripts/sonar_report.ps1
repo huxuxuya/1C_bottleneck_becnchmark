@@ -552,25 +552,39 @@ try {
     $subDir = if ($isPr) { "sonar-pr-$env:PR_NUMBER" } else { "sonar-main" }
     $baseUrl = ""
     if ($svgs.Count -gt 0 -and $env:GH_TOKEN -and $env:GITHUB_REPO) {
-      $prevDir = Join-Path $env:RUNNER_TEMP "sonar-ci-previews-$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
-      if (Test-Path $prevDir) { Remove-Item $prevDir -Recurse -Force }
-      New-Item -ItemType Directory -Force -Path $prevDir | Out-Null
+      $swPrev = [Diagnostics.Stopwatch]::StartNew()
+      $prevDir = "C:\ci-cache\ci-previews-sonar"
       $remote = "https://x-access-token:$($env:GH_TOKEN)@github.com/$($env:GITHUB_REPO).git"
+      if (-not (Test-Path (Join-Path $prevDir ".git"))) {
+        New-Item -ItemType Directory -Force -Path $prevDir | Out-Null
+        Push-Location $prevDir
+        try {
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin $remote
+        } finally { Pop-Location }
+      }
       Push-Location $prevDir
       try {
-        git init -q
-        git config user.name "github-actions[bot]"
-        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        git remote add origin $remote
+        git remote set-url origin $remote
         git fetch --quiet --depth=1 origin ci-previews *>$null
-        if ($LASTEXITCODE -eq 0) { git checkout -q -b ci-previews FETCH_HEAD } else { $global:LASTEXITCODE = 0; git checkout -q --orphan ci-previews }
+        if ($LASTEXITCODE -eq 0) {
+          git checkout -q -f -B ci-previews FETCH_HEAD
+        } else {
+          $global:LASTEXITCODE = 0
+          git checkout -q --orphan ci-previews
+        }
         $dst = Join-Path $prevDir $subDir
         if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
         New-Item -ItemType Directory -Force -Path $dst | Out-Null
         foreach ($f in $svgs) { Copy-Item $f.FullName (Join-Path $dst $f.Name) -Force }
         git add -A $subDir
-        git commit -q -m "ci(previews): update sonar audit boards ($subDir)" 2>$null
-        if ($LASTEXITCODE -eq 0) { git push --quiet -f origin ci-previews }
+        $dirty = (git status --porcelain -- $subDir)
+        if ($dirty) {
+          git commit -q -m "ci(previews): update sonar audit boards ($subDir)" 2>$null
+          if ($LASTEXITCODE -eq 0) { git push --quiet -f origin ci-previews }
+        }
         if ($LASTEXITCODE -eq 0) {
           $previewSha = (git rev-parse HEAD).Trim()
           $baseUrl = "https://raw.githubusercontent.com/$($env:GITHUB_REPO)/$previewSha/$subDir"
@@ -579,6 +593,7 @@ try {
         Pop-Location
         $global:LASTEXITCODE = 0
       }
+      Write-Host ("Timing: ci-previews push = {0:N1}s" -f $swPrev.Elapsed.TotalSeconds)
     }
     if ($baseUrl) {
       $vTag = "$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
