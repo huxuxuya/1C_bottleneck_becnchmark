@@ -591,12 +591,17 @@ std::optional<std::array<CpuTarget, 3>> FindCpuTargets() {
             reinterpret_cast<PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX>(buffer.data()), &bytes)) return std::nullopt;
     std::vector<std::vector<CpuTarget>> cores;
     std::size_t offset = 0;
-    while (offset + sizeof(SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX) <= bytes) {
+    constexpr std::size_t kHeaderSize = sizeof(LOGICAL_PROCESSOR_RELATIONSHIP) + sizeof(DWORD);
+    while (offset + kHeaderSize <= bytes) {
         const auto* info = reinterpret_cast<const SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX*>(buffer.data() + offset);
-        if (info->Size == 0U || offset + info->Size > bytes) break;
+        if (info->Size < kHeaderSize || offset + info->Size > bytes) break;
         if (info->Relationship == RelationProcessorCore) {
             std::vector<CpuTarget> core;
             const auto& relationship = info->Processor;
+            const std::size_t min_size =
+                offsetof(SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX, Processor.GroupMask)
+                + static_cast<std::size_t>(relationship.GroupCount) * sizeof(GROUP_AFFINITY);
+            if (info->Size < min_size) break;
             for (WORD group_index = 0; group_index < relationship.GroupCount; ++group_index) {
                 const auto& group_mask = relationship.GroupMask[group_index];
                 for (DWORD bit = 0; bit < sizeof(KAFFINITY) * 8U; ++bit) {

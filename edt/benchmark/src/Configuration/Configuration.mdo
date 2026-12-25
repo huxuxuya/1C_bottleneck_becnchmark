@@ -59,6 +59,14 @@
   <commonPictures>CommonPicture.БенчмаркПустоеСостояние</commonPictures>
   <commonPictures>CommonPicture.БенчмаркГеройБаннер</commonPictures>
   <commonPictures>CommonPicture.БенчмаркДекорЭталон</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркТопологияФайловая</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркТопологияОдинУзел</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркТопологияКС_Б</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркТопологияК_СБ</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркТопологияКБ_С</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркТопологияТриУзла</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркТопологияКС_БНеизв</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркТопологияНеОпределена</commonPictures>
   <commonTemplates>CommonTemplate.CpuFrequencyProbe</commonTemplates>
   <commonTemplates>CommonTemplate.ЭталонMacDockerPG</commonTemplates>
   <commonTemplates>CommonTemplate.ЭталонMacFile</commonTemplates>

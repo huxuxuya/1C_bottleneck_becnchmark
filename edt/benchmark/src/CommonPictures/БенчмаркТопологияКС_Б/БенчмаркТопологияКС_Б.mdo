@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonPicture xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="e02d8815-82f1-5726-af6b-868a60574d7a">
+  <name>БенчмаркТопологияКС_Б</name>
+  <synonym>
+    <key>ru</key>
+    <value>Топология: клиент и сервер вместе, СУБД отдельно</value>
+  </synonym>
+</mdclass:CommonPicture>
