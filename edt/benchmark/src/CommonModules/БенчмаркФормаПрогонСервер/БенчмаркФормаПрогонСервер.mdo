@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="08235f60-341a-43c8-a27e-167fc42d92fe">
+  <name>БенчмаркФормаПрогонСервер</name>
+  <synonym>
+    <key>ru</key>
+    <value>Управление прогоном и паспортом среды формы бенчмарка (сервер)</value>
+  </synonym>
+  <comment>Серверная логика управления прогоном, фоновыми заданиями и паспорта среды формы ЗапускБенчмарка (#104)</comment>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+</mdclass:CommonModule>
