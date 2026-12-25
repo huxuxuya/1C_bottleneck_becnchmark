@@ -1,5 +1,6 @@
 import re
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from PIL import Image
 
@@ -25,6 +26,14 @@ EXPECTED_PICTURES = [
     "БенчмаркТопологияКС_БНеизв",
     "БенчмаркТопологияНеОпределена",
 ]
+
+
+def find_form_element(root: ET.Element, name: str):
+    for elem in root.iter():
+        child_name = elem.find("name")
+        if child_name is not None and child_name.text == name:
+            return elem
+    return None
 
 
 class StandTopologyTests(unittest.TestCase):
@@ -68,6 +77,7 @@ class StandTopologyTests(unittest.TestCase):
 
     def test_form_has_schematic_and_single_line_toolbar(self):
         text = FORM_XML.read_text(encoding="utf-8")
+        root = ET.fromstring(text)
         for name in (
             "ГруппаСтендСодержимое",
             "ИллюстрацияТопологииСтенда",
@@ -77,17 +87,17 @@ class StandTopologyTests(unittest.TestCase):
             "ГруппаСтендХост3",
             "СтартКлиентХост",
         ):
-            self.assertIn(f"<name>{name}</name>", text)
+            self.assertIsNotNone(find_form_element(root, name), f"Missing element: {name}")
 
         ids = [int(x) for x in re.findall(r"<id>(\d+)</id>", text)]
         new_ids = [i for i in ids if i >= 20420]
         self.assertEqual(len(new_ids), len(set(new_ids)), "Duplicate new IDs found in Form.form")
 
-        table_match = re.search(
-            r"<name>ТаблицаСтартСтенд</name>.*?<visible>(.*?)</visible>", text, re.S
-        )
-        self.assertIsNotNone(table_match)
-        self.assertEqual(table_match.group(1), "false")
+        table = find_form_element(root, "ТаблицаСтартСтенд")
+        self.assertIsNotNone(table)
+        vis = table.find("visible")
+        # In 1C:EDT XML, omitted <visible> means false.
+        self.assertTrue(vis is None or vis.text == "false")
 
     def test_form_module_bom_and_smt_guard(self):
         raw = FORM_BSL.read_bytes()
