@@ -39,6 +39,7 @@ try {
   $all = Invoke-SonarJson "$base/api/issues/search?componentKeys=$projKey&resolved=false&ps=1&facets=severities,types,rules,files$scopeParam"
   $new = Invoke-SonarJson "$base/api/issues/search?componentKeys=$projKey&resolved=false&ps=20&s=SEVERITY&asc=false&inNewCodePeriod=true&facets=severities,types$scopeParam"
   $errList = Invoke-SonarJson "$base/api/issues/search?componentKeys=$projKey&resolved=false&ps=15&s=SEVERITY&asc=false&severities=BLOCKER,CRITICAL$scopeParam"
+  $topAnyList = Invoke-SonarJson "$base/api/issues/search?componentKeys=$projKey&resolved=false&ps=8&s=SEVERITY&asc=false$scopeParam"
   $qg = Invoke-SonarJson $qgUrl
 
   $histBranch = if ("$env:EVENT_NAME" -eq "pull_request") { "$env:BASE_REF" } else { "$env:REF_NAME" }
@@ -517,7 +518,7 @@ try {
 
   $topIssuesList = @()
   $seenKeys = @{}
-  foreach ($iss in (@($errList.issues) + @($new.issues))) {
+  foreach ($iss in (@($errList.issues) + @($new.issues) + @($topAnyList.issues))) {
     if (-not $iss -or -not $iss.key) { continue }
     if ($seenKeys.ContainsKey($iss.key)) { continue }
     $seenKeys[$iss.key] = $true
@@ -647,8 +648,9 @@ try {
       Accept = "application/vnd.github+json"
       "User-Agent" = "sonar-ci"
     }
-    $allMatches = @(Invoke-RestMethod -Uri "${api}?per_page=100" -Headers $ghHeaders -TimeoutSec 15 |
-      Where-Object { $_.body -like "*<!-- sonar-bsl-report -->*" } | Sort-Object id)
+    $rawComments = Invoke-RestMethod -Uri "${api}?per_page=100" -Headers $ghHeaders -TimeoutSec 15
+    $allMatches = @($rawComments) | ForEach-Object { $_ } |
+      Where-Object { $_.body -like "*<!-- sonar-bsl-report -->*" } | Sort-Object id
     $existing = $allMatches | Select-Object -First 1
     $extras = @($allMatches | Select-Object -Skip 1)
     $payload = @{ body = $md } | ConvertTo-Json -Depth 3

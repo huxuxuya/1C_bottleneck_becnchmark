@@ -309,7 +309,8 @@ jobs:
               if ($LASTEXITCODE -eq 0 -and $sha) {
                 $baseUrl = "https://raw.githubusercontent.com/$($env:GITHUB_REPOSITORY)/$sha/$subDir"
                 $vTag = "$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
-                @(
+                $prMd = @(
+                  "<!-- sonar-bsl-report -->",
                   "## BSL Fast PR Audit - PR #${{ github.event.pull_request.number }}",
                   "",
                   "![Executive Board]($baseUrl/board-scorecard.svg?v=$vTag)",
@@ -321,8 +322,27 @@ jobs:
                   "![Issue Types and Rules]($baseUrl/board-sonar-rules.svg?v=$vTag)",
                   "",
                   "![Top Errors and Findings]($baseUrl/board-sonar-top-issues.svg?v=$vTag)"
-                ) | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+                ) -join "`n"
+                ($prMd + "`n") | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
                 Write-Host "Published PR diff sonar boards: $baseUrl"
+                try {
+                  $prNum = "${{ github.event.pull_request.number }}"
+                  $api = "https://api.github.com/repos/$($env:GITHUB_REPOSITORY)/issues/$prNum/comments"
+                  $ghHeaders = @{ Authorization = "Bearer $($env:GH_TOKEN)"; Accept = "application/vnd.github+json"; "User-Agent" = "sonar-fast-pr" }
+                  $rawComments = Invoke-RestMethod -Uri "${api}?per_page=100" -Headers $ghHeaders -TimeoutSec 15
+                  $existing = @($rawComments) | ForEach-Object { $_ } | Where-Object { $_.body -like "*<!-- sonar-bsl-report -->*" } | Select-Object -First 1
+                  $payload = @{ body = $prMd } | ConvertTo-Json -Depth 3
+                  if ($existing) {
+                    $patchUrl = "https://api.github.com/repos/$($env:GITHUB_REPOSITORY)/issues/comments/$($existing.id)"
+                    Invoke-RestMethod -Method Patch -Uri $patchUrl -Headers $ghHeaders -ContentType "application/json; charset=utf-8" -Body ([Text.Encoding]::UTF8.GetBytes($payload)) -TimeoutSec 15 | Out-Null
+                    Write-Host "Updated PR #$prNum sonar board comment #$($existing.id)"
+                  } else {
+                    Invoke-RestMethod -Method Post -Uri $api -Headers $ghHeaders -ContentType "application/json; charset=utf-8" -Body ([Text.Encoding]::UTF8.GetBytes($payload)) -TimeoutSec 15 | Out-Null
+                    Write-Host "Posted PR #$prNum sonar board comment"
+                  }
+                } catch {
+                  Write-Host "::warning::Could not update PR sonar board comment: $_"
+                }
               }
             } finally {
               $ErrorActionPreference = $prevEAP
