@@ -38,14 +38,10 @@
                 </extInfo>
               </extendedTooltip>
               <commandName>Form.Command.ВыполнитьПрогон</commandName>
-              <buttonImportance>Normal</buttonImportance>
+              <buttonImportance>Main</buttonImportance>
+              <defaultButton>true</defaultButton>
               <representation>PictureAndText</representation>
               <autoMaxWidth>true</autoMaxWidth>
-              <backColor xsi:type="core:ColorDef">
-                <red>244</red>
-                <green>244</green>
-                <blue>245</blue>
-              </backColor>
               <locationInCommandBar>InCommandBar</locationInCommandBar>
             </items>
             <visible>true</visible>
@@ -263,6 +259,8 @@
         <extInfo xsi:type="form:UsualGroupExtInfo">
           <group>AlwaysHorizontal</group>
           <behavior>Auto</behavior>
+          <verticalAlign>Center</verticalAlign>
+          <united>true</united>
           <showLeftMargin>true</showLeftMargin>
           <throughAlign>Auto</throughAlign>
           <currentRowUse>Auto</currentRowUse>
@@ -1782,6 +1780,7 @@
           <group>AlwaysHorizontal</group>
           <horizontalSpacing>Double</horizontalSpacing>
           <verticalAlign>Top</verticalAlign>
+          <united>true</united>
           <throughAlign>DontUse</throughAlign>
         </extInfo>
       </items>
@@ -3102,6 +3101,7 @@
           <group>AlwaysHorizontal</group>
           <horizontalSpacing>Double</horizontalSpacing>
           <verticalAlign>Top</verticalAlign>
+          <united>true</united>
           <throughAlign>DontUse</throughAlign>
         </extInfo>
       </items>
