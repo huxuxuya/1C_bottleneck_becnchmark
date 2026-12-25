@@ -778,26 +778,6 @@
           <items xsi:type="form:FormGroup">
             <name>ГруппаСтендСодержимое</name>
             <id>20451</id>
-            <items xsi:type="form:Decoration">
-              <name>ИллюстрацияТопологииСтенда</name>
-              <id>20450</id>
-              <visible>true</visible>
-              <enabled>true</enabled>
-              <userVisible>
-                <common>true</common>
-              </userVisible>
-              <width>18</width>
-              <height>2</height>
-              <autoMaxWidth>false</autoMaxWidth>
-              <horizontalStretch>false</horizontalStretch>
-              <verticalStretch>false</verticalStretch>
-              <extInfo xsi:type="form:PictureDecorationExtInfo">
-                <picture xsi:type="core:PictureRef">
-                  <picture>CommonPicture.БенчмаркТопологияФайловая</picture>
-                </picture>
-                <pictureSize>Proportionally</pictureSize>
-              </extInfo>
-            </items>
             <items xsi:type="form:FormGroup">
               <name>ГруппаСтендХосты</name>
               <id>20420</id>
@@ -1241,6 +1221,26 @@
                 <throughAlign>DontUse</throughAlign>
               </extInfo>
             </items>
+            <items xsi:type="form:Decoration">
+              <name>ИллюстрацияТопологииСтенда</name>
+              <id>20450</id>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <width>18</width>
+              <height>2</height>
+              <autoMaxWidth>false</autoMaxWidth>
+              <horizontalStretch>false</horizontalStretch>
+              <verticalStretch>false</verticalStretch>
+              <extInfo xsi:type="form:PictureDecorationExtInfo">
+                <picture xsi:type="core:PictureRef">
+                  <picture>CommonPicture.БенчмаркТопологияФайловая</picture>
+                </picture>
+                <pictureSize>Proportionally</pictureSize>
+              </extInfo>
+            </items>
             <visible>true</visible>
             <enabled>true</enabled>
             <userVisible>
@@ -1464,6 +1464,7 @@
           <userVisible>
             <common>true</common>
           </userVisible>
+          <width>58</width>
           <horizontalStretch>true</horizontalStretch>
           <verticalStretch>false</verticalStretch>
           <type>UsualGroup</type>
@@ -1764,6 +1765,7 @@
             <key>ru</key>
             <value>Главное узкое место · время (↓ лучше)</value>
           </title>
+          <width>46</width>
           <horizontalStretch>true</horizontalStretch>
           <verticalStretch>false</verticalStretch>
           <type>UsualGroup</type>
