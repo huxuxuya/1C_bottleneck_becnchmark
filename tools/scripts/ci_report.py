@@ -351,6 +351,16 @@ def parse_junit_xml(path: Path | None) -> dict[str, Any]:
     if total_time == 0.0 and cases:
         total_time = sum(c["time_s"] for c in cases)
 
+    cpu_time = total_time
+    root_time_raw = root.attrib.get("time") if root.tag == "testsuites" else None
+    if root_time_raw:
+        try:
+            root_time = float(root_time_raw)
+            if root_time > 0:
+                total_time = root_time
+        except ValueError:
+            pass
+
     return {
         "present": True,
         "total": total,
@@ -359,6 +369,7 @@ def parse_junit_xml(path: Path | None) -> dict[str, Any]:
         "errors": errors,
         "skipped": skipped,
         "time_s": round(total_time, 2),
+        "cpu_time_s": round(cpu_time, 2),
         "properties": props,
         "suites": suites,
         "cases": cases,
@@ -698,7 +709,15 @@ def evaluate_control_objectives(
         pass_pct = (junit["passed"] / junit["total"]) * 100.0 if junit["total"] else 0.0
         co3_status = "PASS"
         co3_metric = f"{junit['passed']}/{junit['total']} ({pass_pct:.0f}%)"
-        co3_reason = f"Тесты ({eff_scope or 'all'}) пройдены за {fmt_duration(junit['time_s'])}"
+        cpu_s = float(junit.get("cpu_time_s") or 0.0)
+        wall_s = float(junit.get("time_s") or 0.0)
+        if cpu_s > wall_s * 1.15 and wall_s > 0:
+            co3_reason = (
+                f"Тесты ({eff_scope or 'all'}) за {fmt_duration(wall_s)} "
+                f"(CPU: {fmt_duration(cpu_s)})"
+            )
+        else:
+            co3_reason = f"Тесты ({eff_scope or 'all'}) пройдены за {fmt_duration(wall_s)}"
 
     # CO-04: Visual verification of form opening
     form_shots = [s for s in screenshots if s["name"].lower().startswith("form-")]
