@@ -2189,12 +2189,11 @@
             </contextMenu>
             <readOnly>true</readOnly>
             <autoMaxWidth>true</autoMaxWidth>
-            <height>7</height>
+            <height>8</height>
             <autoMaxHeight>true</autoMaxHeight>
-            <heightInTableRows>7</heightInTableRows>
+            <heightInTableRows>8</heightInTableRows>
             <heightControlVariant>InTableRows</heightControlVariant>
             <autoMaxRowsCount>true</autoMaxRowsCount>
-            <maxRowsCount>7</maxRowsCount>
             <header>true</header>
             <headerHeight>1</headerHeight>
             <footerHeight>1</footerHeight>
@@ -2202,6 +2201,7 @@
             <horizontalLines>true</horizontalLines>
             <useAlternationRowColor>true</useAlternationRowColor>
             <horizontalStretch>true</horizontalStretch>
+            <verticalStretch>true</verticalStretch>
             <font xsi:type="core:FontDef">
               <height>9.0</height>
             </font>
@@ -2237,7 +2237,7 @@
           </userVisible>
           <width>58</width>
           <horizontalStretch>true</horizontalStretch>
-          <verticalStretch>false</verticalStretch>
+          <verticalStretch>true</verticalStretch>
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
@@ -2507,18 +2507,19 @@
                   <autoFill>true</autoFill>
                 </contextMenu>
                 <readOnly>true</readOnly>
-                <height>7</height>
+                <height>8</height>
                 <autoMaxHeight>true</autoMaxHeight>
-                <heightInTableRows>7</heightInTableRows>
+                <heightInTableRows>8</heightInTableRows>
                 <heightControlVariant>InTableRows</heightControlVariant>
                 <autoMaxRowsCount>true</autoMaxRowsCount>
-                <maxRowsCount>7</maxRowsCount>
                 <header>true</header>
                 <headerHeight>1</headerHeight>
                 <footerHeight>1</footerHeight>
-                <verticalScrollBar>AutoUse</verticalScrollBar>
+                <verticalScrollBar>DontUse</verticalScrollBar>
                 <horizontalLines>true</horizontalLines>
+                <useAlternationRowColor>true</useAlternationRowColor>
                 <horizontalStretch>true</horizontalStretch>
+                <verticalStretch>true</verticalStretch>
                 <font xsi:type="core:FontDef">
                   <height>9.0</height>
                 </font>
@@ -2855,7 +2856,7 @@
                 <value>Сравнение с эталоном · индекс (↑ лучше)</value>
               </title>
               <horizontalStretch>true</horizontalStretch>
-              <verticalStretch>false</verticalStretch>
+              <verticalStretch>true</verticalStretch>
               <type>UsualGroup</type>
               <extInfo xsi:type="form:UsualGroupExtInfo">
                 <group>Vertical</group>
@@ -3030,7 +3031,7 @@
               <common>true</common>
             </userVisible>
             <horizontalStretch>true</horizontalStretch>
-            <verticalStretch>false</verticalStretch>
+            <verticalStretch>true</verticalStretch>
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
               <group>Vertical</group>
@@ -3086,7 +3087,7 @@
           </userVisible>
           <width>46</width>
           <horizontalStretch>true</horizontalStretch>
-          <verticalStretch>false</verticalStretch>
+          <verticalStretch>true</verticalStretch>
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
@@ -3102,7 +3103,7 @@
           <common>true</common>
         </userVisible>
         <horizontalStretch>true</horizontalStretch>
-        <verticalStretch>false</verticalStretch>
+        <verticalStretch>true</verticalStretch>
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
           <group>AlwaysHorizontal</group>
