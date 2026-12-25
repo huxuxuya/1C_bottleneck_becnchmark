@@ -39,7 +39,7 @@ permissions:
 jobs:
   sonar:
     name: BSL LS & SonarQube Scan
-    runs-on: [self-hosted, Windows, X64, palit]
+    runs-on: [self-hosted, Windows, X64, palit-sonar]
     timeout-minutes: 20
     defaults:
       run:
