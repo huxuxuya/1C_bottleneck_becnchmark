@@ -136,7 +136,6 @@ if ($svgs.Count -gt 0 -and $env:GH_TOKEN -and $env:GITHUB_REPOSITORY) {
       git checkout -q --orphan $prevBranch
     }
     $dst = Join-Path $prevDir $subDir
-    if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
     New-Item -ItemType Directory -Force -Path $dst | Out-Null
     foreach ($f in $svgs) { Copy-Item $f.FullName (Join-Path $dst $f.Name) -Force }
     git add -A $subDir
