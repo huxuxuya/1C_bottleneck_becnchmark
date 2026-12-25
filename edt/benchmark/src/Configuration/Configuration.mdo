@@ -70,6 +70,7 @@
   <commonTemplates>CommonTemplate.CpuFrequencyProbe</commonTemplates>
   <commonTemplates>CommonTemplate.ЭталонMacDockerPG</commonTemplates>
   <commonTemplates>CommonTemplate.ЭталонMacFile</commonTemplates>
+  <commonTemplates>CommonTemplate.ЭталонMacHostDockerPG</commonTemplates>
   <commonTemplates>CommonTemplate.ЭталонCIFile</commonTemplates>
   <commonModules>CommonModule.БенчмаркЯдро</commonModules>
   <commonModules>CommonModule.БенчмаркХранилищеПрогонов</commonModules>
