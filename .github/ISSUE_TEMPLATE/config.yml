@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Документация и runbook
+    url: https://github.com/huxuxuya/1C_bottleneck_becnchmark/blob/main/docs/runbook.md
+    about: Ответы на частые вопросы, настройка Docker/EDT и разбор типовых сбоев.
+  - name: Сообщить об уязвимости безопасности
+    url: https://github.com/huxuxuya/1C_bottleneck_becnchmark/security/advisories/new
+    about: Приватный канал для уязвимостей — не используйте публичные Issues.

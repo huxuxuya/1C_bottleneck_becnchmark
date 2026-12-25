@@ -1,0 +1,28 @@
+name: Предложение улучшения
+description: Предложить новую пробу, метрику, улучшение интерфейса или документации.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Какую задачу это решает
+      description: Опишите боль или сценарий диагностики, для которого нужно улучшение.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Предлагаемое решение
+      description: Как это должно работать с точки зрения пользователя?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Альтернативы и дополнительный контекст
+      description: Если рассматривали другие варианты, ссылки на методики или пробы — укажите здесь.
+    validations:
+      required: false

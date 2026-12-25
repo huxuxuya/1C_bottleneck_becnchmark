@@ -1,0 +1,72 @@
+name: Баг-репорт
+description: Сообщить об ошибке в конфигурации, раннере, нативной компоненте или скриптах.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Спасибо за репорт! Пожалуйста, **не прикладывайте** пароли, токены, файлы лицензий и данные продуктивных баз.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Что пошло не так
+      description: Кратко опишите проблему и её симптомы.
+      placeholder: При запуске пробы ... возникает ошибка ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Шаги воспроизведения
+      description: Опишите, как воспроизвести ошибку.
+      value: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Ожидаемое поведение
+      description: Что должно было произойти вместо ошибки?
+    validations:
+      required: false
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Режим стенда
+      options:
+        - Файловая ИБ (локально)
+        - Клиент-серверная ИБ (Docker + PostgreSQL)
+        - Клиент-серверная ИБ (Windows / свой кластер)
+        - Только сборка / EDT / скрипты
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Окружение
+      description: Версия проекта/коммит, платформа 1С, СУБД, ОС и архитектура.
+      value: |
+        - Версия / коммит:
+        - Платформа 1С:
+        - СУБД:
+        - ОС / архитектура:
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Логи или скриншоты
+      description: Вставьте релевантный фрагмент лога (без секретов) или прикрепите скриншот.
+      render: text
+    validations:
+      required: false
