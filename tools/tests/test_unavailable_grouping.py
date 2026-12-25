@@ -20,7 +20,7 @@ ROUTE_MODULE = (Path(__file__).resolve().parents[2] /
                 "edt/benchmark/src/CommonModules/БенчмаркМаршрутДиагностики/Module.bsl")
 
 FORM_MODULE = (Path(__file__).resolve().parents[2] /
-               "edt/benchmark/src/DataProcessors/ЗапускБенчмарка/Forms/Форма/Module.bsl")
+               "edt/benchmark/src/CommonModules/БенчмаркФормаМаршрутСервер/Module.bsl")
 
 
 def _body(module: str, pattern: str) -> str:
