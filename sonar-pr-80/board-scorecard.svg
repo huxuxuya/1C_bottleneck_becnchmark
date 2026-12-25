@@ -3,7 +3,7 @@
   <rect width="1200" height="6" fill="#071E3D"/>
   <text x="44" y="38" font-family="-apple-system, 'Segoe UI', 'Liberation Sans', Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="0.14em" fill="#0055A4">1C BENCHMARK · SONARQUBE &amp; BSL AUDIT</text>
   <text x="44" y="72" font-family="Georgia, Cambria, 'Times New Roman', serif" font-size="25" font-weight="700" fill="#071E3D">Статический анализ качества кода</text>
-  <text x="44" y="94" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#64748B">MODE: DIFF · SHA: 04010114 · LOC: 2.6k · RELIABILITY: A · SECURITY: A</text>
+  <text x="44" y="94" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#64748B">MODE: DIFF · SHA: a56bc487 · LOC: 2.6k · RELIABILITY: A · SECURITY: A</text>
   <rect x="920" y="34" width="236" height="54" rx="2" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.5"/>
   <text x="1038" y="54" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'Liberation Sans', Arial, sans-serif" font-size="9" font-weight="700" letter-spacing="0.12em" fill="#64748B">AUDIT VERDICT</text>
   <text x="1038" y="76" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'Liberation Sans', Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="0.06em" fill="#B91C1C">BLOCKED</text>
