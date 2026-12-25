@@ -1122,7 +1122,7 @@
               <userVisible>
                 <common>true</common>
               </userVisible>
-              <width>21</width>
+              <width>15</width>
               <height>3</height>
               <horizontalStretch>false</horizontalStretch>
               <verticalStretch>false</verticalStretch>
@@ -1153,8 +1153,10 @@
                 </userVisible>
                 <type>Label</type>
                 <autoMaxWidth>false</autoMaxWidth>
-                <autoMaxHeight>true</autoMaxHeight>
+                <height>1</height>
+                <autoMaxHeight>false</autoMaxHeight>
                 <horizontalStretch>true</horizontalStretch>
+                <verticalStretch>false</verticalStretch>
                 <textColor xsi:type="core:ColorDef">
                   <red>107</red>
                   <green>114</green>
@@ -1209,8 +1211,10 @@
                 </userVisible>
                 <type>Label</type>
                 <autoMaxWidth>false</autoMaxWidth>
-                <autoMaxHeight>true</autoMaxHeight>
+                <height>1</height>
+                <autoMaxHeight>false</autoMaxHeight>
                 <horizontalStretch>true</horizontalStretch>
+                <verticalStretch>false</verticalStretch>
                 <textColor xsi:type="core:ColorDef">
                   <red>107</red>
                   <green>114</green>
@@ -1286,8 +1290,10 @@
                 </userVisible>
                 <type>Label</type>
                 <autoMaxWidth>false</autoMaxWidth>
-                <autoMaxHeight>true</autoMaxHeight>
+                <height>1</height>
+                <autoMaxHeight>false</autoMaxHeight>
                 <horizontalStretch>true</horizontalStretch>
+                <verticalStretch>false</verticalStretch>
                 <textColor xsi:type="core:ColorDef">
                   <red>107</red>
                   <green>114</green>
@@ -1342,8 +1348,10 @@
                 </userVisible>
                 <type>Label</type>
                 <autoMaxWidth>false</autoMaxWidth>
-                <autoMaxHeight>true</autoMaxHeight>
+                <height>1</height>
+                <autoMaxHeight>false</autoMaxHeight>
                 <horizontalStretch>true</horizontalStretch>
+                <verticalStretch>false</verticalStretch>
                 <textColor xsi:type="core:ColorDef">
                   <red>107</red>
                   <green>114</green>
@@ -1419,8 +1427,10 @@
                 </userVisible>
                 <type>Label</type>
                 <autoMaxWidth>false</autoMaxWidth>
-                <autoMaxHeight>true</autoMaxHeight>
+                <height>1</height>
+                <autoMaxHeight>false</autoMaxHeight>
                 <horizontalStretch>true</horizontalStretch>
+                <verticalStretch>false</verticalStretch>
                 <textColor xsi:type="core:ColorDef">
                   <red>107</red>
                   <green>114</green>
@@ -1475,8 +1485,10 @@
                 </userVisible>
                 <type>Label</type>
                 <autoMaxWidth>false</autoMaxWidth>
-                <autoMaxHeight>true</autoMaxHeight>
+                <height>1</height>
+                <autoMaxHeight>false</autoMaxHeight>
                 <horizontalStretch>true</horizontalStretch>
+                <verticalStretch>false</verticalStretch>
                 <textColor xsi:type="core:ColorDef">
                   <red>107</red>
                   <green>114</green>
@@ -2619,8 +2631,10 @@
                 </userVisible>
                 <type>Label</type>
                 <autoMaxWidth>false</autoMaxWidth>
-                <autoMaxHeight>true</autoMaxHeight>
+                <height>1</height>
+                <autoMaxHeight>false</autoMaxHeight>
                 <horizontalStretch>true</horizontalStretch>
+                <verticalStretch>false</verticalStretch>
                 <textColor xsi:type="core:ColorDef">
                   <red>107</red>
                   <green>114</green>
