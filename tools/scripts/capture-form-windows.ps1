@@ -82,9 +82,6 @@ public static class Win32Shot {
   [DllImport("user32.dll")]
   public static extern bool BringWindowToTop(IntPtr hWnd);
 
-  [DllImport("user32.dll")]
-  public static extern bool SetProcessDPIAware();
-
   public static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
   public static readonly IntPtr HWND_NOTOPMOST = new IntPtr(-2);
   public const int SW_RESTORE = 9;
@@ -297,10 +294,16 @@ function Save-WindowScreenshot([IntPtr]$hwnd, [int]$width, [int]$height, [string
 }
 
 $logPath = Join-Path $OutDir "ui-capture.log"
-# Ensure 1:1 physical pixel coordinates across GetWindowRect, PrintWindow,
-# WindowFromPoint, and SetCursorPos/PostMessage on high-DPI Windows runners (e.g. 150%).
-# Complete no-op on 100% DPI runners.
-[void][Win32Shot]::SetProcessDPIAware()
+# On high-DPI Windows runners (e.g. 150%), PrintWindow returns physical pixels
+# while non-DPI-aware Win32 mouse/window coords use logical pixels (1/scale).
+$dpiScale = 1.0
+try {
+  $appliedDpi = (Get-ItemProperty -Path 'HKCU:\Control Panel\Desktop\WindowMetrics' -Name AppliedDPI -ErrorAction SilentlyContinue).AppliedDPI
+  if ($appliedDpi -and [double]$appliedDpi -gt 96.0) {
+    $dpiScale = [double]$appliedDpi / 96.0
+  }
+} catch {}
+Write-Host "Display DPI scale: $dpiScale"
 $args1c = @(
   "ENTERPRISE",
   "/F", "`"$IbPath`"",
@@ -396,19 +399,21 @@ try {
             [void][Win32Shot]::BringWindowToTop($hwnd)
             [void][Win32Shot]::SetForegroundWindow($hwnd)
             $cy = if ($attempt -eq 3) { $t.y - 2 } else { $t.y }
-            $on1c = [Win32Shot]::IsPointOnPid($t.x, $cy, $targetPid)
+            $clickX = [int][Math]::Round($rect.Left + (($t.x - $rect.Left) / $dpiScale))
+            $clickY = [int][Math]::Round($rect.Top + (($cy - $rect.Top) / $dpiScale))
+            $on1c = [Win32Shot]::IsPointOnPid($clickX, $clickY, $targetPid)
             if (-not $on1c) { continue }
             if ($attempt -eq 1) {
-              $info = [Win32Shot]::PostClickAt($t.x, $cy)
-              Write-Host "Tab '$($t.name)' attempt $attempt PostMessage ($($t.x),$cy) $info"
+              $info = [Win32Shot]::PostClickAt($clickX, $clickY)
+              Write-Host "Tab '$($t.name)' attempt $attempt PostMessage ($clickX,$clickY) [png=$($t.x),$cy scale=$dpiScale] $info"
             } elseif ($attempt -eq 2) {
-              Write-Host "Tab '$($t.name)' attempt $attempt mouse_event ($($t.x),$cy) on1C=$on1c"
-              [Win32Shot]::ClickAt($t.x, $cy)
+              Write-Host "Tab '$($t.name)' attempt $attempt mouse_event ($clickX,$clickY) [png=$($t.x),$cy scale=$dpiScale] on1C=$on1c"
+              [Win32Shot]::ClickAt($clickX, $clickY)
             } else {
-              $info = [Win32Shot]::PostClickAt($t.x, $cy)
-              Write-Host "Tab '$($t.name)' attempt $attempt PostMessage+Click ($($t.x),$cy) $info"
+              $info = [Win32Shot]::PostClickAt($clickX, $clickY)
+              Write-Host "Tab '$($t.name)' attempt $attempt PostMessage+Click ($clickX,$clickY) [png=$($t.x),$cy scale=$dpiScale] $info"
               Start-Sleep -Milliseconds 300
-              [Win32Shot]::ClickAt($t.x, $cy)
+              [Win32Shot]::ClickAt($clickX, $clickY)
             }
             Start-Sleep -Milliseconds 350
             Save-WindowScreenshot -hwnd $hwnd -width $w -height $h -filePath $pngPath
