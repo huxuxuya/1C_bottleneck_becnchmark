@@ -798,11 +798,12 @@
                   <titleLocation>None</titleLocation>
                   <type>LabelField</type>
                   <horizontalAlign>Left</horizontalAlign>
+                  <width>34</width>
                   <height>1</height>
                   <horizontalStretch>false</horizontalStretch>
                   <verticalStretch>false</verticalStretch>
                   <extInfo xsi:type="form:LabelFieldExtInfo">
-                    <autoMaxWidth>true</autoMaxWidth>
+                    <autoMaxWidth>false</autoMaxWidth>
                     <autoMaxHeight>true</autoMaxHeight>
                     <horizontalStretch>false</horizontalStretch>
                   </extInfo>
