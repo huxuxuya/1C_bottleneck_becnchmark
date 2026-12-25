@@ -895,7 +895,7 @@
                 <userVisible>
                   <common>true</common>
                 </userVisible>
-                <horizontalStretch>true</horizontalStretch>
+                <horizontalStretch>false</horizontalStretch>
                 <verticalStretch>false</verticalStretch>
                 <type>UsualGroup</type>
                 <extInfo xsi:type="form:UsualGroupExtInfo">
@@ -1210,7 +1210,7 @@
               <userVisible>
                 <common>true</common>
               </userVisible>
-              <horizontalStretch>true</horizontalStretch>
+              <horizontalStretch>false</horizontalStretch>
               <verticalStretch>false</verticalStretch>
               <type>UsualGroup</type>
               <extInfo xsi:type="form:UsualGroupExtInfo">
@@ -1246,12 +1246,12 @@
             <userVisible>
               <common>true</common>
             </userVisible>
-            <horizontalStretch>true</horizontalStretch>
+            <horizontalStretch>false</horizontalStretch>
             <verticalStretch>false</verticalStretch>
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
               <group>AlwaysHorizontal</group>
-              <horizontalSpacing>Single</horizontalSpacing>
+              <horizontalSpacing>Double</horizontalSpacing>
               <verticalAlign>Center</verticalAlign>
               <united>true</united>
               <throughAlign>DontUse</throughAlign>
@@ -1470,7 +1470,7 @@
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
-            <verticalSpacing>None</verticalSpacing>
+            <verticalSpacing>Half</verticalSpacing>
             <representation>NormalSeparation</representation>
             <united>true</united>
             <throughAlign>DontUse</throughAlign>
@@ -1771,7 +1771,7 @@
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
-            <verticalSpacing>None</verticalSpacing>
+            <verticalSpacing>Half</verticalSpacing>
             <representation>NormalSeparation</representation>
             <united>true</united>
             <throughAlign>DontUse</throughAlign>
