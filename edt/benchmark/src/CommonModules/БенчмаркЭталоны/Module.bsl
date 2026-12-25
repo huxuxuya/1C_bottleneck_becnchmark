@@ -32,6 +32,15 @@
 		"Локальная файловая ИБ на MacBook (#63)."));
 
 	Список.Добавить(СоздатьОписаниеЭталона(
+		"mac-host-docker-pg",
+		"MacBook (клиент) → Docker (PostgreSQL)",
+		"mac-host-docker-pg-20261225-161649",
+		"ЭталонMacHostDockerPG",
+		"Клиент-серверный",
+		"8.5.1.1529 macOS → Linux ARM64",
+		"Нативный клиент на MacBook → сервер 1С и PostgreSQL в Docker (#64)."));
+
+	Список.Добавить(СоздатьОписаниеЭталона(
 		"ci-file",
 		"CI-раннер (Windows), файловая ИБ",
 		"ci-file-20261224-185215",
