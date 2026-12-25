@@ -4,7 +4,7 @@
   <text x="44" y="34" font-family="-apple-system, 'Segoe UI', 'Liberation Sans', Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="0.14em" fill="#0055A4">EXHIBIT 02 · STATIC CODE QUALITY (EDT)</text>
   <text x="44" y="62" font-family="Georgia, Cambria, 'Times New Roman', serif" font-size="22" font-weight="700" fill="#071E3D">Диагностика метаданных и BSL (4730 записей)</text>
   <rect x="962" y="30" width="194" height="24" rx="2" fill="#F5F7FA" stroke="#D6DCE5" stroke-width="1"/>
-  <text x="1059" y="46" text-anchor="middle" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#071E3D">+1 NEW / -1 FIXED</text>
+  <text x="1059" y="46" text-anchor="middle" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#071E3D">+0 NEW / -0 FIXED</text>
   <line x1="642" y1="86" x2="642" y2="244" stroke="#E2E8F0" stroke-width="1"/>
   <text x="44" y="88" font-family="-apple-system, 'Segoe UI', 'Liberation Sans', Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#64748B">РАСПРЕДЕЛЕНИЕ ПО УРОВНЮ КРИТИЧНОСТИ</text>
   <text x="668" y="88" font-family="-apple-system, 'Segoe UI', 'Liberation Sans', Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#64748B">ТОП ОБЪЕКТОВ ПО ЧИСЛУ ЗАМЕЧАНИЙ</text>
