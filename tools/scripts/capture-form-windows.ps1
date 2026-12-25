@@ -82,6 +82,9 @@ public static class Win32Shot {
   [DllImport("user32.dll")]
   public static extern bool BringWindowToTop(IntPtr hWnd);
 
+  [DllImport("user32.dll")]
+  public static extern bool SetProcessDPIAware();
+
   public static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
   public static readonly IntPtr HWND_NOTOPMOST = new IntPtr(-2);
   public const int SW_RESTORE = 9;
@@ -294,6 +297,10 @@ function Save-WindowScreenshot([IntPtr]$hwnd, [int]$width, [int]$height, [string
 }
 
 $logPath = Join-Path $OutDir "ui-capture.log"
+# Ensure 1:1 physical pixel coordinates across GetWindowRect, PrintWindow,
+# WindowFromPoint, and SetCursorPos/PostMessage on high-DPI Windows runners (e.g. 150%).
+# Complete no-op on 100% DPI runners.
+[void][Win32Shot]::SetProcessDPIAware()
 $args1c = @(
   "ENTERPRISE",
   "/F", "`"$IbPath`"",
