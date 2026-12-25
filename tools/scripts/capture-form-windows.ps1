@@ -394,8 +394,11 @@ try {
             [void][Win32Shot]::SetForegroundWindow($hwnd)
             $cy = if ($attempt -eq 3) { $t.y - 2 } else { $t.y }
             $on1c = [Win32Shot]::IsPointOnPid($t.x, $cy, $targetPid)
-            if (-not $on1c) { continue }
-            if ($attempt -eq 1) {
+            if (-not $on1c) {
+              Write-Host "Tab '$($t.name)' attempt $attempt IsPointOnPid=false; switching via Ctrl+Tab"
+              Add-Type -AssemblyName System.Windows.Forms -ErrorAction SilentlyContinue
+              [System.Windows.Forms.SendKeys]::SendWait("^{TAB}")
+            } elseif ($attempt -eq 1) {
               $info = [Win32Shot]::PostClickAt($t.x, $cy)
               Write-Host "Tab '$($t.name)' attempt $attempt PostMessage ($($t.x),$cy) $info"
             } elseif ($attempt -eq 2) {
