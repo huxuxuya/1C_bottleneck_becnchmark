@@ -916,6 +916,7 @@
                 <extInfo xsi:type="form:UsualGroupExtInfo">
                   <group>Vertical</group>
                   <verticalSpacing>None</verticalSpacing>
+                  <united>true</united>
                   <throughAlign>DontUse</throughAlign>
                 </extInfo>
               </items>
@@ -1065,6 +1066,7 @@
                 <extInfo xsi:type="form:UsualGroupExtInfo">
                   <group>Vertical</group>
                   <verticalSpacing>None</verticalSpacing>
+                  <united>true</united>
                   <throughAlign>DontUse</throughAlign>
                 </extInfo>
               </items>
@@ -1214,6 +1216,7 @@
                 <extInfo xsi:type="form:UsualGroupExtInfo">
                   <group>Vertical</group>
                   <verticalSpacing>None</verticalSpacing>
+                  <united>true</united>
                   <throughAlign>DontUse</throughAlign>
                 </extInfo>
               </items>
@@ -1229,6 +1232,7 @@
                 <group>AlwaysHorizontal</group>
                 <horizontalSpacing>Half</horizontalSpacing>
                 <verticalAlign>Center</verticalAlign>
+                <united>true</united>
                 <throughAlign>DontUse</throughAlign>
               </extInfo>
             </items>
@@ -1244,6 +1248,7 @@
               <group>AlwaysHorizontal</group>
               <horizontalSpacing>Single</horizontalSpacing>
               <verticalAlign>Center</verticalAlign>
+              <united>true</united>
               <throughAlign>DontUse</throughAlign>
             </extInfo>
           </items>
@@ -3064,6 +3069,7 @@
               <group>AlwaysHorizontal</group>
               <horizontalSpacing>Single</horizontalSpacing>
               <verticalAlign>Center</verticalAlign>
+              <united>true</united>
               <throughAlign>DontUse</throughAlign>
             </extInfo>
           </items>
