@@ -359,7 +359,7 @@
             <editMode>Enter</editMode>
             <showInHeader>true</showInHeader>
             <extInfo xsi:type="form:InputFieldExtInfo">
-              <width>25</width>
+              <width>20</width>
               <autoMaxHeight>true</autoMaxHeight>
               <dropListButton>true</dropListButton>
               <listChoiceMode>true</listChoiceMode>
@@ -456,9 +456,9 @@
             <common>true</common>
           </userVisible>
           <type>Label</type>
-          <autoMaxWidth>false</autoMaxWidth>
+          <autoMaxWidth>true</autoMaxWidth>
           <autoMaxHeight>true</autoMaxHeight>
-          <horizontalStretch>true</horizontalStretch>
+          <horizontalStretch>false</horizontalStretch>
           <textColor xsi:type="core:ColorDef">
             <red>107</red>
             <green>114</green>
@@ -547,7 +547,7 @@
           <userVisible>
             <common>true</common>
           </userVisible>
-          <horizontalStretch>false</horizontalStretch>
+          <horizontalStretch>true</horizontalStretch>
           <type>CommandBar</type>
           <extInfo xsi:type="form:CommandBarExtInfo">
             <horizontalAlign>Right</horizontalAlign>
@@ -1112,7 +1112,29 @@
             </extInfo>
           </items>
           <items xsi:type="form:FormGroup">
-            <name>ГруппаСтендХосты</name>
+            <name>ГруппаСтендСодержимое</name>
+            <id>20451</id>
+            <items xsi:type="form:Decoration">
+              <name>ИллюстрацияТопологииСтенда</name>
+              <id>20450</id>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <width>21</width>
+              <height>3</height>
+              <horizontalStretch>false</horizontalStretch>
+              <verticalStretch>false</verticalStretch>
+              <extInfo xsi:type="form:PictureDecorationExtInfo">
+                <picture xsi:type="core:PictureRef">
+                  <picture>CommonPicture.БенчмаркТопологияФайловая</picture>
+                </picture>
+                <pictureSize>Proportionally</pictureSize>
+              </extInfo>
+            </items>
+            <items xsi:type="form:FormGroup">
+              <name>ГруппаСтендХосты</name>
             <id>20420</id>
             <items xsi:type="form:FormGroup">
               <name>ГруппаСтендХост1</name>
@@ -1501,6 +1523,24 @@
               <showLeftMargin>false</showLeftMargin>
               <throughAlign>DontUse</throughAlign>
             </extInfo>
+          </items>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <autoMaxWidth>false</autoMaxWidth>
+          <horizontalStretch>true</horizontalStretch>
+          <verticalStretch>false</verticalStretch>
+          <type>UsualGroup</type>
+          <extInfo xsi:type="form:UsualGroupExtInfo">
+            <group>AlwaysHorizontal</group>
+            <horizontalSpacing>Single</horizontalSpacing>
+            <verticalAlign>Center</verticalAlign>
+            <representation>None</representation>
+            <showLeftMargin>false</showLeftMargin>
+            <throughAlign>DontUse</throughAlign>
+          </extInfo>
           </items>
           <items xsi:type="form:Table">
             <name>ТаблицаСтартСтенд</name>

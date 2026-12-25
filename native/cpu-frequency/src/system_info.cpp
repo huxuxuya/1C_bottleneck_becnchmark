@@ -127,9 +127,10 @@ std::uint64_t CountProcessorCores() {
             reinterpret_cast<PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX>(buffer.data()), &bytes)) return 0;
     std::uint64_t count = 0;
     std::size_t offset = 0;
-    while (offset + sizeof(SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX) <= bytes) {
+    constexpr std::size_t kHeaderSize = sizeof(LOGICAL_PROCESSOR_RELATIONSHIP) + sizeof(DWORD);
+    while (offset + kHeaderSize <= bytes) {
         const auto* item = reinterpret_cast<const SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX*>(buffer.data() + offset);
-        if (item->Size == 0U || offset + item->Size > bytes) break;
+        if (item->Size < kHeaderSize || offset + item->Size > bytes) break;
         if (item->Relationship == RelationProcessorCore) ++count;
         offset += item->Size;
     }

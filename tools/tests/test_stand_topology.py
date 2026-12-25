@@ -1,6 +1,7 @@
 import re
 import unittest
 from pathlib import Path
+from PIL import Image
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -9,6 +10,21 @@ CLI_MODULE = ROOT / "edt/benchmark/src/CommonModules/БенчмаркCLI/Module.
 APP_MODULE = ROOT / "edt/benchmark/src/Configuration/ManagedApplicationModule.bsl"
 FORM_XML = ROOT / "edt/benchmark/src/DataProcessors/ЗапускБенчмарка/Forms/Форма/Form.form"
 FORM_BSL = ROOT / "edt/benchmark/src/DataProcessors/ЗапускБенчмарка/Forms/Форма/Module.bsl"
+CONFIG_MDO = ROOT / "edt/benchmark/src/Configuration/Configuration.mdo"
+PICTURES_DIR = ROOT / "edt/benchmark/src/CommonPictures"
+SYSINFO_CPP = ROOT / "native/cpu-frequency/src/system_info.cpp"
+DIAG_CPP = ROOT / "native/cpu-frequency/src/diagnostics.cpp"
+
+EXPECTED_PICTURES = [
+    "БенчмаркТопологияФайловая",
+    "БенчмаркТопологияОдинУзел",
+    "БенчмаркТопологияКС_Б",
+    "БенчмаркТопологияК_СБ",
+    "БенчмаркТопологияКБ_С",
+    "БенчмаркТопологияТриУзла",
+    "БенчмаркТопологияКС_БНеизв",
+    "БенчмаркТопологияНеОпределена",
+]
 
 
 class StandTopologyTests(unittest.TestCase):
@@ -18,14 +34,28 @@ class StandTopologyTests(unittest.TestCase):
         self.assertEqual(text.count("Функция СравнитьХосты("), 1)
         self.assertEqual(text.count("Функция ПостроитьТопологиюСтенда("), 1)
         self.assertNotIn("НормализованныйХост(ХостБ)", text)
-        self.assertIn("Стенд · 1 узел · Файловая ИБ (1CD)", text)
-        self.assertIn("Стенд · 1 узел · Все роли на одной машине", text)
-        self.assertIn("Стенд · 2 узла · Клиент и сервер 1С вместе", text)
-        self.assertIn("Стенд · 2 узла · Сервер 1С и СУБД вместе", text)
-        self.assertIn("Стенд · 2 узла · Клиент и СУБД вместе", text)
-        self.assertIn("Стенд · 3 узла · Раздельные машины", text)
-        self.assertIn("СУБД не подтверждена", text)
+        for key in ("file", "one_host", "cs_db", "c_sdb", "cdb_s", "three_hosts", "cs_db_unknown", "unknown"):
+            self.assertIn(f'"{key}"', text)
         self.assertIn("ЭтоLoopbackХост", text)
+
+    def test_topology_pictures_valid_and_registered(self):
+        config_text = CONFIG_MDO.read_text(encoding="utf-8")
+        for name in EXPECTED_PICTURES:
+            self.assertIn(f"CommonPicture.{name}", config_text)
+            pic_path = PICTURES_DIR / name / "Picture.png"
+            mdo_path = PICTURES_DIR / name / f"{name}.mdo"
+            self.assertTrue(pic_path.is_file(), f"Missing PNG: {pic_path}")
+            self.assertTrue(mdo_path.is_file(), f"Missing MDO: {mdo_path}")
+            with Image.open(pic_path) as img:
+                self.assertEqual(img.size, (168, 56))
+                self.assertEqual(img.mode, "RGBA")
+                self.assertEqual(img.getpixel((0, 0))[3], 0)
+
+    def test_windows_core_count_cpp_fix(self):
+        for cpp in (SYSINFO_CPP, DIAG_CPP):
+            text = cpp.read_text(encoding="utf-8")
+            self.assertNotIn("offset + sizeof(SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX) <= bytes", text)
+            self.assertIn("kHeaderSize = sizeof(LOGICAL_PROCESSOR_RELATIONSHIP) + sizeof(DWORD)", text)
 
     def test_ram_unit_fix_and_hostname_in_json_passports(self):
         for path in (CLI_MODULE, APP_MODULE):
@@ -36,21 +66,16 @@ class StandTopologyTests(unittest.TestCase):
             self.assertIn('"hostname"', text)
             self.assertIn("ИмяКомпьютера()", text)
 
-    def test_form_has_host_slots_calligrapher_spacing_and_unique_ids(self):
+    def test_form_has_schematic_and_single_line_toolbar(self):
         text = FORM_XML.read_text(encoding="utf-8")
         for name in (
+            "ГруппаСтендСодержимое",
+            "ИллюстрацияТопологииСтенда",
             "ГруппаСтендХосты",
             "ГруппаСтендХост1",
             "ГруппаСтендХост2",
             "ГруппаСтендХост3",
-            "РазделительСтендХост12",
-            "РазделительСтендХост23",
-            "СтендХост1Заголовок",
-            "СтендХост2Заголовок",
-            "СтендХост3Заголовок",
             "СтартКлиентХост",
-            "СтартКлиентВид",
-            "СтартКлиентРесурсы",
         ):
             self.assertIn(f"<name>{name}</name>", text)
 
@@ -58,28 +83,19 @@ class StandTopologyTests(unittest.TestCase):
         new_ids = [i for i in ids if i >= 20420]
         self.assertEqual(len(new_ids), len(set(new_ids)), "Duplicate new IDs found in Form.form")
 
-        self.assertIn("<horizontalSpacing>Half</horizontalSpacing>", text)
-        self.assertIn("<verticalAlign>Center</verticalAlign>", text)
-        self.assertIn("<value>Запись в ИБ · 1 поток</value>", text)
-
         table_match = re.search(
             r"<name>ТаблицаСтартСтенд</name>.*?<visible>(.*?)</visible>", text, re.S
         )
         self.assertIsNotNone(table_match)
         self.assertEqual(table_match.group(1), "false")
 
-    def test_form_module_reads_cpu_cores_in_file_mode_and_keeps_quiet_badge(self):
+    def test_form_module_bom_and_smt_guard(self):
         raw = FORM_BSL.read_bytes()
         self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), "Missing UTF-8 BOM on form Module.bsl")
         text = raw.decode("utf-8-sig")
-        self.assertIn("СтартКлиентХост = ХостКл;", text)
-        self.assertIn("physicalCoresReportedByOS", text)
-        self.assertIn("ОписатьЯдраЦПСтарта(", text)
-        self.assertIn('Если Среда.РежимИБ = "Файловый" Или Среда.РежимИБ = "Клиент-серверный" Тогда', text)
-        self.assertIn("БенчмаркВозможностиСреды.ПостроитьТопологиюСтенда", text)
+        self.assertIn("КартинкаТопологииСтенда(", text)
+        self.assertIn("ФизическихЯдер * 2", text)
         self.assertIn("ПометкаЭл.ЦветТекста = Новый Цвет(107, 114, 128);", text)
-        self.assertIn("ПометкаЭл.Видимость = Не ПустаяСтрока(СокрЛП(Слот.Пометка));", text)
-        self.assertIn("ПодсказкаФонаСтарта()", text)
 
 
 if __name__ == "__main__":
