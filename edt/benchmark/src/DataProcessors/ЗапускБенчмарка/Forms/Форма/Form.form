@@ -798,14 +798,14 @@
                   <titleLocation>None</titleLocation>
                   <type>LabelField</type>
                   <horizontalAlign>Left</horizontalAlign>
-                  <width>34</width>
                   <height>1</height>
-                  <horizontalStretch>false</horizontalStretch>
+                  <horizontalStretch>true</horizontalStretch>
                   <verticalStretch>false</verticalStretch>
                   <extInfo xsi:type="form:LabelFieldExtInfo">
+                    <width>34</width>
                     <autoMaxWidth>false</autoMaxWidth>
                     <autoMaxHeight>true</autoMaxHeight>
-                    <horizontalStretch>false</horizontalStretch>
+                    <horizontalStretch>true</horizontalStretch>
                   </extInfo>
                 </items>
                 <items xsi:type="form:Decoration">
@@ -896,6 +896,7 @@
                 <userVisible>
                   <common>true</common>
                 </userVisible>
+                <width>34</width>
                 <horizontalStretch>false</horizontalStretch>
                 <verticalStretch>false</verticalStretch>
                 <type>UsualGroup</type>
