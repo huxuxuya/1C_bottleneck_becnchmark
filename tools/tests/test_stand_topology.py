@@ -11,6 +11,7 @@ CLI_MODULE = ROOT / "edt/benchmark/src/CommonModules/БенчмаркCLI/Module.
 APP_MODULE = ROOT / "edt/benchmark/src/Configuration/ManagedApplicationModule.bsl"
 FORM_XML = ROOT / "edt/benchmark/src/DataProcessors/ЗапускБенчмарка/Forms/Форма/Form.form"
 FORM_BSL = ROOT / "edt/benchmark/src/DataProcessors/ЗапускБенчмарка/Forms/Форма/Module.bsl"
+PRESENTATION_MODULE = ROOT / "edt/benchmark/src/CommonModules/БенчмаркФормаПредставлениеКлиентСервер/Module.bsl"
 CONFIG_MDO = ROOT / "edt/benchmark/src/Configuration/Configuration.mdo"
 PICTURES_DIR = ROOT / "edt/benchmark/src/CommonPictures"
 SYSINFO_CPP = ROOT / "native/cpu-frequency/src/system_info.cpp"
@@ -119,7 +120,9 @@ class StandTopologyTests(unittest.TestCase):
         self.assertIn("КартинкаТопологииСтенда(", text)
         self.assertIn("СформироватьЗаголовокСлотаСтарта(", text)
         self.assertIn("Новый ФорматированнаяСтрока(", text)
-        self.assertIn("ФизическихЯдер * 2", text)
+        self.assertIn("БенчмаркФормаПредставлениеКлиентСервер.ОписатьЯдраЦПСтарта(", text)
+        pres_text = PRESENTATION_MODULE.read_text(encoding="utf-8-sig")
+        self.assertIn("ФизическихЯдер * 2", pres_text)
 
 
 if __name__ == "__main__":
