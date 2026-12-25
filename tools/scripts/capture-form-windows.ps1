@@ -170,7 +170,7 @@ function Get-TabStripGeometry([string]$path) {
     $scanLeft = [Math]::Min(500, [Math]::Max(50, [int]($bitmap.Width * 0.45)))
     $span = $scanRight - $scanLeft
     if ($span -ge 100) {
-      for ($y = 200; $y -lt [Math]::Min(360, $bitmap.Height - 20); $y++) {
+      for ($y = 200; $y -lt [Math]::Min(520, $bitmap.Height - 20); $y++) {
         $grey = 0
         for ($x = $scanLeft; $x -lt $scanRight; $x += 2) {
           $c = $bitmap.GetPixel($x, $y)
@@ -179,45 +179,41 @@ function Get-TabStripGeometry([string]$path) {
           }
         }
         if ($grey -ge ($span / 2 * 0.85)) {
-          $yEdge = $y
-          break
+          # Verify this grey rule actually has vertical tab dividers above it,
+          # skipping banner/toolbar horizontal lines (e.g. "developer version" banner).
+          $rawDivs = @()
+          $yTop = [Math]::Max(0, $y - 18)
+          $yBot = [Math]::Max($yTop + 1, $y - 2)
+          $minHits = [Math]::Max(8, [int](($yBot - $yTop) * 0.7))
+          for ($x = 8; $x -lt [Math]::Min(650, $bitmap.Width - 20); $x++) {
+            $hits = 0
+            for ($yy = $yTop; $yy -le $yBot; $yy++) {
+              $c = $bitmap.GetPixel($x, $yy)
+              if ($c.R -ge 140 -and $c.R -le 220 -and [Math]::Abs($c.R - $c.G) -le 12 -and [Math]::Abs($c.R - $c.B) -le 12) {
+                $hits++
+              }
+            }
+            if ($hits -ge $minHits) { $rawDivs += $x }
+          }
+          $divs = @()
+          foreach ($dx in $rawDivs) {
+            if ($divs.Count -eq 0 -or ($dx - $divs[$divs.Count - 1]) -gt 12) {
+              $divs += $dx
+            }
+          }
+          if ($divs.Count -ge 4) {
+            $centers = @(
+              [int](($divs[0] + $divs[1]) / 2),
+              [int](($divs[1] + $divs[2]) / 2),
+              [int](($divs[2] + $divs[3]) / 2)
+            )
+            return @{ yEdge = $y; yClick = [Math]::Max(0, $y - 13); centers = $centers }
+          }
         }
       }
     }
-    if ($yEdge -lt 0) {
-      Write-Host "TabStripGeometry fallback: no grey horizontal rule found in y=200..360 (scan x=$scanLeft..$scanRight)"
-      return @{ yEdge = 296; yClick = 283; centers = @(43, 110, 227) }
-    }
-    $rawDivs = @()
-    $yTop = [Math]::Max(0, $yEdge - 18)
-    $yBot = [Math]::Max($yTop + 1, $yEdge - 2)
-    $minHits = [Math]::Max(8, [int](($yBot - $yTop) * 0.7))
-    for ($x = 8; $x -lt [Math]::Min(650, $bitmap.Width - 20); $x++) {
-      $hits = 0
-      for ($y = $yTop; $y -le $yBot; $y++) {
-        $c = $bitmap.GetPixel($x, $y)
-        if ($c.R -ge 140 -and $c.R -le 220 -and [Math]::Abs($c.R - $c.G) -le 12 -and [Math]::Abs($c.R - $c.B) -le 12) {
-          $hits++
-        }
-      }
-      if ($hits -ge $minHits) { $rawDivs += $x }
-    }
-    # Collapse adjacent pixels belonging to the same divider border.
-    $divs = @()
-    foreach ($dx in $rawDivs) {
-      if ($divs.Count -eq 0 -or ($dx - $divs[$divs.Count - 1]) -gt 12) {
-        $divs += $dx
-      }
-    }
-    if ($divs.Count -ge 4) {
-      $centers = @(
-        [int](($divs[0] + $divs[1]) / 2),
-        [int](($divs[1] + $divs[2]) / 2),
-        [int](($divs[2] + $divs[3]) / 2)
-      )
-      return @{ yEdge = $yEdge; yClick = [Math]::Max(0, $yEdge - 13); centers = $centers }
-    }
-    return @{ yEdge = $yEdge; yClick = [Math]::Max(0, $yEdge - 13); centers = @(50, 145, 280) }
+    Write-Host "TabStripGeometry fallback: no tab strip rule with 4+ dividers found in y=200..520 (scan x=$scanLeft..$scanRight)"
+    return @{ yEdge = 296; yClick = 283; centers = @(43, 110, 227) }
   } finally {
     $bitmap.Dispose()
   }
@@ -298,6 +294,16 @@ function Save-WindowScreenshot([IntPtr]$hwnd, [int]$width, [int]$height, [string
 }
 
 $logPath = Join-Path $OutDir "ui-capture.log"
+# On high-DPI Windows runners (e.g. 150%), PrintWindow returns physical pixels
+# while non-DPI-aware Win32 mouse/window coords use logical pixels (1/scale).
+$dpiScale = 1.0
+try {
+  $appliedDpi = (Get-ItemProperty -Path 'HKCU:\Control Panel\Desktop\WindowMetrics' -Name AppliedDPI -ErrorAction SilentlyContinue).AppliedDPI
+  if ($appliedDpi -and [double]$appliedDpi -gt 96.0) {
+    $dpiScale = [double]$appliedDpi / 96.0
+  }
+} catch {}
+Write-Host "Display DPI scale: $dpiScale"
 $args1c = @(
   "ENTERPRISE",
   "/F", "`"$IbPath`"",
@@ -393,19 +399,21 @@ try {
             [void][Win32Shot]::BringWindowToTop($hwnd)
             [void][Win32Shot]::SetForegroundWindow($hwnd)
             $cy = if ($attempt -eq 3) { $t.y - 2 } else { $t.y }
-            $on1c = [Win32Shot]::IsPointOnPid($t.x, $cy, $targetPid)
+            $clickX = [int][Math]::Round($rect.Left + (($t.x - $rect.Left) / $dpiScale))
+            $clickY = [int][Math]::Round($rect.Top + (($cy - $rect.Top) / $dpiScale))
+            $on1c = [Win32Shot]::IsPointOnPid($clickX, $clickY, $targetPid)
             if (-not $on1c) { continue }
             if ($attempt -eq 1) {
-              $info = [Win32Shot]::PostClickAt($t.x, $cy)
-              Write-Host "Tab '$($t.name)' attempt $attempt PostMessage ($($t.x),$cy) $info"
+              $info = [Win32Shot]::PostClickAt($clickX, $clickY)
+              Write-Host "Tab '$($t.name)' attempt $attempt PostMessage ($clickX,$clickY) [png=$($t.x),$cy scale=$dpiScale] $info"
             } elseif ($attempt -eq 2) {
-              Write-Host "Tab '$($t.name)' attempt $attempt mouse_event ($($t.x),$cy) on1C=$on1c"
-              [Win32Shot]::ClickAt($t.x, $cy)
+              Write-Host "Tab '$($t.name)' attempt $attempt mouse_event ($clickX,$clickY) [png=$($t.x),$cy scale=$dpiScale] on1C=$on1c"
+              [Win32Shot]::ClickAt($clickX, $clickY)
             } else {
-              $info = [Win32Shot]::PostClickAt($t.x, $cy)
-              Write-Host "Tab '$($t.name)' attempt $attempt PostMessage+Click ($($t.x),$cy) $info"
+              $info = [Win32Shot]::PostClickAt($clickX, $clickY)
+              Write-Host "Tab '$($t.name)' attempt $attempt PostMessage+Click ($clickX,$clickY) [png=$($t.x),$cy scale=$dpiScale] $info"
               Start-Sleep -Milliseconds 300
-              [Win32Shot]::ClickAt($t.x, $cy)
+              [Win32Shot]::ClickAt($clickX, $clickY)
             }
             Start-Sleep -Milliseconds 350
             Save-WindowScreenshot -hwnd $hwnd -width $w -height $h -filePath $pngPath
