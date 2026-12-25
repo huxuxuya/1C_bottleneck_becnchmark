@@ -1473,7 +1473,7 @@
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
             <verticalSpacing>Half</verticalSpacing>
-            <representation>NormalSeparation</representation>
+            <representation>None</representation>
             <united>true</united>
             <throughAlign>DontUse</throughAlign>
           </extInfo>
@@ -1774,7 +1774,7 @@
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
             <verticalSpacing>Half</verticalSpacing>
-            <representation>NormalSeparation</representation>
+            <representation>None</representation>
             <united>true</united>
             <throughAlign>DontUse</throughAlign>
           </extInfo>
