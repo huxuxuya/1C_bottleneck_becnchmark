@@ -127,12 +127,13 @@ if ($svgs.Count -gt 0 -and $env:GH_TOKEN -and $env:GITHUB_REPOSITORY) {
     git config user.name "github-actions[bot]"
     git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
     git remote add origin $remote
-    git fetch --quiet --depth=1 origin ci-previews *>$null
+    $prevBranch = "ci-previews-$WorkflowKey"
+    git fetch --quiet --depth=1 origin $prevBranch *>$null
     if ($LASTEXITCODE -eq 0) {
-      git checkout -q -b ci-previews FETCH_HEAD
+      git checkout -q -b $prevBranch FETCH_HEAD
     } else {
       $global:LASTEXITCODE = 0
-      git checkout -q --orphan ci-previews
+      git checkout -q --orphan $prevBranch
     }
     $dst = Join-Path $prevDir $subDir
     if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
@@ -140,7 +141,7 @@ if ($svgs.Count -gt 0 -and $env:GH_TOKEN -and $env:GITHUB_REPOSITORY) {
     foreach ($f in $svgs) { Copy-Item $f.FullName (Join-Path $dst $f.Name) -Force }
     git add -A $subDir
     git commit -q -m "ci(previews): update $WorkflowKey audit boards ($subDir)" 2>$null
-    if ($LASTEXITCODE -eq 0) { git push --quiet -f origin ci-previews }
+    if ($LASTEXITCODE -eq 0) { git push --quiet -f origin $prevBranch }
     if ($LASTEXITCODE -eq 0) {
       $previewSha = (git rev-parse HEAD).Trim()
       $baseUrl = "https://raw.githubusercontent.com/$($env:GITHUB_REPOSITORY)/$previewSha/$subDir"

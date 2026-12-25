@@ -568,12 +568,12 @@ try {
       Push-Location $prevDir
       try {
         git remote set-url origin $remote
-        git fetch --quiet --depth=1 origin ci-previews *>$null
+        git fetch --quiet --depth=1 origin ci-previews-sonar *>$null
         if ($LASTEXITCODE -eq 0) {
-          git checkout -q -f -B ci-previews FETCH_HEAD
+          git checkout -q -f -B ci-previews-sonar FETCH_HEAD
         } else {
           $global:LASTEXITCODE = 0
-          git checkout -q --orphan ci-previews
+          git checkout -q --orphan ci-previews-sonar
         }
         $dst = Join-Path $prevDir $subDir
         if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
@@ -583,7 +583,7 @@ try {
         $dirty = (git status --porcelain -- $subDir)
         if ($dirty) {
           git commit -q -m "ci(previews): update sonar audit boards ($subDir)" 2>$null
-          if ($LASTEXITCODE -eq 0) { git push --quiet -f origin ci-previews }
+          if ($LASTEXITCODE -eq 0) { git push --quiet -f origin ci-previews-sonar }
         }
         if ($LASTEXITCODE -eq 0) {
           $previewSha = (git rev-parse HEAD).Trim()
