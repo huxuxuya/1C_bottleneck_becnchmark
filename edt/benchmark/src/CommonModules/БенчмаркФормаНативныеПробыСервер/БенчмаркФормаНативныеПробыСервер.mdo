@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="9827302f-7a6e-43b0-b1b0-d939202b9faa">
+  <name>БенчмаркФормаНативныеПробыСервер</name>
+  <synonym>
+    <key>ru</key>
+    <value>Нативные пробы формы бенчмарка (сервер)</value>
+  </synonym>
+  <comment>Серверная логика Native API CPU-проб и паспорта системы формы ЗапускБенчмарка (#94)</comment>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+</mdclass:CommonModule>
