@@ -114,16 +114,23 @@ jobs:
           "IBCMD_EXE=$ibcmdExe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "RUN_DIR=$runDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
-          # Persistent cache outside checkout/_work. Key = git tree hash of edt/ + EDT version + cache schema.
-          $edtTree = (git rev-parse HEAD:edt).Trim()
-          if ($LASTEXITCODE -ne 0 -or -not $edtTree) { throw "cannot compute git tree hash of edt/" }
-          $cacheKey = "$edtTree-$edtDirName-v1"
+          # Split cache keys: cfTree (edt/benchmark) and cfeTree (edt/BenchmarkTests).
+          $cfTree = (git rev-parse HEAD:edt/benchmark).Trim()
+          $cfeTree = (git rev-parse HEAD:edt/BenchmarkTests).Trim()
+          if ($LASTEXITCODE -ne 0 -or -not $cfTree -or -not $cfeTree) {
+            throw "cannot compute git tree hashes for edt/benchmark and edt/BenchmarkTests"
+          }
           "CI_CACHE=$cacheDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          "CI_CACHE_KEY=$cacheKey" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          Write-Host "Cache key: $cacheKey"
-          # Drop old exports and cached IBs (keep 3 newest)
-          Get-ChildItem $cacheDir -Directory -Filter "xml-*" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 3 | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
-          Get-ChildItem $cacheDir -Directory -Filter "ib-*" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 3 | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+          "EDT_DIR_NAME=$edtDirName" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "CF_TREE=$cfTree" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "CFE_TREE=$cfeTree" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "Cache keys: cf=$cfTree cfe=$cfeTree edt=$edtDirName"
+          # Separate retention so test PRs never evict shared templates/base IBs
+          Get-ChildItem $cacheDir -Directory -Filter "xml-cf-*" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 3 | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+          Get-ChildItem $cacheDir -Directory -Filter "xml-cfe-*" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 3 | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+          Get-ChildItem $cacheDir -Directory -Filter "ib-tmpl-*" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 2 | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+          Get-ChildItem $cacheDir -Directory -Filter "ib-base-*" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 3 | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+          Get-ChildItem $cacheDir -Directory -Filter "ib-*" | Where-Object { $_.Name -notlike "ib-tmpl-*" -and $_.Name -notlike "ib-base-*" } | Sort-Object LastWriteTime -Descending | Select-Object -Skip 3 | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 
           Write-Host "EDT CLI: $edtCli"
           Write-Host "1cv8: $v8Exe"
@@ -148,34 +155,61 @@ jobs:
       - name: Check EDT cache
         id: cache
         run: |
-          $xmlCache = Join-Path $env:CI_CACHE "xml-$($env:CI_CACHE_KEY)"
-          $ibCache = Join-Path $env:CI_CACHE "ib-$($env:CI_CACHE_KEY)-$($env:V8_VER)-yax25.04-v1"
-          $hit = ((Test-Path (Join-Path $xmlCache ".complete")) -and
-            (Test-Path (Join-Path $xmlCache "edt-validate-benchmark.tsv") -PathType Leaf) -and
-            (Test-Path (Join-Path $xmlCache "edt-validate-BenchmarkTests.tsv") -PathType Leaf))
+          $xmlCfCache = Join-Path $env:CI_CACHE "xml-cf-$($env:CF_TREE)-$($env:EDT_DIR_NAME)-v1"
+          $xmlCfeCache = Join-Path $env:CI_CACHE "xml-cfe-$($env:CFE_TREE)-$($env:CF_TREE)-$($env:EDT_DIR_NAME)-v1"
+          $ibTmplCache = Join-Path $env:CI_CACHE "ib-tmpl-$($env:V8_VER)-yax25.04-v1"
+          $ibBaseCache = Join-Path $env:CI_CACHE "ib-base-$($env:CF_TREE)-$($env:V8_VER)-yax25.04-v1"
+          $ibCache = Join-Path $env:CI_CACHE "ib-$($env:CF_TREE)-$($env:CFE_TREE)-$($env:V8_VER)-yax25.04-v1"
+
+          $cfHit = ((Test-Path (Join-Path $xmlCfCache ".complete")) -and
+            (Test-Path (Join-Path $xmlCfCache "cf\Configuration.xml") -PathType Leaf) -and
+            (Test-Path (Join-Path $xmlCfCache "edt-validate-benchmark.tsv") -PathType Leaf))
+          $cfeHit = ((Test-Path (Join-Path $xmlCfeCache ".complete")) -and
+            (Test-Path (Join-Path $xmlCfeCache "BenchmarkTests\Configuration.xml") -PathType Leaf) -and
+            (Test-Path (Join-Path $xmlCfeCache "edt-validate-BenchmarkTests.tsv") -PathType Leaf))
+          $hit = $cfHit -and $cfeHit
+          $ibTmplHit = (Test-Path (Join-Path $ibTmplCache ".complete"))
+          $ibBaseHit = $cfHit -and (Test-Path (Join-Path $ibBaseCache ".complete"))
           $ibHit = $hit -and (Test-Path (Join-Path $ibCache ".complete"))
-          "XML_CACHE=$xmlCache" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+          "XML_CF_CACHE=$xmlCfCache" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "XML_CFE_CACHE=$xmlCfeCache" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "IB_TMPL_CACHE=$ibTmplCache" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "IB_BASE_CACHE=$ibBaseCache" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "IB_CACHE=$ibCache" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "CF_HIT=$($cfHit.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "CFE_HIT=$($cfeHit.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "CACHE_HIT=$($hit.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "IB_TMPL_HIT=$($ibTmplHit.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "IB_BASE_HIT=$($ibBaseHit.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "IB_CACHE_HIT=$($ibHit.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          Write-Host "EDT cache hit: $hit (IB cache hit: $ibHit)"
+          Write-Host "Cache status: cf=$cfHit cfe=$cfeHit | ibTmpl=$ibTmplHit ibBase=$ibBaseHit ibFull=$ibHit"
 
       - name: EDT Validate & Export to XML
         if: env.CACHE_HIT != 'true'
         run: |
           $root = ($PWD.Path -replace '\\', '/')
-          $runFwd = ($env:RUN_DIR -replace '\\', '/')
-          $tsv1 = "$runFwd/reports/edt-validate-benchmark.tsv"
-          $tsv2 = "$runFwd/reports/edt-validate-BenchmarkTests.tsv"
-          $batchFile = Join-Path $env:RUN_DIR "edt-batch.txt"
           $log = Join-Path $env:RUN_DIR "reports\edt-batch.log"
+          $batchFile = Join-Path $env:RUN_DIR "edt-batch.txt"
+          $cmds = @()
+          $cfTmp = "$($env:XML_CF_CACHE).tmp"
+          $cfeTmp = "$($env:XML_CFE_CACHE).tmp"
 
-          $cmds = @(
-            "validate --file $tsv1 --project-list $root/edt/benchmark",
-            "validate --file $tsv2 --project-list $root/edt/BenchmarkTests",
-            "export --project $root/edt/benchmark --configuration-files $runFwd/xml/cf",
-            "export --project $root/edt/BenchmarkTests --configuration-files $runFwd/xml/BenchmarkTests"
-          )
+          if ($env:CF_HIT -ne 'true') {
+            if (Test-Path $cfTmp) { Remove-Item $cfTmp -Recurse -Force }
+            New-Item -ItemType Directory -Force -Path "$cfTmp\cf" | Out-Null
+            $cfFwd = ($cfTmp -replace '\\', '/')
+            $cmds += "validate --file $cfFwd/edt-validate-benchmark.tsv --project-list $root/edt/benchmark"
+            $cmds += "export --project $root/edt/benchmark --configuration-files $cfFwd/cf"
+          }
+          if ($env:CFE_HIT -ne 'true') {
+            if (Test-Path $cfeTmp) { Remove-Item $cfeTmp -Recurse -Force }
+            New-Item -ItemType Directory -Force -Path "$cfeTmp\BenchmarkTests" | Out-Null
+            $cfeFwd = ($cfeTmp -replace '\\', '/')
+            $cmds += "validate --file $cfeFwd/edt-validate-BenchmarkTests.tsv --project-list $root/edt/BenchmarkTests"
+            $cmds += "export --project $root/edt/BenchmarkTests --configuration-files $cfeFwd/BenchmarkTests"
+          }
+          Write-Host "Running EDT batch (cf_hit=$($env:CF_HIT), cfe_hit=$($env:CFE_HIT)): $($cmds.Count) commands"
           [System.IO.File]::WriteAllText($batchFile, (($cmds -join "`n") + "`n"), [System.Text.UTF8Encoding]::new($false))
 
           Push-Location (Split-Path $env:EDT_CLI)
@@ -192,55 +226,37 @@ jobs:
             throw "EDT batch (validate+export) failed with exit code $rc"
           }
 
-          foreach ($dir in @("$($env:RUN_DIR)\xml\cf", "$($env:RUN_DIR)\xml\BenchmarkTests")) {
-            if (-not (Test-Path (Join-Path $dir "Configuration.xml"))) {
-              throw "EDT export did not produce Configuration.xml in $dir"
+          function Finalize-XmlCache([string]$tmpDir, [string]$finalDir, [string]$subDir) {
+            $xmlDir = Join-Path $tmpDir $subDir
+            if (-not (Test-Path (Join-Path $xmlDir "Configuration.xml"))) {
+              throw "EDT export did not produce Configuration.xml in $xmlDir"
             }
             foreach ($name in @("Configuration.xml", "ConfigDumpInfo.xml")) {
-              $f = Join-Path $dir $name
+              $f = Join-Path $xmlDir $name
               if (Test-Path $f) {
                 (Get-Content $f -Raw) -replace 'format="2\.(19|2[0-9])"', 'format="2.18"' | Set-Content $f -Encoding utf8 -NoNewline
               }
             }
+            "ok" | Out-File (Join-Path $tmpDir ".complete") -Encoding ascii
+            if (Test-Path $finalDir) { Remove-Item $finalDir -Recurse -Force }
+            Move-Item $tmpDir $finalDir
           }
+
+          if ($env:CF_HIT -ne 'true') { Finalize-XmlCache $cfTmp $env:XML_CF_CACHE "cf" }
+          if ($env:CFE_HIT -ne 'true') { Finalize-XmlCache $cfeTmp $env:XML_CFE_CACHE "BenchmarkTests" }
 
       - name: Restore EDT reports and XML from cache
-        if: env.CACHE_HIT == 'true'
         run: |
-          foreach ($proj in @("benchmark", "BenchmarkTests")) {
-            Copy-Item (Join-Path $env:XML_CACHE "edt-validate-$proj.tsv") (Join-Path $env:RUN_DIR "reports")
-          }
-          if ($env:IB_CACHE_HIT -ne 'true') {
-            foreach ($d in @("cf", "BenchmarkTests")) {
-              robocopy "$($env:XML_CACHE)\$d" "$($env:RUN_DIR)\xml\$d" /E /NFL /NDL /NJH /NJS /NP | Out-Null
-              if ($LASTEXITCODE -ge 8) { throw "robocopy restore $d failed ($LASTEXITCODE)" }
-            }
-          }
-          $global:LASTEXITCODE = 0
-          (Get-Date) | ForEach-Object { (Get-Item $env:XML_CACHE).LastWriteTime = $_ }
-
-      - name: Save XML to cache
-        if: env.CACHE_HIT != 'true'
-        run: |
-          $tmp = "$($env:XML_CACHE).tmp"
-          if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
-          foreach ($d in @("cf", "BenchmarkTests")) {
-            robocopy "$($env:RUN_DIR)\xml\$d" "$tmp\$d" /E /NFL /NDL /NJH /NJS /NP | Out-Null
-            if ($LASTEXITCODE -ge 8) { throw "robocopy save $d failed ($LASTEXITCODE)" }
-          }
-          foreach ($proj in @("benchmark", "BenchmarkTests")) {
-            Copy-Item (Join-Path $env:RUN_DIR "reports\edt-validate-$proj.tsv") $tmp
-          }
-          "ok" | Out-File (Join-Path $tmp ".complete") -Encoding ascii
-          if (Test-Path $env:XML_CACHE) { Remove-Item $env:XML_CACHE -Recurse -Force }
-          Move-Item $tmp $env:XML_CACHE
-          $global:LASTEXITCODE = 0
+          Copy-Item (Join-Path $env:XML_CF_CACHE "edt-validate-benchmark.tsv") (Join-Path $env:RUN_DIR "reports") -Force
+          Copy-Item (Join-Path $env:XML_CFE_CACHE "edt-validate-BenchmarkTests.tsv") (Join-Path $env:RUN_DIR "reports") -Force
+          (Get-Item $env:XML_CF_CACHE).LastWriteTime = Get-Date
+          (Get-Item $env:XML_CFE_CACHE).LastWriteTime = Get-Date
 
       - name: Create File IB and Load Configurations
         run: |
           $ib = "$($env:RUN_DIR)\ib"
           if ($env:IB_CACHE_HIT -eq 'true') {
-            Write-Host "Restoring File IB from cache: $($env:IB_CACHE)"
+            Write-Host "Restoring full File IB from cache: $($env:IB_CACHE)"
             robocopy "$($env:IB_CACHE)" "$ib" /E /XF .complete /NFL /NDL /NJH /NJS /NP | Out-Null
             if ($LASTEXITCODE -ge 8) { throw "robocopy restore IB failed ($LASTEXITCODE)" }
             $global:LASTEXITCODE = 0
@@ -250,50 +266,66 @@ jobs:
 
           $srvData = Join-Path $env:RUN_DIR "server-data"
           New-Item -ItemType Directory -Force -Path $srvData | Out-Null
-          $log = "$($env:RUN_DIR)\reports\designer.log"
+          $cfXml = Join-Path $env:XML_CF_CACHE "cf"
+          $cfeXml = Join-Path $env:XML_CFE_CACHE "BenchmarkTests"
+          $ibSw = [Diagnostics.Stopwatch]::StartNew()
 
-          function Invoke-1C([string[]]$v8Args, [string]$label) {
-            $p = Start-Process -FilePath $env:V8_EXE -ArgumentList $v8Args -Wait -PassThru -NoNewWindow
-            if ($p.ExitCode -ne 0) {
-              Get-Content $log -ErrorAction SilentlyContinue | Write-Host
-              throw "$label failed (exit=$($p.ExitCode))"
-            }
+          # Tier 1: empty IB + YAxUnit.cfe loaded, updated, applied
+          if ($env:IB_TMPL_HIT -ne 'true') {
+            $tmplTmp = "$($env:IB_TMPL_CACHE).tmp"
+            if (Test-Path $tmplTmp) { Remove-Item $tmplTmp -Recurse -Force }
+            New-Item -ItemType Directory -Force -Path $tmplTmp | Out-Null
+            Write-Host "Building Tier-1 template IB (YAxUnit.cfe)..."
+            & $env:IBCMD_EXE infobase create --db-path="$tmplTmp" --data="$srvData" --force
+            if ($LASTEXITCODE -ne 0) { throw "ibcmd create tmpl failed ($LASTEXITCODE)" }
+            & $env:IBCMD_EXE infobase config load --db-path="$tmplTmp" --data="$srvData" --extension="YAxUnit" "$($env:YAXUNIT_CFE)"
+            if ($LASTEXITCODE -ne 0) { throw "ibcmd load YAxUnit failed ($LASTEXITCODE)" }
+            & $env:IBCMD_EXE infobase config extension update --db-path="$tmplTmp" --data="$srvData" --name="YAxUnit" --safe-mode=no --unsafe-action-protection=no
+            if ($LASTEXITCODE -ne 0) { throw "ibcmd extension update YAxUnit failed ($LASTEXITCODE)" }
+            & $env:IBCMD_EXE infobase config apply --db-path="$tmplTmp" --data="$srvData" --extension="YAxUnit" --force
+            if ($LASTEXITCODE -ne 0) { throw "ibcmd extension apply YAxUnit failed ($LASTEXITCODE)" }
+            "ok" | Out-File (Join-Path $tmplTmp ".complete") -Encoding ascii
+            if (Test-Path $env:IB_TMPL_CACHE) { Remove-Item $env:IB_TMPL_CACHE -Recurse -Force }
+            Move-Item $tmplTmp $env:IB_TMPL_CACHE
+            Write-Host ("Built ib-tmpl in {0:N1}s" -f $ibSw.Elapsed.TotalSeconds)
           }
 
-          $ibSw = [Diagnostics.Stopwatch]::StartNew()
-          $usedIbcmd = $false
-          try {
-            & $env:IBCMD_EXE infobase create --db-path="$ib" --data="$srvData" --force
-            if ($LASTEXITCODE -ne 0) { throw "ibcmd infobase create failed ($LASTEXITCODE)" }
-            & $env:IBCMD_EXE infobase config import --db-path="$ib" --data="$srvData" "$($env:RUN_DIR)\xml\cf"
+          # Tier 2: ib-tmpl + main configuration (cf) imported & applied
+          if ($env:IB_BASE_HIT -eq 'true') {
+            Write-Host "Restoring Tier-2 base IB (cf + YAxUnit): $($env:IB_BASE_CACHE)"
+            robocopy "$($env:IB_BASE_CACHE)" "$ib" /E /XF .complete /NFL /NDL /NJH /NJS /NP | Out-Null
+            if ($LASTEXITCODE -ge 8) { throw "robocopy restore ib-base failed ($LASTEXITCODE)" }
+            $global:LASTEXITCODE = 0
+            (Get-Item $env:IB_BASE_CACHE).LastWriteTime = Get-Date
+          } else {
+            Write-Host "Restoring Tier-1 template IB and importing main cf..."
+            robocopy "$($env:IB_TMPL_CACHE)" "$ib" /E /XF .complete /NFL /NDL /NJH /NJS /NP | Out-Null
+            if ($LASTEXITCODE -ge 8) { throw "robocopy restore ib-tmpl failed ($LASTEXITCODE)" }
+            $global:LASTEXITCODE = 0
+            (Get-Item $env:IB_TMPL_CACHE).LastWriteTime = Get-Date
+            & $env:IBCMD_EXE infobase config import --db-path="$ib" --data="$srvData" "$cfXml"
             if ($LASTEXITCODE -ne 0) { throw "ibcmd import cf failed ($LASTEXITCODE)" }
             & $env:IBCMD_EXE infobase config apply --db-path="$ib" --data="$srvData" --force
             if ($LASTEXITCODE -ne 0) { throw "ibcmd apply cf failed ($LASTEXITCODE)" }
-            & $env:IBCMD_EXE infobase config import --db-path="$ib" --data="$srvData" --extension="BenchmarkTests" "$($env:RUN_DIR)\xml\BenchmarkTests"
-            if ($LASTEXITCODE -ne 0) { throw "ibcmd import BenchmarkTests failed ($LASTEXITCODE)" }
-            & $env:IBCMD_EXE infobase config load --db-path="$ib" --data="$srvData" --extension="YAxUnit" "$($env:YAXUNIT_CFE)"
-            if ($LASTEXITCODE -ne 0) { throw "ibcmd load YAxUnit failed ($LASTEXITCODE)" }
-            $usedIbcmd = $true
-            Write-Host ("ibcmd fast IB build succeeded in {0:N1}s" -f $ibSw.Elapsed.TotalSeconds)
-          } catch {
-            Write-Host "ibcmd fast path failed ($_), falling back to 1cv8 DESIGNER..."
-            Get-ChildItem $ib -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
-            New-Item -ItemType Directory -Force -Path $ib | Out-Null
+            $baseTmp = "$($env:IB_BASE_CACHE).tmp"
+            if (Test-Path $baseTmp) { Remove-Item $baseTmp -Recurse -Force }
+            robocopy "$ib" "$baseTmp" /E /NFL /NDL /NJH /NJS /NP | Out-Null
+            if ($LASTEXITCODE -ge 8) { throw "robocopy save ib-base failed ($LASTEXITCODE)" }
+            "ok" | Out-File (Join-Path $baseTmp ".complete") -Encoding ascii
+            if (Test-Path $env:IB_BASE_CACHE) { Remove-Item $env:IB_BASE_CACHE -Recurse -Force }
+            Move-Item $baseTmp $env:IB_BASE_CACHE
             $global:LASTEXITCODE = 0
-            Invoke-1C @("CREATEINFOBASE", "File=`"$ib`";", "/DisableStartupDialogs", "/Out", "`"$log`"") "CREATEINFOBASE"
-            Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/LoadConfigFromFiles", "`"$($env:RUN_DIR)\xml\cf`"", "/Out", "`"$log`"", "-NoTruncate") "LoadConfigFromFiles cf"
-            Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/LoadConfigFromFiles", "`"$($env:RUN_DIR)\xml\BenchmarkTests`"", "-Extension", "BenchmarkTests", "/Out", "`"$log`"", "-NoTruncate") "LoadConfigFromFiles BenchmarkTests"
-            Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/LoadCfg", "`"$($env:YAXUNIT_CFE)`"", "-Extension", "YAxUnit", "/Out", "`"$log`"", "-NoTruncate") "LoadCfg YAxUnit"
-            Invoke-1C @("DESIGNER", "/F", "`"$ib`"", "/DisableStartupDialogs", "/UpdateDBCfg", "/Out", "`"$log`"", "-NoTruncate") "UpdateDBCfg"
-            Write-Host ("DESIGNER fallback finished in {0:N1}s" -f $ibSw.Elapsed.TotalSeconds)
+            Write-Host ("Built ib-base in {0:N1}s" -f $ibSw.Elapsed.TotalSeconds)
           }
 
-          foreach ($ext in @("BenchmarkTests", "YAxUnit")) {
-            & $env:IBCMD_EXE infobase config extension update --db-path="$ib" --data="$srvData" --name="$ext" --safe-mode=no --unsafe-action-protection=no
-            if ($LASTEXITCODE -ne 0) { throw "ibcmd extension update $ext failed ($LASTEXITCODE)" }
-            & $env:IBCMD_EXE infobase config apply --db-path="$ib" --data="$srvData" --extension="$ext" --force
-            if ($LASTEXITCODE -ne 0) { throw "ibcmd extension apply $ext failed ($LASTEXITCODE)" }
-          }
+          # Tier 3: import & apply BenchmarkTests extension only
+          & $env:IBCMD_EXE infobase config import --db-path="$ib" --data="$srvData" --extension="BenchmarkTests" "$cfeXml"
+          if ($LASTEXITCODE -ne 0) { throw "ibcmd import BenchmarkTests failed ($LASTEXITCODE)" }
+          & $env:IBCMD_EXE infobase config extension update --db-path="$ib" --data="$srvData" --name="BenchmarkTests" --safe-mode=no --unsafe-action-protection=no
+          if ($LASTEXITCODE -ne 0) { throw "ibcmd extension update BenchmarkTests failed ($LASTEXITCODE)" }
+          & $env:IBCMD_EXE infobase config apply --db-path="$ib" --data="$srvData" --extension="BenchmarkTests" --force
+          if ($LASTEXITCODE -ne 0) { throw "ibcmd extension apply BenchmarkTests failed ($LASTEXITCODE)" }
+          Write-Host ("Final IB ready in {0:N1}s (ibBaseHit=$($env:IB_BASE_HIT))" -f $ibSw.Elapsed.TotalSeconds)
 
           $ibTmp = "$($env:IB_CACHE).tmp"
           if (Test-Path $ibTmp) { Remove-Item $ibTmp -Recurse -Force }
@@ -414,6 +446,27 @@ jobs:
             }
             Write-Host ("Cloned $shards File IBs and launched all shards in {0:N1}s" -f $swTotal.Elapsed.TotalSeconds)
 
+            # Overlap read-only form screenshot capture with YAxUnit shards (shards use ib-shard-1..N, leaving $ib untouched)
+            $shotProc = $null
+            $shotOut = Join-Path $reports "screenshots"
+            $shotLog = Join-Path $reports "shot-bg.log"
+            $changedFile = Join-Path $reports "changed-files.txt"
+            $needShots = ($env:GITHUB_EVENT_NAME -ne 'pull_request')
+            if (-not $needShots -and (Test-Path $changedFile)) {
+              $changedList = @(Get-Content $changedFile -Encoding UTF8 | Where-Object { $_ })
+              $uiPattern = '(Form\.form|/Forms/|capture-form-windows\.ps1|^docs/images/)'
+              $needShots = ($changedList | Where-Object { $_ -match $uiPattern }).Count -gt 0
+            }
+            if ($needShots -and (Test-Path (Join-Path $ib "1Cv8.1CD") -PathType Leaf)) {
+              $shotScript = Join-Path $PWD "tools\scripts\capture-form-windows.ps1"
+              $shotCmd = "& `"$shotScript`" -V8Exe `"$($env:V8_EXE)`" -IbPath `"$ib`" -OutDir `"$shotOut`" -Sizes @('1280x720','1440x900') -CaptureTabs"
+              $shotProc = Start-Process -FilePath "powershell.exe" `
+                -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", $shotCmd) `
+                -RedirectStandardOutput $shotLog -RedirectStandardError (Join-Path $reports "shot-bg.err.log") `
+                -PassThru -WindowStyle Hidden
+              Write-Host "Started overlapped form screenshot capture (pid=$($shotProc.Id))"
+            }
+
             $shot = $false
             while ($true) {
               $running = 0
@@ -460,6 +513,19 @@ jobs:
               Remove-Item -LiteralPath $ibShard -Recurse -Force -ErrorAction SilentlyContinue
             }
             Write-Host ("All $shards YAxUnit shards finished in {0:N1}s wall-clock" -f $swTotal.Elapsed.TotalSeconds)
+
+            if ($shotProc) {
+              if (-not $shotProc.WaitForExit(60000)) {
+                Stop-Process -Id $shotProc.Id -Force -ErrorAction SilentlyContinue
+                Write-Host "WARNING: overlapped screenshot capture timed out after 60s"
+              } else {
+                Write-Host "Overlapped screenshot capture exited with code=$($shotProc.ExitCode)"
+                "SHOTS_OVERLAPPED=true" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+              }
+              if (Test-Path $shotLog) { Get-Content $shotLog -ErrorAction SilentlyContinue | Write-Host }
+              $shotErr = Join-Path $reports "shot-bg.err.log"
+              if (Test-Path $shotErr) { Get-Content $shotErr -ErrorAction SilentlyContinue | Write-Host }
+            }
 
             $failedShard = $null
             foreach ($item in $procs) {
@@ -551,6 +617,17 @@ jobs:
               Write-Host "No UI/form changes in PR - skipping live Windows form screenshot capture."
               return
             }
+          }
+          $allVerified = $true
+          foreach ($size in @("1280x720", "1440x900")) {
+            $shot = Join-Path $shotDir "form-$size-start.png"
+            if (-not (Test-Path $shot -PathType Leaf) -or (Get-Item $shot).Length -eq 0) {
+              $allVerified = $false
+            }
+          }
+          if ($env:SHOTS_OVERLAPPED -eq 'true' -and $allVerified) {
+            Write-Host "Form screenshots already captured and verified during YAxUnit overlap (0s extra!)"
+            return
           }
           if (-not (Test-Path (Join-Path $ib "1Cv8.1CD") -PathType Leaf)) {
             throw "File IB not found at $ib; cannot capture form screenshots"
