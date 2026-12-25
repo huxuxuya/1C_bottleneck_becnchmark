@@ -9,6 +9,7 @@ try {
     return ($json | ConvertFrom-Json)
   }
 
+  $swRep = [Diagnostics.Stopwatch]::StartNew()
   $ce = $null
   for ($i = 0; $i -lt 90; $i++) {
     $ce = Invoke-SonarJson "$base/api/ce/component?component=$projKey"
@@ -17,6 +18,8 @@ try {
     }
     Start-Sleep -Seconds 1
   }
+  Write-Host ("Timing: CE wait = {0:N1}s (status=$($ce.current.status))" -f $swRep.Elapsed.TotalSeconds)
+  $swRep.Restart()
 
   $scopeParam = ""
   $qgUrl = "$base/api/qualitygates/project_status?projectKey=$projKey"

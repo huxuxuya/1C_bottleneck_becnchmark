@@ -243,7 +243,8 @@ jobs:
           $scannerArgs = @(
             "-Dsonar.host.url=$hostUrl",
             "-Dsonar.token=$($env:SONAR_TOKEN)",
-            "-Dsonar.externalIssuesReportPaths="
+            "-Dsonar.externalIssuesReportPaths=",
+            "-Dsonar.bsl.languageserver.enabled=false"
           )
           if ("${{ steps.diff.outputs.mode }}" -eq "diff") {
             # Use UTF-8 properties file written by previous step so Cyrillic paths never pass through PS 5.1 CLI args
