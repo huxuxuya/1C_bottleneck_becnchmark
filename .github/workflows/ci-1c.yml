@@ -54,52 +54,70 @@ jobs:
       - name: Locate 1C, EDT CLI and prepare workspace
         id: env
         run: |
-          $edtDir = Get-ChildItem "C:\Program Files\1C\1CE\components\1c-edt-20*" -Directory -ErrorAction SilentlyContinue |
-            Sort-Object Name -Descending | Select-Object -First 1
-          if (-not $edtDir) { throw "1C:EDT not found in C:\Program Files\1C\1CE\components" }
-          $edtCli = Join-Path $edtDir.FullName "1cedtcli.exe"
-          if (-not (Test-Path $edtCli)) { throw "1cedtcli.exe not found in $($edtDir.FullName)" }
+          $cacheDir = "C:\ci-cache"
+          New-Item -ItemType Directory -Force -Path $cacheDir | Out-Null
+          $tcFile = Join-Path $cacheDir "toolchain.json"
+          $tc = $null
+          if (Test-Path $tcFile) {
+            try { $tc = Get-Content $tcFile -Raw -Encoding UTF8 | ConvertFrom-Json } catch { $tc = $null }
+          }
+          if ($tc -and (Test-Path $tc.edtCli) -and (Test-Path $tc.v8Exe) -and (Test-Path $tc.ibcmdExe) -and (Test-Path (Join-Path $tc.javaBin "java.exe"))) {
+            $edtCli = $tc.edtCli
+            $edtDirName = $tc.edtDirName
+            $v8Exe = $tc.v8Exe
+            $v8Ver = $tc.v8Ver
+            $ibcmdExe = $tc.ibcmdExe
+            $jHome = $tc.javaHome
+            $jBin = $tc.javaBin
+            Write-Host "Toolchain cache hit: $tcFile"
+          } else {
+            $edtDir = Get-ChildItem "C:\Program Files\1C\1CE\components\1c-edt-20*" -Directory -ErrorAction SilentlyContinue |
+              Sort-Object Name -Descending | Select-Object -First 1
+            if (-not $edtDir) { throw "1C:EDT not found in C:\Program Files\1C\1CE\components" }
+            $edtDirName = $edtDir.Name
+            $edtCli = Join-Path $edtDir.FullName "1cedtcli.exe"
+            if (-not (Test-Path $edtCli)) { throw "1cedtcli.exe not found in $($edtDir.FullName)" }
 
-          $v8 = Get-ChildItem "C:\Program Files\1cv8\8.*" -Directory -ErrorAction SilentlyContinue |
-            Sort-Object Name -Descending | Select-Object -First 1
-          if (-not $v8) { throw "1C:Enterprise 8.x (x64) not found in C:\Program Files\1cv8" }
-          $v8Exe = Join-Path $v8.FullName "bin\1cv8.exe"
-          if (-not (Test-Path $v8Exe)) { throw "1cv8.exe not found at $v8Exe" }
-          $ibcmdExe = Join-Path $v8.FullName "bin\ibcmd.exe"
-          if (-not (Test-Path $ibcmdExe)) { throw "ibcmd.exe not found at $ibcmdExe" }
+            $v8 = Get-ChildItem "C:\Program Files\1cv8\8.*" -Directory -ErrorAction SilentlyContinue |
+              Sort-Object Name -Descending | Select-Object -First 1
+            if (-not $v8) { throw "1C:Enterprise 8.x (x64) not found in C:\Program Files\1cv8" }
+            $v8Exe = Join-Path $v8.FullName "bin\1cv8.exe"
+            $v8Ver = $v8.Name
+            if (-not (Test-Path $v8Exe)) { throw "1cv8.exe not found at $v8Exe" }
+            $ibcmdExe = Join-Path $v8.FullName "bin\ibcmd.exe"
+            if (-not (Test-Path $ibcmdExe)) { throw "ibcmd.exe not found at $ibcmdExe" }
+
+            $prevEAP = $ErrorActionPreference
+            $ErrorActionPreference = 'Continue'
+            $java25 = Get-ChildItem "C:\Program Files\1C\1CE\components" -Recurse -Filter "java.exe" -ErrorAction SilentlyContinue |
+              Where-Object { (& $_.FullName -version 2>&1 | Out-String) -match 'version "25' } | Select-Object -First 1
+            $ErrorActionPreference = $prevEAP
+            if (-not $java25) { throw "Java 25 not found in C:\Program Files\1C\1CE\components" }
+            $jBin = Split-Path $java25.FullName
+            $jHome = Split-Path $jBin
+
+            @{ edtCli = $edtCli; edtDirName = $edtDirName; v8Exe = $v8Exe; v8Ver = $v8Ver; ibcmdExe = $ibcmdExe; javaHome = $jHome; javaBin = $jBin } |
+              ConvertTo-Json | Set-Content -Path $tcFile -Encoding UTF8
+          }
+          "JAVA_HOME=$jHome" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $jBin | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          Write-Host "Java 25: $jBin\java.exe"
 
           $runDir = Join-Path $env:RUNNER_TEMP "ci-1c-$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
           $wsDir = Join-Path $env:LOCALAPPDATA "1c-ci-edt-ws"
           New-Item -ItemType Directory -Force -Path $runDir, $wsDir, "$runDir\xml\cf", "$runDir\xml\BenchmarkTests", "$runDir\ib", "$runDir\reports" | Out-Null
 
-          $prevEAP = $ErrorActionPreference
-          $ErrorActionPreference = 'Continue'
-          $java25 = Get-ChildItem "C:\Program Files\1C\1CE\components" -Recurse -Filter "java.exe" -ErrorAction SilentlyContinue |
-            Where-Object { (& $_.FullName -version 2>&1 | Out-String) -match 'version "25' } | Select-Object -First 1
-          $ErrorActionPreference = $prevEAP
-          if ($java25) {
-            $jBin = Split-Path $java25.FullName
-            $jHome = Split-Path $jBin
-            "JAVA_HOME=$jHome" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-            $jBin | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
-            Write-Host "Java 25: $($java25.FullName)"
-          } else {
-            throw "Java 25 not found in C:\Program Files\1C\1CE\components"
-          }
-
           "EDT_CLI=$edtCli" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "EDT_WS=$wsDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "V8_EXE=$v8Exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          "V8_VER=$($v8.Name)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "V8_VER=$v8Ver" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "IBCMD_EXE=$ibcmdExe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "RUN_DIR=$runDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
           # Persistent cache outside checkout/_work. Key = git tree hash of edt/ + EDT version + cache schema.
-          $cacheDir = "C:\ci-cache"
-          New-Item -ItemType Directory -Force -Path $cacheDir | Out-Null
           $edtTree = (git rev-parse HEAD:edt).Trim()
           if ($LASTEXITCODE -ne 0 -or -not $edtTree) { throw "cannot compute git tree hash of edt/" }
-          $cacheKey = "$edtTree-$($edtDir.Name)-v1"
+          $cacheKey = "$edtTree-$edtDirName-v1"
           "CI_CACHE=$cacheDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "CI_CACHE_KEY=$cacheKey" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           Write-Host "Cache key: $cacheKey"
@@ -288,6 +306,12 @@ jobs:
 
       - name: Compile BSL in 1C Designer
         run: |
+          if ($env:IB_CACHE_HIT -eq 'true' -and (Test-Path (Join-Path $env:IB_CACHE ".compile-ok"))) {
+            Write-Host "Skipping 1C Designer compilation (warm IB cache has .compile-ok marker)"
+            New-Item -ItemType Directory -Force -Path (Join-Path $env:RUN_DIR "reports") | Out-Null
+            "0" | Out-File (Join-Path $env:RUN_DIR "reports\designer-check-exit.txt") -Encoding ascii -NoNewline
+            return
+          }
           $ib = Join-Path $env:RUN_DIR "ib"
           $log = Join-Path $env:RUN_DIR "reports\designer-check.log"
           $result = Join-Path $env:RUN_DIR "reports\designer-check-exit.txt"
@@ -305,8 +329,14 @@ jobs:
           if ($designer.ExitCode -ne 0 -or $batchResult -ne '0') {
             throw "1C Designer compilation failed (process exit=$($designer.ExitCode), batch result=$batchResult). See module diagnostics above and designer-check.log in the CI artifact."
           }
+          if ($env:IB_CACHE -and (Test-Path $env:IB_CACHE)) {
+            "ok" | Out-File (Join-Path $env:IB_CACHE ".compile-ok") -Encoding ascii
+          }
 
       - name: Run YAxUnit Tests
+        env:
+          YAXUNIT_SHARDS: ${{ vars.YAXUNIT_SHARDS || '4' }}
+          PYTHONUTF8: '1'
         run: |
           $ib = "$($env:RUN_DIR)\ib"
           $reports = "$($env:RUN_DIR)\reports"
@@ -327,6 +357,7 @@ jobs:
             }
             $ErrorActionPreference = $prevEAP
             $global:LASTEXITCODE = 0
+            $changed | Out-File -FilePath (Join-Path $reports "changed-files.txt") -Encoding utf8
             Write-Host "Scope check changed files ($($changed.Count)): $($changed -join ', ')"
             if ($changed.Count -gt 0) {
               $ignorePattern = '(^edt/.*/Forms/.*/Form\.form$|^docs/|\.md$|\.png$|^\.github/workflows/|^tools/scripts/(ci_report\.py|capture-form-windows\.ps1)$|^tools/tests/test_ci_report\.py$)'
@@ -346,7 +377,116 @@ jobs:
             exit 0
           }
           $cfgFile = if ($scope -eq 'all') { "yaxunit.json" } else { "yaxunit-smoke.json" }
-          Write-Host "Test scope: $scope ($cfgFile)"
+          $shards = [int]$env:YAXUNIT_SHARDS
+          if ($scope -ne 'all' -or $shards -le 1) { $shards = 1 }
+          $py = Get-Command python -ErrorAction SilentlyContinue
+          if (-not $py) { $py = Get-Command python3 -ErrorAction SilentlyContinue }
+          if (-not $py -or -not (Test-Path "tools\scripts\yaxunit_shards.py")) { $shards = 1 }
+
+          if ($shards -gt 1) {
+            Write-Host "Test scope: $scope ($cfgFile) - running $shards parallel LPT-balanced shards"
+            $shardDir = Join-Path $reports "shards"
+            New-Item -ItemType Directory -Force -Path $shardDir | Out-Null
+            $weightsFile = Join-Path $env:CI_CACHE "yaxunit-weights.json"
+            & $py.Source "tools\scripts\yaxunit_shards.py" plan `
+              --config (Join-Path $PWD "tools\config\$cfgFile") `
+              --out-dir $shardDir `
+              --shards $shards `
+              --weights-json $weightsFile `
+              --log-level INFO
+            if ($LASTEXITCODE -ne 0) { throw "yaxunit_shards.py plan failed ($LASTEXITCODE)" }
+
+            $manifest = Get-Content (Join-Path $shardDir "yaxunit-shards-manifest.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+            $swTotal = [Diagnostics.Stopwatch]::StartNew()
+            $procs = @()
+            $shardIbs = @()
+            foreach ($s in $manifest) {
+              $n = $s.index
+              $ibShard = Join-Path $env:RUN_DIR "ib-shard-$n"
+              robocopy "$ib" "$ibShard" /E /NFL /NDL /NJH /NJS /NP | Out-Null
+              if ($LASTEXITCODE -ge 8) { throw "robocopy ib-shard-$n failed ($LASTEXITCODE)" }
+              $global:LASTEXITCODE = 0
+              $shardIbs += $ibShard
+              $platLog = Join-Path $shardDir "platform-shard-$n.log"
+              $p = Start-Process -FilePath $env:V8_EXE -ArgumentList @("ENTERPRISE", "/F", "`"$ibShard`"", "/DisableStartupDialogs", "/DisableStartupMessages", "/CRunUnitTests=$($s.config)", "/Out", "`"$platLog`"") -PassThru -NoNewWindow
+              $null = $p.Handle
+              $procs += [PSCustomObject]@{ Index = $n; Proc = $p; Log = $s.log; ExitFile = $s.exitFile; Junit = $s.junit; PlatLog = $platLog; Done = $false; Elapsed = 0 }
+            }
+            Write-Host ("Cloned $shards File IBs and launched all shards in {0:N1}s" -f $swTotal.Elapsed.TotalSeconds)
+
+            $shot = $false
+            while ($true) {
+              $running = 0
+              $anyStarted = $false
+              foreach ($item in $procs) {
+                if (Test-Path $item.Log) { $anyStarted = $true }
+                if (-not $item.Done) {
+                  if ($item.Proc.HasExited) {
+                    $item.Done = $true
+                    $item.Elapsed = [math]::Round($swTotal.Elapsed.TotalSeconds, 1)
+                    Write-Host "Shard $($item.Index)/$shards exited (code=$($item.Proc.ExitCode)) at $($item.Elapsed)s"
+                  } else {
+                    $running++
+                  }
+                }
+              }
+              if ($running -eq 0) { break }
+              if (-not $anyStarted -and -not $shot -and $swTotal.Elapsed.TotalSeconds -ge 45) {
+                $shot = $true
+                Write-Host "No YAxUnit shard started after 45s - capturing diagnostics"
+                Get-Process | Where-Object { $_.Name -like "1cv8*" } | ForEach-Object { Write-Host ("proc {0} pid={1} window='{2}'" -f $_.Name, $_.Id, $_.MainWindowTitle) }
+                try {
+                  Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+                  $vs = [System.Windows.Forms.SystemInformation]::VirtualScreen
+                  $bmp = New-Object System.Drawing.Bitmap $vs.Width, $vs.Height
+                  $g = [System.Drawing.Graphics]::FromImage($bmp)
+                  $g.CopyFromScreen($vs.Left, $vs.Top, 0, 0, $bmp.Size)
+                  $bmp.Save((Join-Path $reports "screen-1c-hang.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+                  $g.Dispose(); $bmp.Dispose()
+                } catch { Write-Host "screenshot failed: $_" }
+              }
+              if (-not $anyStarted -and $swTotal.Elapsed.TotalSeconds -ge 180) {
+                foreach ($item in $procs) { if (-not $item.Done) { Stop-Process -Id $item.Proc.Id -Force -ErrorAction SilentlyContinue } }
+                throw "No YAxUnit shard started within 180s; killed all shards"
+              }
+              if ($swTotal.Elapsed.TotalSeconds -ge 900) {
+                foreach ($item in $procs) { if (-not $item.Done) { Stop-Process -Id $item.Proc.Id -Force -ErrorAction SilentlyContinue } }
+                throw "YAxUnit shards did not finish within 15 min; killed all shards"
+              }
+              Start-Sleep -Milliseconds 500
+            }
+
+            foreach ($ibShard in $shardIbs) {
+              Remove-Item -LiteralPath $ibShard -Recurse -Force -ErrorAction SilentlyContinue
+            }
+            Write-Host ("All $shards YAxUnit shards finished in {0:N1}s wall-clock" -f $swTotal.Elapsed.TotalSeconds)
+
+            $failedShard = $null
+            foreach ($item in $procs) {
+              if (-not (Test-Path $item.ExitFile)) {
+                Get-Content $item.Log -ErrorAction SilentlyContinue | Write-Host
+                Get-Content $item.PlatLog -ErrorAction SilentlyContinue | Write-Host
+                throw "Shard $($item.Index) did not create $($item.ExitFile) (1cv8 exit=$($item.Proc.ExitCode))"
+              }
+              $rc = (Get-Content $item.ExitFile -Raw).Trim()
+              Write-Host "Shard $($item.Index) YAxUnit exit code: $rc"
+              if ($rc -ne "0" -and -not $failedShard) { $failedShard = $rc }
+            }
+
+            & $py.Source "tools\scripts\yaxunit_shards.py" merge `
+              --in-dir $shardDir `
+              --out-junit $junit `
+              --out-log $yaxLog `
+              --out-weights $weightsFile
+            if ($LASTEXITCODE -ne 0) { throw "yaxunit_shards.py merge failed ($LASTEXITCODE)" }
+
+            $finalExit = if ($failedShard) { $failedShard } else { "0" }
+            $finalExit | Out-File -FilePath $exitFile -Encoding ascii -NoNewline
+            if ($finalExit -ne "0") { throw "YAxUnit tests failed (exit=$finalExit)" }
+            return
+          }
+
+          Write-Host "Test scope: $scope ($cfgFile) - single process"
           $cfgObj = Get-Content (Join-Path $PWD "tools\config\$cfgFile") -Raw -Encoding UTF8 | ConvertFrom-Json
           $cfgObj.reportPath = $junit
           $cfgObj.exitCode = $exitFile
@@ -359,7 +499,7 @@ jobs:
           $null = $p.Handle
           $sw = [Diagnostics.Stopwatch]::StartNew()
           $shot = $false
-          while (-not $p.WaitForExit(5000)) {
+          while (-not $p.WaitForExit(1000)) {
             $started = Test-Path $yaxLog
             if (-not $started -and -not $shot -and $sw.Elapsed.TotalSeconds -ge 45) {
               $shot = $true
@@ -402,6 +542,16 @@ jobs:
         run: |
           $ib = Join-Path $env:RUN_DIR "ib"
           $shotDir = Join-Path $env:RUN_DIR "reports\screenshots"
+          $changedFile = Join-Path $env:RUN_DIR "reports\changed-files.txt"
+          if ("${{ github.event_name }}" -eq "pull_request" -and (Test-Path $changedFile)) {
+            $changedList = @(Get-Content $changedFile -Encoding UTF8 | Where-Object { $_ })
+            $uiPattern = '(Form\.form|/Forms/|capture-form-windows\.ps1|^docs/images/)'
+            $hasUi = ($changedList | Where-Object { $_ -match $uiPattern }).Count -gt 0
+            if (-not $hasUi) {
+              Write-Host "No UI/form changes in PR - skipping live Windows form screenshot capture."
+              return
+            }
+          }
           if (-not (Test-Path (Join-Path $ib "1Cv8.1CD") -PathType Leaf)) {
             throw "File IB not found at $ib; cannot capture form screenshots"
           }
@@ -584,23 +734,27 @@ jobs:
             Write-Host "No form-*.png or board-*.svg assets to publish."
             return
           }
-          $prevDir = Join-Path $env:RUN_DIR "ci-previews-work"
-          if (Test-Path $prevDir) { Remove-Item $prevDir -Recurse -Force }
-          New-Item -ItemType Directory -Force -Path $prevDir | Out-Null
-
+          $prevDir = "C:\ci-cache\ci-previews-1c"
           $subDir = if ($env:PR_NUM) { "pr-$($env:PR_NUM)" } else { "main" }
           $remote = "https://x-access-token:$($env:GH_TOKEN)@github.com/$($env:GITHUB_REPOSITORY).git"
           $prevEAP = $ErrorActionPreference
           $ErrorActionPreference = 'Continue'
+          if (-not (Test-Path (Join-Path $prevDir ".git"))) {
+            New-Item -ItemType Directory -Force -Path $prevDir | Out-Null
+            Push-Location $prevDir
+            try {
+              git init -q
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git remote add origin $remote
+            } finally { Pop-Location }
+          }
           Push-Location $prevDir
           try {
-            git init -q
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git remote add origin $remote
+            git remote set-url origin $remote
             git fetch --quiet --depth=1 origin ci-previews *>$null
             if ($LASTEXITCODE -eq 0) {
-              git checkout -q -b ci-previews FETCH_HEAD
+              git checkout -q -f -B ci-previews FETCH_HEAD
             } else {
               $global:LASTEXITCODE = 0
               git checkout -q --orphan ci-previews
@@ -612,9 +766,12 @@ jobs:
               Copy-Item $f.FullName (Join-Path $dst $f.Name) -Force
             }
             git add -A $subDir
-            git commit -q -m "ci(previews): update audit boards & screenshots for $subDir" 2>$null
-            if ($LASTEXITCODE -eq 0) {
-              git push --quiet -f origin ci-previews
+            $dirty = (git status --porcelain -- $subDir)
+            if ($dirty) {
+              git commit -q -m "ci(previews): update audit boards & screenshots for $subDir" 2>$null
+              if ($LASTEXITCODE -eq 0) {
+                git push --quiet -f origin ci-previews
+              }
             }
             if ($LASTEXITCODE -eq 0) {
               $previewSha = (git rev-parse HEAD).Trim()
@@ -734,7 +891,7 @@ jobs:
           fail-on-error: false
 
       - name: Upload Interactive HTML Report
-        if: always()
+        if: always() && vars.ENABLE_PAGES_DASHBOARD == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: ci-html-report
@@ -750,34 +907,43 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: 1c-windows-reports
-          path: ${{ env.RUN_DIR }}/reports/
+          path: |
+            ${{ env.RUN_DIR }}/reports/
+            !${{ env.RUN_DIR }}/reports/baseline-shots/**
+            !${{ env.RUN_DIR }}/reports/shards/**
+          compression-level: 1
           if-no-files-found: ignore
 
       - name: Post Sticky PR Comment
         if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const fs = require('fs');
-            const path = require('path');
-            const commentFile = path.join(process.env.RUN_DIR, 'reports', 'dashboard', 'pr-comment.md');
-            if (!fs.existsSync(commentFile)) {
-              core.info('pr-comment.md not found, skipping PR comment');
-              return;
-            }
-            const body = fs.readFileSync(commentFile, 'utf8');
-            const marker = '<!-- 1c-benchmark-ci-report -->';
-            const { owner, repo } = context.repo;
-            const issue_number = context.issue.number;
-            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number, per_page: 100 });
-            const existing = comments.find(c => c.body && c.body.includes(marker));
-            if (existing) {
-              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
-              core.info(`Updated sticky PR comment #${existing.id}`);
-            } else {
-              await github.rest.issues.createComment({ owner, repo, issue_number, body });
-              core.info('Created sticky PR comment');
-            }
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUM: ${{ github.event.pull_request.number }}
+        run: |
+          $commentFile = Join-Path $env:RUN_DIR "reports\dashboard\pr-comment.md"
+          if (-not (Test-Path $commentFile)) {
+            Write-Host "pr-comment.md not found, skipping PR comment"
+            return
+          }
+          $body = [IO.File]::ReadAllText($commentFile, [Text.Encoding]::UTF8)
+          $marker = "<!-- 1c-benchmark-ci-report -->"
+          $api = "https://api.github.com/repos/$($env:GITHUB_REPOSITORY)/issues/$($env:PR_NUM)/comments"
+          $h = @{
+            Authorization = "Bearer $($env:GH_TOKEN)"
+            Accept = "application/vnd.github+json"
+            "User-Agent" = "1c-ci"
+          }
+          $existing = Invoke-RestMethod -Uri "${api}?per_page=100" -Headers $h -TimeoutSec 15 |
+            Where-Object { $_.body -like "*$marker*" } | Select-Object -First 1
+          $payload = @{ body = $body } | ConvertTo-Json -Depth 3
+          if ($existing) {
+            $patchUrl = "https://api.github.com/repos/$($env:GITHUB_REPOSITORY)/issues/comments/$($existing.id)"
+            Invoke-RestMethod -Method Patch -Uri $patchUrl -Headers $h -ContentType "application/json; charset=utf-8" -Body ([Text.Encoding]::UTF8.GetBytes($payload)) -TimeoutSec 15 | Out-Null
+            Write-Host "Updated sticky PR comment #$($existing.id)"
+          } else {
+            Invoke-RestMethod -Method Post -Uri $api -Headers $h -ContentType "application/json; charset=utf-8" -Body ([Text.Encoding]::UTF8.GetBytes($payload)) -TimeoutSec 15 | Out-Null
+            Write-Host "Created sticky PR comment"
+          }
 
   publish-dashboard:
     name: Publish Live Dashboard (GitHub Pages)

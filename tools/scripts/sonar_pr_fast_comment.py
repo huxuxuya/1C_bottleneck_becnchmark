@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Fast PR Sonar/BSL comment renderer from build/sonar/bsl-json.json (no sonar-scanner needed)."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import urllib.parse
+import urllib.request
+from collections import Counter
+from pathlib import Path
+
+
+def _norm(p: str) -> str:
+    return p.replace("\\", "/").lstrip("./")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--bsl-json", required=True)
+    ap.add_argument("--changed-files", required=True)
+    ap.add_argument("--out-md", required=True)
+    ap.add_argument("--repo", required=True)
+    ap.add_argument("--sha", required=True)
+    ap.add_argument("--pr-number", required=True)
+    args = ap.parse_args()
+
+    changed = {
+        _norm(line.strip())
+        for line in Path(args.changed_files).read_text(encoding="utf-8-sig").splitlines()
+        if line.strip()
+    }
+
+    bsl_path = Path(args.bsl_json)
+    issues = []
+    if bsl_path.is_file():
+        data = json.loads(bsl_path.read_text(encoding="utf-8-sig"))
+        for fi in data.get("fileinfos", []):
+            raw_path = fi.get("path", "")
+            norm_path = _norm(raw_path)
+            # Match suffix against repo-relative paths in changed-files.txt
+            matched = next(
+                (c for c in changed if norm_path.endswith(c) or c.endswith(norm_path)),
+                None,
+            )
+            if not matched:
+                continue
+            for d in fi.get("diagnostics", []):
+                rng = d.get("range", {}).get("start", {})
+                line = int(rng.get("line", 0)) + 1
+                issues.append(
+                    {
+                        "file": matched,
+                        "line": line,
+                        "severity": str(d.get("severity", "Information")),
+                        "code": str(d.get("code", "")),
+                        "message": str(d.get("message", "")).replace("|", "\\|").replace("\n", " "),
+                    }
+                )
+
+    sev_counts = Counter(i["severity"] for i in issues)
+    err_cnt = sev_counts.get("Error", 0)
+    warn_cnt = sev_counts.get("Warning", 0)
+    info_cnt = sev_counts.get("Information", 0) + sev_counts.get("Hint", 0)
+
+    status = "ACTION REQUIRED" if err_cnt > 0 else ("REVIEW WARNINGS" if warn_cnt > 0 else "CLEAN")
+    lines = [
+        "<!-- sonar-bsl-report -->",
+        f"## BSL Fast PR Audit (`PR #{args.pr_number}`) — **{status}**",
+        "",
+        "> Fast diff mode (BSL Language Server JSON cache; full SonarQube scan runs on `main`).",
+        "",
+        "| Changed `.bsl` files | Errors | Warnings | Info / Hint | Total |",
+        "|---:|---:|---:|---:|---:|",
+        f"| **{len(changed)}** | **{err_cnt}** | **{warn_cnt}** | **{info_cnt}** | **{len(issues)}** |",
+        "",
+    ]
+
+    if issues:
+        # Sort Error first, then Warning, then rest
+        order = {"Error": 0, "Warning": 1, "Information": 2, "Hint": 3}
+        issues.sort(key=lambda x: (order.get(x["severity"], 9), x["file"], x["line"]))
+        lines += [
+            "| Severity | File:Line | Rule | Message |",
+            "|---|---|---|---|",
+        ]
+        for iss in issues[:25]:
+            enc = "/".join(urllib.parse.quote(seg) for seg in iss["file"].split("/"))
+            url = f"https://github.com/{args.repo}/blob/{args.sha}/{enc}#L{iss['line']}"
+            msg = iss["message"]
+            if len(msg) > 120:
+                msg = msg[:117] + "..."
+            lines.append(
+                f"| `{iss['severity']}` | [`{iss['file']}:{iss['line']}`]({url}) | `{iss['code']}` | {msg} |"
+            )
+        if len(issues) > 25:
+            lines.append(f"\n*Showing top 25 of {len(issues)} diagnostics.*")
+    else:
+        lines.append("No BSL diagnostics found in changed PR files.")
+
+    md = "\n".join(lines) + "\n"
+    Path(args.out_md).write_text(md, encoding="utf-8")
+
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as f:
+            f.write(md + "\n")
+
+    token = os.environ.get("GH_TOKEN")
+    if token and args.pr_number:
+        api = f"https://api.github.com/repos/{args.repo}/issues/{args.pr_number}/comments"
+        headers = {
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "sonar-fast-pr",
+            "Content-Type": "application/json; charset=utf-8",
+        }
+        req = urllib.request.Request(f"{api}?per_page=100", headers=headers)
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            comments = json.loads(resp.read().decode("utf-8"))
+        existing = next(
+            (c for c in comments if "<!-- sonar-bsl-report -->" in (c.get("body") or "")),
+            None,
+        )
+        body = json.dumps({"body": md}).encode("utf-8")
+        if existing:
+            patch_url = f"https://api.github.com/repos/{args.repo}/issues/comments/{existing['id']}"
+            req2 = urllib.request.Request(patch_url, data=body, headers=headers, method="PATCH")
+        else:
+            req2 = urllib.request.Request(api, data=body, headers=headers, method="POST")
+        with urllib.request.urlopen(req2, timeout=15):
+            pass
+        print(f"Posted fast BSL PR audit comment to PR #{args.pr_number} ({len(issues)} issue(s))")
+    else:
+        print(md)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -11,7 +11,7 @@ param(
   [Parameter(Mandatory = $true)][string]$IbPath,
   [Parameter(Mandatory = $true)][string]$OutDir,
   [int]$StartupTimeoutSeconds = 60,
-  [int]$RenderWaitSeconds = 8,
+  [int]$RenderWaitSeconds = 1,
   [string[]]$Sizes = @("1280x720", "1440x900"),
   [switch]$CaptureTabs
 )
@@ -256,7 +256,7 @@ function Save-WindowScreenshot([IntPtr]$hwnd, [int]$width, [int]$height, [string
   [void][Win32Shot]::ShowWindow($hwnd, [Win32Shot]::SW_RESTORE)
   [void][Win32Shot]::SetWindowPos($hwnd, [IntPtr]::Zero, 0, 0, $width, $height, ([Win32Shot]::SWP_NOZORDER -bor [Win32Shot]::SWP_SHOWWINDOW))
   [void][Win32Shot]::SetForegroundWindow($hwnd)
-  Start-Sleep -Seconds 2
+  Start-Sleep -Milliseconds 250
 
   $rect = New-Object Win32Shot+RECT
   $ok = [Win32Shot]::GetWindowRect($hwnd, [ref]$rect)
@@ -323,7 +323,7 @@ try {
       Write-Host "Found 1C window: '$($proc.MainWindowTitle)' (handle=$hwnd)"
       break
     }
-    Start-Sleep -Milliseconds 500
+    Start-Sleep -Milliseconds 150
   }
 
   if ($hwnd -eq [IntPtr]::Zero) {
@@ -333,13 +333,15 @@ try {
   Write-Host "Waiting ${RenderWaitSeconds}s for initial form render..."
   Start-Sleep -Seconds $RenderWaitSeconds
 
-  foreach ($size in $Sizes) {
-    $parts = $size -split "x"
-    if ($parts.Count -ne 2) { continue }
-    $w = [int]$parts[0]
-    $h = [int]$parts[1]
-    $pngPath = Join-Path $OutDir "form-$($w)x$($h).png"
-    Save-WindowScreenshot -hwnd $hwnd -width $w -height $h -filePath $pngPath
+  if (-not $CaptureTabs) {
+    foreach ($size in $Sizes) {
+      $parts = $size -split "x"
+      if ($parts.Count -ne 2) { continue }
+      $w = [int]$parts[0]
+      $h = [int]$parts[1]
+      $pngPath = Join-Path $OutDir "form-$($w)x$($h).png"
+      Save-WindowScreenshot -hwnd $hwnd -width $w -height $h -filePath $pngPath
+    }
   }
 
   if ($CaptureTabs) {
@@ -348,7 +350,7 @@ try {
     [void][Win32Shot]::SetWindowPos($hwnd, [Win32Shot]::HWND_TOPMOST, 0, 0, $w, $h, [Win32Shot]::SWP_SHOWWINDOW)
     [void][Win32Shot]::BringWindowToTop($hwnd)
     [void][Win32Shot]::SetForegroundWindow($hwnd)
-    Start-Sleep -Seconds 2
+    Start-Sleep -Milliseconds 250
     $rect = New-Object Win32Shot+RECT
     [void][Win32Shot]::GetWindowRect($hwnd, [ref]$rect)
     Write-Host "1C window rect for tabs: ($($rect.Left),$($rect.Top))..($($rect.Right),$($rect.Bottom))"
@@ -360,7 +362,7 @@ try {
     $scrollY = $rect.Top + [Math]::Min(450, [int]($h * 0.5))
     Write-Host "Scrolling outer form to top at ($scrollX,$scrollY)..."
     [Win32Shot]::ScrollUpAt($scrollX, $scrollY, 12)
-    Start-Sleep -Milliseconds 800
+    Start-Sleep -Milliseconds 250
 
     # Track hashes so we never silently publish a duplicate of another tab.
     $seenHashes = @{}
@@ -405,7 +407,7 @@ try {
               Start-Sleep -Milliseconds 300
               [Win32Shot]::ClickAt($t.x, $cy)
             }
-            Start-Sleep -Seconds 2
+            Start-Sleep -Milliseconds 350
             Save-WindowScreenshot -hwnd $hwnd -width $w -height $h -filePath $pngPath
             if (-not (Test-ActiveTab $pngPath ($t.x - $rect.Left))) {
               Write-Host "Tab '$($t.name)' not active on attempt $attempt; retrying"
