@@ -56,7 +56,7 @@ class StandTopologyTests(unittest.TestCase):
             self.assertTrue(pic_path.is_file(), f"Missing PNG: {pic_path}")
             self.assertTrue(mdo_path.is_file(), f"Missing MDO: {mdo_path}")
             with Image.open(pic_path) as img:
-                self.assertEqual(img.size, (168, 56))
+                self.assertEqual(img.size, (240, 64))
                 self.assertEqual(img.mode, "RGBA")
                 self.assertEqual(img.getpixel((0, 0))[3], 0)
 
@@ -75,7 +75,7 @@ class StandTopologyTests(unittest.TestCase):
             self.assertIn('"hostname"', text)
             self.assertIn("ИмяКомпьютера()", text)
 
-    def test_form_has_schematic_and_single_line_toolbar(self):
+    def test_form_has_labeled_schematic_formatted_fields_and_no_dup_ids(self):
         text = FORM_XML.read_text(encoding="utf-8")
         root = ET.fromstring(text)
         for name in (
@@ -85,27 +85,41 @@ class StandTopologyTests(unittest.TestCase):
             "ГруппаСтендХост1",
             "ГруппаСтендХост2",
             "ГруппаСтендХост3",
+            "СтендХост1Поле",
+            "СтендХост2Поле",
+            "СтендХост3Поле",
+            "СтендХост1Текст",
+            "СтендХост2Текст",
+            "СтендХост3Текст",
             "СтартКлиентХост",
         ):
             self.assertIsNotNone(find_form_element(root, name), f"Missing element: {name}")
 
+        # Schematic must sit BEFORE ГруппаСтендХосты (left-anchored, no dead void)
+        self.assertLess(
+            text.index("<name>ИллюстрацияТопологииСтенда</name>"),
+            text.index("<name>ГруппаСтендХосты</name>"),
+        )
+
         ids = [int(x) for x in re.findall(r"<id>(\d+)</id>", text)]
+        self.assertEqual(ids.count(9470), 1, "Duplicate ID 9470 found")
+        self.assertEqual(ids.count(9471), 1, "Duplicate ID 9471 found")
         new_ids = [i for i in ids if i >= 20420]
         self.assertEqual(len(new_ids), len(set(new_ids)), "Duplicate new IDs found in Form.form")
 
         table = find_form_element(root, "ТаблицаСтартСтенд")
         self.assertIsNotNone(table)
         vis = table.find("visible")
-        # In 1C:EDT XML, omitted <visible> means false.
         self.assertTrue(vis is None or vis.text == "false")
 
-    def test_form_module_bom_and_smt_guard(self):
+    def test_form_module_bom_and_formatted_string(self):
         raw = FORM_BSL.read_bytes()
         self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), "Missing UTF-8 BOM on form Module.bsl")
         text = raw.decode("utf-8-sig")
         self.assertIn("КартинкаТопологииСтенда(", text)
+        self.assertIn("СформироватьФорматированныйСлотСтарта(", text)
+        self.assertIn("Новый ФорматированнаяСтрока(", text)
         self.assertIn("ФизическихЯдер * 2", text)
-        self.assertIn("ПометкаЭл.ЦветТекста = Новый Цвет(107, 114, 128);", text)
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@
       <id>9500</id>
       <items xsi:type="form:FormGroup">
         <name>ГруппаСтартШапка</name>
-        <id>9470</id>
+        <id>20460</id>
         <items xsi:type="form:FormGroup">
           <name>ГруппаСтартЗапуск</name>
           <id>20320</id>
@@ -251,7 +251,7 @@
         </title>
         <extendedTooltip>
           <name>ГруппаСтартШапкаРасширеннаяПодсказка</name>
-          <id>9471</id>
+          <id>20461</id>
           <type>Label</type>
           <autoMaxWidth>true</autoMaxWidth>
           <autoMaxHeight>true</autoMaxHeight>
@@ -773,12 +773,53 @@
           <items xsi:type="form:FormGroup">
             <name>ГруппаСтендСодержимое</name>
             <id>20451</id>
+            <items xsi:type="form:Decoration">
+              <name>ИллюстрацияТопологииСтенда</name>
+              <id>20450</id>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <width>24</width>
+              <height>3</height>
+              <autoMaxWidth>false</autoMaxWidth>
+              <horizontalStretch>false</horizontalStretch>
+              <verticalStretch>false</verticalStretch>
+              <extInfo xsi:type="form:PictureDecorationExtInfo">
+                <picture xsi:type="core:PictureRef">
+                  <picture>CommonPicture.БенчмаркТопологияФайловая</picture>
+                </picture>
+                <pictureSize>Proportionally</pictureSize>
+              </extInfo>
+            </items>
             <items xsi:type="form:FormGroup">
               <name>ГруппаСтендХосты</name>
               <id>20420</id>
               <items xsi:type="form:FormGroup">
                 <name>ГруппаСтендХост1</name>
                 <id>20421</id>
+                <items xsi:type="form:FormField">
+                  <name>СтендХост1Поле</name>
+                  <id>20465</id>
+                  <visible>true</visible>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <dataPath xsi:type="form:DataPath">
+                    <segments>СтендХост1Текст</segments>
+                  </dataPath>
+                  <titleLocation>None</titleLocation>
+                  <type>LabelField</type>
+                  <horizontalStretch>true</horizontalStretch>
+                  <verticalStretch>false</verticalStretch>
+                  <extInfo xsi:type="form:LabelFieldExtInfo">
+                    <autoMaxWidth>false</autoMaxWidth>
+                    <autoMaxHeight>true</autoMaxHeight>
+                    <horizontalStretch>true</horizontalStretch>
+                  </extInfo>
+                </items>
                 <items xsi:type="form:Decoration">
                   <name>СтендХост1Заголовок</name>
                   <id>20422</id>
@@ -906,6 +947,27 @@
               <items xsi:type="form:FormGroup">
                 <name>ГруппаСтендХост2</name>
                 <id>20426</id>
+                <items xsi:type="form:FormField">
+                  <name>СтендХост2Поле</name>
+                  <id>20466</id>
+                  <visible>true</visible>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <dataPath xsi:type="form:DataPath">
+                    <segments>СтендХост2Текст</segments>
+                  </dataPath>
+                  <titleLocation>None</titleLocation>
+                  <type>LabelField</type>
+                  <horizontalStretch>true</horizontalStretch>
+                  <verticalStretch>false</verticalStretch>
+                  <extInfo xsi:type="form:LabelFieldExtInfo">
+                    <autoMaxWidth>false</autoMaxWidth>
+                    <autoMaxHeight>true</autoMaxHeight>
+                    <horizontalStretch>true</horizontalStretch>
+                  </extInfo>
+                </items>
                 <items xsi:type="form:Decoration">
                   <name>СтендХост2Заголовок</name>
                   <id>20427</id>
@@ -1032,6 +1094,27 @@
               <items xsi:type="form:FormGroup">
                 <name>ГруппаСтендХост3</name>
                 <id>20431</id>
+                <items xsi:type="form:FormField">
+                  <name>СтендХост3Поле</name>
+                  <id>20467</id>
+                  <visible>true</visible>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <dataPath xsi:type="form:DataPath">
+                    <segments>СтендХост3Текст</segments>
+                  </dataPath>
+                  <titleLocation>None</titleLocation>
+                  <type>LabelField</type>
+                  <horizontalStretch>true</horizontalStretch>
+                  <verticalStretch>false</verticalStretch>
+                  <extInfo xsi:type="form:LabelFieldExtInfo">
+                    <autoMaxWidth>false</autoMaxWidth>
+                    <autoMaxHeight>true</autoMaxHeight>
+                    <horizontalStretch>true</horizontalStretch>
+                  </extInfo>
+                </items>
                 <items xsi:type="form:Decoration">
                   <name>СтендХост3Заголовок</name>
                   <id>20432</id>
@@ -1141,25 +1224,6 @@
                 <horizontalSpacing>Half</horizontalSpacing>
                 <verticalAlign>Center</verticalAlign>
                 <throughAlign>DontUse</throughAlign>
-              </extInfo>
-            </items>
-            <items xsi:type="form:Decoration">
-              <name>ИллюстрацияТопологииСтенда</name>
-              <id>20450</id>
-              <visible>true</visible>
-              <enabled>true</enabled>
-              <userVisible>
-                <common>true</common>
-              </userVisible>
-              <width>14</width>
-              <height>2</height>
-              <horizontalStretch>false</horizontalStretch>
-              <verticalStretch>false</verticalStretch>
-              <extInfo xsi:type="form:PictureDecorationExtInfo">
-                <picture xsi:type="core:PictureRef">
-                  <picture>CommonPicture.БенчмаркТопологияФайловая</picture>
-                </picture>
-                <pictureSize>Proportionally</pictureSize>
               </extInfo>
             </items>
             <visible>true</visible>
@@ -1823,7 +1887,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>16</width>
+                <width>14</width>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
@@ -12169,6 +12233,57 @@
       <numberQualifiers>
         <precision>10</precision>
       </numberQualifiers>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтендХост1Текст</name>
+    <title>
+      <key>ru</key>
+      <value>Хост 1</value>
+    </title>
+    <id>20462</id>
+    <valueType>
+      <types>FormattedString</types>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтендХост2Текст</name>
+    <title>
+      <key>ru</key>
+      <value>Хост 2</value>
+    </title>
+    <id>20463</id>
+    <valueType>
+      <types>FormattedString</types>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтендХост3Текст</name>
+    <title>
+      <key>ru</key>
+      <value>Хост 3</value>
+    </title>
+    <id>20464</id>
+    <valueType>
+      <types>FormattedString</types>
     </valueType>
     <view>
       <common>true</common>
