@@ -385,13 +385,17 @@ jobs:
           $py = Get-Command python -ErrorAction SilentlyContinue
           if (-not $py) { $py = Get-Command python3 -ErrorAction SilentlyContinue }
           if (-not $py) { return }
-          $outDir = "build\sonar\boards"
+          $outDir = Join-Path $PWD "build\sonar\boards"
           New-Item -ItemType Directory -Force -Path $outDir | Out-Null
           $svg = Join-Path $outDir "board-skipped.svg"
           & $py.Source "tools/scripts/render_skip_board.py" `
             --out $svg `
             --preset "sonar-no-bsl" `
             --subtitle "Event: ${{ github.event_name }} | Branch: ${{ github.head_ref || github.ref_name }} | SHA: ${{ github.sha }}"
+          if (-not (Test-Path -LiteralPath $svg)) {
+            Write-Host "::warning::Skip board was not generated: $svg"
+            return
+          }
           $prevDir = "C:\ci-cache\ci-previews-sonar"
           $subDir = if ($env:PR_NUM) { "sonar-pr-$($env:PR_NUM)" } else { "sonar-main" }
           $remote = "https://x-access-token:$($env:GH_TOKEN)@github.com/$($env:GITHUB_REPOSITORY).git"
@@ -423,10 +427,14 @@ jobs:
               if ($LASTEXITCODE -eq 0) { git push --quiet -f origin ci-previews-sonar 2>$null }
             }
             if ($LASTEXITCODE -eq 0) {
-              $sha = (git rev-parse HEAD).Trim()
-              $url = "https://raw.githubusercontent.com/$($env:GITHUB_REPOSITORY)/$sha/$subDir/board-skipped.svg"
-              "![SonarQube Fast Skip]($url)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
-              Write-Host "Published skip board: $url"
+              $sha = (git rev-parse --verify HEAD 2>$null).Trim()
+              if ($LASTEXITCODE -eq 0 -and $sha) {
+                $url = "https://raw.githubusercontent.com/$($env:GITHUB_REPOSITORY)/$sha/$subDir/board-skipped.svg"
+                "![SonarQube Fast Skip]($url)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+                Write-Host "Published skip board: $url"
+              } else {
+                Write-Host "::warning::No commit HEAD on ci-previews-sonar after publish"
+              }
             } else {
               Write-Host "::warning::Failed to push skip board to ci-previews-sonar (exit=$LASTEXITCODE)"
             }
