@@ -1471,6 +1471,8 @@
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
             <verticalSpacing>Half</verticalSpacing>
+            <showAsCard>true</showAsCard>
+            <representationType>Usual</representationType>
             <united>true</united>
             <throughAlign>DontUse</throughAlign>
           </extInfo>
@@ -1771,6 +1773,8 @@
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
             <verticalSpacing>Half</verticalSpacing>
+            <showAsCard>true</showAsCard>
+            <representationType>Usual</representationType>
             <united>true</united>
             <throughAlign>DontUse</throughAlign>
           </extInfo>
@@ -3134,7 +3138,7 @@
       <type>Page</type>
       <extInfo xsi:type="form:PageGroupExtInfo">
         <group>Vertical</group>
-        <verticalSpacing>Half</verticalSpacing>
+        <verticalSpacing>Single</verticalSpacing>
         <showTitle>true</showTitle>
       </extInfo>
     </items>
