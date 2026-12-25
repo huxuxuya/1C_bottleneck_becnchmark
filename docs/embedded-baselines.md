@@ -11,11 +11,11 @@
 | 3 | `mac-client-docker-pg` | — | Клиент macOS → сервер Docker (PG) | `8.5.1.1621 ↔ 8.5.1.1529` | — | Ожидает совпадения версии клиента macOS и сервера Docker (#64) |
 | 4 | `ci-file` | `ЭталонCIFile` | Файловый | `8.5.4.2072 Windows x86-64` | `924.9` | Встроен (#65) |
 
-Исходные JSON-файлы хранятся в `benchmarks/baselines/`.
+Исходные JSON-файлы хранятся в `tools/baselines/`.
 
 ## Как обновить эталон
 
 1. Соберите свежий JSON с помощью CLI-раннера (см. [cli-runner.md](cli-runner.md)).
    - Для Windows CI: запустите workflow `.github/workflows/baseline-ci-file.yml` и скачайте артефакт `baseline-ci-file`.
-2. Обновите соответствующий файл в `benchmarks/baselines/` и `edt/benchmark/src/CommonTemplates/<ИмяМакета>/Template.txt`.
+2. Обновите соответствующий файл в `tools/baselines/` и `edt/benchmark/src/CommonTemplates/<ИмяМакета>/Template.txt`.
 3. Обновите `ИдентификаторПрогона` в `edt/benchmark/src/CommonModules/БенчмаркЭталоны/Module.bsl`.
