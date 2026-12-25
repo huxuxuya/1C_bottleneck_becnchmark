@@ -49,10 +49,10 @@ jobs:
       - name: Enable Git longpaths on Windows
         run: git config --global core.longpaths true
 
-      - name: Checkout repository (full history for New Code / blame)
+      - name: Checkout repository (shallow on PR, full history on main)
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: ${{ github.event_name == 'pull_request' && 1 || 0 }}
 
       - name: Detect changed BSL files (fast diff mode on PR)
         id: diff
@@ -72,9 +72,12 @@ jobs:
           $ErrorActionPreference = 'Continue'
           git rev-parse --verify "origin/$baseRef" 2>$null | Out-Null
           if ($LASTEXITCODE -ne 0) {
-            git fetch --no-tags origin $baseRef 2>&1 | Out-Null
+            git fetch --no-tags --depth=1 origin $baseRef 2>&1 | Out-Null
           }
           $raw = @(git -c core.quotepath=false diff --name-only --diff-filter=ACMRT "origin/$baseRef...HEAD" -- "edt/**/*.bsl" "edt/**/*.os")
+          if ($raw.Count -eq 0) {
+            $raw = @(git -c core.quotepath=false diff --name-only --diff-filter=ACMRT "origin/$baseRef" HEAD -- "edt/**/*.bsl" "edt/**/*.os")
+          }
           $ErrorActionPreference = $prevEAP
           $changed = @($raw | Where-Object { $_ -and (Test-Path -LiteralPath $_) })
           $mainChanged = @($changed | Where-Object { $_ -like "edt/benchmark/src/*" })
@@ -102,6 +105,7 @@ jobs:
             "sonar.externalIssuesReportPaths="
           ) -join "`n"
           [IO.File]::WriteAllText((Join-Path $PWD "build\sonar\sonar-diff.properties"), $props, [Text.UTF8Encoding]::new($false))
+          [IO.File]::WriteAllText((Join-Path $PWD "build\sonar\changed-bsl.txt"), ($changed -join "`n"), [Text.UTF8Encoding]::new($false))
 
           "mode=diff" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           "skip=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
@@ -109,7 +113,7 @@ jobs:
           "changed_count=$($changed.Count)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
       - name: Check SonarQube availability
-        if: steps.diff.outputs.skip != 'true'
+        if: steps.diff.outputs.skip != 'true' && steps.diff.outputs.mode != 'diff'
         env:
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL || 'http://127.0.0.1:9000' }}
         run: |
@@ -230,12 +234,28 @@ jobs:
           Copy-Item "build\sonar\bsl-json.json" $bslCacheFile -Force
           Get-ChildItem "C:\ci-cache\sonar" -Filter "bsl-json-*.json" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 5 | Remove-Item -Force -ErrorAction SilentlyContinue
 
+      - name: Publish Fast PR BSL Comment (no sonar-scanner)
+        if: steps.diff.outputs.skip != 'true' && steps.diff.outputs.mode == 'diff'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONUTF8: '1'
+        run: |
+          $py = Get-Command python -ErrorAction SilentlyContinue
+          if (-not $py) { $py = Get-Command python3 -ErrorAction SilentlyContinue }
+          & $py.Source "tools/scripts/sonar_pr_fast_comment.py" `
+            --bsl-json "build/sonar/bsl-json.json" `
+            --changed-files "build/sonar/changed-bsl.txt" `
+            --out-md "build/sonar/pr-comment.md" `
+            --repo "${{ github.repository }}" `
+            --sha "${{ github.sha }}" `
+            --pr-number "${{ github.event.pull_request.number }}"
+
       - name: Run sonar-scanner (native)
-        if: steps.diff.outputs.skip != 'true'
+        if: steps.diff.outputs.skip != 'true' && steps.diff.outputs.mode != 'diff'
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL || 'http://127.0.0.1:9000' }}
-          SONAR_SCANNER_OPTS: "-XX:+UseParallelGC -XX:TieredStopAtLevel=1 -Xmx1g"
+          SONAR_SCANNER_OPTS: "-XX:+UseParallelGC -Xmx1g"
         run: |
           if (-not $env:SONAR_TOKEN) {
             throw "Missing SONAR_TOKEN repository secret"
@@ -297,7 +317,7 @@ jobs:
           Write-Host ("sonar-scanner finished in {0:N1}s" -f $sw.Elapsed.TotalSeconds)
 
       - name: Publish SonarQube Summary Report
-        if: always() && steps.diff.outputs.skip != 'true'
+        if: always() && steps.diff.outputs.skip != 'true' && steps.diff.outputs.mode != 'diff'
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL || 'http://127.0.0.1:9000' }}
@@ -313,7 +333,7 @@ jobs:
         run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/scripts/sonar_report.ps1
 
       - name: Upload BSL LS JSON report
-        if: always() && steps.diff.outputs.skip != 'true' && steps.diff.outputs.run_bsl_ls == 'true'
+        if: always() && steps.diff.outputs.skip != 'true' && steps.diff.outputs.mode != 'diff' && steps.diff.outputs.run_bsl_ls == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: sonar-bsl-report
@@ -321,7 +341,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Publish Audit Board (Big4/Gartner)
-        if: always() && hashFiles('build/sonar/boards/board-sonar-modules.svg') == ''
+        if: always() && steps.diff.outputs.mode != 'diff' && hashFiles('build/sonar/boards/board-sonar-modules.svg') == ''
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}

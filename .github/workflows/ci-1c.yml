@@ -335,7 +335,7 @@ jobs:
 
       - name: Run YAxUnit Tests
         env:
-          YAXUNIT_SHARDS: ${{ vars.YAXUNIT_SHARDS || '4' }}
+          YAXUNIT_SHARDS: ${{ vars.YAXUNIT_SHARDS || '6' }}
           PYTHONUTF8: '1'
         run: |
           $ib = "$($env:RUN_DIR)\ib"
@@ -542,6 +542,16 @@ jobs:
         run: |
           $ib = Join-Path $env:RUN_DIR "ib"
           $shotDir = Join-Path $env:RUN_DIR "reports\screenshots"
+          $changedFile = Join-Path $env:RUN_DIR "reports\changed-files.txt"
+          if ("${{ github.event_name }}" -eq "pull_request" -and (Test-Path $changedFile)) {
+            $changedList = @(Get-Content $changedFile -Encoding UTF8 | Where-Object { $_ })
+            $uiPattern = '(Form\.form|/Forms/|capture-form-windows\.ps1|^docs/images/)'
+            $hasUi = ($changedList | Where-Object { $_ -match $uiPattern }).Count -gt 0
+            if (-not $hasUi) {
+              Write-Host "No UI/form changes in PR - skipping live Windows form screenshot capture."
+              return
+            }
+          }
           if (-not (Test-Path (Join-Path $ib "1Cv8.1CD") -PathType Leaf)) {
             throw "File IB not found at $ib; cannot capture form screenshots"
           }
@@ -893,34 +903,40 @@ jobs:
           path: |
             ${{ env.RUN_DIR }}/reports/
             !${{ env.RUN_DIR }}/reports/baseline-shots/**
+            !${{ env.RUN_DIR }}/reports/shards/**
           compression-level: 1
           if-no-files-found: ignore
 
       - name: Post Sticky PR Comment
         if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const fs = require('fs');
-            const path = require('path');
-            const commentFile = path.join(process.env.RUN_DIR, 'reports', 'dashboard', 'pr-comment.md');
-            if (!fs.existsSync(commentFile)) {
-              core.info('pr-comment.md not found, skipping PR comment');
-              return;
-            }
-            const body = fs.readFileSync(commentFile, 'utf8');
-            const marker = '<!-- 1c-benchmark-ci-report -->';
-            const { owner, repo } = context.repo;
-            const issue_number = context.issue.number;
-            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number, per_page: 100 });
-            const existing = comments.find(c => c.body && c.body.includes(marker));
-            if (existing) {
-              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
-              core.info(`Updated sticky PR comment #${existing.id}`);
-            } else {
-              await github.rest.issues.createComment({ owner, repo, issue_number, body });
-              core.info('Created sticky PR comment');
-            }
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUM: ${{ github.event.pull_request.number }}
+        run: |
+          $commentFile = Join-Path $env:RUN_DIR "reports\dashboard\pr-comment.md"
+          if (-not (Test-Path $commentFile)) {
+            Write-Host "pr-comment.md not found, skipping PR comment"
+            return
+          }
+          $body = [IO.File]::ReadAllText($commentFile, [Text.Encoding]::UTF8)
+          $marker = "<!-- 1c-benchmark-ci-report -->"
+          $api = "https://api.github.com/repos/$($env:GITHUB_REPOSITORY)/issues/$($env:PR_NUM)/comments"
+          $h = @{
+            Authorization = "Bearer $($env:GH_TOKEN)"
+            Accept = "application/vnd.github+json"
+            "User-Agent" = "1c-ci"
+          }
+          $existing = Invoke-RestMethod -Uri "${api}?per_page=100" -Headers $h -TimeoutSec 15 |
+            Where-Object { $_.body -like "*$marker*" } | Select-Object -First 1
+          $payload = @{ body = $body } | ConvertTo-Json -Depth 3
+          if ($existing) {
+            $patchUrl = "https://api.github.com/repos/$($env:GITHUB_REPOSITORY)/issues/comments/$($existing.id)"
+            Invoke-RestMethod -Method Patch -Uri $patchUrl -Headers $h -ContentType "application/json; charset=utf-8" -Body ([Text.Encoding]::UTF8.GetBytes($payload)) -TimeoutSec 15 | Out-Null
+            Write-Host "Updated sticky PR comment #$($existing.id)"
+          } else {
+            Invoke-RestMethod -Method Post -Uri $api -Headers $h -ContentType "application/json; charset=utf-8" -Body ([Text.Encoding]::UTF8.GetBytes($payload)) -TimeoutSec 15 | Out-Null
+            Write-Host "Created sticky PR comment"
+          }
 
   publish-dashboard:
     name: Publish Live Dashboard (GitHub Pages)
