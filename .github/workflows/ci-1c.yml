@@ -1013,7 +1013,8 @@ jobs:
             Accept = "application/vnd.github+json"
             "User-Agent" = "1c-ci"
           }
-          $existing = Invoke-RestMethod -Uri "${api}?per_page=100" -Headers $h -TimeoutSec 15 |
+          $rawComments = Invoke-RestMethod -Uri "${api}?per_page=100" -Headers $h -TimeoutSec 15
+          $existing = @($rawComments) | ForEach-Object { $_ } |
             Where-Object { $_.body -like "*$marker*" } | Select-Object -First 1
           $payload = @{ body = $body } | ConvertTo-Json -Depth 3
           if ($existing) {
