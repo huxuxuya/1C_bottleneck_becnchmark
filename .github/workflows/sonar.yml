@@ -70,7 +70,10 @@ jobs:
           $baseRef = "${{ github.base_ref }}"
           $prevEAP = $ErrorActionPreference
           $ErrorActionPreference = 'Continue'
-          git fetch --no-tags origin $baseRef 2>&1 | Out-Null
+          git rev-parse --verify "origin/$baseRef" 2>$null | Out-Null
+          if ($LASTEXITCODE -ne 0) {
+            git fetch --no-tags origin $baseRef 2>&1 | Out-Null
+          }
           $raw = @(git -c core.quotepath=false diff --name-only --diff-filter=ACMRT "origin/$baseRef...HEAD" -- "edt/**/*.bsl" "edt/**/*.os")
           $ErrorActionPreference = $prevEAP
           $changed = @($raw | Where-Object { $_ -and (Test-Path -LiteralPath $_) })
@@ -318,7 +321,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Publish Audit Board (Big4/Gartner)
-        if: always()
+        if: always() && hashFiles('build/sonar/boards/board-sonar-modules.svg') == ''
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
