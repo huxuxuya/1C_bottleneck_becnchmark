@@ -145,6 +145,7 @@
   <commonModules>CommonModule.БенчмаркФормаНативныеПробыСервер</commonModules>
   <commonModules>CommonModule.БенчмаркФормаСтартСервер</commonModules>
   <commonModules>CommonModule.БенчмаркФормаДиагностикиСервер</commonModules>
+  <commonModules>CommonModule.БенчмаркФормаПрогонСервер</commonModules>
   <commonModules>CommonModule.БенчмаркCLI</commonModules>
   <commonModules>CommonModule.БенчмаркЭталоны</commonModules>
   <eventSubscriptions>EventSubscription.БенчмаркПроба084ОбработчикРасширения</eventSubscriptions>
