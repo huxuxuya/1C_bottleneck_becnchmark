@@ -230,6 +230,13 @@ ui-screenshot-cluster:
 		-e PRIMARY_BTN_X=$${PRIMARY_BTN_X:-} \
 		-e PRIMARY_BTN_Y=$${PRIMARY_BTN_Y:-} \
 		-e PRIMARY_ACTION_WAIT_SEC=$${PRIMARY_ACTION_WAIT_SEC:-} \
+		-e DEBUG_TAB_Y=$${DEBUG_TAB_Y:-} \
+		-e TAB_START_X=$${TAB_START_X:-} \
+		-e TAB_START_Y=$${TAB_START_Y:-} \
+		-e TAB_FILES_X=$${TAB_FILES_X:-} \
+		-e TAB_FILES_Y=$${TAB_FILES_Y:-} \
+		-e TAB_COMPARE_X=$${TAB_COMPARE_X:-} \
+		-e TAB_COMPARE_Y=$${TAB_COMPARE_Y:-} \
 		-v "$(CURDIR)/docker/techlog/logcfg.xml:/opt/1cv8/conf/logcfg.xml:ro" \
 		"$$image" \
 		/workspace/tools/scripts/capture-ui-screenshots.sh --mode postgres --wait "$${UI_WAIT:-25}" --no-initial-scroll $(SCREENSHOT_ARGS)

@@ -802,7 +802,6 @@
                   <horizontalStretch>true</horizontalStretch>
                   <verticalStretch>false</verticalStretch>
                   <extInfo xsi:type="form:LabelFieldExtInfo">
-                    <width>29</width>
                     <autoMaxWidth>false</autoMaxWidth>
                     <autoMaxHeight>true</autoMaxHeight>
                     <horizontalStretch>true</horizontalStretch>
@@ -896,8 +895,7 @@
                 <userVisible>
                   <common>true</common>
                 </userVisible>
-                <width>29</width>
-                <horizontalStretch>false</horizontalStretch>
+                <horizontalStretch>true</horizontalStretch>
                 <verticalStretch>false</verticalStretch>
                 <type>UsualGroup</type>
                 <extInfo xsi:type="form:UsualGroupExtInfo">
@@ -1212,7 +1210,7 @@
               <userVisible>
                 <common>true</common>
               </userVisible>
-              <horizontalStretch>false</horizontalStretch>
+              <horizontalStretch>true</horizontalStretch>
               <verticalStretch>false</verticalStretch>
               <type>UsualGroup</type>
               <extInfo xsi:type="form:UsualGroupExtInfo">
@@ -1248,7 +1246,7 @@
             <userVisible>
               <common>true</common>
             </userVisible>
-            <horizontalStretch>false</horizontalStretch>
+            <horizontalStretch>true</horizontalStretch>
             <verticalStretch>false</verticalStretch>
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
