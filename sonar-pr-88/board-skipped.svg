@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="236" viewBox="0 0 1200 236" role="img" aria-label="SonarQube / BSL Audit — пропущен">
+  <rect width="1200" height="236" fill="#FFFFFF" stroke="#D6DCE5" stroke-width="1"/>
+  <rect width="1200" height="5" fill="#071E3D"/>
+  <text x="44" y="34" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.6" fill="#64748B">FAST PATH · NO FULL SCAN NEEDED</text>
+  <text x="44" y="64" font-family="Georgia, Cambria, serif" font-size="24" font-weight="700" fill="#071E3D">SonarQube / BSL Audit — пропущен</text>
+  <text x="44" y="88" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" fill="#475569">Event: pull_request | Branch: fix/ci-reports-ps51-and-top-issues | SHA: e225957569510960ea5db067e5a6fd249e14b972</text>
+
+  <rect x="980" y="32" width="176" height="32" rx="3" fill="#EEF6FF" stroke="#93C5FD" stroke-width="1"/>
+  <text x="1068" y="52" text-anchor="middle" font-family="Consolas, Menlo, monospace" font-size="12" font-weight="700" fill="#1D4ED8">FAST SKIP · 0 BSL</text>
+
+  <line x1="44" y1="108" x2="1156" y2="108" stroke="#E2E8F0" stroke-width="1"/>
+
+  <rect x="44" y="126" width="540" height="82" rx="3" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="64" y="150" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#64748B">ЧТО ПРОИЗОШЛО</text>
+  <text x="64" y="176" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#0F172A">В этом PR не изменены файлы .bsl / .os</text>
+
+  <rect x="616" y="126" width="540" height="82" rx="3" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="636" y="150" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#64748B">ПОЧЕМУ НЕТ ДРУГИХ БОРДОВ</text>
+  <text x="636" y="176" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="500" fill="#334155">Полные борды строятся при правке кода 1С или на main</text>
+</svg>
