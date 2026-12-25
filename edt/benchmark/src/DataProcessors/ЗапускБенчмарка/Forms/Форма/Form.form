@@ -1954,7 +1954,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>18</width>
+                <width>12</width>
                 <horizontalStretch>true</horizontalStretch>
               </extInfo>
             </items>
