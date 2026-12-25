@@ -786,8 +786,8 @@
               <userVisible>
                 <common>true</common>
               </userVisible>
-              <width>24</width>
-              <height>3</height>
+              <width>18</width>
+              <height>2</height>
               <autoMaxWidth>false</autoMaxWidth>
               <horizontalStretch>false</horizontalStretch>
               <verticalStretch>false</verticalStretch>
@@ -1469,7 +1469,7 @@
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
-            <verticalSpacing>Half</verticalSpacing>
+            <verticalSpacing>None</verticalSpacing>
             <representation>NormalSeparation</representation>
             <united>true</united>
             <throughAlign>DontUse</throughAlign>
@@ -1769,7 +1769,7 @@
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
-            <verticalSpacing>Half</verticalSpacing>
+            <verticalSpacing>None</verticalSpacing>
             <representation>NormalSeparation</representation>
             <united>true</united>
             <throughAlign>DontUse</throughAlign>
@@ -3134,7 +3134,7 @@
       <type>Page</type>
       <extInfo xsi:type="form:PageGroupExtInfo">
         <group>Vertical</group>
-        <verticalSpacing>Single</verticalSpacing>
+        <verticalSpacing>Half</verticalSpacing>
         <showTitle>true</showTitle>
       </extInfo>
     </items>
