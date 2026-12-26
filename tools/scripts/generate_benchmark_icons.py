@@ -169,23 +169,6 @@ def draw_action_import(d: ImageDraw.ImageDraw):
     d.line([20, 74, 20, 108, 108, 108, 108, 74], fill=SLATE, width=STROKE, joint="curve")
 
 
-def draw_passport(d: ImageDraw.ImageDraw):
-    # Clean hardware badge / passport card
-    d.rounded_rectangle([16, 20, 112, 108], radius=14, fill=SLATE_SOFT, outline=SLATE, width=STROKE)
-    d.rounded_rectangle([32, 38, 58, 64], radius=6, fill=BLUE_SOFT, outline=BLUE, width=6)
-    d.line([70, 44, 96, 44], fill=SLATE, width=7)
-    d.line([70, 62, 92, 62], fill=SLATE_LIGHT, width=7)
-    d.line([32, 84, 96, 84], fill=SLATE_LIGHT, width=7)
-
-
-def draw_empty_state(d: ImageDraw.ImageDraw):
-    # Minimal speedometer / readiness gauge
-    d.arc([16, 22, 112, 118], start=150, end=390, fill=SLATE_LIGHT, width=STROKE)
-    d.arc([16, 22, 112, 118], start=150, end=270, fill=BLUE, width=STROKE)
-    d.line([64, 72, 90, 44], fill=BLUE, width=STROKE)
-    d.ellipse([54, 62, 74, 82], fill=SLATE)
-
-
 ICONS = [
     ("БенчмаркСлойСерверПриложений", "Слой: Сервер приложений", draw_server),
     ("БенчмаркСлойСУБД", "Слой: СУБД", draw_db),
@@ -206,8 +189,6 @@ ICONS = [
     ("БенчмаркДействиеСравнить", "Действие: Сравнить", draw_action_compare),
     ("БенчмаркДействиеЭкспорт", "Действие: Экспортировать", draw_action_export),
     ("БенчмаркДействиеИмпорт", "Действие: Загрузить JSON", draw_action_import),
-    ("БенчмаркПаспортСтенд", "Паспорт стенда", draw_passport),
-    ("БенчмаркПустоеСостояние", "Готовность к диагностике", draw_empty_state),
 ]
 
 
