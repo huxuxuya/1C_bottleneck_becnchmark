@@ -26,17 +26,21 @@ try {
 
 $changedPath = Join-Path $reports "changed-files.txt"
 $hasFormOrImgChanges = $false
-if ($env:BASE_SHA) {
+$changedList = @()
+if (Test-Path $changedPath) {
+  $changedList = @(Get-Content $changedPath -Encoding UTF8 | ForEach-Object { $_.TrimStart([char]0xFEFF) } | Where-Object { $_ })
+}
+if ($changedList.Count -eq 0 -and $env:BASE_SHA) {
   $prevEAP = $ErrorActionPreference
   $ErrorActionPreference = 'Continue'
   git fetch --quiet --depth=1 origin $env:BASE_SHA *>$null
   $changedList = @(git -c core.quotepath=false diff --name-only $env:BASE_SHA HEAD 2>$null)
   $ErrorActionPreference = $prevEAP
   $global:LASTEXITCODE = 0
-  $changedList | Out-File -FilePath $changedPath -Encoding utf8
-  if ($changedList.Count -gt 0) {
-    $hasFormOrImgChanges = [bool]($changedList | Where-Object { $_ -match '\.form"?$' -or $_ -match '^docs/images/.*\.(png|jpg|jpeg|webp)"?$' })
-  }
+  [System.IO.File]::WriteAllLines($changedPath, [string[]]$changedList, [System.Text.UTF8Encoding]::new($false))
+}
+if ($changedList.Count -gt 0) {
+  $hasFormOrImgChanges = [bool]($changedList | Where-Object { $_ -match '\.form"?$' -or $_ -match '^docs/images/.*\.(png|jpg|jpeg|webp)"?$' })
 }
 
 $baseShotsDir = Join-Path $reports "baseline-shots"
@@ -108,6 +112,11 @@ if ($usePairs) {
 }
 if (Test-Path $timingsPath) { $argsList += @("--timings-json", $timingsPath) }
 if (Test-Path $changedPath) { $argsList += @("--changed-files", $changedPath) }
+$skipReasonPath = Join-Path $reports "screenshots-skip-reason.txt"
+if (Test-Path $skipReasonPath) {
+  $skipReason = (Get-Content -LiteralPath $skipReasonPath -Raw -Encoding UTF8).TrimStart([char]0xFEFF).Trim()
+  if ($skipReason) { $argsList += @("--screenshots-skip-reason", $skipReason) }
+}
 if ($baselinePath -and (Test-Path $baselinePath)) { $argsList += @("--baseline-json", $baselinePath) }
 if ($historyPath -and (Test-Path $historyPath)) { $argsList += @("--history-json", $historyPath) }
 if ($edtBaseDir -and (Test-Path $edtBaseDir)) {

@@ -727,11 +727,17 @@ def evaluate_control_objectives(
     missing_starts = [nm for nm in required_starts if nm not in form_names]
     has_extra_views = any(("-details" in nm or "-files" in nm or nm in ("form-1280x720.png", "form-1440x900.png")) for nm in form_names)
     pair_changed = sum(1 for p in (screenshot_pairs or []) if p.get("status") == "changed")
+    skip_reason = (meta.get("screenshots_skip_reason") or "").strip()
 
     if not form_shots:
-        co4_status = "NOT VERIFIED"
-        co4_metric = "0 form PNG"
-        co4_reason = "Скриншоты открытия формы (form-*.png) не переданы"
+        if skip_reason:
+            co4_status = "SKIP"
+            co4_metric = "пропущено"
+            co4_reason = f"Пропущено: {skip_reason}"
+        else:
+            co4_status = "NOT VERIFIED"
+            co4_metric = "0 form PNG"
+            co4_reason = "Скриншоты открытия формы (form-*.png) не переданы"
     elif missing_starts:
         co4_status = "FAIL"
         co4_metric = f"{len(required_starts) - len(missing_starts)}/2 start"
@@ -902,6 +908,7 @@ def evaluate_control_objectives(
             "form_count": len(form_shots),
             "pair_changed": pair_changed,
             "hang_captured": bool(hang_shots),
+            "skip_reason": skip_reason,
         },
     }
 
@@ -1064,6 +1071,18 @@ def build_summary_markdown(
     if meta_chips:
         lines.append(" · ".join(meta_chips))
         lines.append("")
+
+    form_shots = [s for s in screenshots if s["name"].lower().startswith("form-")]
+    skip_reason = (meta.get("screenshots_skip_reason") or "").strip()
+    if not form_shots:
+        if skip_reason:
+            lines.append("> [!NOTE]")
+            lines.append(f"> **Скриншоты формы (`CO-04`) не снимались:** {skip_reason}")
+            lines.append("")
+        else:
+            lines.append("> [!WARNING]")
+            lines.append("> **Скриншоты формы (`CO-04`) не получены:** файлы `form-*.png` отсутствуют в артефактах прогона.")
+            lines.append("")
 
     # Visual Board-Only Mode when ci-previews URL is available: ZERO legacy tables, ASCII bars, or Mermaid clutter!
     if preview_base and controls:
@@ -2379,6 +2398,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--history-json", type=Path, default=None, help="Optional metrics-history.json for trend chart")
     parser.add_argument("--log-file", type=Path, default=None, help="Optional yaxunit.log/platform.log for tail")
     parser.add_argument("--screenshots-dir", type=Path, action="append", default=[], help="Optional dir/file with PNG screenshots")
+    parser.add_argument("--screenshots-skip-reason", default="", help="Optional reason why form screenshots were intentionally skipped")
     parser.add_argument("--baseline-screenshots-dir", type=Path, default=None, help="Optional dir with baseline (before) form screenshots")
     parser.add_argument("--current-screenshots-dir", type=Path, default=None, help="Optional dir with current (after) form screenshots")
     parser.add_argument("--changed-files", type=Path, default=None, help="Optional text file with changed repo paths")
@@ -2433,6 +2453,7 @@ def main(argv: list[str] | None = None) -> int:
         "run_url": args.run_url,
         "report_url": args.report_url,
         "preview_base_url": args.preview_base_url,
+        "screenshots_skip_reason": args.screenshots_skip_reason.strip(),
     }
     verdict = compute_verdict(edt, junit, timings)
     controls = evaluate_control_objectives(

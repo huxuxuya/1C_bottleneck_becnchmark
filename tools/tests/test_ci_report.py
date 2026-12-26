@@ -407,6 +407,124 @@ class TestCiReport(unittest.TestCase):
             self.assertIn("-5 ▼ улучшение", delta_svg)
             self.assertIn("-30m ▼ улучшение", delta_svg)
 
+    def _write_clean_inputs(self, root: Path):
+        tsv1 = root / "edt-validate-benchmark.tsv"
+        tsv2 = root / "edt-validate-BenchmarkTests.tsv"
+        junit = root / "junit.xml"
+        designer_exit = root / "designer-check-exit.txt"
+        yax_exit = root / "yaxunit-exit.txt"
+        timings = root / "timings.json"
+        tsv1.write_text("", encoding="utf-8")
+        tsv2.write_text("", encoding="utf-8")
+        junit.write_text(
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<testsuites><testsuite name="S" tests="2" failures="0" errors="0" skipped="0" time="3.2">'
+            '<testcase name="T1" classname="S.T1" time="1.2"/>'
+            '<testcase name="T2" classname="S.T2" time="2.0"/>'
+            '</testsuite></testsuites>',
+            encoding="utf-8",
+        )
+        designer_exit.write_bytes(b"\xef\xbb\xbf0\r\n")
+        yax_exit.write_text("0\n", encoding="utf-8")
+        timings.write_text(json.dumps([
+            {"name": "EDT Validate & Export to XML", "conclusion": "success", "seconds": 45.0},
+            {"name": "Run YAxUnit Tests", "conclusion": "success", "seconds": 60.0},
+        ]), encoding="utf-8")
+        return tsv1, tsv2, junit, designer_exit, yax_exit, timings
+
+    def test_screenshots_skipped_shows_top_banner_and_skip_status(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            tsv1, tsv2, junit, designer_exit, yax_exit, timings = self._write_clean_inputs(root)
+            out = root / "out"
+            reason = "в PR нет изменений форм/UI"
+            rc = ci_report.main([
+                "--edt-tsv", str(tsv1),
+                "--edt-tsv", str(tsv2),
+                "--junit", str(junit),
+                "--designer-exit-file", str(designer_exit),
+                "--yaxunit-exit-file", str(yax_exit),
+                "--timings-json", str(timings),
+                "--screenshots-skip-reason", reason,
+                "--preview-base-url", "https://example.test/pr-1",
+                "--out-dir", str(out),
+            ])
+            self.assertEqual(rc, 0)
+            metrics = json.loads((out / "metrics.json").read_text(encoding="utf-8"))
+            self.assertEqual(metrics["checks"]["release_verdict"], "READY TO MERGE")
+            co4 = [c for c in metrics["checks"]["items"] if c["id"] == "CO-04"][0]
+            self.assertEqual(co4["status"], "SKIP")
+            self.assertEqual(co4["metric"], "пропущено")
+            self.assertIn(reason, co4["reason"])
+            self.assertEqual(metrics["screenshots"]["skip_reason"], reason)
+
+            pr_comment = (out / "pr-comment.md").read_text(encoding="utf-8")
+            self.assertIn("> [!NOTE]", pr_comment)
+            self.assertIn("Скриншоты формы (`CO-04`) не снимались:", pr_comment)
+            self.assertIn(reason, pr_comment)
+            self.assertLess(pr_comment.index("> [!NOTE]"), pr_comment.index("![Executive Board]"))
+
+            scorecard_svg = (out / "board-scorecard.svg").read_text(encoding="utf-8")
+            matrix_svg = (out / "board-matrix.svg").read_text(encoding="utf-8")
+            import re
+            scorecard_text = " ".join(re.sub(r"<[^>]+>", " ", scorecard_svg).split())
+            matrix_text = " ".join(re.sub(r"<[^>]+>", " ", matrix_svg).split())
+            self.assertIn("SKIP", scorecard_text)
+            self.assertIn(reason, scorecard_text)
+            self.assertIn("SKIP", matrix_text)
+            self.assertIn(reason, matrix_text)
+
+    def test_screenshots_missing_without_reason_shows_warning_banner(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            tsv1, tsv2, junit, designer_exit, yax_exit, timings = self._write_clean_inputs(root)
+            out = root / "out"
+            rc = ci_report.main([
+                "--edt-tsv", str(tsv1),
+                "--edt-tsv", str(tsv2),
+                "--junit", str(junit),
+                "--designer-exit-file", str(designer_exit),
+                "--yaxunit-exit-file", str(yax_exit),
+                "--timings-json", str(timings),
+                "--preview-base-url", "https://example.test/pr-1",
+                "--out-dir", str(out),
+            ])
+            self.assertEqual(rc, 0)
+            metrics = json.loads((out / "metrics.json").read_text(encoding="utf-8"))
+            co4 = [c for c in metrics["checks"]["items"] if c["id"] == "CO-04"][0]
+            self.assertEqual(co4["status"], "NOT VERIFIED")
+
+            pr_comment = (out / "pr-comment.md").read_text(encoding="utf-8")
+            self.assertIn("> [!WARNING]", pr_comment)
+            self.assertIn("Скриншоты формы (`CO-04`) не получены:", pr_comment)
+            self.assertLess(pr_comment.index("> [!WARNING]"), pr_comment.index("![Executive Board]"))
+
+    def test_screenshots_present_omits_skip_banner(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            tsv1, tsv2, junit, designer_exit, yax_exit, timings = self._write_clean_inputs(root)
+            shots = root / "screenshots"
+            shots.mkdir()
+            png = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90wS\xde"
+            for name in ("form-1280x720-start.png", "form-1440x900-start.png"):
+                (shots / name).write_bytes(png)
+            out = root / "out"
+            rc = ci_report.main([
+                "--edt-tsv", str(tsv1),
+                "--edt-tsv", str(tsv2),
+                "--junit", str(junit),
+                "--designer-exit-file", str(designer_exit),
+                "--yaxunit-exit-file", str(yax_exit),
+                "--timings-json", str(timings),
+                "--screenshots-dir", str(shots),
+                "--preview-base-url", "https://example.test/pr-1",
+                "--out-dir", str(out),
+            ])
+            self.assertEqual(rc, 0)
+            pr_comment = (out / "pr-comment.md").read_text(encoding="utf-8")
+            self.assertNotIn("не снимались", pr_comment)
+            self.assertNotIn("не получены", pr_comment)
+
 
 if __name__ == "__main__":
     unittest.main()
