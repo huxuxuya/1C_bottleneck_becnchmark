@@ -6490,7 +6490,7 @@
                 <id>145</id>
                 <title>
                   <key>ru</key>
-                  <value>Измерить частоту CPU</value>
+                  <value>Частота CPU: клиент + сервер 1С</value>
                 </title>
                 <visible>true</visible>
                 <enabled>true</enabled>
@@ -6502,7 +6502,7 @@
                   <id>146</id>
                   <title>
                     <key>ru</key>
-                    <value>Однократный нативный замер: измеряет эффективную частоту CPU клиента и сервера 1С.</value>
+                    <value>Однократный нативный замер эффективной частоты CPU: выполняется на клиенте и в процессе rphost (сервер 1С). CPU хоста СУБД не измеряется, результат не входит в общий индекс.</value>
                   </title>
                   <type>Label</type>
                   <autoMaxWidth>true</autoMaxWidth>
@@ -6519,7 +6519,7 @@
                 <id>147</id>
                 <title>
                   <key>ru</key>
-                  <value>Расширенный замер CPU</value>
+                  <value>20 замеров CPU: клиент + сервер 1С</value>
                 </title>
                 <visible>true</visible>
                 <enabled>true</enabled>
@@ -6531,7 +6531,7 @@
                   <id>148</id>
                   <title>
                     <key>ru</key>
-                    <value>Расширенный набор из 20 нативных замеров CPU: пропускная способность, латентность, память. Результаты видит только сервер 1С.</value>
+                    <value>20 нативных замеров CPU на клиенте и 20 на сервере 1С (до 40 строк): пропускная способность, латентность, память. В файловой ИБ оба набора выполняются локально. CPU хоста СУБД не измеряется.</value>
                   </title>
                   <type>Label</type>
                   <autoMaxWidth>true</autoMaxWidth>
@@ -11985,7 +11985,7 @@
     <name>СлойСерверОценкаТекст</name>
     <title>
       <key>ru</key>
-      <value>Сервер приложений</value>
+      <value>Сервер 1С</value>
     </title>
     <id>9641</id>
     <valueType>
@@ -13258,7 +13258,7 @@
     <name>ВыполнитьНативнуюПробуCPU</name>
     <title>
       <key>ru</key>
-      <value>Измерить частоту CPU</value>
+      <value>Частота CPU: клиент + сервер 1С</value>
     </title>
     <id>4</id>
     <use>
@@ -13275,7 +13275,7 @@
     <name>ВыполнитьНативныеДиагностикиCPU</name>
     <title>
       <key>ru</key>
-      <value>Расширенный замер CPU</value>
+      <value>20 замеров CPU: клиент + сервер 1С</value>
     </title>
     <id>5</id>
     <use>
