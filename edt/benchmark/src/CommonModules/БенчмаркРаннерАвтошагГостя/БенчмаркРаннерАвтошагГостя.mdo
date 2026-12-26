@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="4f23d0f6-6c75-4a4c-8f65-f32b0d50924a">
+  <name>БенчмаркРаннерАвтошагГостя</name>
+  <synonym>
+    <key>ru</key>
+    <value>Бенчмарк раннер: автошаг и диагностика гостя</value>
+  </synonym>
+  <comment>Адаптация наблюдений, разрешенный автошаг, сборка гостевого блока и импорт/откат документа (#137)</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+</mdclass:CommonModule>

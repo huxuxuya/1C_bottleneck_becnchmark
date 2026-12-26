@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="349a0158-9741-4a1d-b381-43b6658c7381">
+  <name>БенчмаркРаннерТриажИTX</name>
+  <synonym>
+    <key>ru</key>
+    <value>Бенчмарк раннер: триаж и адресная пара TX</value>
+  </synonym>
+  <comment>Расчет сводки повторов TX, адресная пара фиксации и формирование триажа по отклонению (#137)</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+</mdclass:CommonModule>

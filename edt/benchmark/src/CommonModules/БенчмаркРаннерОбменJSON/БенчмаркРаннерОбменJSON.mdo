@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="3c97797c-ea29-4251-9046-8c5e7e0dffab">
+  <name>БенчмаркРаннерОбменJSON</name>
+  <synonym>
+    <key>ru</key>
+    <value>Бенчмарк раннер: обмен JSON прогона</value>
+  </synonym>
+  <comment>Сериализация, сохранение в файл, строгая валидация и импорт прогона BenchmarkRun/1 из JSON (#137)</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+</mdclass:CommonModule>
