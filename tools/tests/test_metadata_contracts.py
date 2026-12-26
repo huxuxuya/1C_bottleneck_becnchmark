@@ -128,6 +128,7 @@ BASELINE_SYNONYM_DEBT_BENCHMARK = frozenset({
     "CommonModules/БенчмаркПроба063ШиринаУправляемойБлокировки",
     "CommonModules/БенчмаркПроба078СерияСерверныхВызовов",
     "CommonModules/БенчмаркПробыВычисления",
+    "Subsystems/Бенчмарк",
 })
 
 BASELINE_SYNONYM_DEBT_BENCHMARK_TESTS = frozenset({
