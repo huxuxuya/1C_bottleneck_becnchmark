@@ -5,7 +5,7 @@
   <synonym><key>ru</key><value>Сравнение выбранных прогонов</value></synonym>
   <comment>Проверяет явную связь до/после и возвращает сравнение по сохранённой операции без автоматического выбора базы</comment>
   <clientManagedApplication>false</clientManagedApplication>
-  <clientOrdinaryApplication>false</clientOrdinaryApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>
-  <serverCall>true</serverCall>
+  <externalConnection>true</externalConnection>
 </mdclass:CommonModule>

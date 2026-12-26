@@ -1,8 +1,8 @@
 # Статистика ступени и критерии пригодности (задача 02)
 
-[План гостевой диагностики](guest-diagnostics/README.md) ·
-[Контракт 00](guest-contracts.md) · [Методика и баллы](scoring.md) ·
-[Карточка 02](guest-diagnostics/tasks/02.md)
+[План гостевой диагностики](README.md) ·
+[Контракт 00](guest-contracts.md) · [Методика и баллы](../scoring.md) ·
+[Карточка 02](tasks/02.md)
 
 Статус: методика реализована в модуле `БенчмаркСтатистикаНагрузки`
 (`edt/benchmark/src/CommonModules/БенчмаркСтатистикаНагрузки/Module.bsl`).

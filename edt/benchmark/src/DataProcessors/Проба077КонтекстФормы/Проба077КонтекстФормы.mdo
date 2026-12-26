@@ -10,8 +10,8 @@
     <key>ru</key>
     <value>Проба 077. Контекст формы</value>
   </synonym>
-  <comment>Изолированная форма для сравнения контекстного и бесконтекстного серверных вызовов</comment>
-  <useStandardCommands>true</useStandardCommands>
+  <comment>Изолированная форма для сравнения контекстного и бесконтекстного серверных вызовов. Служебный harness для YAxUnit и клиентских проб</comment>
+  <useStandardCommands>false</useStandardCommands>
   <defaultForm>DataProcessor.Проба077КонтекстФормы.Form.Форма</defaultForm>
   <forms uuid="77000000-0000-4000-8000-000000000720">
     <name>Форма</name>

@@ -10,8 +10,8 @@
     <key>ru</key>
     <value>Проба 074. Чувствительность к размеру сообщения</value>
   </synonym>
-  <comment>Сравнение размеров ASCII-сообщения через синхронный вызов серверной формы без подтверждения сетевого тракта или MTU</comment>
-  <useStandardCommands>true</useStandardCommands>
+  <comment>Сравнение размеров ASCII-сообщения через синхронный вызов серверной формы без подтверждения сетевого тракта или MTU. Служебный harness для YAxUnit и клиентских проб</comment>
+  <useStandardCommands>false</useStandardCommands>
   <defaultForm>DataProcessor.Проба074ЧувствительностьРазмеруСообщения.Form.Форма</defaultForm>
   <forms uuid="74000000-0000-4000-8000-000000000720">
     <name>Форма</name>

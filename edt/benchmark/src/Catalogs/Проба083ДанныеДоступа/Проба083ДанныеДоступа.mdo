@@ -23,7 +23,7 @@
     <key>ru</key>
     <value>Данные пробы 083</value>
   </listPresentation>
-  <useStandardCommands>true</useStandardCommands>
+  <useStandardCommands>false</useStandardCommands>
   <inputByString>Catalog.Проба083ДанныеДоступа.StandardAttribute.Code</inputByString>
   <fullTextSearchOnInputByString>DontUse</fullTextSearchOnInputByString>
   <createOnInput>DontUse</createOnInput>

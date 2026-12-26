@@ -10,8 +10,8 @@
     <key>ru</key>
     <value>Проба 088. Готовность интерфейса</value>
   </synonym>
-  <comment>Форма с контролируемым объёмом строк для наблюдения за временем синхронного открытия</comment>
-  <useStandardCommands>true</useStandardCommands>
+  <comment>Форма с контролируемым объёмом строк для наблюдения за временем синхронного открытия. Служебный harness для YAxUnit и клиентских проб</comment>
+  <useStandardCommands>false</useStandardCommands>
   <defaultForm>DataProcessor.Проба088ГотовностьИнтерфейса.Form.Форма</defaultForm>
   <forms uuid="88000000-0000-4000-8000-000000000720">
     <name>Форма</name>

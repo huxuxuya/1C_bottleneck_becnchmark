@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:Subsystem xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="dd19c710-ed1b-41e9-b244-3c74fadc69f2">
+  <name>СлужебныеПробы</name>
+  <synonym>
+    <key>ru</key>
+    <value>Служебные пробы</value>
+  </synonym>
+  <comment>Служебные обработки-обёртки, тестовые объекты, технические регистры, роли и макеты эталонов</comment>
+  <includeHelpInContents>false</includeHelpInContents>
+  <includeInCommandInterface>false</includeInCommandInterface>
+  <useOneCommand>false</useOneCommand>
+  <content>DataProcessor.Проба070ПолосаОдногоСоединения</content>
+  <content>DataProcessor.Проба074ЧувствительностьРазмеруСообщения</content>
+  <content>DataProcessor.Проба077КонтекстФормы</content>
+  <content>DataProcessor.Проба086РаспаковкаОтвета</content>
+  <content>DataProcessor.Проба088ГотовностьИнтерфейса</content>
+  <content>Catalog.Проба083ДанныеДоступа</content>
+  <content>Document.Проба084ОбработчикРасширения</content>
+  <content>EventSubscription.БенчмаркПроба084ОбработчикРасширения</content>
+  <content>InformationRegister.РезультатыПрогонов</content>
+  <content>InformationRegister.ПопыткиПроб</content>
+  <content>InformationRegister.РядыИзмерений</content>
+  <content>InformationRegister.ПоказателиПопыток</content>
+  <content>InformationRegister.РезультатыПроб042</content>
+  <content>InformationRegister.РезультатыФайловойПроб042</content>
+  <content>InformationRegister.ПаспортаСистем</content>
+  <content>InformationRegister.ФлагиОстановкиПрогонов</content>
+  <content>Role.Проба083АдминистраторИБ</content>
+  <content>Role.Проба083ОграниченноеЧтение</content>
+  <content>CommonTemplate.CpuFrequencyProbe</content>
+  <content>CommonTemplate.ЭталонMacDockerPG</content>
+  <content>CommonTemplate.ЭталонMacFile</content>
+  <content>CommonTemplate.ЭталонMacHostDockerPG</content>
+  <content>CommonTemplate.ЭталонCIFile</content>
+</mdclass:Subsystem>
