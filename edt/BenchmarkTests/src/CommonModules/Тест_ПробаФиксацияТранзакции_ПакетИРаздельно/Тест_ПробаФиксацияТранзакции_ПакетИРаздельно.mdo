@@ -7,6 +7,4 @@
   </synonym>
   <comment>YAxUnit-проверка: ПробаФиксацияТранзакции_ПакетИРаздельно</comment>
   <server>true</server>
-  <externalConnection>true</externalConnection>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

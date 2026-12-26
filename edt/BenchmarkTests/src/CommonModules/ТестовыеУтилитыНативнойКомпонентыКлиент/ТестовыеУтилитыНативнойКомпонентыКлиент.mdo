@@ -7,5 +7,4 @@
   </synonym>
   <comment>Однократное подключение Native API в клиентском контексте для клиентских YAxUnit-тестов</comment>
   <clientManagedApplication>true</clientManagedApplication>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

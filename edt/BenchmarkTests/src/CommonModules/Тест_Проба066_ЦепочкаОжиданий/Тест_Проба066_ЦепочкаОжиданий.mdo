@@ -7,6 +7,4 @@
   </synonym>
   <comment>YAxUnit-проверка недоступности TX_WAIT_CHAIN в BSL</comment>
   <server>true</server>
-  <externalConnection>true</externalConnection>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

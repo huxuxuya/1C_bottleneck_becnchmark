@@ -7,5 +7,4 @@
   </synonym>
   <comment>Runtime-проверки Native API NUMA-проб 014 и 015</comment>
   <clientManagedApplication>true</clientManagedApplication>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

@@ -7,6 +7,4 @@
   </synonym>
   <comment>YAxUnit-проверка задачи 06: фактическое перекрытие окон (полное 4/4 и частичное 3/4 по D3), допуск fail-closed guest-profiles/2 и очистка только своих ключей прогона+работника, чистые функции координатора без запуска фоновых заданий</comment>
   <server>true</server>
-  <externalConnection>true</externalConnection>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

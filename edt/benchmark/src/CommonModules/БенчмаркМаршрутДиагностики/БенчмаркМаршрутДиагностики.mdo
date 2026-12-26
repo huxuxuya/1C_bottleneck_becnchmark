@@ -5,7 +5,5 @@
   <synonym><key>ru</key><value>Маршрут диагностики</value></synonym>
   <comment>Модель маршрута UI02 (route-ui/1): чистое дерево девяти входов из сохранённого блока guest/1, модели 10 и измерений UI03; вопрос, действие и итог ветви из структурных полей выводов 03 и плана 09; ничего не запускает и не обращается к ИБ. Регистрация в конфигурации — интегратор UI05.</comment>
   <clientManagedApplication>false</clientManagedApplication>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>
-  <externalConnection>true</externalConnection>
 </mdclass:CommonModule>

@@ -7,6 +7,4 @@
   </synonym>
   <comment>YAxUnit-проверка BSL-прокси группировки и ограничений hash spill</comment>
   <server>true</server>
-  <externalConnection>true</externalConnection>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

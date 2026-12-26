@@ -7,6 +7,4 @@
   </synonym>
   <comment>YAxUnit-проверка задачи 02: статистика ступени и критерии пригодности (guest-stats/2)</comment>
   <server>true</server>
-  <externalConnection>true</externalConnection>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

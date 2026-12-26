@@ -7,5 +7,4 @@
   </synonym>
   <comment>Клиентская YAxUnit-проверка Native API-диагностики CPU_004_READY_QUEUE</comment>
   <clientManagedApplication>true</clientManagedApplication>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

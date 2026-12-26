@@ -7,6 +7,4 @@
   </synonym>
   <comment>Сравнение времени обхода и swap-in до и после давления памяти</comment>
   <server>true</server>
-  <externalConnection>true</externalConnection>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

@@ -5,7 +5,5 @@
   <synonym><key>ru</key><value>Работник нагрузки</value></synonym>
   <comment>Работник нагрузки (задача 06): одна роль нагрузки в фоновом задании; измеряет вне подготовки и очистки. Не доступная реализация не подменяет измерения.</comment>
   <clientManagedApplication>false</clientManagedApplication>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>
-  <externalConnection>true</externalConnection>
 </mdclass:CommonModule>

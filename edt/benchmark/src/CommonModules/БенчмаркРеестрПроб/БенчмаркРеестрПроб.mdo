@@ -7,6 +7,4 @@
   </synonym>
   <comment>Единый реестр метаданных проб, контракты статусов и точка расширения .cfe (#60, фаза 0)</comment>
   <server>true</server>
-  <externalConnection>true</externalConnection>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

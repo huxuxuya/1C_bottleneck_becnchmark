@@ -7,6 +7,4 @@
   </synonym>
   <comment>YAxUnit-проверка задачи 03: диагностические правила и маршруты (03-2.1)</comment>
   <server>true</server>
-  <externalConnection>true</externalConnection>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

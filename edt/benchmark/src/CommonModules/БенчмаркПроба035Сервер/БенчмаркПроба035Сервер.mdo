@@ -6,6 +6,7 @@
     <key>ru</key>
     <value>Проба 035. Идентичность рабочего процесса</value>
   </synonym>
+  <comment>Серверные вызовы пробы 035: снятие идентичности рабочего процесса и расчёт переходов между процессами</comment>
   <clientManagedApplication>false</clientManagedApplication>
   <clientOrdinaryApplication>false</clientOrdinaryApplication>
   <server>true</server>

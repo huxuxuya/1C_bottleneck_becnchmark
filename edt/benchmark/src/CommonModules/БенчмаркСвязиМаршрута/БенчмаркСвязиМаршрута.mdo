@@ -5,7 +5,5 @@
   <synonym><key>ru</key><value>Связи маршрута</value></synonym>
   <comment>Адаптер чтения связей маршрута (UI03, route-links/1): явные ссылки контроль/повтор, подбор сравнимых измерений по выбранной оси. Без запусков и без сети; модуль НЕ зарегистрирован в Configuration.mdo до окна интеграции UI05.</comment>
   <clientManagedApplication>false</clientManagedApplication>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>
-  <externalConnection>true</externalConnection>
 </mdclass:CommonModule>

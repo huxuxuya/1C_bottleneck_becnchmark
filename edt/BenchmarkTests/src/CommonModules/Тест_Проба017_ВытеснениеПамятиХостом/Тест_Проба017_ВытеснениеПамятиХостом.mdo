@@ -8,7 +8,5 @@
   </synonym>
   <comment>YAxUnit-проверка внешней аналитики теста Проба017_ВытеснениеПамятиХостом</comment>
   <clientManagedApplication>false</clientManagedApplication>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>
-  <externalConnection>true</externalConnection>
 </mdclass:CommonModule>

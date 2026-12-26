@@ -7,6 +7,4 @@
   </synonym>
   <comment>Только focused запуск YAxUnit от YAxUnit083 с ограниченной ролью и без широких дополнительных ролей</comment>
   <server>true</server>
-  <externalConnection>true</externalConnection>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

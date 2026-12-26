@@ -7,6 +7,4 @@
   </synonym>
   <comment>YAxUnit-проверки анализа предоставленных снимков GetProcessInfo без подключения компоненты</comment>
   <server>true</server>
-  <externalConnection>true</externalConnection>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

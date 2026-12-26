@@ -7,6 +7,4 @@
   </synonym>
   <comment>Сравнение page walks и задержки при разных фактических размерах страниц</comment>
   <server>true</server>
-  <externalConnection>true</externalConnection>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

@@ -7,6 +7,4 @@
   </synonym>
   <comment>Два конкурентных фоновых задания измеряют ширину управляемой блокировки</comment>
   <server>true</server>
-  <externalConnection>true</externalConnection>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

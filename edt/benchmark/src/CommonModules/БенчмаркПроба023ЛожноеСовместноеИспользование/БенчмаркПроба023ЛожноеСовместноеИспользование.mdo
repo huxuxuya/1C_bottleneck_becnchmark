@@ -7,6 +7,4 @@
   </synonym>
   <comment>Расчёт влияния расположения независимых счётчиков на пропускную способность</comment>
   <server>true</server>
-  <externalConnection>true</externalConnection>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

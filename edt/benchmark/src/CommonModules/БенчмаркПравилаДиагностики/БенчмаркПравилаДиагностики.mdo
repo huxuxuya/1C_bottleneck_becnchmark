@@ -5,7 +5,5 @@
   <synonym><key>ru</key><value>Правила диагностики</value></synonym>
   <comment>Диагностические правила и маршруты (задача 03): чистый анализ фактов, вывод со ссылками на факты, противоречиями, альтернативами и адресатом. Пробы не запускает.</comment>
   <clientManagedApplication>false</clientManagedApplication>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>
-  <externalConnection>true</externalConnection>
 </mdclass:CommonModule>

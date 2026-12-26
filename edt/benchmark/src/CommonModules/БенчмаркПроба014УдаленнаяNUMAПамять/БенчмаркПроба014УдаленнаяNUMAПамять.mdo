@@ -8,7 +8,5 @@
   </synonym>
   <comment>Анализ матрицы локальной и удалённой NUMA-задержки</comment>
   <clientManagedApplication>false</clientManagedApplication>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>
-  <externalConnection>true</externalConnection>
 </mdclass:CommonModule>

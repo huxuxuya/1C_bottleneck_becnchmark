@@ -5,7 +5,5 @@
   <synonym><key>ru</key><value>Влияние нагрузок</value></synonym>
   <comment>Матрица взаимного влияния (задача 08): контроль до/во время/после нагрузки с подтверждённым перекрытием. Пока исполнитель не подключён, режим матрицы недоступен с объяснением.</comment>
   <clientManagedApplication>false</clientManagedApplication>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>
-  <externalConnection>true</externalConnection>
 </mdclass:CommonModule>

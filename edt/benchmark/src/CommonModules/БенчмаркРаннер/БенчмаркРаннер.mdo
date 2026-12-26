@@ -8,7 +8,5 @@
   </synonym>
   <comment>Оркестратор калиброванных прогонов, скоринга и записи результатов</comment>
   <clientManagedApplication>false</clientManagedApplication>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>
-  <externalConnection>true</externalConnection>
 </mdclass:CommonModule>

@@ -7,6 +7,4 @@
   </synonym>
   <comment>YAxUnit-проверка задачи 04: профили и пределы эксперимента (guest-profiles/2) — быстрый одиночный без параллели, отклонение повторов 0 и тяжёлого без подтверждения, снимок posting при масштабе 2 и fail-closed без фактического объёма TX</comment>
   <server>true</server>
-  <externalConnection>true</externalConnection>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

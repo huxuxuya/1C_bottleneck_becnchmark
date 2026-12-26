@@ -7,6 +7,4 @@
   </synonym>
   <comment>YAxUnit-проверка пробы Тест_Проба026_СкоростьBSL</comment>
   <server>true</server>
-  <externalConnection>true</externalConnection>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

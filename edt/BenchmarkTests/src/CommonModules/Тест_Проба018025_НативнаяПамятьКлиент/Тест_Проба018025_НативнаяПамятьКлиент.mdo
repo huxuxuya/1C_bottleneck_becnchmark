@@ -7,5 +7,4 @@
   </synonym>
   <comment>Runtime-проверки Native API memory/guest-проб 018-025</comment>
   <clientManagedApplication>true</clientManagedApplication>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

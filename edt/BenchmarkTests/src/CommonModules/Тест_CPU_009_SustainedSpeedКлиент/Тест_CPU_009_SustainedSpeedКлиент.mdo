@@ -7,5 +7,4 @@
   </synonym>
   <comment>Клиентская YAxUnit-проверка Native API-диагностики CPU_009_SUSTAINED_SPEED</comment>
   <clientManagedApplication>true</clientManagedApplication>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

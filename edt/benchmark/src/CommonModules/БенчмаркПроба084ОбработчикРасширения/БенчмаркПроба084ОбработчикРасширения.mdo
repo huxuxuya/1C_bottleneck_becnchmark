@@ -7,6 +7,4 @@
   </synonym>
   <comment>Серверный обработчик подписки для отдельного типа документа пробы 084</comment>
   <server>true</server>
-  <externalConnection>true</externalConnection>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

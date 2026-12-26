@@ -7,6 +7,4 @@
   </synonym>
   <comment>YAxUnit-проверка: ПробаРабочийНаборКоллекции_КорректныеМетрики</comment>
   <server>true</server>
-  <externalConnection>true</externalConnection>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

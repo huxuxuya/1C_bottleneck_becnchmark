@@ -8,7 +8,5 @@
   </synonym>
   <comment>Отдельный модуль реализации сценария 010</comment>
   <clientManagedApplication>false</clientManagedApplication>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>
-  <externalConnection>true</externalConnection>
 </mdclass:CommonModule>

@@ -7,6 +7,4 @@
   </synonym>
   <comment>YAxUnit-проверка задачи 07: граница допустимой нагрузки по синтетическим кривым (стабильный рост 4/5, D1-гейт восстановления, насыщение плато без нарушения), чистый анализ guest-limit/1</comment>
   <server>true</server>
-  <externalConnection>true</externalConnection>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

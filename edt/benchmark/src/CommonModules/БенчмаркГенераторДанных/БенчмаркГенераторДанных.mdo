@@ -8,7 +8,5 @@
   </synonym>
   <comment>Генерация справочников и документов с управляемым распределением ключей</comment>
   <clientManagedApplication>false</clientManagedApplication>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>
-  <externalConnection>true</externalConnection>
 </mdclass:CommonModule>

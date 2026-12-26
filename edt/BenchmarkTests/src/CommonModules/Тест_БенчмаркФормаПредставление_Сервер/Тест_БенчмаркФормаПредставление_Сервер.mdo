@@ -7,6 +7,4 @@
   </synonym>
   <comment>Серверный YAxUnit-тест разбора чисел из «Детали» в серверном контексте (issue #18, шаг 1)</comment>
   <server>true</server>
-  <externalConnection>true</externalConnection>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

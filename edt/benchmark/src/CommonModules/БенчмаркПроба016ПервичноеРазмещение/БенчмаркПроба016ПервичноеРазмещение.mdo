@@ -8,7 +8,5 @@
   </synonym>
   <comment>Анализ чувствительности расчёта к NUMA first-touch</comment>
   <clientManagedApplication>false</clientManagedApplication>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>
-  <externalConnection>true</externalConnection>
 </mdclass:CommonModule>

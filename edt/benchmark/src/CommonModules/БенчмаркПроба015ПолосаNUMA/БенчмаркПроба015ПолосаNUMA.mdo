@@ -8,7 +8,5 @@
   </synonym>
   <comment>Анализ полосы чтения для пар NUMA-узлов</comment>
   <clientManagedApplication>false</clientManagedApplication>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>
-  <externalConnection>true</externalConnection>
 </mdclass:CommonModule>

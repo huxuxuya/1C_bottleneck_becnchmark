@@ -7,6 +7,4 @@
   </synonym>
   <comment>Два фоновых сеанса измеряют ожидание по совпадающему и отдельному ключу</comment>
   <server>true</server>
-  <externalConnection>true</externalConnection>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

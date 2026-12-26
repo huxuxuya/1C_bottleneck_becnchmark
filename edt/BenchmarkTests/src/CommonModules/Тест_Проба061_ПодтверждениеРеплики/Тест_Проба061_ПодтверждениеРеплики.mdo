@@ -7,6 +7,4 @@
   </synonym>
   <comment>YAxUnit-проверка статуса недоступности метрики синхронной реплики</comment>
   <server>true</server>
-  <externalConnection>true</externalConnection>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

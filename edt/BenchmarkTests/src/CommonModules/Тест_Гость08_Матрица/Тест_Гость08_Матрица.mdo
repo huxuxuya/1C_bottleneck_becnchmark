@@ -7,6 +7,4 @@
   </synonym>
   <comment>YAxUnit-проверка задачи 08: матрица влияния по готовым сериям (эффект при перекрытии 10->20 мс и адаптер 03, явное ОдновременноРаботало=Неопределено без перекрытия, фон не восстановился 10->20->19), чистый анализ guest-influence/1</comment>
   <server>true</server>
-  <externalConnection>true</externalConnection>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

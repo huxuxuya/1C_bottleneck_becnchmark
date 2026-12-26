@@ -7,5 +7,4 @@
   </synonym>
   <comment>Runtime-проверки Native API CPU-проб 010 и 011</comment>
   <clientManagedApplication>true</clientManagedApplication>
-  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>
