@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="95b248f0-9e01-4cc6-9206-62516129007f">
+  <name>БенчмаркРаннерЛестницаПредела</name>
+  <synonym>
+    <key>ru</key>
+    <value>Бенчмарк раннер: лестница предела нагрузки</value>
+  </synonym>
+  <comment>Оркестрация лестницы предела гостя, фаз уточнения/повторов и записи раздела ПределНагрузки (#137)</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+</mdclass:CommonModule>

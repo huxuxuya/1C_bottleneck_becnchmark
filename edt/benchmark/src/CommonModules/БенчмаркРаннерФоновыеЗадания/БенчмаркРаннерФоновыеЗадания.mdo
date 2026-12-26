@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="6be9d93d-0d53-47df-af5c-621fbd16c400">
+  <name>БенчмаркРаннерФоновыеЗадания</name>
+  <synonym>
+    <key>ru</key>
+    <value>Бенчмарк раннер: фоновые задания и прогресс</value>
+  </synonym>
+  <comment>Исполнение фонового прогона, чтение прогресса, активных заданий и статуса постановки (#137)</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+</mdclass:CommonModule>
