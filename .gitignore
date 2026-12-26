@@ -9,6 +9,7 @@ build/
 /releases/*.cf
 /releases/*.zip
 /docker/dist/
+addin_*/
 *.cfe
 *.epf
 *.erf
