@@ -1,5 +1,7 @@
 # Issue8: блокер rmngr — журнал ходов
 
+> **Примечание:** бинарные `.lst`-бэкапы из `docs/archive/issue8-srvinfo-backup/` удалены из рабочего дерева при разгрузке `docs/archive/` (`#119`) и остаются доступными в истории Git.
+
 ## Шаг 0 (стартовое состояние)
 - git status: WIP владельца (не трогаю): Makefile, README.md, AGENTS.md, docs/runbook.md, docs/development.md (M),edt/** , tools/scripts/* (M), docker/1c/ (untracked — Dockerfile + start-server.sh владельца), tools/scripts/cleanup_build_run.py (untracked).
 - docker/postgres/ untracked (моя зона по задаче), docker-compose.yml M (compose hunks по postgres/1c-server/runner — моя зона), .env.example M (моя), docker/licsrv-rs.env M (GUID чужого стенда — не менять).
