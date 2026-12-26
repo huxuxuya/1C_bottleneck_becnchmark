@@ -1,7 +1,7 @@
 # Гайд по пиктограммам формы `ЗапускБенчмарка`
 
 > Единый набор минималистичных общих картинок `16×16 RGBA PNG`.
-> Генератор: [generate_benchmark_icons.py](file:///Users/fedortimokhov/Documents/Projects/1C_bottleneck_becnchmark/tools/scripts/generate_benchmark_icons.py) (рендер из `128×128` через `LANCZOS`).
+> Генератор: [generate_benchmark_icons.py](../../tools/scripts/generate_benchmark_icons.py) (рендер из `128×128` через `LANCZOS`).
 
 ## Палитра
 
