@@ -10,8 +10,8 @@
     <key>ru</key>
     <value>Проба 070. Полоса одного соединения</value>
   </synonym>
-  <comment>Клиентская форма измеряет полный BSL-обмен в одной сессии 1С и явно отказывается от результата в файловой ИБ</comment>
-  <useStandardCommands>true</useStandardCommands>
+  <comment>Клиентская форма измеряет полный BSL-обмен в одной сессии 1С и явно отказывается от результата в файловой ИБ. Служебный harness для YAxUnit и клиентских проб</comment>
+  <useStandardCommands>false</useStandardCommands>
   <defaultForm>DataProcessor.Проба070ПолосаОдногоСоединения.Form.Форма</defaultForm>
   <forms uuid="6686f6f0-5545-4371-99dd-8fc4cbc1a095">
     <name>Форма</name>

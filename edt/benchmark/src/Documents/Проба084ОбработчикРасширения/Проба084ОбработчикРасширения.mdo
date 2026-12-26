@@ -23,7 +23,7 @@
     <key>ru</key>
     <value>Пробы обработчика расширения</value>
   </listPresentation>
-  <useStandardCommands>true</useStandardCommands>
+  <useStandardCommands>false</useStandardCommands>
   <inputByString>Document.Проба084ОбработчикРасширения.StandardAttribute.Number</inputByString>
   <fullTextSearchOnInputByString>DontUse</fullTextSearchOnInputByString>
   <createOnInput>DontUse</createOnInput>

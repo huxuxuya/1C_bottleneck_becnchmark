@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:Subsystem xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="d0669c7b-b958-468d-86b3-0dc49dbea866">
+  <name>Бенчмарк</name>
+  <synonym>
+    <key>ru</key>
+    <value>Бенчмарк</value>
+  </synonym>
+  <comment>Основная пользовательская точка входа и документы прогонов испытаний</comment>
+  <includeHelpInContents>true</includeHelpInContents>
+  <includeInCommandInterface>true</includeInCommandInterface>
+  <useOneCommand>false</useOneCommand>
+  <content>DataProcessor.ЗапускБенчмарка</content>
+  <content>Document.ПрогонИспытаний</content>
+</mdclass:Subsystem>

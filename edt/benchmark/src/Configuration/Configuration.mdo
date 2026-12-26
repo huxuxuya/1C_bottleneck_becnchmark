@@ -19,6 +19,14 @@
   <scriptVariant>Russian</scriptVariant>
   <version>0.5.10</version>
   <defaultLanguage>Language.Русский</defaultLanguage>
+  <briefInformation>
+    <key>ru</key>
+    <value>Эталонный бенчмарк узких мест платформы 1С:Предприятие</value>
+  </briefInformation>
+  <detailedInformation>
+    <key>ru</key>
+    <value>Воспроизводимый набор проб и диагностик производительности 1С:Предприятие (CPU, память, хранилище, сеть, клиент и СУБД) с сохранением результатов прогонов и сравнением с эталонами.</value>
+  </detailedInformation>
   <dataLockControlMode>Managed</dataLockControlMode>
   <objectAutonumerationMode>NotAutoFree</objectAutonumerationMode>
   <modalityUseMode>DontUse</modalityUseMode>
@@ -31,6 +39,9 @@
     </synonym>
     <languageCode>ru</languageCode>
   </languages>
+  <subsystems>Subsystem.Бенчмарк</subsystems>
+  <subsystems>Subsystem.ДанныеНагрузки</subsystems>
+  <subsystems>Subsystem.СлужебныеПробы</subsystems>
   <roles>Role.Проба083ОграниченноеЧтение</roles>
   <roles>Role.Проба083АдминистраторИБ</roles>
   <commonPictures>CommonPicture.БенчмаркСлойСерверПриложений</commonPictures>
