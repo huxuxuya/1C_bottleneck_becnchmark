@@ -84,16 +84,6 @@
   <commonModules>CommonModule.БенчмаркХранилищеПрогонов</commonModules>
   <commonModules>CommonModule.БенчмаркГенераторДанных</commonModules>
   <commonModules>CommonModule.БенчмаркПробы</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба002НезависимыеИнструкции</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба003АктивноеОжидание</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба004СервисноеВремяКороткихЗадач</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба005ПропускнаяСпособностьОкна</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба006ПараллельныеЦепочки</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба007РазбросВремениПорций</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба008ПервыйБлок</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба009УстойчиваяСкорость</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба010ВыбросыВремениПорций</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба011РасчетнаяЭффективностьvCPU</commonModules>
   <commonModules>CommonModule.БенчмаркПробыВычисления</commonModules>
   <commonModules>CommonModule.БенчмаркРаннер</commonModules>
   <commonModules>CommonModule.БенчмаркРаннерТриажИTX</commonModules>
@@ -104,7 +94,6 @@
   <commonModules>CommonModule.БенчмаркСравнениеЭкспериментов</commonModules>
   <commonModules>CommonModule.БенчмаркПроба042Хранилище</commonModules>
   <commonModules>CommonModule.БенчмаркАнализаторыВнешнихЗамеров</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба026СкоростьBSL</commonModules>
   <commonModules>CommonModule.БенчмаркПроба027БазоваяЦенаСерверногоВызова</commonModules>
   <commonModules>CommonModule.БенчмаркПроба029РаспределениеРабочихПроцессов</commonModules>
   <commonModules>CommonModule.БенчмаркПроба078СерияСерверныхВызовов</commonModules>
