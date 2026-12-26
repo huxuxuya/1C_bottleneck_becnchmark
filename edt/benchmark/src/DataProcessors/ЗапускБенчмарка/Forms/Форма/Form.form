@@ -8572,6 +8572,7 @@
           <group>AlwaysHorizontal</group>
           <horizontalSpacing>Single</horizontalSpacing>
           <representation>None</representation>
+          <throughAlign>DontUse</throughAlign>
         </extInfo>
       </items>
       <items xsi:type="form:FormField">
@@ -8696,7 +8697,7 @@
           <showInHeader>true</showInHeader>
           <horizontalStretch>true</horizontalStretch>
           <extInfo xsi:type="form:InputFieldExtInfo">
-            <width>46</width>
+            <width>34</width>
           </extInfo>
         </items>
         <items xsi:type="form:FormField">
