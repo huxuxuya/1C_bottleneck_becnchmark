@@ -59,7 +59,7 @@
   <commonModules>CommonModule.Тест_Проба035_КонтрактСбораСмены</commonModules>
   <commonModules>CommonModule.Тест_Проба035_СменаРабочегоПроцесса</commonModules>
   <commonModules>CommonModule.Тест_Проба036046_НативноеХранилищеКлиент</commonModules>
-  <commonModules>CommonModule.Тест_Проба042ФайловыйВводВывод</commonModules>
+  <commonModules>CommonModule.Тест_Проба042_ФайловыйВводВывод</commonModules>
   <commonModules>CommonModule.Тест_Проба062_УправляемаяБлокировкаПоКлючу</commonModules>
   <commonModules>CommonModule.Тест_Проба063_ШиринаУправляемойБлокировки</commonModules>
   <commonModules>CommonModule.Тест_Проба070_ПолосаОдногоСоединенияКлиент</commonModules>
@@ -84,6 +84,8 @@
   <commonModules>CommonModule.Тест_Раннер_ОценкаПоказателяИБаллы</commonModules>
   <commonModules>CommonModule.Тест_Раннер_ПолныйПрогонСЗаписьюВРегистр</commonModules>
   <commonModules>CommonModule.Тест_СравнениеСохранённыхПрогонов</commonModules>
+  <commonModules>CommonModule.Тест_УтилитыНативнойКомпоненты</commonModules>
+  <commonModules>CommonModule.Тест_УтилитыНативнойКомпонентыКлиент</commonModules>
   <commonModules>CommonModule.Тест_УтилитыНативныеКлиент</commonModules>
   <commonModules>CommonModule.Тест_УтилитыОбщие</commonModules>
   <commonModules>CommonModule.Тест_ФормаЗапускБенчмарка_ОткрытиеИЗапускКлиент</commonModules>
@@ -91,6 +93,4 @@
   <commonModules>CommonModule.Тест_ФормаПодсказкаТриасса_КонтрактСлужебный</commonModules>
   <commonModules>CommonModule.Тест_ХранилищеПрогонов_Контракт</commonModules>
   <commonModules>CommonModule.Тест_Ядро_ТестовыйРасчет</commonModules>
-  <commonModules>CommonModule.ТестовыеУтилитыНативнойКомпоненты</commonModules>
-  <commonModules>CommonModule.ТестовыеУтилитыНативнойКомпонентыКлиент</commonModules>
 </mdclass:Configuration>
