@@ -8694,7 +8694,7 @@
           <showInHeader>true</showInHeader>
           <horizontalStretch>true</horizontalStretch>
           <extInfo xsi:type="form:InputFieldExtInfo">
-            <width>32</width>
+            <width>46</width>
           </extInfo>
         </items>
         <items xsi:type="form:FormField">
@@ -8865,7 +8865,6 @@
           <id>9943</id>
           <autoFill>true</autoFill>
         </contextMenu>
-        <autoMaxWidth>false</autoMaxWidth>
         <header>true</header>
         <headerHeight>1</headerHeight>
         <horizontalLines>true</horizontalLines>
