@@ -8509,6 +8509,7 @@
       <extInfo xsi:type="form:PageGroupExtInfo">
         <group>Vertical</group>
         <showTitle>true</showTitle>
+        <scrollOnCompress851>true</scrollOnCompress851>
       </extInfo>
     </items>
     <items xsi:type="form:FormGroup">
@@ -9927,6 +9928,7 @@
   <autoTitle>true</autoTitle>
   <autoUrl>true</autoUrl>
   <group>Vertical</group>
+  <verticalScroll>UseIfNecessary</verticalScroll>
   <autoFillCheck>true</autoFillCheck>
   <allowFormCustomize>true</allowFormCustomize>
   <enabled>true</enabled>
