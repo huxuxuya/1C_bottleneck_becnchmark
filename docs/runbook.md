@@ -254,7 +254,7 @@ docker run --rm -v "$PWD":/workspace -w /workspace python:3-slim \
 
 ### Архив: отдельный VNC-стенд `cluster-lic-851`
 
-Сценарии ниже описывают старый внешний стенд и БД `Bench086`; они сохранены только как история расследования. Не запускай `tools/scripts/run-docker-bench-vnc.sh`, не используй `--repair-db` и не меняй там данные. Текущая UI-приёмка проекта идёт через `make ui-screenshot-cluster` на `docker_default` и `benchmark_ib`.
+Сценарии ниже описывают старый внешний стенд и БД `Bench086`; они сохранены только как история расследования. Не используй `--repair-db` и не меняй там данные. Текущая UI-приёмка проекта идёт через `make ui-screenshot-cluster` на `docker_default` и `benchmark_ib`.
 
 Рецепт использует `Xvfb` внутри Docker и не управляет окнами, мышью или клавиатурой macOS. Исторический запуск 06–18.12.2026 использовал ARM64 thin client, сеть `cluster-lic-851-net`, сервер `cluster-lic-851-central-1`, базу `Bench086` и Rust LicenseService. Связка открывала форму, но не проверяла текущий XML. Тег `onec-benchmark-ibcmd:latest` с тех пор пересобран под AMD64; его нельзя использовать как ARM64 UI-клиент.
 
