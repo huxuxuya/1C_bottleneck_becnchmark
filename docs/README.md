@@ -12,7 +12,7 @@
 | **Приёмка формы** | [guest-diagnostics/route-ui/acceptance.md](guest-diagnostics/route-ui/acceptance.md) | Обязательные сценарии и разрешения 1280×720 / 1440×900 |
 | **Первый экран формы** | [guest-diagnostics/route-ui/first-screen.md](guest-diagnostics/route-ui/first-screen.md) | Критерий V01: первый экран без прокрутки и ручного раскрытия |
 | **Инструменты работы с формами** | [forms/tools.md](forms/tools.md) | Сравнение `Form.form` / `Form.xml` и применимые утилиты |
-| **Эксплуатация и команды (Runbook)** | [runbook.md](runbook.md) | Команды запуска, [проверка UI (CI/Docker)](runbook.md#ui-first), EDT-сессии, Docker и CS-прогоны |
+| **Эксплуатация и команды (Runbook)** | [runbook.md](runbook.md) | Индекс и матрица запусков; [локальная ИБ и YAxUnit](runbook/local-and-yaxunit.md), [UI (CI/Docker)](runbook/ui-verification.md#ui-first), [Docker и PostgreSQL](runbook/docker-and-postgres.md), [Native API и релиз `.cf`](runbook/native-and-release.md), [проблемы](runbook/troubleshooting.md), [CS и гостевая диагностика](runbook/cs-guest.md), [EDT и `edt-warm`](runbook/edt.md) |
 | **Архитектура** | [architecture.md](architecture.md) | Общая архитектура решения |
 | **Модель данных** | [data-model.md](data-model.md) | Хранение результатов и структура данных |
 | **Методика оценки** | [scoring.md](scoring.md) | Расчёт индексов и оценок по слоям |
