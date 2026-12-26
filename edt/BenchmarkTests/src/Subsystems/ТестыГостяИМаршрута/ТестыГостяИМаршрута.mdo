@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:Subsystem xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="7a7e09ce-1e03-4af7-8f85-722b91a3fba9">
+  <name>ТестыГостяИМаршрута</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тесты гостя и маршрута</value>
+  </synonym>
+  <comment>Тесты гостевой диагностики (Гость 01–13) и маршрута диагностики</comment>
+  <includeHelpInContents>false</includeHelpInContents>
+  <includeInCommandInterface>false</includeInCommandInterface>
+  <useOneCommand>false</useOneCommand>
+  <content>CommonModule.Тест_Гость01_ПаспортСреды</content>
+  <content>CommonModule.Тест_Гость02_Статистика</content>
+  <content>CommonModule.Тест_Гость03_Правила</content>
+  <content>CommonModule.Тест_Гость04_Профили</content>
+  <content>CommonModule.Тест_Гость05_История</content>
+  <content>CommonModule.Тест_Гость06_Исполнитель</content>
+  <content>CommonModule.Тест_Гость07_Предел</content>
+  <content>CommonModule.Тест_Гость08_Матрица</content>
+  <content>CommonModule.Тест_Гость09_План</content>
+  <content>CommonModule.Тест_Гость10_Заключение</content>
+  <content>CommonModule.Тест_Гость13_Проводка</content>
+</mdclass:Subsystem>

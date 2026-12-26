@@ -3,7 +3,7 @@
   <name>Тест_Проба027_БазоваяЦенаСерверногоВызоваКлиент</name>
   <synonym>
     <key>ru</key>
-    <value>Тест_Проба027_БазоваяЦенаСерверногоВызоваКлиент</value>
+    <value>Тест Проба 027. Базовая цена серверного вызова (клиент)</value>
   </synonym>
   <comment>Клиентская YAxUnit-проверка RTT базового серверного вызова</comment>
   <clientManagedApplication>true</clientManagedApplication>

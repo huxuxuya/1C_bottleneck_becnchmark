@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:Subsystem xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="794082bb-132e-40e8-b60d-2db98424e2b5">
+  <name>ТестыФормыИУтилиты</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тесты формы и утилиты</value>
+  </synonym>
+  <comment>Тесты представлений и контрактов управляемых форм, а также общие и нативные тестовые утилиты</comment>
+  <includeHelpInContents>false</includeHelpInContents>
+  <includeInCommandInterface>false</includeInCommandInterface>
+  <useOneCommand>false</useOneCommand>
+  <content>CommonModule.Тест_БенчмаркФормаПредставление_Клиент</content>
+  <content>CommonModule.Тест_БенчмаркФормаПредставление_Сервер</content>
+  <content>CommonModule.Тест_УтилитыНативныеКлиент</content>
+  <content>CommonModule.Тест_УтилитыОбщие</content>
+  <content>CommonModule.Тест_ФормаЗапускБенчмарка_ОткрытиеИЗапускКлиент</content>
+  <content>CommonModule.Тест_ФормаПодсказкаТриасса_КонтрактКлиент</content>
+  <content>CommonModule.Тест_ФормаПодсказкаТриасса_КонтрактСлужебный</content>
+  <content>CommonModule.ТестовыеУтилитыНативнойКомпоненты</content>
+  <content>CommonModule.ТестовыеУтилитыНативнойКомпонентыКлиент</content>
+</mdclass:Subsystem>

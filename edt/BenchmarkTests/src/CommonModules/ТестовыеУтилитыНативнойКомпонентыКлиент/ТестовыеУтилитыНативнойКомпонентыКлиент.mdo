@@ -3,7 +3,7 @@
   <name>ТестовыеУтилитыНативнойКомпонентыКлиент</name>
   <synonym>
     <key>ru</key>
-    <value>ТестовыеУтилитыНативнойКомпонентыКлиент</value>
+    <value>Тестовые утилиты нативной компоненты (клиент)</value>
   </synonym>
   <comment>Однократное подключение Native API в клиентском контексте для клиентских YAxUnit-тестов</comment>
   <clientManagedApplication>true</clientManagedApplication>
