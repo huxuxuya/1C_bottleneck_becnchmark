@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:Subsystem xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="4ae8f7ed-8765-4d90-901d-cee3f6a4d537">
+  <name>ТестыЯдраИРаннера</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тесты ядра и раннера</value>
+  </synonym>
+  <comment>Тесты ядра расчётов, раннера, диагностик BSL, хранилища прогонов и обмена JSON</comment>
+  <includeHelpInContents>false</includeHelpInContents>
+  <includeInCommandInterface>false</includeInCommandInterface>
+  <useOneCommand>false</useOneCommand>
+  <content>CommonModule.Тест_АдреснаяПараФиксации</content>
+  <content>CommonModule.Тест_ГенераторИПроведениеДокумента_ДвиженияИОчистка</content>
+  <content>CommonModule.Тест_ДиагностикиBSL_ИсполнениеПоКодам</content>
+  <content>CommonModule.Тест_ДиагностикиBSL_ПсевдонимTXSplitCommit</content>
+  <content>CommonModule.Тест_ОбменJSON_БитыйJSON</content>
+  <content>CommonModule.Тест_ОбменJSON_ВнешнийЭталон</content>
+  <content>CommonModule.Тест_ОбменJSON_КруговойПеренос</content>
+  <content>CommonModule.Тест_Раннер_TXПараПовторыИМедиана</content>
+  <content>CommonModule.Тест_Раннер_ОценкаПоказателяИБаллы</content>
+  <content>CommonModule.Тест_Раннер_ПолныйПрогонСЗаписьюВРегистр</content>
+  <content>CommonModule.Тест_СравнениеСохранённыхПрогонов</content>
+  <content>CommonModule.Тест_ХранилищеПрогонов_Контракт</content>
+  <content>CommonModule.Тест_Ядро_ТестовыйРасчет</content>
+</mdclass:Subsystem>

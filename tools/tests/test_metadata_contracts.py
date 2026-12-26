@@ -131,34 +131,7 @@ BASELINE_SYNONYM_DEBT_BENCHMARK = frozenset({
     "Subsystems/Бенчмарк",
 })
 
-BASELINE_SYNONYM_DEBT_BENCHMARK_TESTS = frozenset({
-    "CommonModules/Тест_CPU_002_НезависимыеИнструкцииКлиент",
-    "CommonModules/Тест_CPU_003_WakeLatencyКлиент",
-    "CommonModules/Тест_CPU_004_ReadyQueueКлиент",
-    "CommonModules/Тест_CPU_005_CPUQuotaКлиент",
-    "CommonModules/Тест_CPU_006_SMTCompetitionКлиент",
-    "CommonModules/Тест_CPU_007_CoreMigrationКлиент",
-    "CommonModules/Тест_CPU_008_IdleRecoveryКлиент",
-    "CommonModules/Тест_CPU_009_SustainedSpeedКлиент",
-    "CommonModules/Тест_Проба012_CoStopESXi",
-    "CommonModules/Тест_Проба013_АсимметрияvCPU",
-    "CommonModules/Тест_Проба014_УдаленнаяNUMAПамять",
-    "CommonModules/Тест_Проба015_МежузловаяПолосаNUMA",
-    "CommonModules/Тест_Проба016_ПервичноеРазмещение",
-    "CommonModules/Тест_Проба017_ВытеснениеПамятиХостом",
-    "CommonModules/Тест_Проба018_ЗадержкиКэшейDRAM",
-    "CommonModules/Тест_Проба019_ПолосаЧтенияDRAM",
-    "CommonModules/Тест_Проба020_ПолосаЗаписиDRAM",
-    "CommonModules/Тест_Проба021_ЗадержкаПодНагрузкой",
-    "CommonModules/Тест_Проба022_ДавлениеНаTLB",
-    "CommonModules/Тест_Проба023_ЛожноеСовместноеИспользование",
-    "CommonModules/Тест_Проба024_СинхронныйReclaim",
-    "CommonModules/Тест_Проба025_ВозвратИзSwap",
-    "CommonModules/Тест_Проба026_СкоростьBSL",
-    "CommonModules/Тест_Проба027_БазоваяЦенаСерверногоВызоваКлиент",
-    "CommonModules/ТестовыеУтилитыНативнойКомпоненты",
-    "CommonModules/ТестовыеУтилитыНативнойКомпонентыКлиент",
-})
+BASELINE_SYNONYM_DEBT_BENCHMARK_TESTS = frozenset()
 
 BASELINE_NAME_PREFIX_DEBT = frozenset({
     "ТестовыеУтилитыНативнойКомпоненты",
@@ -167,11 +140,7 @@ BASELINE_NAME_PREFIX_DEBT = frozenset({
 
 BASELINE_CLIENT_SUFFIX_MISMATCH_BENCHMARK = frozenset()
 
-BASELINE_CLIENT_SUFFIX_MISMATCH_BENCHMARK_TESTS = frozenset({
-    "Тест_Проба078_КлиентскоеИзмерение",
-    "Тест_Проба086_КлиентскоеИзмерение",
-    "Тест_Проба087_КлиентскоеИзмерение",
-})
+BASELINE_CLIENT_SUFFIX_MISMATCH_BENCHMARK_TESTS = frozenset()
 
 # Canonical 1C:EDT com.e1c.v8codestyle.md:common-module-type presets.
 # Tuple order: (server, externalConnection, clientOrdinaryApplication, clientManagedApplication, serverCall)
