@@ -92,5 +92,6 @@
   <commonModules>CommonModule.Тест_ФормаПодсказкаТриасса_КонтрактКлиент</commonModules>
   <commonModules>CommonModule.Тест_ФормаПодсказкаТриасса_КонтрактСлужебный</commonModules>
   <commonModules>CommonModule.Тест_ХранилищеПрогонов_Контракт</commonModules>
+  <commonModules>CommonModule.Тест_КонтрактПроб</commonModules>
   <commonModules>CommonModule.Тест_Ядро_ТестовыйРасчет</commonModules>
 </mdclass:Configuration>
