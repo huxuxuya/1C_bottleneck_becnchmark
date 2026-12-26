@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="b7f2c9a4-3d18-4e65-9c12-7a8e5d4f1b20">
+  <name>Тест_КонтрактПроб</name>
+  <synonym>
+    <key>ru</key>
+    <value>Контракт реестра проб и канонических статусов</value>
+  </synonym>
+  <comment>Универсальные YAxUnit-проверки контракта probe-contract/1 (issue #60, фаза 0)</comment>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+</mdclass:CommonModule>
