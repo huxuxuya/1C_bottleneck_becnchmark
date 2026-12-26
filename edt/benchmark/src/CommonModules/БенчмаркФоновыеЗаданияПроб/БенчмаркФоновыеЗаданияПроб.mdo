@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="8b697646-eb25-4278-bbd4-2f1748ee392b">
+  <name>БенчмаркФоновыеЗаданияПроб</name>
+  <synonym>
+    <key>ru</key>
+    <value>Бенчмарк: фоновые задания проб</value>
+  </synonym>
+  <comment>Общие серверные вспомогательные процедуры и функции для работы с фоновыми заданиями проб 029, 034, 062, 063 и 081 (#132)</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+</mdclass:CommonModule>
