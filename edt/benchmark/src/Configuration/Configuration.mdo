@@ -103,20 +103,7 @@
   <commonModules>CommonModule.БенчмаркРаннерЛестницаПредела</commonModules>
   <commonModules>CommonModule.БенчмаркСравнениеЭкспериментов</commonModules>
   <commonModules>CommonModule.БенчмаркПроба042Хранилище</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба012CoStopESXi</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба013АсимметрияvCPU</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба014УдаленнаяNUMAПамять</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба015ПолосаNUMA</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба016ПервичноеРазмещение</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба017ВытеснениеПамятиХостом</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба018ЗадержкиКэшейDRAM</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба019ПолосаЧтенияDRAM</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба020ПолосаЗаписиDRAM</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба021ЗадержкаПамятиПодНагрузкой</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба022ДавлениеНаTLB</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба023ЛожноеСовместноеИспользование</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба024СинхронныйReclaim</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба025ВозвратИзSwap</commonModules>
+  <commonModules>CommonModule.БенчмаркАнализаторыВнешнихЗамеров</commonModules>
   <commonModules>CommonModule.БенчмаркПроба026СкоростьBSL</commonModules>
   <commonModules>CommonModule.БенчмаркПроба027БазоваяЦенаСерверногоВызова</commonModules>
   <commonModules>CommonModule.БенчмаркПроба029РаспределениеРабочихПроцессов</commonModules>
