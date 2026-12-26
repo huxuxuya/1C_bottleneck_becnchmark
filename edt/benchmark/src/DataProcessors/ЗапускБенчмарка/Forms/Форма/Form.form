@@ -8572,6 +8572,7 @@
           <group>AlwaysHorizontal</group>
           <horizontalSpacing>Single</horizontalSpacing>
           <representation>None</representation>
+          <united>true</united>
           <throughAlign>DontUse</throughAlign>
         </extInfo>
       </items>
@@ -8594,6 +8595,7 @@
         <type>InputField</type>
         <readOnly>true</readOnly>
         <editMode>Enter</editMode>
+        <horizontalStretch>true</horizontalStretch>
         <autoMaxWidth>false</autoMaxWidth>
         <horizontalStretch>true</horizontalStretch>
         <textColor xsi:type="core:ColorDef">
@@ -8697,7 +8699,7 @@
           <showInHeader>true</showInHeader>
           <horizontalStretch>true</horizontalStretch>
           <extInfo xsi:type="form:InputFieldExtInfo">
-            <width>34</width>
+            <width>44</width>
           </extInfo>
         </items>
         <items xsi:type="form:FormField">
