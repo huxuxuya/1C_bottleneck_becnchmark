@@ -3211,6 +3211,7 @@
                     <type>PictureField</type>
                     <readOnly>true</readOnly>
                     <editMode>EnterOnInput</editMode>
+                    <showInHeader>false</showInHeader>
                     <extInfo xsi:type="form:ImageFieldExtInfo">
                       <width>2</width>
                       <pictureSize>Proportionally</pictureSize>
@@ -3233,6 +3234,7 @@
                     </dataPath>
                     <type>InputField</type>
                     <editMode>EnterOnInput</editMode>
+                    <showInHeader>true</showInHeader>
                     <extInfo xsi:type="form:InputFieldExtInfo">
                       <width>24</width>
                       <chooseType>true</chooseType>
@@ -4874,7 +4876,8 @@
                   </extendedTooltip>
                   <type>UsualButton</type>
                   <commandName>Form.Command.ПовторитьОтсутствующиеКлиентскиеПроверки</commandName>
-                  <autoMaxWidth>true</autoMaxWidth>
+                  <width>30</width>
+                  <autoMaxWidth>false</autoMaxWidth>
                   <horizontalStretch>false</horizontalStretch>
                   <buttonImportance>Normal</buttonImportance>
                 </items>
@@ -4905,7 +4908,8 @@
                   </extendedTooltip>
                   <type>UsualButton</type>
                   <commandName>Form.Command.ОткрытьГостевыеДетали</commandName>
-                  <autoMaxWidth>true</autoMaxWidth>
+                  <width>18</width>
+                  <autoMaxWidth>false</autoMaxWidth>
                   <horizontalStretch>false</horizontalStretch>
                   <buttonImportance>Normal</buttonImportance>
                 </items>
@@ -4923,25 +4927,6 @@
                   <type>UsualButton</type>
                   <commandName>Form.Command.ПовторитьЗагрузкуКаталога</commandName>
                   <buttonImportance>Normal</buttonImportance>
-                </items>
-                <items xsi:type="form:Decoration">
-                  <name>ПолеКнопкиДействияРаспорка</name>
-                  <id>20483</id>
-                  <title>
-                    <key>ru</key>
-                    <value></value>
-                  </title>
-                  <visible>true</visible>
-                  <enabled>true</enabled>
-                  <userVisible>
-                    <common>true</common>
-                  </userVisible>
-                  <type>Label</type>
-                  <autoMaxHeight>true</autoMaxHeight>
-                  <horizontalStretch>true</horizontalStretch>
-                  <extInfo xsi:type="form:LabelDecorationExtInfo">
-                    <horizontalAlign>Left</horizontalAlign>
-                  </extInfo>
                 </items>
                 <visible>true</visible>
                 <enabled>true</enabled>
@@ -5540,25 +5525,22 @@
                     <items xsi:type="form:FormGroup">
                       <name>ГруппаСлойЗначения</name>
                       <id>20489</id>
-                      <items xsi:type="form:FormField">
+                      <items xsi:type="form:Decoration">
                         <name>ПолеСводкаОбщийИндекс</name>
                         <id>9601</id>
                         <title>
                           <key>ru</key>
-                          <value>Общий индекс</value>
+                          <value>—</value>
                         </title>
                         <visible>true</visible>
                         <enabled>true</enabled>
                         <userVisible>
                           <common>true</common>
                         </userVisible>
-                        <dataPath xsi:type="form:DataPath">
-                          <segments>СводкаОбщийИндексТекст</segments>
-                        </dataPath>
-                        <titleLocation>None</titleLocation>
-                        <type>LabelField</type>
+                        <type>Label</type>
                         <width>10</width>
                         <autoMaxWidth>false</autoMaxWidth>
+                        <autoMaxHeight>true</autoMaxHeight>
                         <horizontalStretch>false</horizontalStretch>
                         <textColor xsi:type="core:ColorDef">
                           <red>24</red>
@@ -5568,27 +5550,26 @@
                         <font xsi:type="core:FontDef">
                           <height>9.0</height>
                         </font>
-                        <extInfo xsi:type="form:LabelFieldExtInfo"/>
+                        <extInfo xsi:type="form:LabelDecorationExtInfo">
+                          <horizontalAlign>Left</horizontalAlign>
+                        </extInfo>
                       </items>
-                      <items xsi:type="form:FormField">
+                      <items xsi:type="form:Decoration">
                         <name>ПолеСлойСерверОценка</name>
                         <id>9602</id>
                         <title>
                           <key>ru</key>
-                          <value>Сервер 1С</value>
+                          <value>—</value>
                         </title>
                         <visible>true</visible>
                         <enabled>true</enabled>
                         <userVisible>
                           <common>true</common>
                         </userVisible>
-                        <dataPath xsi:type="form:DataPath">
-                          <segments>СлойСерверОценкаТекст</segments>
-                        </dataPath>
-                        <titleLocation>None</titleLocation>
-                        <type>LabelField</type>
+                        <type>Label</type>
                         <width>10</width>
                         <autoMaxWidth>false</autoMaxWidth>
+                        <autoMaxHeight>true</autoMaxHeight>
                         <horizontalStretch>false</horizontalStretch>
                         <textColor xsi:type="core:ColorDef">
                           <red>24</red>
@@ -5598,27 +5579,26 @@
                         <font xsi:type="core:FontDef">
                           <height>9.0</height>
                         </font>
-                        <extInfo xsi:type="form:LabelFieldExtInfo"/>
+                        <extInfo xsi:type="form:LabelDecorationExtInfo">
+                          <horizontalAlign>Left</horizontalAlign>
+                        </extInfo>
                       </items>
-                      <items xsi:type="form:FormField">
+                      <items xsi:type="form:Decoration">
                         <name>ПолеСлойСУБДОценка</name>
                         <id>9603</id>
                         <title>
                           <key>ru</key>
-                          <value>СУБД</value>
+                          <value>—</value>
                         </title>
                         <visible>true</visible>
                         <enabled>true</enabled>
                         <userVisible>
                           <common>true</common>
                         </userVisible>
-                        <dataPath xsi:type="form:DataPath">
-                          <segments>СлойСУБДОценкаТекст</segments>
-                        </dataPath>
-                        <titleLocation>None</titleLocation>
-                        <type>LabelField</type>
+                        <type>Label</type>
                         <width>10</width>
                         <autoMaxWidth>false</autoMaxWidth>
+                        <autoMaxHeight>true</autoMaxHeight>
                         <horizontalStretch>false</horizontalStretch>
                         <textColor xsi:type="core:ColorDef">
                           <red>24</red>
@@ -5628,27 +5608,26 @@
                         <font xsi:type="core:FontDef">
                           <height>9.0</height>
                         </font>
-                        <extInfo xsi:type="form:LabelFieldExtInfo"/>
+                        <extInfo xsi:type="form:LabelDecorationExtInfo">
+                          <horizontalAlign>Left</horizontalAlign>
+                        </extInfo>
                       </items>
-                      <items xsi:type="form:FormField">
+                      <items xsi:type="form:Decoration">
                         <name>ПолеСлойКлиентОценка</name>
                         <id>9604</id>
                         <title>
                           <key>ru</key>
-                          <value>Клиент</value>
+                          <value>—</value>
                         </title>
                         <visible>true</visible>
                         <enabled>true</enabled>
                         <userVisible>
                           <common>true</common>
                         </userVisible>
-                        <dataPath xsi:type="form:DataPath">
-                          <segments>СлойКлиентОценкаТекст</segments>
-                        </dataPath>
-                        <titleLocation>None</titleLocation>
-                        <type>LabelField</type>
+                        <type>Label</type>
                         <width>10</width>
                         <autoMaxWidth>false</autoMaxWidth>
+                        <autoMaxHeight>true</autoMaxHeight>
                         <horizontalStretch>false</horizontalStretch>
                         <textColor xsi:type="core:ColorDef">
                           <red>24</red>
@@ -5658,27 +5637,26 @@
                         <font xsi:type="core:FontDef">
                           <height>9.0</height>
                         </font>
-                        <extInfo xsi:type="form:LabelFieldExtInfo"/>
+                        <extInfo xsi:type="form:LabelDecorationExtInfo">
+                          <horizontalAlign>Left</horizontalAlign>
+                        </extInfo>
                       </items>
-                      <items xsi:type="form:FormField">
+                      <items xsi:type="form:Decoration">
                         <name>ПолеСлойСетьДискОценка</name>
                         <id>9605</id>
                         <title>
                           <key>ru</key>
-                          <value>Сеть и диск</value>
+                          <value>—</value>
                         </title>
                         <visible>true</visible>
                         <enabled>true</enabled>
                         <userVisible>
                           <common>true</common>
                         </userVisible>
-                        <dataPath xsi:type="form:DataPath">
-                          <segments>СлойСетьДискОценкаТекст</segments>
-                        </dataPath>
-                        <titleLocation>None</titleLocation>
-                        <type>LabelField</type>
+                        <type>Label</type>
                         <width>10</width>
                         <autoMaxWidth>false</autoMaxWidth>
+                        <autoMaxHeight>true</autoMaxHeight>
                         <horizontalStretch>false</horizontalStretch>
                         <textColor xsi:type="core:ColorDef">
                           <red>24</red>
@@ -5688,7 +5666,9 @@
                         <font xsi:type="core:FontDef">
                           <height>9.0</height>
                         </font>
-                        <extInfo xsi:type="form:LabelFieldExtInfo"/>
+                        <extInfo xsi:type="form:LabelDecorationExtInfo">
+                          <horizontalAlign>Left</horizontalAlign>
+                        </extInfo>
                       </items>
                       <visible>true</visible>
                       <enabled>true</enabled>
