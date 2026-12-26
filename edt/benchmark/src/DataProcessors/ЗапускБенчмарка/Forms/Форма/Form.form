@@ -8502,7 +8502,7 @@
           <id>9562</id>
           <title>
             <key>ru</key>
-            <value>Эталон для сравнения</value>
+            <value>Эталон</value>
           </title>
           <visible>true</visible>
           <enabled>true</enabled>
@@ -8517,6 +8517,10 @@
             <name>ПолеВыбранныйЭталонПриИзменении</name>
           </handlers>
           <type>InputField</type>
+          <horizontalStretch>true</horizontalStretch>
+          <font xsi:type="core:FontDef">
+            <height>9.0</height>
+          </font>
           <extInfo xsi:type="form:InputFieldExtInfo">
             <dropListButton>true</dropListButton>
             <listChoiceMode>true</listChoiceMode>
@@ -8566,7 +8570,8 @@
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
           <group>AlwaysHorizontal</group>
-          <representation>WeakSeparation</representation>
+          <horizontalSpacing>Single</horizontalSpacing>
+          <representation>None</representation>
         </extInfo>
       </items>
       <items xsi:type="form:FormField">
@@ -8588,9 +8593,17 @@
         <type>InputField</type>
         <readOnly>true</readOnly>
         <editMode>Enter</editMode>
+        <textColor xsi:type="core:ColorDef">
+          <red>107</red>
+          <green>114</green>
+          <blue>128</blue>
+        </textColor>
+        <font xsi:type="core:FontDef">
+          <height>9.0</height>
+        </font>
         <extInfo xsi:type="form:InputFieldExtInfo">
-          <height>3</height>
-          <maxHeight>3</maxHeight>
+          <height>2</height>
+          <maxHeight>2</maxHeight>
           <wrap>true</wrap>
           <multiLine>true</multiLine>
           <textEdit>true</textEdit>
@@ -8601,7 +8614,7 @@
         <id>9620</id>
         <title>
           <key>ru</key>
-          <value>Фильтр по слою</value>
+          <value>Слой</value>
         </title>
         <visible>true</visible>
         <enabled>true</enabled>
@@ -8616,6 +8629,9 @@
           <name>ПолеФильтрСлояСравненияПриИзменении</name>
         </handlers>
         <type>InputField</type>
+        <font xsi:type="core:FontDef">
+          <height>9.0</height>
+        </font>
         <extInfo xsi:type="form:InputFieldExtInfo">
           <width>26</width>
           <dropListButton>true</dropListButton>
@@ -8653,14 +8669,16 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <extInfo xsi:type="form:InputFieldExtInfo"/>
+          <extInfo xsi:type="form:InputFieldExtInfo">
+            <width>18</width>
+          </extInfo>
         </items>
         <items xsi:type="form:FormField">
           <name>ТаблицаСравненияЭталонаОперация</name>
           <id>9623</id>
           <title>
             <key>ru</key>
-            <value>Операция / проба</value>
+            <value>Операция</value>
           </title>
           <visible>true</visible>
           <enabled>true</enabled>
@@ -8674,7 +8692,10 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <extInfo xsi:type="form:InputFieldExtInfo"/>
+          <horizontalStretch>true</horizontalStretch>
+          <extInfo xsi:type="form:InputFieldExtInfo">
+            <width>32</width>
+          </extInfo>
         </items>
         <items xsi:type="form:FormField">
           <name>ТаблицаСравненияЭталонаМой</name>
@@ -8695,7 +8716,9 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <extInfo xsi:type="form:InputFieldExtInfo"/>
+          <extInfo xsi:type="form:InputFieldExtInfo">
+            <width>18</width>
+          </extInfo>
         </items>
         <items xsi:type="form:FormField">
           <name>ТаблицаСравненияЭталонаЭталон</name>
@@ -8716,14 +8739,16 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <extInfo xsi:type="form:InputFieldExtInfo"/>
+          <extInfo xsi:type="form:InputFieldExtInfo">
+            <width>18</width>
+          </extInfo>
         </items>
         <items xsi:type="form:FormField">
           <name>ТаблицаСравненияЭталонаОтклонение</name>
           <id>9626</id>
           <title>
             <key>ru</key>
-            <value>Отклонение (Δ)</value>
+            <value>К эталону</value>
           </title>
           <visible>true</visible>
           <enabled>true</enabled>
@@ -8737,7 +8762,9 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <extInfo xsi:type="form:InputFieldExtInfo"/>
+          <extInfo xsi:type="form:InputFieldExtInfo">
+            <width>14</width>
+          </extInfo>
         </items>
         <items xsi:type="form:FormField">
           <name>ТаблицаСравненияЭталонаСтатус</name>
@@ -8758,7 +8785,9 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <extInfo xsi:type="form:InputFieldExtInfo"/>
+          <extInfo xsi:type="form:InputFieldExtInfo">
+            <width>16</width>
+          </extInfo>
         </items>
         <autoCommandBar>
           <name>ТаблицаСравненияЭталонаКоманднаяПанель</name>
@@ -8836,10 +8865,17 @@
           <id>9943</id>
           <autoFill>true</autoFill>
         </contextMenu>
+        <autoMaxWidth>false</autoMaxWidth>
         <header>true</header>
         <headerHeight>1</headerHeight>
+        <horizontalLines>true</horizontalLines>
+        <verticalLines>false</verticalLines>
+        <useAlternationRowColor>true</useAlternationRowColor>
         <horizontalStretch>true</horizontalStretch>
         <verticalStretch>true</verticalStretch>
+        <font xsi:type="core:FontDef">
+          <height>9.0</height>
+        </font>
       </items>
       <items xsi:type="form:FormGroup">
         <name>ГруппаСырыеРезультаты</name>
@@ -9452,12 +9488,15 @@
           <horizontalScrollBar>AutoUse</horizontalScrollBar>
           <verticalScrollBar>AutoUse</verticalScrollBar>
           <horizontalLines>true</horizontalLines>
-          <verticalLines>true</verticalLines>
+          <verticalLines>false</verticalLines>
           <useAlternationRowColor>true</useAlternationRowColor>
           <searchOnInput>DontUse</searchOnInput>
           <initialListView>Auto</initialListView>
           <horizontalStretch>true</horizontalStretch>
           <verticalStretch>true</verticalStretch>
+          <font xsi:type="core:FontDef">
+            <height>9.0</height>
+          </font>
           <searchStringLocation>None</searchStringLocation>
           <searchControlLocation>None</searchControlLocation>
           <rowFilter xsi:type="core:UndefinedValue"/>
