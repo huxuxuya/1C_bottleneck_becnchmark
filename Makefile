@@ -165,7 +165,7 @@ guest:
 ifeq ($(ENV),docker)
 	bash tools/scripts/run-cs-guest.sh $(or $(PROFILE),safe) benchmark_ib
 else
-	WORKSPACE="$(CURDIR)" UPDATE=none MODULES=Тест_Гость01_СтатистикаИПокрытие,Тест_Гость02_ПригодностьИКонтроли,Тест_Гость03_ПравилаЛокализации ./tools/scripts/run-yaxunit-fast.sh
+	WORKSPACE="$(CURDIR)" UPDATE=none MODULES=Тест_Гость01_ПаспортСреды,Тест_Гость02_Статистика,Тест_Гость03_Правила ./tools/scripts/run-yaxunit-fast.sh
 endif
 
 test-local: download-yaxunit
