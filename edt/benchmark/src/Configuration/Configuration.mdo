@@ -94,10 +94,10 @@
   <commonModules>CommonModule.БенчмаркСравнениеЭкспериментов</commonModules>
   <commonModules>CommonModule.БенчмаркПроба042Хранилище</commonModules>
   <commonModules>CommonModule.БенчмаркАнализаторыВнешнихЗамеров</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба027БазоваяЦенаСерверногоВызова</commonModules>
+  <commonModules>CommonModule.БенчмаркПроба027БазоваяЦенаВызовСервера</commonModules>
   <commonModules>CommonModule.БенчмаркПроба029РаспределениеРабочихПроцессов</commonModules>
   <commonModules>CommonModule.БенчмаркФоновыеЗаданияПроб</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба078СерияСерверныхВызовов</commonModules>
+  <commonModules>CommonModule.БенчмаркПроба078ВызовСервера</commonModules>
   <commonModules>CommonModule.БенчмаркПроба034ОчередьФоновыхЗаданий</commonModules>
   <commonModules>CommonModule.БенчмаркПроба062УправляемаяБлокировкаПоКлючу</commonModules>
   <commonModules>CommonModule.БенчмаркПроба063ШиринаУправляемойБлокировки</commonModules>
@@ -111,9 +111,9 @@
   <commonModules>CommonModule.БенчмаркДиагностикиBSL</commonModules>
   <commonModules>CommonModule.БенчмаркПроба035СменаРабочегоПроцесса</commonModules>
   <commonModules>CommonModule.БенчмаркПроба035СборСменыРабочегоПроцессаКлиентСервер</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба035Сервер</commonModules>
+  <commonModules>CommonModule.БенчмаркПроба035ВызовСервера</commonModules>
   <commonModules>CommonModule.БенчмаркПроба089ПутьВебПубликацииКлиентСервер</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба089Сервер</commonModules>
+  <commonModules>CommonModule.БенчмаркПроба089ВызовСервера</commonModules>
   <commonModules>CommonModule.БенчмаркВозможностиСреды</commonModules>
   <commonModules>CommonModule.БенчмаркСтатистикаНагрузки</commonModules>
   <commonModules>CommonModule.БенчмаркПравилаДиагностики</commonModules>
@@ -122,7 +122,7 @@
   <commonModules>CommonModule.БенчмаркРаботникНагрузки</commonModules>
   <commonModules>CommonModule.БенчмаркИсторияНагрузки</commonModules>
   <commonModules>CommonModule.БенчмаркПределНагрузки</commonModules>
-  <commonModules>CommonModule.БенчмаркВлияниеНагрузок</commonModules>
+  <commonModules>CommonModule.БенчмаркВлияниеНагрузки</commonModules>
   <commonModules>CommonModule.БенчмаркПланДиагностики</commonModules>
   <commonModules>CommonModule.БенчмаркЗаключение</commonModules>
   <commonModules>CommonModule.БенчмаркМаршрутДиагностики</commonModules>
@@ -136,7 +136,7 @@
   <commonModules>CommonModule.БенчмаркФормаСтартСервер</commonModules>
   <commonModules>CommonModule.БенчмаркФормаДиагностикиСервер</commonModules>
   <commonModules>CommonModule.БенчмаркФормаПрогонСервер</commonModules>
-  <commonModules>CommonModule.БенчмаркCLI</commonModules>
+  <commonModules>CommonModule.БенчмаркCLIВызовСервера</commonModules>
   <commonModules>CommonModule.БенчмаркЭталоны</commonModules>
   <eventSubscriptions>EventSubscription.БенчмаркПроба084ОбработчикРасширения</eventSubscriptions>
   <catalogs>Catalog.Товары</catalogs>

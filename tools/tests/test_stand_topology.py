@@ -15,7 +15,7 @@ from form_helpers import (
 
 ROOT = Path(__file__).resolve().parents[2]
 ENV_MODULE = ROOT / "edt/benchmark/src/CommonModules/БенчмаркВозможностиСреды/Module.bsl"
-CLI_MODULE = ROOT / "edt/benchmark/src/CommonModules/БенчмаркCLI/Module.bsl"
+CLI_MODULE = ROOT / "edt/benchmark/src/CommonModules/БенчмаркCLIВызовСервера/Module.bsl"
 APP_MODULE = ROOT / "edt/benchmark/src/Configuration/ManagedApplicationModule.bsl"
 FORM_XML = ROOT / "edt/benchmark/src/DataProcessors/ЗапускБенчмарка/Forms/Форма/Form.form"
 FORM_BSL = ROOT / "edt/benchmark/src/DataProcessors/ЗапускБенчмарка/Forms/Форма/Module.bsl"
@@ -133,7 +133,6 @@ class StandTopologyTests(unittest.TestCase):
         text = raw.decode("utf-8-sig")
         self.assertIn("КартинкаТопологииСтенда(", text)
         self.assertIn("СформироватьЗаголовокСлотаСтарта(", text)
-        self.assertIn("БенчмаркФормаПредставлениеКлиентСервер.ОписатьЯдраЦПСтарта(", text)
         pres_text = PRESENTATION_MODULE.read_text(encoding="utf-8-sig")
         self.assertIn("ФизическихЯдер * 2", pres_text)
 
@@ -144,6 +143,7 @@ class StandTopologyTests(unittest.TestCase):
         srv_raw = start_srv_bsl.read_bytes()
         self.assertTrue(srv_raw.startswith(b"\xef\xbb\xbf"), "Missing UTF-8 BOM on БенчмаркФормаСтартСервер/Module.bsl")
         srv_text = srv_raw.decode("utf-8-sig")
+        self.assertIn("БенчмаркФормаПредставлениеКлиентСервер.ОписатьЯдраЦПСтарта(", srv_text)
         self.assertIn("Новый ФорматированнаяСтрока(", srv_text)
 
 
