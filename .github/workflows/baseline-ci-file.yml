@@ -43,52 +43,18 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Locate 1C, EDT CLI and prepare workspace
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $edtDir = Get-ChildItem "C:\Program Files\1C\1CE\components\1c-edt-20*" -Directory -ErrorAction SilentlyContinue |
-            Sort-Object Name -Descending | Select-Object -First 1
-          if (-not $edtDir) { throw "1C:EDT not found in C:\Program Files\1C\1CE\components" }
-          $edtCli = Join-Path $edtDir.FullName "1cedtcli.exe"
-          if (-not (Test-Path $edtCli)) { throw "1cedtcli.exe not found in $($edtDir.FullName)" }
-
-          $v8 = Get-ChildItem "C:\Program Files\1cv8\8.*" -Directory -ErrorAction SilentlyContinue |
-            Sort-Object Name -Descending | Select-Object -First 1
-          if (-not $v8) { throw "1C:Enterprise 8.x not found in C:\Program Files\1cv8" }
-          $v8cExe = Join-Path $v8.FullName "bin\1cv8c.exe"
-          $v8Exe = Join-Path $v8.FullName "bin\1cv8.exe"
-          $ibcmdExe = Join-Path $v8.FullName "bin\ibcmd.exe"
-          if (-not (Test-Path $v8cExe)) { throw "1cv8c.exe not found at $v8cExe" }
-          if (-not (Test-Path $ibcmdExe)) { throw "ibcmd.exe not found at $ibcmdExe" }
-
-          $prevEAP = $ErrorActionPreference
-          $ErrorActionPreference = 'Continue'
-          $java25 = Get-ChildItem "C:\Program Files\1C\1CE\components" -Recurse -Filter "java.exe" -ErrorAction SilentlyContinue |
-            Where-Object { (& $_.FullName -version 2>&1 | Out-String) -match 'version "25' } | Select-Object -First 1
-          $ErrorActionPreference = $prevEAP
-          if ($java25) {
-            $jBin = Split-Path $java25.FullName
-            $jHome = Split-Path $jBin
-            "JAVA_HOME=$jHome" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-            $jBin | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
-          } else {
-            throw "Java 25 not found in C:\Program Files\1C\1CE\components"
-          }
-
-          $runDir = Join-Path $env:RUNNER_TEMP "baseline-ci-$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
-          $wsDir = Join-Path $env:RUNNER_TEMP "baseline-ci-ws-$($env:GITHUB_RUN_ID)"
-          New-Item -ItemType Directory -Force -Path $runDir, $wsDir, "$runDir\xml\cf", "$runDir\ib", "$runDir\out", "$runDir\data" | Out-Null
-
-          $cacheDir = "C:\ci-cache"
-          $edtTree = (git rev-parse HEAD:edt).Trim()
-          $cachedCf = Join-Path $cacheDir "xml-$edtTree-$($edtDir.Name)-v1\cf"
-
-          "EDT_CLI=$edtCli" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          "EDT_WS=$wsDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          "V8_EXE=$v8Exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          "V8C_EXE=$v8cExe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          "IBCMD_EXE=$ibcmdExe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          "RUN_DIR=$runDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          "CACHED_CF=$cachedCf" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+        uses: ./.github/actions/setup-1c-windows
+        with:
+          run-prefix: 'baseline-ci'
+          ws-mode: 'temp'
+          run-subdirs: 'xml\cf,ib,out,data'
+          use-toolchain-cache: 'true'
+          require-v8: 'false'
+          require-v8c: 'true'
+          require-ibcmd: 'true'
+          compute-tree-hashes: 'false'
+          xml-cache-mode: 'baseline'
+          prune-cache: 'false'
 
       - name: Export main configuration (or reuse cache)
         run: |
