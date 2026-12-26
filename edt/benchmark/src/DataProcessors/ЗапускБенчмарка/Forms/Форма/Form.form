@@ -8517,6 +8517,7 @@
             <name>ПолеВыбранныйЭталонПриИзменении</name>
           </handlers>
           <type>InputField</type>
+          <autoMaxWidth>false</autoMaxWidth>
           <horizontalStretch>true</horizontalStretch>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
@@ -8575,8 +8576,11 @@
           <throughAlign>DontUse</throughAlign>
         </extInfo>
       </items>
-      <items xsi:type="form:FormField">
-        <name>ПолеСравнениеЭталонСводка</name>
+      <items xsi:type="form:FormGroup">
+        <name>ГруппаСравнениеТело</name>
+        <id>20490</id>
+        <items xsi:type="form:FormField">
+          <name>ПолеСравнениеЭталонСводка</name>
         <id>9565</id>
         <title>
           <key>ru</key>
@@ -8632,6 +8636,8 @@
           <name>ПолеФильтрСлояСравненияПриИзменении</name>
         </handlers>
         <type>InputField</type>
+        <autoMaxWidth>false</autoMaxWidth>
+        <horizontalStretch>true</horizontalStretch>
         <font xsi:type="core:FontDef">
           <height>9.0</height>
         </font>
@@ -8879,6 +8885,23 @@
         <font xsi:type="core:FontDef">
           <height>9.0</height>
         </font>
+      </items>
+      <visible>true</visible>
+      <enabled>true</enabled>
+      <userVisible>
+        <common>true</common>
+      </userVisible>
+      <horizontalStretch>true</horizontalStretch>
+      <verticalStretch>true</verticalStretch>
+      <type>UsualGroup</type>
+      <extInfo xsi:type="form:UsualGroupExtInfo">
+        <group>Vertical</group>
+        <representation>None</representation>
+        <united>true</united>
+        <showTitle>false</showTitle>
+        <throughAlign>DontUse</throughAlign>
+        <currentRowUse>Auto</currentRowUse>
+      </extInfo>
       </items>
       <items xsi:type="form:FormGroup">
         <name>ГруппаСырыеРезультаты</name>
