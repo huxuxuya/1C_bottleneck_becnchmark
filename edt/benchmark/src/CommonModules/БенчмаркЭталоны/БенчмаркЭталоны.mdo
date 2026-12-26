@@ -8,7 +8,7 @@
   </synonym>
   <comment>Предоставляет и загружает встроенные эталонные замеры (BenchmarkRun/1) даже на пустой ИБ</comment>
   <clientManagedApplication>false</clientManagedApplication>
-  <clientOrdinaryApplication>false</clientOrdinaryApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>
-  <serverCall>true</serverCall>
+  <externalConnection>true</externalConnection>
 </mdclass:CommonModule>

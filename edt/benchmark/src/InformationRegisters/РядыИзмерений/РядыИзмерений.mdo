@@ -13,68 +13,68 @@
   </producedTypes>
   <name>РядыИзмерений</name>
   <synonym><key>ru</key><value>Ряды измерений</value></synonym>
-  <recordPresentation><key>ru</key><value>Ряды измерений</value></recordPresentation>
+  <recordPresentation><key>ru</key><value>Ряд измерений</value></recordPresentation>
   <listPresentation><key>ru</key><value>Ряды измерений</value></listPresentation>
-  <useStandardCommands>true</useStandardCommands><editType>InDialog</editType>
+  <useStandardCommands>false</useStandardCommands><editType>InDialog</editType>
   <dataLockControlMode>Managed</dataLockControlMode>
   <attributes uuid="30000000-0000-4000-8000-000000000211">
     <name>Фаза</name><synonym><key>ru</key><value>Фаза</value></synonym>
     <type><types>String</types><stringQualifiers><length>20</length></stringQualifiers></type><minValue xsi:type="core:UndefinedValue"/><maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch><dataHistory>Use</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch><dataHistory>DontUse</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
   </attributes>
   <attributes uuid="30000000-0000-4000-8000-000000000212">
     <name>Узел</name><synonym><key>ru</key><value>Логический ID узла</value></synonym>
     <type><types>String</types><stringQualifiers><length>100</length></stringQualifiers></type><minValue xsi:type="core:UndefinedValue"/><maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch><dataHistory>Use</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch><dataHistory>DontUse</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
   </attributes>
   <attributes uuid="30000000-0000-4000-8000-000000000213">
     <name>Роль</name><synonym><key>ru</key><value>Роль исполнителя</value></synonym>
     <type><types>String</types><stringQualifiers><length>30</length></stringQualifiers></type><minValue xsi:type="core:UndefinedValue"/><maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch><dataHistory>Use</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch><dataHistory>DontUse</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
   </attributes>
   <attributes uuid="30000000-0000-4000-8000-000000000214">
     <name>Источник</name><synonym><key>ru</key><value>Источник измерения</value></synonym>
     <type><types>String</types><stringQualifiers><length>50</length></stringQualifiers></type><minValue xsi:type="core:UndefinedValue"/><maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch><dataHistory>Use</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch><dataHistory>DontUse</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
   </attributes>
   <attributes uuid="30000000-0000-4000-8000-000000000215">
     <name>Ресурс</name><synonym><key>ru</key><value>Ресурс</value></synonym>
     <type><types>String</types><stringQualifiers><length>30</length></stringQualifiers></type><minValue xsi:type="core:UndefinedValue"/><maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch><dataHistory>Use</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch><dataHistory>DontUse</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
   </attributes>
   <attributes uuid="30000000-0000-4000-8000-000000000216">
     <name>ЕдиницаВремени</name><synonym><key>ru</key><value>Единица времени</value></synonym>
     <type><types>String</types><stringQualifiers><length>20</length></stringQualifiers></type><minValue xsi:type="core:UndefinedValue"/><maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch><dataHistory>Use</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch><dataHistory>DontUse</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
   </attributes>
   <attributes uuid="30000000-0000-4000-8000-000000000217">
     <name>РазрешениеЧасов</name><synonym><key>ru</key><value>Разрешение часов</value></synonym>
     <type><types>Number</types><numberQualifiers><precision>15</precision><scale>0</scale></numberQualifiers></type><minValue xsi:type="core:UndefinedValue"/><maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch><dataHistory>Use</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch><dataHistory>DontUse</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
   </attributes>
   <dimensions uuid="30000000-0000-4000-8000-000000000201">
     <name>Прогон</name><synonym><key>ru</key><value>Прогон</value></synonym>
     <type><types>DocumentRef.ПрогонИспытаний</types></type><minValue xsi:type="core:UndefinedValue"/><maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch><dataHistory>Use</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch><dataHistory>DontUse</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
   </dimensions>
   <dimensions uuid="30000000-0000-4000-8000-000000000202">
     <name>ИдентификаторТочки</name><synonym><key>ru</key><value>ID точки</value></synonym>
     <type><types>String</types><stringQualifiers><length>50</length></stringQualifiers></type><minValue xsi:type="core:UndefinedValue"/><maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch><dataHistory>Use</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch><dataHistory>DontUse</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
   </dimensions>
   <dimensions uuid="30000000-0000-4000-8000-000000000203">
     <name>НомерПовтора</name><synonym><key>ru</key><value>Номер независимого повтора</value></synonym>
     <type><types>Number</types><numberQualifiers><precision>5</precision><scale>0</scale></numberQualifiers></type><minValue xsi:type="core:UndefinedValue"/><maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch><dataHistory>Use</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch><dataHistory>DontUse</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
   </dimensions>
   <dimensions uuid="30000000-0000-4000-8000-000000000204">
     <name>НомерПопытки</name><synonym><key>ru</key><value>Номер попытки</value></synonym>
     <type><types>Number</types><numberQualifiers><precision>5</precision><scale>0</scale></numberQualifiers></type><minValue xsi:type="core:UndefinedValue"/><maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch><dataHistory>Use</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch><dataHistory>DontUse</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
   </dimensions>
   <dimensions uuid="30000000-0000-4000-8000-000000000205">
     <name>ИдентификаторРяда</name><synonym><key>ru</key><value>ID ряда</value></synonym>
     <type><types>String</types><stringQualifiers><length>50</length></stringQualifiers></type><minValue xsi:type="core:UndefinedValue"/><maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch><dataHistory>Use</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch><dataHistory>DontUse</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
   </dimensions>
 </mdclass:InformationRegister>

@@ -6,6 +6,8 @@
     <value>Каталог диагностики по профилю</value>
   </synonym>
   <comment>Источник плана U1 (catalog-ui/1): дерево каталога проверок из метаданных БенчмаркДиагностикиBSL.ПолучитьКаталог и снимка БенчмаркПрофилиНагрузки по коду профиля, без запуска тестов, без истории прогона и без обращения к данным ИБ; идентификаторы узлов совместимы с построителем маршрута UI02 (node-section-*, node-*, .operation). Регистрация в конфигурации — интегратор U4.</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>
-  <serverCall>true</serverCall>
+  <externalConnection>true</externalConnection>
 </mdclass:CommonModule>

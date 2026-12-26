@@ -1,6 +1,6 @@
 # Нативные CPU-диагностики через Native API
 
-[Главная](../README.md) · [Каталог проверок](tests/README.md) · [Сборка и запуск](development.md) · [Runbook](runbook.md)
+[Главная](../README.md) · [Каталог проверок](probes/README.md) · [Сборка и запуск](development.md) · [Runbook](runbook.md)
 
 ## Что делает компонента
 
@@ -42,7 +42,7 @@
 
 Команда `Measure(-1, 0, 0)` возвращает JSON-массив из 20 поддерживаемых диагностик: `002–011`, `014–015` и `018–025`. Отсутствующие номера в диапазоне не означают, что их измеряет этот выпуск.
 
-Карточки методик: [002](tests/cpu/002.md), [003](tests/cpu/003.md), [004](tests/cpu/004.md), [005](tests/cpu/005.md), [006](tests/cpu/006.md), [007](tests/cpu/007.md), [008](tests/cpu/008.md), [009](tests/cpu/009.md), [010](tests/cpu/010.md).
+Карточки методик: [002](probes/cpu/002.md), [003](probes/cpu/003.md), [004](probes/cpu/004.md), [005](probes/cpu/005.md), [006](probes/cpu/006.md), [007](probes/cpu/007.md), [008](probes/cpu/008.md), [009](probes/cpu/009.md), [010](probes/cpu/010.md).
 
 ### Доступность по ОС
 
@@ -263,4 +263,4 @@ NATIVEAPI_INCLUDE_DIR="/путь/к/VNCOMPS/include" make native-macos-arm64
 make native-package NATIVE_TARGETS="linux-arm64 linux-x86_64 linux-i386 windows-x86_64 windows-i386 macos-x86_64 macos-arm64"
 ```
 
-Полный пакет Native API 0.9.0 доступен в [`CpuFrequencyProbe-0.9.0.zip`](../releases/CpuFrequencyProbe-0.9.0.zip); SHA-256 записан рядом. В него входят Linux i386/x86_64/ARM64, Windows x86/x64 и macOS x86_64/ARM64; тот же ZIP встраивается в `Template.addin`. Сборка сама по себе не заменяет runtime-проверку в 1С на каждой ОС и в отдельном `rphost`.
+Полный пакет Native API 0.9.0 ожидается по пути `releases/CpuFrequencyProbe-0.9.0.zip` (архив не хранится в git; [SHA-256](../releases/CpuFrequencyProbe-0.9.0.zip.sha256) записан рядом). В него входят Linux i386/x86_64/ARM64, Windows x86/x64 и macOS x86_64/ARM64; тот же ZIP встраивается в `Template.addin`. Сборка сама по себе не заменяет runtime-проверку в 1С на каждой ОС и в отдельном `rphost`.

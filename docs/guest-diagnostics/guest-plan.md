@@ -1,11 +1,11 @@
 # Планировщик различающих проверок (задача 09)
 
-[План гостевой диагностики](guest-diagnostics/README.md) ·
+[План гостевой диагностики](README.md) ·
 [Контракт 00](guest-contracts.md) ·
 [Правила 03 (`03-2.2`)](guest-rules.md) ·
-[Паспорт 01](guest-diagnostics/tasks/01.md) ·
-[Профили 04 (`guest-profiles/2`)](guest-diagnostics/tasks/04.md) ·
-[Карточка задачи 09](guest-diagnostics/tasks/09.md)
+[Паспорт 01](tasks/01.md) ·
+[Профили 04 (`guest-profiles/2`)](tasks/04.md) ·
+[Карточка задачи 09](tasks/09.md)
 
 Реализация: модуль `БенчмаркПланДиагностики`, версия плана **`guest-plan/1`**,
 контракт `guest/1`. Актуальные правила диагностики — **`03-2.2`**

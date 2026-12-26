@@ -10,8 +10,8 @@
     <key>ru</key>
     <value>Проба 086. Распаковка ответа</value>
   </synonym>
-  <comment>Клиентское измерение получения одинаковых по размеру сжимаемого и псевдослучайного ответа</comment>
-  <useStandardCommands>true</useStandardCommands>
+  <comment>Клиентское измерение получения одинаковых по размеру сжимаемого и псевдослучайного ответа. Служебный harness для YAxUnit и клиентских проб</comment>
+  <useStandardCommands>false</useStandardCommands>
   <defaultForm>DataProcessor.Проба086РаспаковкаОтвета.Form.Форма</defaultForm>
   <forms uuid="86000000-0000-4000-8000-000000000720">
     <name>Форма</name>
