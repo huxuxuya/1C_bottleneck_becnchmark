@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:Subsystem xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="bdec497f-5d90-47d5-9cb2-a288849e2c82">
+  <name>ДанныеНагрузки</name>
+  <synonym>
+    <key>ru</key>
+    <value>Данные нагрузки</value>
+  </synonym>
+  <comment>Синтетические справочники, документы и регистр накопления для нагрузочных сценариев</comment>
+  <includeHelpInContents>false</includeHelpInContents>
+  <includeInCommandInterface>false</includeInCommandInterface>
+  <useOneCommand>false</useOneCommand>
+  <content>Catalog.Товары</content>
+  <content>Catalog.Склады</content>
+  <content>Document.ДвижениеТоваров</content>
+  <content>AccumulationRegister.ОстаткиТоваров</content>
+</mdclass:Subsystem>

@@ -15,7 +15,7 @@
   <synonym><key>ru</key><value>Архив импортированных результатов 042</value></synonym>
   <recordPresentation><key>ru</key><value>Архивная точка прежней 042</value></recordPresentation>
   <listPresentation><key>ru</key><value>Архив импортированных результатов 042</value></listPresentation>
-  <useStandardCommands>true</useStandardCommands>
+  <useStandardCommands>false</useStandardCommands>
   <editType>InDialog</editType>
   <dataLockControlMode>Managed</dataLockControlMode>
   <resources uuid="20000000-0000-4000-8000-000000000621">
@@ -24,8 +24,8 @@
     <type><types>Number</types><numberQualifiers><precision>15</precision><scale>0</scale></numberQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:UndefinedValue"/>
   </resources>
   <resources uuid="20000000-0000-4000-8000-000000000622">
@@ -34,8 +34,8 @@
     <type><types>Number</types><numberQualifiers><precision>15</precision><scale>0</scale></numberQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:UndefinedValue"/>
   </resources>
   <resources uuid="20000000-0000-4000-8000-000000000623">
@@ -44,8 +44,8 @@
     <type><types>Number</types><numberQualifiers><precision>15</precision><scale>0</scale></numberQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:UndefinedValue"/>
   </resources>
   <resources uuid="20000000-0000-4000-8000-000000000624">
@@ -54,8 +54,8 @@
     <type><types>Number</types><numberQualifiers><precision>15</precision><scale>0</scale></numberQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:UndefinedValue"/>
   </resources>
   <resources uuid="20000000-0000-4000-8000-000000000625">
@@ -64,8 +64,8 @@
     <type><types>Number</types><numberQualifiers><precision>15</precision><scale>0</scale></numberQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:UndefinedValue"/>
   </resources>
   <resources uuid="20000000-0000-4000-8000-000000000626">
@@ -74,8 +74,8 @@
     <type><types>Number</types><numberQualifiers><precision>15</precision><scale>0</scale></numberQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:UndefinedValue"/>
   </resources>
   <resources uuid="20000000-0000-4000-8000-000000000627">
@@ -84,8 +84,8 @@
     <type><types>Number</types><numberQualifiers><precision>15</precision><scale>0</scale></numberQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:UndefinedValue"/>
   </resources>
   <resources uuid="20000000-0000-4000-8000-000000000628">
@@ -94,8 +94,8 @@
     <type><types>Number</types><numberQualifiers><precision>15</precision><scale>3</scale></numberQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:UndefinedValue"/>
   </resources>
   <resources uuid="20000000-0000-4000-8000-000000000629">
@@ -104,8 +104,8 @@
     <type><types>Number</types><numberQualifiers><precision>2</precision><scale>0</scale></numberQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:UndefinedValue"/>
   </resources>
   <resources uuid="20000000-0000-4000-8000-00000000062a">
@@ -114,8 +114,8 @@
     <type><types>Number</types><numberQualifiers><precision>15</precision><scale>0</scale></numberQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:UndefinedValue"/>
   </resources>
   <resources uuid="20000000-0000-4000-8000-00000000062b">
@@ -124,8 +124,8 @@
     <type><types>Number</types><numberQualifiers><precision>15</precision><scale>0</scale></numberQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:UndefinedValue"/>
   </resources>
   <resources uuid="20000000-0000-4000-8000-00000000063d">
@@ -134,8 +134,8 @@
     <type><types>Number</types><numberQualifiers><precision>15</precision><scale>0</scale></numberQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:UndefinedValue"/>
   </resources>
   <resources uuid="20000000-0000-4000-8000-00000000063e">
@@ -144,8 +144,8 @@
     <type><types>Number</types><numberQualifiers><precision>10</precision><scale>0</scale></numberQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:UndefinedValue"/>
   </resources>
   <attributes uuid="20000000-0000-4000-8000-000000000631">
@@ -154,8 +154,8 @@
     <type><types>Number</types><numberQualifiers><precision>5</precision><scale>0</scale></numberQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:UndefinedValue"/>
   </attributes>
   <attributes uuid="20000000-0000-4000-8000-000000000632">
@@ -164,8 +164,8 @@
     <type><types>String</types><stringQualifiers><length>12</length></stringQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:StringValue"><value></value></fillValue>
 
   </attributes>
@@ -175,8 +175,8 @@
     <type><types>String</types><stringQualifiers><length>20</length></stringQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:StringValue"><value></value></fillValue>
 
   </attributes>
@@ -186,8 +186,8 @@
     <type><types>String</types><stringQualifiers><length>64</length></stringQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:StringValue"><value></value></fillValue>
 
   </attributes>
@@ -197,8 +197,8 @@
     <type><types>String</types><stringQualifiers><length>250</length></stringQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:StringValue"><value></value></fillValue>
 
   </attributes>
@@ -208,8 +208,8 @@
     <type><types>String</types><stringQualifiers><length>500</length></stringQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:StringValue"><value></value></fillValue>
 
   </attributes>
@@ -219,8 +219,8 @@
     <type><types>String</types><stringQualifiers><length>64</length></stringQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:StringValue"><value></value></fillValue>
 
   </attributes>
@@ -230,8 +230,8 @@
     <type><types>String</types><stringQualifiers><length>500</length></stringQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:StringValue"><value></value></fillValue>
 
   </attributes>
@@ -241,8 +241,8 @@
     <type><types>String</types><stringQualifiers><length>32</length></stringQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:StringValue"><value></value></fillValue>
 
   </attributes>
@@ -252,8 +252,8 @@
     <type><types>String</types><stringQualifiers><length>32</length></stringQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:StringValue"><value></value></fillValue>
 
   </attributes>
@@ -263,8 +263,8 @@
     <type><types>String</types><stringQualifiers><length>40</length></stringQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:StringValue"><value></value></fillValue>
 
   </attributes>
@@ -274,8 +274,8 @@
     <type><types>String</types><stringQualifiers><length>250</length></stringQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:StringValue"><value></value></fillValue>
   </attributes>
   <dimensions uuid="20000000-0000-4000-8000-000000000641">
@@ -284,8 +284,8 @@
     <type><types>String</types><stringQualifiers><length>36</length></stringQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:StringValue"><value></value></fillValue>
     <mainFilter>true</mainFilter>
   </dimensions>
@@ -295,8 +295,8 @@
     <type><types>String</types><stringQualifiers><length>50</length></stringQualifiers></type>
     <minValue xsi:type="core:UndefinedValue"/>
     <maxValue xsi:type="core:UndefinedValue"/>
-    <fullTextSearch>Use</fullTextSearch>
-    <dataHistory>Use</dataHistory>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
     <fillValue xsi:type="core:StringValue"><value></value></fillValue>
     <mainFilter>true</mainFilter>
   </dimensions>
