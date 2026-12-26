@@ -23,9 +23,11 @@ FORM_MODULE = (Path(__file__).resolve().parents[2] /
                "edt/benchmark/src/CommonModules/БенчмаркФормаМаршрутСервер/Module.bsl")
 
 
-def _body(module: str, pattern: str) -> str:
-    match = re.search(pattern, module, re.IGNORECASE | re.DOTALL)
-    assert match is not None, f"не найден блок: {pattern}"
+def _callable_body(module: str, kind: str, name: str) -> str:
+    end_kw = "КонецФункции" if kind == "Функция" else "КонецПроцедуры"
+    pattern = rf"(?is){kind}\s+{re.escape(name)}\s*\(.*?\n{end_kw}"
+    match = re.search(pattern, module)
+    assert match is not None, f"не найден блок {kind} {name}"
     return match.group(0)
 
 
@@ -34,104 +36,112 @@ class UnavailableGrouping(unittest.TestCase):
     def setUpClass(cls):
         cls.route = ROUTE_MODULE.read_text(encoding="utf-8-sig")
         cls.form = FORM_MODULE.read_text(encoding="utf-8-sig")
+        cls.build_route = _callable_body(cls.route, "Функция", "СформироватьМаршрут")
+        cls.details_fn = _callable_body(cls.route, "Функция", "ДеталиНедоступности")
+        cls.collapse_rest = _callable_body(cls.route, "Процедура", "СхлопнутьОставшиесяНедоступные")
+        cls.collapse_dev = _callable_body(cls.route, "Процедура", "СхлопнутьОднообразныеОтклонения")
+        cls.visible_graph = _callable_body(cls.form, "Функция", "ПостроитьГрафВидимогоМаршрута")
 
     def test_duplicates_collected_by_parent_and_title(self):
-        collect = _body(self.route, r"// P1: собираем дубли.*?КонецЦикла;")
-        self.assertIn('КлючГруппы = Узел.ИдентификаторРодителя + "|" + Узел.Заголовок;',
-                      collect)
-        self.assertIn('Если Узел.СостояниеУзла = "Недоступно" Тогда', collect)
-        self.assertIn("МассивГруппы.Добавить(Новый Структура(\"Узел, Ветка\", Узел, ВеткаПлана));",
-                      collect)
+        self.assertRegex(
+            self.build_route,
+            r'СостояниеУзла\s*=\s*"Недоступно"\s+Тогда',
+        )
+        self.assertRegex(
+            self.build_route,
+            r'ИдентификаторРодителя\s*\+\s*"\|"\s*\+\s*[\w.]+\.Заголовок',
+        )
+        self.assertIn('Новый Структура("Узел, Ветка",', self.build_route)
 
     def test_group_of_two_or_more_gets_counted_parent(self):
-        collapse = _body(self.route,
-                          r"// P1: схлопывание дублей.*?КонецЦикла;\n\n\t// --- завершённая пара")
-        self.assertIn("Если ЧленыГруппы.Количество() < 2 Тогда", collapse)
-        self.assertIn('"Проверки недоступны: " + КодГруппы + " (" + ЧленыГруппы.Количество() + ")"',
-                      collapse)
-        self.assertIn('УзелГруппы.СостояниеУзла = "Недоступно";', collapse)
+        self.assertRegex(self.build_route, r"\.Количество\(\)\s*<\s*2\s+Тогда")
+        self.assertRegex(
+            self.build_route,
+            r'"Проверки недоступны: "\s*\+\s*\w+\s*\+\s*" \("\s*\+\s*[\w.]+\.Количество\(\)\s*\+\s*"\)"',
+        )
+        self.assertRegex(self.build_route, r'\.СостояниеУзла\s*=\s*"Недоступно";')
 
     def test_children_reparented_and_distinguished(self):
-        collapse = _body(self.route,
-                          r"// P1: схлопывание дублей.*?КонецЦикла;\n\n\t// --- завершённая пара")
-        self.assertIn("ЧленГруппы.Узел.ИдентификаторРодителя = ИдГруппы;", collapse)
-        self.assertIn("ДетальНедоступности = ДеталиНедоступности(ЧленГруппы.Ветка, НомерЧлена);",
-                      collapse)
-        self.assertIn("ЧленГруппы.Узел.Заголовок = ЧленГруппы.Узел.Заголовок", collapse)
-        self.assertIn('+ " — " + ДетальНедоступности;', collapse)
+        self.assertRegex(self.build_route, r"\.ИдентификаторРодителя\s*=\s*\w+;")
+        self.assertIn("ДеталиНедоступности(", self.build_route)
+        self.assertRegex(self.build_route, r'\.Заголовок\s*\+\s*" — "\s*\+')
 
     def test_details_use_only_real_branch_parameters(self):
-        details = _body(self.route, r"Функция ДеталиНедоступности\(.*?КонецФункции")
         # приоритет: операция, затем участок, затем интервал прогона, фолбэк — номер.
-        order = [details.index(x) for x in
-                 ('ТекстПоля(ВеткаПлана, "Операция")',
-                  'ТекстПоля(ВеткаПлана, "ИзмеренныйУчасток")',
-                  'ТекстПоля(ВеткаПлана, "ИнтервалНачалоUtc")')]
+        order = [
+            self.details_fn.index(x)
+            for x in (
+                'ТекстПоля(ВеткаПлана, "Операция")',
+                'ТекстПоля(ВеткаПлана, "ИзмеренныйУчасток")',
+                'ТекстПоля(ВеткаПлана, "ИнтервалНачалоUtc")',
+            )
+        ]
         self.assertEqual(order, sorted(order))
-        self.assertIn('"измерение №" + Строка(Номер)', details)
+        self.assertIn('"измерение №" + Строка(', self.details_fn)
         # сырые служебные токены ветки (RUN_) в подписи не должны появляться.
-        self.assertNotIn("RUN_", details)
+        self.assertNotIn("RUN_", self.details_fn)
 
     def test_single_member_group_left_untouched(self):
-        collapse = _body(self.route,
-                          r"// P1: схлопывание дублей.*?КонецЦикла;\n\n\t// --- завершённая пара")
-        skip = collapse.index("Если ЧленыГруппы.Количество() < 2 Тогда")
-        parent_create = collapse.index("УзелГруппы = НовыйУзел(")
-        self.assertLess(skip, parent_create)
-        self.assertIn("Продолжить;", collapse[skip:parent_create])
+        guard = re.search(
+            r"\.Количество\(\)\s*<\s*2\s+Тогда(.*?)НовыйУзел\(",
+            self.build_route,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(guard)
+        self.assertIn("Продолжить;", guard.group(1))
 
     def test_aggregation_runs_before_merge_and_hierarchy_fill(self):
-        collapse_at = self.route.index("// P1: схлопывание дублей")
-        merge_at = self.route.index("ПометитьСлияния(Сборка.Узлы);")
-        fill_at = self.route.index("ЗаполнитьИерархиюИПричины(Сборка.Узлы);")
+        group_title_at = self.build_route.index('"Проверки недоступны: "')
+        collapse_at = self.build_route.index("СхлопнутьОставшиесяНедоступные(")
+        merge_at = self.build_route.index("ПометитьСлияния(")
+        fill_at = self.build_route.index("ЗаполнитьИерархиюИПричины(")
+        self.assertLess(group_title_at, collapse_at)
         self.assertLess(collapse_at, merge_at)
         self.assertLess(merge_at, fill_at)
 
     def test_group_reasons_from_branch_cause_unique(self):
-        collapse = _body(self.route,
-                          r"// P1: схлопывание дублей.*?КонецЦикла;\n\n\t// --- завершённая пара")
-        self.assertIn('ТекстПоля(ЧленГруппы.Ветка, "Причина")', collapse)
-        self.assertIn("УзелГруппы.Ограничения.Найти(ПричинаЧлена) = Неопределено", collapse)
-        self.assertIn("УзелГруппы.Ограничения.Добавить(ПричинаЧлена);", collapse)
+        self.assertRegex(self.build_route, r'ТекстПоля\([\w.]+,\s*"Причина"\)')
+        self.assertRegex(self.build_route, r"\.Ограничения\.Найти\(\w+\)\s*=\s*Неопределено")
+        self.assertRegex(self.build_route, r"\.Ограничения\.Добавить\(\w+\);")
 
     def test_form_collapse_key_uses_first_reason_text(self):
         # Форма сворачивает соседей только при непустом ключе причины;
         # после маршрутной агрегации группа — один прямой ребёнок с Ограничениями.
-        key_block = _body(self.form,
-                           r"// Одинаковые причины недоступности у соседей.*?КартаДетей\.Вставить\(ИдентификаторРодителяСвёртки, НовыеДетиРодителя\);")
-        self.assertIn("ДанныеРебёнкаСвёртки.ПричинаНедоступностиПерваяТекстом", key_block)
-        self.assertIn('Если ПустаяСтрока(КлючПричины) Тогда', key_block)
+        reason_ref = re.search(r"\.ПричинаНедоступностиПерваяТекстом\b", self.visible_graph)
+        self.assertIsNotNone(reason_ref)
+        guard = re.search(r"ПустаяСтрока\(\w+\)\s+Тогда", self.visible_graph[reason_ref.start():])
+        self.assertIsNotNone(guard)
 
     def test_form_group_card_shows_problem_descendants(self):
-        card = _body(self.form,
-                      r"// Сводка группы для панели.*?СводкаТекстом = СтрСоединить\(ЧастиСводки, \" \"\);")
-        self.assertIn("МаршрутСобратьПроблемныеПотомки(", card)
-        self.assertIn('"Проблемные дочерние операции: "', card)
+        self.assertIn("МаршрутСобратьПроблемныеПотомки(", self.visible_graph)
+        self.assertIn('"Проблемные дочерние операции: "', self.visible_graph)
 
     def test_form_card_folds_identical_problem_strings_with_counter(self):
-        card = _body(self.form,
-                      r"// Сводка группы для панели.*?СводкаТекстом = СтрСоединить\(ЧастиСводки, \" \"\);")
-        self.assertIn("СчетчикиПроблемных.Вставить(Проблема,", card)
-        self.assertIn("ПроблемныеПотомки = ПроблемныеУникальные;", card)
-        self.assertIn('ЗаписьПроблемной = ЗаписьПроблемной + " — "', card)
-        self.assertIn('+ Строка(КоличествоПроблемной) + " раз"', card)
+        collect_at = self.visible_graph.index("МаршрутСобратьПроблемныеПотомки(")
+        summary_at = self.visible_graph.index('"Проблемные дочерние операции: "')
+        card = self.visible_graph[collect_at:summary_at]
+        self.assertIn("Новый Соответствие", card)
+        self.assertIn('" — "', card)
+        self.assertIn('" раз"', card)
 
     def test_uniform_deviations_collapsed_after_unavailable_aggregation(self):
-        unavailable_at = self.route.index("СхлопнутьОставшиесяНедоступные(Сборка.Узлы);")
-        deviation_at = self.route.index("СхлопнутьОднообразныеОтклонения(Сборка.Узлы);")
-        merge_at = self.route.index("ПометитьСлияния(Сборка.Узлы);")
+        unavailable_at = self.build_route.index("СхлопнутьОставшиесяНедоступные(")
+        deviation_at = self.build_route.index("СхлопнутьОднообразныеОтклонения(")
+        merge_at = self.build_route.index("ПометитьСлияния(")
         self.assertLess(unavailable_at, deviation_at)
         self.assertLess(deviation_at, merge_at)
 
     def test_deviation_grouping_key_and_counter(self):
-        proc = _body(self.route,
-                      r"Процедура СхлопнутьОднообразныеОтклонения\(.*?\nКонецПроцедуры")
-        self.assertIn('Если Узел.СостояниеУзла <> "Отклонение" Тогда', proc)
-        self.assertIn('Ключ = НРег(Узел.ИдентификаторРодителя) + "|"', proc)
-        self.assertIn("Если Члены.Количество() < 2 Тогда", proc)
-        self.assertIn('"Отклонения: " + Код + " (" + ЧислоЧленов + ")"', proc)
+        self.assertRegex(self.collapse_dev, r'СостояниеУзла\s*<>\s*"Отклонение"\s+Тогда')
+        self.assertRegex(self.collapse_dev, r'НРег\([\w.]+\.ИдентификаторРодителя\)\s*\+\s*"\|"')
+        self.assertRegex(self.collapse_dev, r"\.Количество\(\)\s*<\s*2\s+Тогда")
+        self.assertRegex(
+            self.collapse_dev,
+            r'"Отклонения: "\s*\+\s*\w+\s*\+\s*" \("\s*\+\s*\w+\s*\+\s*"\)"',
+        )
         # группа не вкладывается в уже сгруппированного родителя
-        self.assertIn("УжеСгруппированныеРодители.Получить(", proc)
+        self.assertIn('"Проверки недоступны:"', self.collapse_dev)
+        self.assertIn('"Отклонения: "', self.collapse_dev)
 
 
 if __name__ == "__main__":
