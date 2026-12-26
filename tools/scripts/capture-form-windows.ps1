@@ -40,6 +40,27 @@ public static class Win32Shot {
   [DllImport("user32.dll")]
   public static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
 
+  [DllImport("user32.dll", SetLastError = true)]
+  public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr dpiContext);
+
+  public static IntPtr EnterPhysicalDpiContext() {
+    // DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE
+    IntPtr previous = SetThreadDpiAwarenessContext(new IntPtr(-3));
+    if (previous == IntPtr.Zero) throw new System.ComponentModel.Win32Exception();
+    return previous;
+  }
+
+  public static RECT GetPhysicalWindowRect(IntPtr hWnd) {
+    IntPtr previous = EnterPhysicalDpiContext();
+    try {
+      RECT rect;
+      if (!GetWindowRect(hWnd, out rect)) throw new InvalidOperationException("Cannot read physical window bounds");
+      return rect;
+    } finally {
+      SetThreadDpiAwarenessContext(previous);
+    }
+  }
+
   [DllImport("user32.dll")]
   public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
 
@@ -254,20 +275,11 @@ function Save-WindowScreenshot([IntPtr]$hwnd, [int]$width, [int]$height, [string
   [void][Win32Shot]::SetForegroundWindow($hwnd)
   Start-Sleep -Milliseconds 250
 
-  $rect = New-Object Win32Shot+RECT
-  $ok = [Win32Shot]::GetWindowRect($hwnd, [ref]$rect)
-  if ($ok -and ($rect.Right - $rect.Left) -ge 200 -and ($rect.Bottom - $rect.Top) -ge 200) {
-    $capX = [Math]::Max(0, $rect.Left)
-    $capY = [Math]::Max(0, $rect.Top)
-    $capW = $rect.Right - $capX
-    $capH = $rect.Bottom - $capY
-  } else {
-    $vs = [System.Windows.Forms.SystemInformation]::VirtualScreen
-    $capX = $vs.Left
-    $capY = $vs.Top
-    $capW = [Math]::Min($vs.Width, $width)
-    $capH = [Math]::Min($vs.Height, $height)
-  }
+  # PrintWindow renders in physical pixels, even if the caller uses logical coordinates.
+  $rect = [Win32Shot]::GetPhysicalWindowRect($hwnd)
+  $capW = $rect.Right - $rect.Left
+  $capH = $rect.Bottom - $rect.Top
+  if ($capW -lt 200 -or $capH -lt 200) { throw "Invalid 1C window size: ${capW}x${capH}" }
 
   $bmp = New-Object System.Drawing.Bitmap $capW, $capH
   $g = [System.Drawing.Graphics]::FromImage($bmp)
@@ -282,28 +294,55 @@ function Save-WindowScreenshot([IntPtr]$hwnd, [int]$width, [int]$height, [string
     }
     if (-not $printed) {
       Write-Host "PrintWindow returned false; falling back to CopyFromScreen"
-      $g.CopyFromScreen($capX, $capY, 0, 0, $bmp.Size)
+      $previousDpiContext = [Win32Shot]::EnterPhysicalDpiContext()
+      try {
+        $screen = [System.Windows.Forms.Screen]::FromHandle($hwnd).Bounds
+        $bounds = [System.Drawing.Rectangle]::new($rect.Left, $rect.Top, $capW, $capH)
+        if (-not $screen.Contains($bounds)) {
+          throw "PrintWindow failed and the physical window does not fit on screen: $bounds"
+        }
+        $g.CopyFromScreen($rect.Left, $rect.Top, 0, 0, $bmp.Size)
+      } finally {
+        [void][Win32Shot]::SetThreadDpiAwarenessContext($previousDpiContext)
+      }
     }
     $bmp.Save($filePath, [System.Drawing.Imaging.ImageFormat]::Png)
     $mode = if ($printed) { "PrintWindow" } else { "CopyFromScreen" }
-    Write-Host "Saved screenshot: $filePath (${capW}x${capH}, $mode)"
+    Write-Host "Captured ${capW}x${capH} physical pixels ($mode)"
   } finally {
     $g.Dispose()
     $bmp.Dispose()
   }
 }
 
-$logPath = Join-Path $OutDir "ui-capture.log"
-# On high-DPI Windows runners (e.g. 150%), PrintWindow returns physical pixels
-# while non-DPI-aware Win32 mouse/window coords use logical pixels (1/scale).
-$dpiScale = 1.0
-try {
-  $appliedDpi = (Get-ItemProperty -Path 'HKCU:\Control Panel\Desktop\WindowMetrics' -Name AppliedDPI -ErrorAction SilentlyContinue).AppliedDPI
-  if ($appliedDpi -and [double]$appliedDpi -gt 96.0) {
-    $dpiScale = [double]$appliedDpi / 96.0
+# Detect and verify tabs on the native bitmap before resizing it for publication.
+function Publish-WindowScreenshot([string]$source, [string]$destination, [int]$width, [int]$height) {
+  $bitmap = [System.Drawing.Bitmap]::new($source)
+  try {
+    if ($bitmap.Width -eq $width -and $bitmap.Height -eq $height) {
+      Copy-Item -LiteralPath $source -Destination $destination -Force
+    } else {
+      $output = [System.Drawing.Bitmap]::new($width, $height)
+      try {
+        $graphics = [System.Drawing.Graphics]::FromImage($output)
+        try {
+          $graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+          $graphics.DrawImage($bitmap, 0, 0, $width, $height)
+        } finally {
+          $graphics.Dispose()
+        }
+        $output.Save($destination, [System.Drawing.Imaging.ImageFormat]::Png)
+      } finally {
+        $output.Dispose()
+      }
+    }
+    Write-Host "Saved screenshot: $destination (${width}x${height}, from $($bitmap.Width)x$($bitmap.Height))"
+  } finally {
+    $bitmap.Dispose()
   }
-} catch {}
-Write-Host "Display DPI scale: $dpiScale"
+}
+
+$logPath = Join-Path $OutDir "ui-capture.log"
 $args1c = @(
   "ENTERPRISE",
   "/F", "`"$IbPath`"",
@@ -316,7 +355,9 @@ Write-Host "Launching 1C client for form screenshots..."
 $proc = Start-Process -FilePath $V8Exe -ArgumentList $args1c -PassThru
 $null = $proc.Handle
 
+$rawDir = Join-Path ([System.IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString())
 try {
+  New-Item -ItemType Directory -Path $rawDir | Out-Null
   $sw = [Diagnostics.Stopwatch]::StartNew()
   $hwnd = [IntPtr]::Zero
   while ($sw.Elapsed.TotalSeconds -lt $StartupTimeoutSeconds) {
@@ -345,8 +386,10 @@ try {
       if ($parts.Count -ne 2) { continue }
       $w = [int]$parts[0]
       $h = [int]$parts[1]
-      $pngPath = Join-Path $OutDir "form-$($w)x$($h).png"
+      $name = "form-$($w)x$($h).png"
+      $pngPath = Join-Path $rawDir $name
       Save-WindowScreenshot -hwnd $hwnd -width $w -height $h -filePath $pngPath
+      Publish-WindowScreenshot $pngPath (Join-Path $OutDir $name) $w $h
     }
   }
 
@@ -358,7 +401,9 @@ try {
     [void][Win32Shot]::SetForegroundWindow($hwnd)
     Start-Sleep -Milliseconds 250
     $rect = New-Object Win32Shot+RECT
-    [void][Win32Shot]::GetWindowRect($hwnd, [ref]$rect)
+    if (-not [Win32Shot]::GetWindowRect($hwnd, [ref]$rect)) {
+      throw "Cannot read 1C window bounds for tab clicks"
+    }
     Write-Host "1C window rect for tabs: ($($rect.Left),$($rect.Top))..($($rect.Right),$($rect.Bottom))"
     $targetPid = [uint32]$proc.Id
 
@@ -372,8 +417,17 @@ try {
 
     # Track hashes so we never silently publish a duplicate of another tab.
     $seenHashes = @{}
-    $overviewPng = Join-Path $OutDir "form-1440x900.png"
+    $overviewPng = Join-Path $rawDir "form-1440x900.png"
     Save-WindowScreenshot -hwnd $hwnd -width $w -height $h -filePath $overviewPng
+    if (-not [Win32Shot]::GetWindowRect($hwnd, [ref]$rect) -or
+        $rect.Right -le $rect.Left -or $rect.Bottom -le $rect.Top) {
+      throw "Invalid 1C logical window bounds for tab clicks"
+    }
+    $physicalRect = [Win32Shot]::GetPhysicalWindowRect($hwnd)
+    $scaleX = ($physicalRect.Right - $physicalRect.Left) / ($rect.Right - $rect.Left)
+    $scaleY = ($physicalRect.Bottom - $physicalRect.Top) / ($rect.Bottom - $rect.Top)
+    Write-Host "Window scale (physical/logical): x=$scaleX y=$scaleY"
+    Publish-WindowScreenshot $overviewPng (Join-Path $OutDir "form-1440x900.png") $w $h
     if (Test-Path $overviewPng) {
       $overviewHash = (Get-FileHash -Path $overviewPng -Algorithm SHA256).Hash
       $seenHashes[$overviewHash] = "overview"
@@ -388,10 +442,13 @@ try {
       @{ name = "start"; x = $rect.Left + $geom.centers[0]; y = $rect.Top + $geom.yClick },
       @{ name = "files"; x = $rect.Left + $geom.centers[2]; y = $rect.Top + $geom.yClick }
     )
+    Remove-Item -LiteralPath (Join-Path $OutDir "form-1280x720-start.png") -Force -ErrorAction SilentlyContinue
     try {
       foreach ($t in $tabs) {
         try {
-          $pngPath = Join-Path $OutDir "form-1440x900-$($t.name).png"
+          $name = "form-1440x900-$($t.name).png"
+          $pngPath = Join-Path $rawDir $name
+          Remove-Item -LiteralPath (Join-Path $OutDir $name) -Force -ErrorAction SilentlyContinue
           $maxAttempts = 3
           $capturedUnique = $false
           for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
@@ -399,19 +456,19 @@ try {
             [void][Win32Shot]::BringWindowToTop($hwnd)
             [void][Win32Shot]::SetForegroundWindow($hwnd)
             $cy = if ($attempt -eq 3) { $t.y - 2 } else { $t.y }
-            $clickX = [int][Math]::Round($rect.Left + (($t.x - $rect.Left) / $dpiScale))
-            $clickY = [int][Math]::Round($rect.Top + (($cy - $rect.Top) / $dpiScale))
+            $clickX = [int][Math]::Round($rect.Left + (($t.x - $rect.Left) / $scaleX))
+            $clickY = [int][Math]::Round($rect.Top + (($cy - $rect.Top) / $scaleY))
             $on1c = [Win32Shot]::IsPointOnPid($clickX, $clickY, $targetPid)
             if (-not $on1c) { continue }
             if ($attempt -eq 1) {
               $info = [Win32Shot]::PostClickAt($clickX, $clickY)
-              Write-Host "Tab '$($t.name)' attempt $attempt PostMessage ($clickX,$clickY) [png=$($t.x),$cy scale=$dpiScale] $info"
+              Write-Host "Tab '$($t.name)' attempt $attempt PostMessage ($clickX,$clickY) [png=$($t.x),$cy scale=$scaleX,$scaleY] $info"
             } elseif ($attempt -eq 2) {
-              Write-Host "Tab '$($t.name)' attempt $attempt mouse_event ($clickX,$clickY) [png=$($t.x),$cy scale=$dpiScale] on1C=$on1c"
+              Write-Host "Tab '$($t.name)' attempt $attempt mouse_event ($clickX,$clickY) [png=$($t.x),$cy scale=$scaleX,$scaleY] on1C=$on1c"
               [Win32Shot]::ClickAt($clickX, $clickY)
             } else {
               $info = [Win32Shot]::PostClickAt($clickX, $clickY)
-              Write-Host "Tab '$($t.name)' attempt $attempt PostMessage+Click ($clickX,$clickY) [png=$($t.x),$cy scale=$dpiScale] $info"
+              Write-Host "Tab '$($t.name)' attempt $attempt PostMessage+Click ($clickX,$clickY) [png=$($t.x),$cy scale=$scaleX,$scaleY] $info"
               Start-Sleep -Milliseconds 300
               [Win32Shot]::ClickAt($clickX, $clickY)
             }
@@ -426,6 +483,7 @@ try {
             if (-not $seenHashes.ContainsKey($hash)) {
               $seenHashes[$hash] = $t.name
               Write-Host "Verified unique tab '$($t.name)' on attempt $attempt (hash=$($hash.Substring(0, 12)))"
+              Publish-WindowScreenshot $pngPath (Join-Path $OutDir $name) $w $h
               $capturedUnique = $true
               break
             }
@@ -439,11 +497,13 @@ try {
           }
           # Resize only after verifying Start. No extra click or new client.
           if ($capturedUnique -and $t.name -eq "start" -and $Sizes -contains "1280x720") {
-            $smallPath = Join-Path $OutDir "form-1280x720-start.png"
+            $smallPath = Join-Path $rawDir "form-1280x720-start.png"
             Save-WindowScreenshot -hwnd $hwnd -width 1280 -height 720 -filePath $smallPath
             if (-not (Test-ActiveTab $smallPath ($t.x - $rect.Left))) {
               Write-Warning "Start tab lost after resize to 1280x720"
               Remove-Item -LiteralPath $smallPath -Force
+            } else {
+              Publish-WindowScreenshot $smallPath (Join-Path $OutDir "form-1280x720-start.png") 1280 720
             }
           }
         } catch {
@@ -455,6 +515,9 @@ try {
     }
   }
 } finally {
+  if (Test-Path -LiteralPath $rawDir) {
+    Remove-Item -LiteralPath $rawDir -Recurse -Force -ErrorAction SilentlyContinue
+  }
   if (-not $proc.HasExited) {
     Write-Host "Closing 1C client..."
     [void]$proc.CloseMainWindow()
