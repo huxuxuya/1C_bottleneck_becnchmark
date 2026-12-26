@@ -12,7 +12,7 @@
 | **Для кого** | Администраторы 1С и СУБД, специалисты по производительности, инфраструктурные команды |
 | **Что проверяет** | Весь путь работы 1С: от клика и кода BSL до запросов SQL, фиксации транзакций и диска |
 | **Что нужно для старта** | Одна тестовая база 1С — без прав администратора гипервизора и без установки агентов на хост |
-| **Последняя сборка** | 0.0.12-alpha (`.cf`, [sha256](releases/1C-Bottleneck-Benchmark-0.0.12-alpha.cf.sha256)) · [манифест](releases/0.0.12-alpha.json) · Native API 0.9.0 (`.zip`, [sha256](releases/CpuFrequencyProbe-0.9.0.zip.sha256)) · [GitHub Releases](https://github.com/huxuxuya/1C_bottleneck_becnchmark/releases) |
+| **Последняя сборка** | конфигурация `0.6.0` ([GitHub Releases](https://github.com/huxuxuya/1C_bottleneck_becnchmark/releases/latest)) · Native API `0.9.1` ([CMakeLists.txt](native/cpu-frequency/CMakeLists.txt)) · архив хешей до `0.0.12-alpha` ([sha256](releases/1C-Bottleneck-Benchmark-0.0.12-alpha.cf.sha256), [манифест](releases/0.0.12-alpha.json)) и `0.9.0` ([sha256](releases/CpuFrequencyProbe-0.9.0.zip.sha256)) |
 
 ---
 
