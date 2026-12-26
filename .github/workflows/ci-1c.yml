@@ -188,7 +188,7 @@ jobs:
             $uiPattern = '(^edt/.*/Forms/|Form\.form$|capture-form-windows\.ps1$|^docs/images/)'
             $hasUi = ($changedList | Where-Object { $_ -cmatch $uiPattern }).Count -gt 0
             if (-not $hasUi) {
-              $skipReason = "в PR нет изменений форм, модулей форм или скрипта захвата (edt/*/Forms/*, Form.form, capture-form-windows.ps1, docs/images/*)"
+              $skipReason = "no-ui-changes"
               [System.IO.File]::WriteAllText($skipReasonFile, $skipReason, [System.Text.UTF8Encoding]::new($false))
               Write-Host "No UI/form changes in PR - skipping live Windows form screenshot capture."
               return

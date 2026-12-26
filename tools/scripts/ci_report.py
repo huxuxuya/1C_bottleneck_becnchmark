@@ -38,6 +38,17 @@ import ci_audit_boards  # noqa: E402
 
 COMMENT_MARKER = "<!-- 1c-benchmark-ci-report -->"
 
+SCREENSHOT_SKIP_REASONS = {
+    "no-ui-changes": "в PR нет изменений форм, модулей форм или скрипта захвата (edt/*/Forms/*, Form.form, capture-form-windows.ps1, docs/images/*)",
+}
+
+
+def _normalize_skip_reason(raw: str | None) -> str:
+    val = (raw or "").strip()
+    if not val:
+        return ""
+    return SCREENSHOT_SKIP_REASONS.get(val, val)
+
 SEVERITY_RANK = {
     "BLOCKER": 5,
     "CRITICAL": 4,
@@ -2453,7 +2464,7 @@ def main(argv: list[str] | None = None) -> int:
         "run_url": args.run_url,
         "report_url": args.report_url,
         "preview_base_url": args.preview_base_url,
-        "screenshots_skip_reason": args.screenshots_skip_reason.strip(),
+        "screenshots_skip_reason": _normalize_skip_reason(args.screenshots_skip_reason),
     }
     verdict = compute_verdict(edt, junit, timings)
     controls = evaluate_control_objectives(

@@ -28,10 +28,16 @@ if ($EventName -eq "pull_request") {
       }
       for ($page = 1; $page -le 3; $page++) {
         $uri = "https://api.github.com/repos/$($env:GITHUB_REPOSITORY)/pulls/$PrNum/files?per_page=100&page=$page"
-        $resp = @(Invoke-RestMethod -Headers $headers -Uri $uri -Method Get)
-        if ($resp.Count -eq 0) { break }
-        $changed += @($resp | ForEach-Object { [string]$_.filename } | Where-Object { $_ })
-        if ($resp.Count -lt 100) { break }
+        $resp = Invoke-RestMethod -Headers $headers -Uri $uri -Method Get
+        $items = @($resp)
+        if ($items.Count -eq 1 -and $items[0] -is [System.Array]) { $items = $items[0] }
+        if ($items.Count -eq 0) { break }
+        foreach ($item in $items) {
+          if ($item -and $item.filename) {
+            $changed += [string]$item.filename
+          }
+        }
+        if ($items.Count -lt 100) { break }
       }
       $apiUsed = $true
       Write-Host "Fetched $($changed.Count) changed files from GitHub API for PR #$PrNum"

@@ -499,6 +499,27 @@ class TestCiReport(unittest.TestCase):
             self.assertIn("Скриншоты формы (`CO-04`) не получены:", pr_comment)
             self.assertLess(pr_comment.index("> [!WARNING]"), pr_comment.index("![Executive Board]"))
 
+    def test_screenshots_skipped_code_maps_to_russian_reason(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            tsv1, tsv2, junit, designer_exit, yax_exit, timings = self._write_clean_inputs(root)
+            out = root / "out"
+            rc = ci_report.main([
+                "--edt-tsv", str(tsv1),
+                "--edt-tsv", str(tsv2),
+                "--junit", str(junit),
+                "--designer-exit-file", str(designer_exit),
+                "--yaxunit-exit-file", str(yax_exit),
+                "--timings-json", str(timings),
+                "--screenshots-skip-reason", "no-ui-changes",
+                "--preview-base-url", "https://example.test/pr-1",
+                "--out-dir", str(out),
+            ])
+            self.assertEqual(rc, 0)
+            pr_comment = (out / "pr-comment.md").read_text(encoding="utf-8")
+            self.assertIn("> [!NOTE]", pr_comment)
+            self.assertIn("в PR нет изменений форм, модулей форм или скрипта захвата", pr_comment)
+
     def test_screenshots_present_omits_skip_banner(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
