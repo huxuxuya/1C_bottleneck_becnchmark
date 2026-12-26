@@ -15,37 +15,16 @@
   <content>CommonModule.Тест_Проба014015_НативнаяNUMAКлиент</content>
   <content>CommonModule.Тест_Проба018025_НативнаяПамятьКлиент</content>
   <content>CommonModule.Тест_Проба026_СкоростьBSL</content>
-  <content>CommonModule.Тест_Проба027_БазоваяЦенаСерверногоВызоваКлиент</content>
   <content>CommonModule.Тест_Проба029_РаспределениеРабочихПроцессов</content>
   <content>CommonModule.Тест_Проба034_ОчередьФоновыхЗаданий</content>
   <content>CommonModule.Тест_Проба035_КонтрактСбораСмены</content>
   <content>CommonModule.Тест_Проба035_СменаРабочегоПроцесса</content>
   <content>CommonModule.Тест_Проба036046_НативноеХранилищеКлиент</content>
   <content>CommonModule.Тест_Проба042ФайловыйВводВывод</content>
-  <content>CommonModule.Тест_Проба047_ТёплыйИндексныйПоиск</content>
-  <content>CommonModule.Тест_Проба048_ПромахБуферногоКэша</content>
-  <content>CommonModule.Тест_Проба049_СканированиеНабора</content>
-  <content>CommonModule.Тест_Проба050_СелективностьЗапроса</content>
-  <content>CommonModule.Тест_Проба051_ПовторноеИспользованиеЗапроса</content>
-  <content>CommonModule.Тест_Проба052_ПодготовкаЗапроса</content>
-  <content>CommonModule.Тест_Проба053_ИндексныйДоступИОбход</content>
-  <content>CommonModule.Тест_Проба054_МасштабированиеСортировки</content>
-  <content>CommonModule.Тест_Проба055_МасштабированиеГруппировки</content>
-  <content>CommonModule.Тест_Проба056_ОжиданиеMemoryGrant</content>
-  <content>CommonModule.Тест_Проба057_СтоимостьИндексируемойЗаписи</content>
-  <content>CommonModule.Тест_Проба059_ОдиночнаяФиксация</content>
-  <content>CommonModule.Тест_Проба060_ПакетнаяФиксация</content>
-  <content>CommonModule.Тест_Проба061_ПодтверждениеРеплики</content>
   <content>CommonModule.Тест_Проба062_УправляемаяБлокировкаПоКлючу</content>
   <content>CommonModule.Тест_Проба063_ШиринаУправляемойБлокировки</content>
-  <content>CommonModule.Тест_Проба064_БлокировкаСтрокиСУБД</content>
-  <content>CommonModule.Тест_Проба065_РаботаВТранзакции</content>
-  <content>CommonModule.Тест_Проба066_ЦепочкаОжиданий</content>
-  <content>CommonModule.Тест_Проба068_ЗаписьОдногоКлюча</content>
   <content>CommonModule.Тест_Проба070_ПолосаОдногоСоединенияКлиент</content>
   <content>CommonModule.Тест_Проба071072_НативнаяСетьКлиент</content>
-  <content>CommonModule.Тест_Проба074_ЧувствительностьРазмеруСообщенияКлиент</content>
-  <content>CommonModule.Тест_Проба077_КонтекстФормыКлиент</content>
   <content>CommonModule.Тест_Проба078_КлиентскоеИзмерениеКлиент</content>
   <content>CommonModule.Тест_Проба078_ПакетнаяИОдиночнаяОбработка</content>
   <content>CommonModule.Тест_Проба081_КонкуренцияЗаИтоги</content>
@@ -53,12 +32,13 @@
   <content>CommonModule.Тест_Проба083_ОграниченияДоступаКДанным</content>
   <content>CommonModule.Тест_Проба083_ПодготовкаRLS</content>
   <content>CommonModule.Тест_Проба084_СтоимостьОбработчикаРасширения</content>
-  <content>CommonModule.Тест_Проба086_КлиентскоеИзмерениеКлиент</content>
-  <content>CommonModule.Тест_Проба087_КлиентскоеИзмерениеКлиент</content>
-  <content>CommonModule.Тест_Проба088_ГотовностьИнтерфейсаКлиент</content>
   <content>CommonModule.Тест_Проба089_ПутьВебПубликацииКлиент</content>
   <content>CommonModule.Тест_Пробы001_011_CPU</content>
   <content>CommonModule.Тест_Пробы012_017_ВиртуализацияИNUMA</content>
   <content>CommonModule.Тест_Пробы018_025_Память</content>
+  <content>CommonModule.Тест_Пробы027_077_ВызовыИКонтекстКлиент</content>
+  <content>CommonModule.Тест_Пробы047_057_БДЗапросы</content>
+  <content>CommonModule.Тест_Пробы059_068_ТранзакцииИБлокировки</content>
+  <content>CommonModule.Тест_Пробы086_088_КлиентскиеИзмеренияКлиент</content>
   <content>CommonModule.Тест_Пробы_Базовые</content>
 </mdclass:Subsystem>
