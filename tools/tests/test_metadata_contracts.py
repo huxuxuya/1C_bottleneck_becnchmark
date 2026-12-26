@@ -98,36 +98,6 @@ STRING_LITERAL_RE = re.compile(r'"((?:""|[^"])*)"')
 BASELINE_SYNONYM_DEBT_BENCHMARK = frozenset({
     "Catalogs/Склады",
     "Catalogs/Товары",
-    "CommonModules/БенчмаркПроба002НезависимыеИнструкции",
-    "CommonModules/БенчмаркПроба003АктивноеОжидание",
-    "CommonModules/БенчмаркПроба004СервисноеВремяКороткихЗадач",
-    "CommonModules/БенчмаркПроба005ПропускнаяСпособностьОкна",
-    "CommonModules/БенчмаркПроба006ПараллельныеЦепочки",
-    "CommonModules/БенчмаркПроба007РазбросВремениПорций",
-    "CommonModules/БенчмаркПроба008ПервыйБлок",
-    "CommonModules/БенчмаркПроба009УстойчиваяСкорость",
-    "CommonModules/БенчмаркПроба010ВыбросыВремениПорций",
-    "CommonModules/БенчмаркПроба011РасчетнаяЭффективностьvCPU",
-    "CommonModules/БенчмаркПроба012CoStopESXi",
-    "CommonModules/БенчмаркПроба013АсимметрияvCPU",
-    "CommonModules/БенчмаркПроба014УдаленнаяNUMAПамять",
-    "CommonModules/БенчмаркПроба015ПолосаNUMA",
-    "CommonModules/БенчмаркПроба016ПервичноеРазмещение",
-    "CommonModules/БенчмаркПроба017ВытеснениеПамятиХостом",
-    "CommonModules/БенчмаркПроба018ЗадержкиКэшейDRAM",
-    "CommonModules/БенчмаркПроба019ПолосаЧтенияDRAM",
-    "CommonModules/БенчмаркПроба020ПолосаЗаписиDRAM",
-    "CommonModules/БенчмаркПроба021ЗадержкаПамятиПодНагрузкой",
-    "CommonModules/БенчмаркПроба022ДавлениеНаTLB",
-    "CommonModules/БенчмаркПроба023ЛожноеСовместноеИспользование",
-    "CommonModules/БенчмаркПроба024СинхронныйReclaim",
-    "CommonModules/БенчмаркПроба025ВозвратИзSwap",
-    "CommonModules/БенчмаркПроба026СкоростьBSL",
-    "CommonModules/БенчмаркПроба027БазоваяЦенаСерверногоВызова",
-    "CommonModules/БенчмаркПроба062УправляемаяБлокировкаПоКлючу",
-    "CommonModules/БенчмаркПроба063ШиринаУправляемойБлокировки",
-    "CommonModules/БенчмаркПроба078СерияСерверныхВызовов",
-    "CommonModules/БенчмаркПробыВычисления",
     "Subsystems/Бенчмарк",
 })
 
@@ -138,6 +108,8 @@ BASELINE_NAME_PREFIX_DEBT = frozenset()
 BASELINE_CLIENT_SUFFIX_MISMATCH_BENCHMARK = frozenset()
 
 BASELINE_CLIENT_SUFFIX_MISMATCH_BENCHMARK_TESTS = frozenset()
+
+BASELINE_CONTEXT_SUFFIX_MISMATCH_BENCHMARK = frozenset()
 
 # Canonical 1C:EDT com.e1c.v8codestyle.md:common-module-type presets.
 # Tuple order: (server, externalConnection, clientOrdinaryApplication, clientManagedApplication, serverCall)
@@ -246,6 +218,32 @@ def _collect_client_suffix_mismatches(project: str) -> set[str]:
             ok = is_client == name.endswith("Клиент")
         if not ok:
             mismatches.add(name)
+    return mismatches
+
+
+def _collect_benchmark_context_suffix_mismatches() -> set[str]:
+    mismatches: set[str] = set()
+    modules_dir = _project_src("benchmark") / "CommonModules"
+    for mdo in sorted(modules_dir.glob("*/*.mdo")):
+        root = ET.parse(mdo).getroot()
+        name = _nfc((root.findtext("{*}name") or "").strip())
+        is_server = _read_bool(root, "server")
+        is_server_call = _read_bool(root, "serverCall")
+        is_client = _read_bool(root, "clientManagedApplication")
+
+        if is_server_call != name.endswith("ВызовСервера"):
+            mismatches.add(f"{name}(serverCall={is_server_call})")
+        if is_client and is_server:
+            if not name.endswith("КлиентСервер"):
+                mismatches.add(f"{name}(expected КлиентСервер)")
+        elif is_client and not is_server:
+            if not name.endswith("Клиент") or name.endswith("КлиентСервер"):
+                mismatches.add(f"{name}(expected Клиент)")
+        elif is_server and not is_server_call and not is_client:
+            if name.endswith(("ВызовСервера", "КлиентСервер", "Клиент")):
+                mismatches.add(f"{name}(unexpected client/serverCall suffix)")
+            elif name.endswith("Сервер") and not name.startswith("БенчмаркФорма"):
+                mismatches.add(f"{name}(Сервер suffix allowed only for БенчмаркФорма*)")
     return mismatches
 
 
@@ -496,6 +494,13 @@ class MetadataContractsTests(unittest.TestCase):
             _collect_client_suffix_mismatches("BenchmarkTests"),
             BASELINE_CLIENT_SUFFIX_MISMATCH_BENCHMARK_TESTS,
             "edt/BenchmarkTests clientManagedApplication <=> Клиент/КлиентСервер",
+        )
+
+    def test_benchmark_common_module_context_suffixes(self) -> None:
+        self.assertRatchet(
+            _collect_benchmark_context_suffix_mismatches(),
+            BASELINE_CONTEXT_SUFFIX_MISMATCH_BENCHMARK,
+            "edt/benchmark CommonModules context suffix parity",
         )
 
     def test_ratchet_common_module_v8codestyle_presets(self) -> None:

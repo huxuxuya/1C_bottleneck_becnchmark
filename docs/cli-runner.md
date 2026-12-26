@@ -4,7 +4,7 @@
 
 Реализация:
 - Клиентский перехватчик: `edt/benchmark/src/Configuration/ManagedApplicationModule.bsl` (`ПриНачалеРаботыСистемы`).
-- Серверный модуль: `edt/benchmark/src/CommonModules/БенчмаркCLI/Module.bsl` (`ВыполнитьПрогонДляCLI`).
+- Серверный модуль: `edt/benchmark/src/CommonModules/БенчмаркCLIВызовСервера/Module.bsl` (`ВыполнитьПрогонДляCLI`).
 
 ## Параметр запуска `/C`
 

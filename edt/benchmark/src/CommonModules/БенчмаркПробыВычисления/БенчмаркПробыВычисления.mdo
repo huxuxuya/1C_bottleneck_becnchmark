@@ -4,7 +4,7 @@
   <name>БенчмаркПробыВычисления</name>
   <synonym>
     <key>ru</key>
-    <value>БенчмаркПробыВычисления</value>
+    <value>Бенчмарк пробы: вычисления</value>
   </synonym>
   <comment>Общие вычислительные помощники BSL-проб</comment>
   <clientManagedApplication>false</clientManagedApplication>
