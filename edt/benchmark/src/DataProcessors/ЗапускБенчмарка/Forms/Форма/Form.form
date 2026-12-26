@@ -9856,6 +9856,35 @@
             <commandName>Form.Command.ИмпортироватьПрогонИзJSON</commandName>
             <locationInCommandBar>InCommandBar</locationInCommandBar>
           </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаФайлВыгрузитьСводку</name>
+            <id>20491</id>
+            <title>
+              <key>ru</key>
+              <value>Выгрузить сводку</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <extendedTooltip>
+              <name>КнопкаФайлВыгрузитьСводкуРасширеннаяПодсказка</name>
+              <id>20492</id>
+              <title>
+                <key>ru</key>
+                <value>Сохранить сводку диагностики и заявку специалисту в файл без раскрытия технических подробностей.</value>
+              </title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <commandName>Form.Command.ЗаписатьЭкспортГостя</commandName>
+            <locationInCommandBar>InCommandBar</locationInCommandBar>
+          </items>
           <visible>true</visible>
           <enabled>true</enabled>
           <userVisible>
