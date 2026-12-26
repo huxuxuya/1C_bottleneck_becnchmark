@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="55c65821-53fc-42f6-a3ef-f9b010df17fc">
+  <name>Тест_Пробы018_025_Память</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест проб 018-025 (память и кэши)</value>
+  </synonym>
+  <comment>Серверные YAxUnit-тесты проб памяти и кэшей CPU 018..025</comment>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+</mdclass:CommonModule>

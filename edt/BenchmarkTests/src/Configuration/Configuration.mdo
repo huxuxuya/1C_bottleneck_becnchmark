@@ -25,27 +25,9 @@
   <version>0.1.0</version>
   <interfaceCompatibilityMode>Taxi</interfaceCompatibilityMode>
   <compatibilityMode>8.3.24</compatibilityMode>
-  <commonModules>CommonModule.Тест_ВыполнитьТестовыйРасчет_КорректнаяСумма</commonModules>
-  <commonModules>CommonModule.Тест_ВыполнитьТестовыйРасчет_НулевыеИтерации</commonModules>
-  <commonModules>CommonModule.Тест_ВыполнитьТестовыйРасчет_ОтрицательныеИтерацииИсключение</commonModules>
   <commonModules>CommonModule.Тест_ГенераторИПроведениеДокумента_ДвиженияИОчистка</commonModules>
-  <commonModules>CommonModule.Тест_Проба001_СкоростьОдногоЯдра</commonModules>
-  <commonModules>CommonModule.Тест_Проба002_НезависимыеИнструкции</commonModules>
-  <commonModules>CommonModule.Тест_Проба003_АктивноеОжидание</commonModules>
-  <commonModules>CommonModule.Тест_Проба004_СервисноеВремяКороткихЗадач</commonModules>
-  <commonModules>CommonModule.Тест_Проба005_ПропускнаяСпособностьВременногоОкна</commonModules>
-  <commonModules>CommonModule.Тест_Проба006_ПараллельныеЦепочки</commonModules>
-  <commonModules>CommonModule.Тест_Проба007_РазбросВремениПорций</commonModules>
-  <commonModules>CommonModule.Тест_Проба008_ПервыйБлокПослеПаузы</commonModules>
-  <commonModules>CommonModule.Тест_Проба009_УстойчиваяСкорость</commonModules>
-  <commonModules>CommonModule.Тест_Проба010_ВыбросыВремениПорций</commonModules>
-  <commonModules>CommonModule.Тест_Проба011_РасчетнаяЭффективностьvCPU</commonModules>
   <commonModules>CommonModule.Тест_Проба078_ПакетнаяИОдиночнаяОбработка</commonModules>
   <commonModules>CommonModule.Тест_Проба078_КлиентскоеИзмерение</commonModules>
-  <commonModules>CommonModule.Тест_ПробаОдинПотокBSL_ДетерминированныйРезультат</commonModules>
-  <commonModules>CommonModule.Тест_ПробаРабочийНаборКоллекции_КорректныеМетрики</commonModules>
-  <commonModules>CommonModule.Тест_ПробаФиксацияТранзакции_ПакетИРаздельно</commonModules>
-  <commonModules>CommonModule.Тест_ПробыЗапросовБД_ТочечныйИГруппировка</commonModules>
   <commonModules>CommonModule.Тест_Раннер_TXПараПовторыИМедиана</commonModules>
   <commonModules>CommonModule.Тест_Раннер_ОценкаПоказателяИБаллы</commonModules>
   <commonModules>CommonModule.Тест_Раннер_ПолныйПрогонСЗаписьюВРегистр</commonModules>
@@ -53,28 +35,6 @@
   <commonModules>CommonModule.Тест_ОбменJSON_БитыйJSON</commonModules>
   <commonModules>CommonModule.Тест_ОбменJSON_ВнешнийЭталон</commonModules>
   <commonModules>CommonModule.Тест_ФормаЗапускБенчмарка_ОткрытиеИЗапускКлиент</commonModules>
-  <commonModules>CommonModule.Тест_CPU_002_НезависимыеИнструкцииКлиент</commonModules>
-  <commonModules>CommonModule.Тест_CPU_003_WakeLatencyКлиент</commonModules>
-  <commonModules>CommonModule.Тест_CPU_004_ReadyQueueКлиент</commonModules>
-  <commonModules>CommonModule.Тест_CPU_005_CPUQuotaКлиент</commonModules>
-  <commonModules>CommonModule.Тест_CPU_006_SMTCompetitionКлиент</commonModules>
-  <commonModules>CommonModule.Тест_CPU_007_CoreMigrationКлиент</commonModules>
-  <commonModules>CommonModule.Тест_CPU_008_IdleRecoveryКлиент</commonModules>
-  <commonModules>CommonModule.Тест_CPU_009_SustainedSpeedКлиент</commonModules>
-  <commonModules>CommonModule.Тест_Проба012_CoStopESXi</commonModules>
-  <commonModules>CommonModule.Тест_Проба013_АсимметрияvCPU</commonModules>
-  <commonModules>CommonModule.Тест_Проба014_УдаленнаяNUMAПамять</commonModules>
-  <commonModules>CommonModule.Тест_Проба015_МежузловаяПолосаNUMA</commonModules>
-  <commonModules>CommonModule.Тест_Проба016_ПервичноеРазмещение</commonModules>
-  <commonModules>CommonModule.Тест_Проба017_ВытеснениеПамятиХостом</commonModules>
-  <commonModules>CommonModule.Тест_Проба018_ЗадержкиКэшейDRAM</commonModules>
-  <commonModules>CommonModule.Тест_Проба019_ПолосаЧтенияDRAM</commonModules>
-  <commonModules>CommonModule.Тест_Проба020_ПолосаЗаписиDRAM</commonModules>
-  <commonModules>CommonModule.Тест_Проба021_ЗадержкаПодНагрузкой</commonModules>
-  <commonModules>CommonModule.Тест_Проба022_ДавлениеНаTLB</commonModules>
-  <commonModules>CommonModule.Тест_Проба023_ЛожноеСовместноеИспользование</commonModules>
-  <commonModules>CommonModule.Тест_Проба024_СинхронныйReclaim</commonModules>
-  <commonModules>CommonModule.Тест_Проба025_ВозвратИзSwap</commonModules>
   <commonModules>CommonModule.Тест_Проба026_СкоростьBSL</commonModules>
   <commonModules>CommonModule.Тест_Проба027_БазоваяЦенаСерверногоВызоваКлиент</commonModules>
   <commonModules>CommonModule.Тест_Проба042ФайловыйВводВывод</commonModules>
@@ -142,4 +102,12 @@
   <commonModules>CommonModule.Тест_Гость13_Проводка</commonModules>
   <commonModules>CommonModule.Тест_БенчмаркФормаПредставление_Клиент</commonModules>
   <commonModules>CommonModule.Тест_БенчмаркФормаПредставление_Сервер</commonModules>
+  <commonModules>CommonModule.Тест_УтилитыОбщие</commonModules>
+  <commonModules>CommonModule.Тест_УтилитыНативныеКлиент</commonModules>
+  <commonModules>CommonModule.Тест_CPU_НативныеДиагностикиКлиент</commonModules>
+  <commonModules>CommonModule.Тест_Ядро_ТестовыйРасчет</commonModules>
+  <commonModules>CommonModule.Тест_Пробы_Базовые</commonModules>
+  <commonModules>CommonModule.Тест_Пробы001_011_CPU</commonModules>
+  <commonModules>CommonModule.Тест_Пробы012_017_ВиртуализацияИNUMA</commonModules>
+  <commonModules>CommonModule.Тест_Пробы018_025_Память</commonModules>
 </mdclass:Configuration>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="06cbf4c1-02b7-4a36-ac15-92d0a5ce11e0">
+  <name>Тест_Пробы_Базовые</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест базовых проб бенчмарка</value>
+  </synonym>
+  <comment>Серверные YAxUnit-тесты базовых проб БенчмаркПробы (CPU BSL, коллекция, транзакция, запросы БД)</comment>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+</mdclass:CommonModule>

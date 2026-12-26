@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="833b01ad-7193-4661-bc1e-8c636e0c9dda">
+  <name>Тест_Пробы001_011_CPU</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест проб 001-011 (CPU)</value>
+  </synonym>
+  <comment>Серверные YAxUnit-тесты расчётных проб CPU 001..011</comment>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+</mdclass:CommonModule>

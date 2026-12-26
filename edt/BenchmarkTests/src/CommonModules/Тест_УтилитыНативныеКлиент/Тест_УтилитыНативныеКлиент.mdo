@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="d6fb4f13-4a85-4b54-983d-5ca84244ff10">
+  <name>Тест_УтилитыНативныеКлиент</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест Утилиты нативные клиент</value>
+  </synonym>
+  <comment>Общие клиентские проверки контракта JSON Native API-диагностик для YAxUnit-тестов</comment>
+  <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+</mdclass:CommonModule>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="21bf3b42-c903-4005-9a4c-e05d5e613f70">
+  <name>Тест_Пробы012_017_ВиртуализацияИNUMA</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест проб 012-017 (виртуализация и NUMA)</value>
+  </synonym>
+  <comment>Серверные YAxUnit-тесты проб виртуализации и NUMA 012..017</comment>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+</mdclass:CommonModule>
