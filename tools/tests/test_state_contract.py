@@ -2,13 +2,14 @@
 
 Схема: 1С при завершении прогона пишет JSON (схема BenchmarkRun/1, русские
 ключи) в build/runs/state/<runId>.json; capture-ui-screenshots.sh читает
-файл с хоста. Покрывает: парсер выгрузки (BOM от ЗаписьТекста UTF8, битый
-JSON, пустой прогон), гейт свежести (явный RUN_ID, mtime-порог), структуру
-скрипта и отсутствие мёртвых HTTP-артефактов. Живая 1С и БД не нужны.
+файл с хоста. Покрывает реальные функции state_export_parse и state_gate_fresh
+из capture-ui-screenshots.sh (BOM от ЗаписьТекста UTF8, битый JSON, пустой
+прогон, явный RUN_ID, mtime-порог), структуру скрипта и отсутствие мёртвых
+HTTP-артефактов. Живая 1С и БД не нужны.
 """
 
 import json
-import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -34,12 +35,42 @@ def run_export_payload(status="Завершён", row_count=5, run_id="run-1",
     }, ensure_ascii=False)
 
 
-def parse_export(path):
-    """Зеркало state_export_parse из capture-ui-screenshots.sh."""
-    out = subprocess.run(
-        ["python3", "-", str(path)],
-        input=open(path, "rb").read(), capture_output=True)
-    return out.stdout.decode("utf-8").strip()
+def _extract_bash_function(script_path: Path, name: str) -> str:
+    """Извлекает определение bash-функции верхнего уровня без запуска скрипта."""
+    lines = script_path.read_text(encoding="utf-8").splitlines(keepends=True)
+    header = re.compile(rf"^{re.escape(name)}\(\)\s*\{{\s*$")
+    heredoc_re = re.compile(r"<<-?\s*['\"]?([A-Za-z_][A-Za-z0-9_]*)['\"]?")
+    captured: list[str] = []
+    inside = False
+    heredoc_end: str | None = None
+    for line in lines:
+        if not inside:
+            if header.match(line):
+                inside = True
+                captured.append(line)
+            continue
+        captured.append(line)
+        if heredoc_end is not None:
+            if line.strip() == heredoc_end:
+                heredoc_end = None
+            continue
+        hd = heredoc_re.search(line)
+        if hd:
+            heredoc_end = hd.group(1)
+            continue
+        if line.rstrip("\r\n") == "}":
+            return "".join(captured)
+    raise AssertionError(f"Функция {name}() не найдена в {script_path}")
+
+
+def _call_capture_function(name: str, *args: str) -> subprocess.CompletedProcess[str]:
+    func_def = _extract_bash_function(CAPTURE_SCRIPT, name)
+    return subprocess.run(
+        ["bash", "-c", f'{func_def}\n{name} "$@"', "_", *args],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
 
 
 class ExportParserTests(unittest.TestCase):
@@ -56,21 +87,9 @@ class ExportParserTests(unittest.TestCase):
             raw = b"\xef\xbb\xbf" + raw
         path = self.dir / name
         path.write_bytes(raw)
-        out = subprocess.run(
-            ["python3", "-c", """
-import json, sys
-with open(sys.argv[1], encoding="utf-8-sig") as f:
-    data = json.load(f)
-results = data.get("Результаты") or []
-print(json.dumps({
-    "runId": str(data.get("ИдентификаторПрогона", "")),
-    "status": str(data.get("СтатусПрогона", "")),
-    "rowCount": len(results),
-    "endUtc": str(data.get("КонецUtc", "")),
-}, ensure_ascii=False))
-""", str(path)], capture_output=True)
-        assert out.returncode == 0, out.stderr
-        return json.loads(out.stdout)
+        res = _call_capture_function("state_export_parse", str(path))
+        self.assertEqual(res.returncode, 0, res.stderr)
+        return json.loads(res.stdout)
 
     def test_full_payload(self):
         parsed = self._parse(run_export_payload())
@@ -102,36 +121,29 @@ print(json.dumps({
     def test_broken_json_yields_nothing(self):
         path = self.dir / "broken.json"
         path.write_text("{не json", encoding="utf-8")
-        out = subprocess.run(["python3", "-c", """
-import json, sys
-try:
-    with open(sys.argv[1], encoding="utf-8-sig") as f:
-        data = json.load(f)
-except Exception:
-    sys.exit(0)
-print(data)
-""", str(path)], capture_output=True)
-        self.assertEqual(out.stdout, b"")
+        res = _call_capture_function("state_export_parse", str(path))
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(res.stdout, "")
 
 
 class FreshnessGateTests(unittest.TestCase):
-    """Зеркало state_gate_fresh: явный RUN_ID → сверка идентификатора;
-    пустой RUN_ID → mtime файла не старше момента клика."""
+    """Тесты реального state_gate_fresh из capture-ui-screenshots.sh."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.path = Path(self.tmp.name) / "run-9.json"
         self.path.write_text("{}", encoding="utf-8")
+        self.mtime = int(self.path.stat().st_mtime)
 
     def tearDown(self):
         self.tmp.cleanup()
 
-    def _gate(self, explicit_run):
-        file_run_id = "run-9"
-        mtime = int(self.path.stat().st_mtime)
-        if explicit_run:
-            return file_run_id == explicit_run
-        return mtime >= int(os.environ.get("CLICK_EPOCH", "0"))
+    def _gate(self, explicit_run: str, click_epoch: int | None = None,
+              export_file: str | None = None) -> bool:
+        target = str(self.path) if export_file is None else export_file
+        epoch = str(self.mtime if click_epoch is None else click_epoch)
+        res = _call_capture_function("state_gate_fresh", target, "run-9", explicit_run, epoch)
+        return res.returncode == 0
 
     def test_explicit_run_match(self):
         self.assertTrue(self._gate("run-9"))
@@ -141,12 +153,13 @@ class FreshnessGateTests(unittest.TestCase):
         self.assertFalse(self._gate("run-other"))
 
     def test_mtime_after_click(self):
-        os.environ["CLICK_EPOCH"] = str(int(self.path.stat().st_mtime) - 10)
-        self.assertTrue(self._gate(""))
+        self.assertTrue(self._gate("", click_epoch=self.mtime - 10))
 
     def test_mtime_before_click_is_stale(self):
-        os.environ["CLICK_EPOCH"] = str(int(self.path.stat().st_mtime) + 10)
-        self.assertFalse(self._gate(""))
+        self.assertFalse(self._gate("", click_epoch=self.mtime + 10))
+
+    def test_missing_file_is_rejected(self):
+        self.assertFalse(self._gate("run-9", export_file=str(self.path.parent / "absent.json")))
 
 
 class ScriptStructureTests(unittest.TestCase):

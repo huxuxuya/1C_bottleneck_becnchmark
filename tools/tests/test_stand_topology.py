@@ -1,8 +1,16 @@
+from pathlib import Path
 import re
 import unittest
 import xml.etree.ElementTree as ET
-from pathlib import Path
 from PIL import Image
+
+from form_helpers import (
+    collect_direct_ids,
+    collect_item_ids,
+    direct_item_names,
+    find_duplicate_ids,
+    find_form_element,
+)
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,14 +35,6 @@ EXPECTED_PICTURES = [
     "БенчмаркТопологияКС_БНеизв",
     "БенчмаркТопологияНеОпределена",
 ]
-
-
-def find_form_element(root: ET.Element, name: str):
-    for elem in root.iter():
-        child_name = elem.find("name")
-        if child_name is not None and child_name.text == name:
-            return elem
-    return None
 
 
 class StandTopologyTests(unittest.TestCase):
@@ -64,8 +64,15 @@ class StandTopologyTests(unittest.TestCase):
     def test_windows_core_count_cpp_fix(self):
         for cpp in (SYSINFO_CPP, DIAG_CPP):
             text = cpp.read_text(encoding="utf-8")
-            self.assertNotIn("offset + sizeof(SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX) <= bytes", text)
-            self.assertIn("kHeaderSize = sizeof(LOGICAL_PROCESSOR_RELATIONSHIP) + sizeof(DWORD)", text)
+            self.assertNotRegex(
+                text,
+                r"offset\s*\+\s*sizeof\s*\(\s*SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX\s*\)\s*<=",
+            )
+            self.assertRegex(
+                text,
+                r"sizeof\s*\(\s*LOGICAL_PROCESSOR_RELATIONSHIP\s*\)\s*\+\s*sizeof\s*\(\s*DWORD\s*\)",
+            )
+            self.assertRegex(text, r"offset\s*\+=\s*\w+->Size\s*;")
 
     def test_ram_unit_fix_and_hostname_in_json_passports(self):
         for path in (CLI_MODULE, APP_MODULE):
@@ -96,17 +103,24 @@ class StandTopologyTests(unittest.TestCase):
         ):
             self.assertIsNotNone(find_form_element(root, name), f"Missing element: {name}")
 
-        # Schematic must sit BEFORE ГруппаСтендХосты (left-anchored, no dead void)
+        content_group = find_form_element(root, "ГруппаСтендСодержимое")
+        self.assertIsNotNone(content_group)
+        siblings = direct_item_names(content_group)
+        self.assertIn("ГруппаСтендХосты", siblings)
+        self.assertIn("ИллюстрацияТопологииСтенда", siblings)
+        # In the current 58/46 grid layout (7b5d506), topology diagram follows host text.
         self.assertLess(
-            text.index("<name>ИллюстрацияТопологииСтенда</name>"),
-            text.index("<name>ГруппаСтендХосты</name>"),
+            siblings.index("ГруппаСтендХосты"),
+            siblings.index("ИллюстрацияТопологииСтенда"),
         )
 
-        ids = [int(x) for x in re.findall(r"<id>(\d+)</id>", text)]
-        self.assertEqual(ids.count(9470), 1, "Duplicate ID 9470 found")
-        self.assertEqual(ids.count(9471), 1, "Duplicate ID 9471 found")
-        new_ids = [i for i in ids if i >= 20420]
-        self.assertEqual(len(new_ids), len(set(new_ids)), "Duplicate new IDs found in Form.form")
+        self.assertEqual(find_duplicate_ids(collect_item_ids(root)), {}, "Duplicate element IDs in Form.form <items>")
+        for section in ("attributes", "formCommands"):
+            self.assertEqual(
+                find_duplicate_ids(collect_direct_ids(root, section)),
+                {},
+                f"Duplicate IDs in Form.form <{section}>",
+            )
 
         table = find_form_element(root, "ТаблицаСтартСтенд")
         self.assertIsNotNone(table)
