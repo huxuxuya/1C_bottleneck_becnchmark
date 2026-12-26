@@ -172,6 +172,8 @@ jobs:
           YAXUNIT_SHARDS: ${{ vars.YAXUNIT_SHARDS || '4' }}
           PYTHONUTF8: '1'
           INPUT_TEST_SCOPE: ${{ github.event.inputs.test_scope || '' }}
+          GH_TOKEN: ${{ github.token }}
+          PR_NUM: ${{ github.event.pull_request.number || '' }}
         run: '& ".\tools\scripts\ci-run-yaxunit.ps1" -InputTestScope $env:INPUT_TEST_SCOPE'
 
       - name: Capture Form Screenshots (Windows)
@@ -180,14 +182,20 @@ jobs:
           $ib = Join-Path $env:RUN_DIR "ib"
           $shotDir = Join-Path $env:RUN_DIR "reports\screenshots"
           $changedFile = Join-Path $env:RUN_DIR "reports\changed-files.txt"
+          $skipReasonFile = Join-Path $env:RUN_DIR "reports\screenshots-skip-reason.txt"
           if ("${{ github.event_name }}" -eq "pull_request" -and (Test-Path $changedFile)) {
-            $changedList = @(Get-Content $changedFile -Encoding UTF8 | Where-Object { $_ })
-            $uiPattern = '(Form\.form|/Forms/|capture-form-windows\.ps1|^docs/images/)'
-            $hasUi = ($changedList | Where-Object { $_ -match $uiPattern }).Count -gt 0
+            $changedList = @(Get-Content $changedFile -Encoding UTF8 | ForEach-Object { $_.TrimStart([char]0xFEFF) } | Where-Object { $_ })
+            $uiPattern = '(^edt/.*/Forms/|Form\.form$|capture-form-windows\.ps1$|^docs/images/)'
+            $hasUi = ($changedList | Where-Object { $_ -cmatch $uiPattern }).Count -gt 0
             if (-not $hasUi) {
+              $skipReason = "no-ui-changes"
+              [System.IO.File]::WriteAllText($skipReasonFile, $skipReason, [System.Text.UTF8Encoding]::new($false))
               Write-Host "No UI/form changes in PR - skipping live Windows form screenshot capture."
               return
             }
+          }
+          if (Test-Path $skipReasonFile) {
+            Remove-Item -LiteralPath $skipReasonFile -Force -ErrorAction SilentlyContinue
           }
           $allVerified = $true
           foreach ($size in @("1280x720", "1440x900")) {

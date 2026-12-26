@@ -1,7 +1,9 @@
 param(
   [string]$InputTestScope = "",
   [string]$EventName = $env:GITHUB_EVENT_NAME,
-  [string]$BaseRef = $env:GITHUB_BASE_REF
+  [string]$BaseRef = $env:GITHUB_BASE_REF,
+  [string]$PrNum = $env:PR_NUM,
+  [string]$GhToken = $env:GH_TOKEN
 )
 
 $ErrorActionPreference = 'Stop'
@@ -14,20 +16,52 @@ $yaxLog = Join-Path $reports "yaxunit.log"
 $platformLog = Join-Path $reports "platform.log"
 
 $scope = if ($InputTestScope) { $InputTestScope } else { 'all' }
-if ($EventName -eq "pull_request" -and -not $InputTestScope) {
-  $baseRefSpec = "origin/$BaseRef"
-  $prevEAP = $ErrorActionPreference
-  $ErrorActionPreference = 'Continue'
-  git fetch --quiet --depth=1 origin "$BaseRef" *>$null
-  $changed = @(git -c core.quotepath=false diff --name-only "$baseRefSpec...HEAD" 2>$null)
-  if ($changed.Count -eq 0) {
-    $changed = @(git -c core.quotepath=false diff --name-only $baseRefSpec HEAD 2>$null)
+if ($EventName -eq "pull_request") {
+  $changed = @()
+  $apiUsed = $false
+  if ($PrNum -and $GhToken -and $env:GITHUB_REPOSITORY) {
+    try {
+      $headers = @{
+        Authorization = "Bearer $GhToken"
+        "User-Agent"  = "ci-1c"
+        Accept        = "application/vnd.github+json"
+      }
+      for ($page = 1; $page -le 3; $page++) {
+        $uri = "https://api.github.com/repos/$($env:GITHUB_REPOSITORY)/pulls/$PrNum/files?per_page=100&page=$page"
+        $resp = Invoke-RestMethod -Headers $headers -Uri $uri -Method Get
+        $items = @($resp)
+        if ($items.Count -eq 1 -and $items[0] -is [System.Array]) { $items = $items[0] }
+        if ($items.Count -eq 0) { break }
+        foreach ($item in $items) {
+          if ($item -and $item.filename) {
+            $changed += [string]$item.filename
+          }
+        }
+        if ($items.Count -lt 100) { break }
+      }
+      $apiUsed = $true
+      Write-Host "Fetched $($changed.Count) changed files from GitHub API for PR #$PrNum"
+    } catch {
+      Write-Host "GitHub API PR files lookup failed (falling back to git diff): $_"
+      $changed = @()
+    }
   }
-  $ErrorActionPreference = $prevEAP
-  $global:LASTEXITCODE = 0
-  $changed | Out-File -FilePath (Join-Path $reports "changed-files.txt") -Encoding utf8
+  if (-not $apiUsed) {
+    $baseRefSpec = "origin/$BaseRef"
+    $prevEAP = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    git fetch --quiet --depth=50 origin "$BaseRef" *>$null
+    $changed = @(git -c core.quotepath=false diff --name-only "$baseRefSpec...HEAD" 2>$null)
+    if ($changed.Count -eq 0) {
+      $changed = @(git -c core.quotepath=false diff --name-only $baseRefSpec HEAD 2>$null)
+    }
+    $ErrorActionPreference = $prevEAP
+    $global:LASTEXITCODE = 0
+  }
+  $changedFileOut = Join-Path $reports "changed-files.txt"
+  [System.IO.File]::WriteAllLines($changedFileOut, [string[]]$changed, [System.Text.UTF8Encoding]::new($false))
   Write-Host "Scope check changed files ($($changed.Count)): $($changed -join ', ')"
-  if ($changed.Count -gt 0) {
+  if (-not $InputTestScope -and $changed.Count -gt 0) {
     $ignorePattern = '(^edt/.*/Forms/.*/Form\.form$|^docs/|\.md$|\.png$|^\.github/workflows/|^tools/scripts/(ci_report\.py|capture-form-windows\.ps1)$|^tools/tests/test_ci_report\.py$)'
     $formsPattern  = '(^edt/benchmark/src/.*/Forms/|^docs/|\.md$|\.png$|^\.github/workflows/|^tools/scripts/(ci_report\.py|capture-form-windows\.ps1)$|^tools/tests/test_ci_report\.py$)'
     $onlyLayout = ($changed | Where-Object { $_ -notmatch $ignorePattern }).Count -eq 0
@@ -90,9 +124,9 @@ if ($shards -gt 1) {
   $changedFile = Join-Path $reports "changed-files.txt"
   $needShots = ($env:GITHUB_EVENT_NAME -ne 'pull_request')
   if (-not $needShots -and (Test-Path $changedFile)) {
-    $changedList = @(Get-Content $changedFile -Encoding UTF8 | Where-Object { $_ })
-    $uiPattern = '(Form\.form|/Forms/|capture-form-windows\.ps1|^docs/images/)'
-    $needShots = ($changedList | Where-Object { $_ -match $uiPattern }).Count -gt 0
+    $changedList = @(Get-Content $changedFile -Encoding UTF8 | ForEach-Object { $_.TrimStart([char]0xFEFF) } | Where-Object { $_ })
+    $uiPattern = '(^edt/.*/Forms/|Form\.form$|capture-form-windows\.ps1$|^docs/images/)'
+    $needShots = ($changedList | Where-Object { $_ -cmatch $uiPattern }).Count -gt 0
   }
   if ($needShots -and (Test-Path (Join-Path $ib "1Cv8.1CD") -PathType Leaf)) {
     $shotScript = Join-Path $PWD "tools\scripts\capture-form-windows.ps1"

@@ -56,6 +56,11 @@ if ((Test-Path $baseShotsDir) -and (Test-Path $currShotsDir)) {
 }
 if (Test-Path $timingsPath) { $argsList += @("--timings-json", $timingsPath) }
 if (Test-Path $changedPath) { $argsList += @("--changed-files", $changedPath) }
+$skipReasonPath = Join-Path $reports "screenshots-skip-reason.txt"
+if (Test-Path $skipReasonPath) {
+  $skipReason = (Get-Content -LiteralPath $skipReasonPath -Raw -Encoding UTF8).TrimStart([char]0xFEFF).Trim()
+  if ($skipReason) { $argsList += @("--screenshots-skip-reason", $skipReason) }
+}
 if ($baselinePath -and (Test-Path $baselinePath)) { $argsList += @("--baseline-json", $baselinePath) }
 if ($historyPath -and (Test-Path $historyPath)) { $argsList += @("--history-json", $historyPath) }
 if ($edtBaseDir -and (Test-Path $edtBaseDir)) {
