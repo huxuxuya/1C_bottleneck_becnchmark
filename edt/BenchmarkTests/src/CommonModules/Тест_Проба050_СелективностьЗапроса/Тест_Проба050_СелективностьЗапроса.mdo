@@ -7,4 +7,6 @@
   </synonym>
   <comment>YAxUnit-проверка контракта BSL-прокси чувствительности запросов к размеру набора ссылок</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

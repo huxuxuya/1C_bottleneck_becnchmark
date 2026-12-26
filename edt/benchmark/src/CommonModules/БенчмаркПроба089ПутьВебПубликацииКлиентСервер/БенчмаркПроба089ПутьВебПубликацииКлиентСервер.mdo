@@ -8,4 +8,6 @@
   <comment>Клиентское асинхронное измерение HTTP-публикации; отдельные времена прокси и веб-сервера требуют их журналов</comment>
   <clientManagedApplication>true</clientManagedApplication>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

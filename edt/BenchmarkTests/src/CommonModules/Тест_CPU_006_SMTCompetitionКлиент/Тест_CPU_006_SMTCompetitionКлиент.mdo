@@ -7,4 +7,5 @@
   </synonym>
   <comment>Клиентская YAxUnit-проверка Native API-диагностики CPU_006_SMT_COMPETITION</comment>
   <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

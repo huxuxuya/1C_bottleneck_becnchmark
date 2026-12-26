@@ -7,4 +7,6 @@
   </synonym>
   <comment>Отдельный YAxUnit-сценарий для каждого кода диагностики 028–090 и сквозная проверка сохранения</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

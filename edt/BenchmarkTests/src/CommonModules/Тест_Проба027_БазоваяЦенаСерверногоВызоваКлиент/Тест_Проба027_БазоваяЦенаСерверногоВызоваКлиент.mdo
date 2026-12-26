@@ -7,4 +7,5 @@
   </synonym>
   <comment>Клиентская YAxUnit-проверка RTT базового серверного вызова</comment>
   <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

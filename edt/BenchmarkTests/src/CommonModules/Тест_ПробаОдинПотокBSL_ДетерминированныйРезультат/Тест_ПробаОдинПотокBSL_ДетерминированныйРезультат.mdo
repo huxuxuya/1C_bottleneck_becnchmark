@@ -7,4 +7,6 @@
   </synonym>
   <comment>YAxUnit-проверка: ПробаОдинПотокBSL_ДетерминированныйРезультат</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

@@ -8,5 +8,7 @@
   </synonym>
   <comment>Анализ влияния balloon и подкачки на задержку обхода</comment>
   <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>
+  <externalConnection>true</externalConnection>
 </mdclass:CommonModule>

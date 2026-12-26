@@ -7,4 +7,5 @@
   </synonym>
   <comment>Клиентская YAxUnit-проверка заполнения модели формы в пробе 087</comment>
   <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

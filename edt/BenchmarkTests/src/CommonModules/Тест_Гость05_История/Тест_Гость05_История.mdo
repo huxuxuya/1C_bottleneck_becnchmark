@@ -7,4 +7,6 @@
   </synonym>
   <comment>YAxUnit-проверка задачи 05: хранение и сравнение результатов (явная пара A→C, валидация ступени D1, roundtrip блока гостя)</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

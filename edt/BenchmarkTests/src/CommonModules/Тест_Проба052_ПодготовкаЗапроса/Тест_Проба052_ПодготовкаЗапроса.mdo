@@ -7,4 +7,6 @@
   </synonym>
   <comment>YAxUnit-проверка контракта BSL-прокси стоимости создания и повторного исполнения запроса</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

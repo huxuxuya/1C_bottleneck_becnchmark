@@ -5,5 +5,7 @@
   <synonym><key>ru</key><value>Заключение</value></synonym>
   <comment>Заключение и передача администратору (задача 10): одна модель для формы и экспорта; неполный прогон не получает зелёного общего статуса; отправки наружу нет.</comment>
   <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>
+  <externalConnection>true</externalConnection>
 </mdclass:CommonModule>

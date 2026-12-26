@@ -7,4 +7,5 @@
   </synonym>
   <comment>Клиентский YAxUnit-тест разбора чисел из «Детали» в клиентском контексте (issue #18, шаг 1)</comment>
   <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

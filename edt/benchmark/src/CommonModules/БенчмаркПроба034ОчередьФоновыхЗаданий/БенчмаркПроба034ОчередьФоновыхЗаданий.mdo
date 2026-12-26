@@ -7,4 +7,6 @@
   </synonym>
   <comment>Прямые метки постановки и выполнения фоновых заданий с передачей результата через временное хранилище</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

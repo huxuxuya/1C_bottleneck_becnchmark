@@ -7,4 +7,5 @@
   </synonym>
   <comment>Клиентский YAxUnit-тест формы запуска бенчмарка</comment>
   <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

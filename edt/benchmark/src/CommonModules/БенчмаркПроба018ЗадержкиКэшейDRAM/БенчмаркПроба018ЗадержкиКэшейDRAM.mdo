@@ -7,4 +7,6 @@
   </synonym>
   <comment>Кривая задержек зависимого случайного доступа по размерам рабочего набора</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

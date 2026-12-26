@@ -5,5 +5,7 @@
   <synonym><key>ru</key><value>План диагностики</value></synonym>
   <comment>Автоматический выбор проверок (задача 09): решение о следующем шаге для раннера без вызова формы; тяжёлый профиль автоматически не запускает.</comment>
   <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>
+  <externalConnection>true</externalConnection>
 </mdclass:CommonModule>

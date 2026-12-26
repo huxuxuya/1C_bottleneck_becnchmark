@@ -7,4 +7,6 @@
   </synonym>
   <comment>YAxUnit-проверка: Проба004_СервисноеВремяКороткихЗадач</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

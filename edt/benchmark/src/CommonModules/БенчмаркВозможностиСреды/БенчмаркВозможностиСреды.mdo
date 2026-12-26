@@ -5,5 +5,7 @@
   <synonym><key>ru</key><value>Возможности среды</value></synonym>
   <comment>Паспорт доступных измерений гостевой среды (задача 01). Режим ИБ, место выполнения проб, доступность фоновых заданий, клиентских вызовов и Native API с причиной.</comment>
   <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>
+  <externalConnection>true</externalConnection>
 </mdclass:CommonModule>

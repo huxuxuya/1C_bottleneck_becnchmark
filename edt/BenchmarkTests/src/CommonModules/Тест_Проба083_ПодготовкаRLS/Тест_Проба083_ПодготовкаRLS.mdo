@@ -7,4 +7,6 @@
   </synonym>
   <comment>Admin-bootstrap для disposable файловой ИБ; создаёт fixture и пустую тестовую учётную запись</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

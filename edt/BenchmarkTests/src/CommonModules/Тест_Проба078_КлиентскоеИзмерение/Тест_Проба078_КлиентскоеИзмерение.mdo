@@ -7,4 +7,5 @@
   </synonym>
   <comment>YAxUnit-проверка клиентского измерения пробы 078</comment>
   <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

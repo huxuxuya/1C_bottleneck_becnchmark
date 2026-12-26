@@ -7,4 +7,6 @@
   </synonym>
   <comment>YAxUnit-проверка метрики и границы измерения TX_LOCK_HOLD_PROXY</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

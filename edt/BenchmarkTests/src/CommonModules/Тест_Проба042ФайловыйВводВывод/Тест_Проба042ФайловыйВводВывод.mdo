@@ -7,4 +7,6 @@
   </synonym>
   <comment>YAxUnit-проверка BSL-пробы последовательного файлового ввода-вывода 042</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

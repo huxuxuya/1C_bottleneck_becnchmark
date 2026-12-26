@@ -5,5 +5,7 @@
   <synonym><key>ru</key><value>Исполнитель нагрузки</value></synonym>
   <comment>Исполнитель параллельной нагрузки (задача 06): фоновые задания, барьер старта, фактическое перекрытие, отмена и очистка только собственных данных.</comment>
   <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>
+  <externalConnection>true</externalConnection>
 </mdclass:CommonModule>

@@ -7,4 +7,6 @@
   </synonym>
   <comment>YAxUnit-проверка внешней аналитики теста Тест_Проба022_ДавлениеНаTLB</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

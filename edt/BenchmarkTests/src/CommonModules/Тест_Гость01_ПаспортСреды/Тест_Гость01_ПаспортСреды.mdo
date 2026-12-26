@@ -7,4 +7,6 @@
   </synonym>
   <comment>YAxUnit-проверка задачи 01: паспорт доступных измерений (чистая функция)</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

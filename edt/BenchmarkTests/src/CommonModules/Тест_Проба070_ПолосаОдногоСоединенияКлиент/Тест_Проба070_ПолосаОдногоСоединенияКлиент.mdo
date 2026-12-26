@@ -7,4 +7,5 @@
   </synonym>
   <comment>Клиентские YAxUnit-проверки передачи payload и ограничений пробы 070</comment>
   <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

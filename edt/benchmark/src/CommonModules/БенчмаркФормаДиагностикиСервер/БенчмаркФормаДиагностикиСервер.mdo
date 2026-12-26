@@ -7,4 +7,6 @@
   </synonym>
   <comment>Серверная логика диагностики, триажа, проб 027/078 и подготовки контекста вердикта формы ЗапускБенчмарка (#97)</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

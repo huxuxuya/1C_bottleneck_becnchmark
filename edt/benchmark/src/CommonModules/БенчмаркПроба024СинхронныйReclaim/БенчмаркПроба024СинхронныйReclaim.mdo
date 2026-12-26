@@ -7,4 +7,6 @@
   </synonym>
   <comment>Анализ direct reclaim и memory PSI по размерам ограниченного набора</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

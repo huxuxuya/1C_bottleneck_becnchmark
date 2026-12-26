@@ -7,4 +7,5 @@
   </synonym>
   <comment>Focused runtime-проверки Native API сетевых методов 071 и 072</comment>
   <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

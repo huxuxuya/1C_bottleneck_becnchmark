@@ -5,5 +5,7 @@
   <synonym><key>ru</key><value>Профили нагрузки</value></synonym>
   <comment>Профили и пределы эксперимента (задача 04): быстрый одиночный профиль, смесь операций, данные и ключи, бюджеты, пределы времени и числа заданий.</comment>
   <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>
+  <externalConnection>true</externalConnection>
 </mdclass:CommonModule>

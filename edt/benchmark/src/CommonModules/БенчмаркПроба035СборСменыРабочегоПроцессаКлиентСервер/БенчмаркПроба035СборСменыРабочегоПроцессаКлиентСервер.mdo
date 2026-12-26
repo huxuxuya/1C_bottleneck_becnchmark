@@ -8,4 +8,6 @@
   <comment>Клиентский цикл легких RPC и серверный GetProcessInfo; ротацию rphost выполняет администратор кластера отдельно</comment>
   <clientManagedApplication>true</clientManagedApplication>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

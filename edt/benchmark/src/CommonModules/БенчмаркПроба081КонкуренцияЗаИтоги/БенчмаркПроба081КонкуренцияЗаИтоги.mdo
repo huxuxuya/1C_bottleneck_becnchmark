@@ -7,4 +7,6 @@
   </synonym>
   <comment>Параллельные фоновые проведения документов с одинаковыми и разными измерениями регистра</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

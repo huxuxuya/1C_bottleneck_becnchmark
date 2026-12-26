@@ -5,5 +5,7 @@
   <synonym><key>ru</key><value>История нагрузки</value></synonym>
   <comment>Хранение и чтение гостевой диагностики (задача 05): старая запись без гостевого блока читается как отсутствие новых свидетельств.</comment>
   <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>
+  <externalConnection>true</externalConnection>
 </mdclass:CommonModule>

@@ -7,4 +7,5 @@
   </synonym>
   <comment>Runtime-проверки GetSystemInfo/GetProcessInfo/ResolveHost/Measure-all через Native API</comment>
   <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

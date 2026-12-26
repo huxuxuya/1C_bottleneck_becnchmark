@@ -7,4 +7,6 @@
   </synonym>
   <comment>YAxUnit-проверка: Проба005_ПропускнаяСпособностьВременногоОкна</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

@@ -7,4 +7,6 @@
   </synonym>
   <comment>YAxUnit-проверка: DB_INDEX_COVER_PROXY</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

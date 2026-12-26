@@ -7,4 +7,5 @@
   </synonym>
   <comment>Клиентская проба длительности синхронного открытия формы; сигнал отрисовки и первого ввода недоступен</comment>
   <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

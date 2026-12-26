@@ -7,4 +7,6 @@
   </synonym>
   <comment>YAxUnit-проверка задачи 09: один различающий шаг R1 в быстром одиночном профиле с переносом run-id и интервала из вывода 03, тяжёлый профиль только как пометка отдельного подтверждения, антицикл выполненного шага в форме кода через плюс</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

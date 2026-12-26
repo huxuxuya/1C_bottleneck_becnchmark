@@ -8,4 +8,6 @@
   <comment>Детерминированный ASCII payload и контракты размера/контрольной суммы пробы 070</comment>
   <clientManagedApplication>true</clientManagedApplication>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

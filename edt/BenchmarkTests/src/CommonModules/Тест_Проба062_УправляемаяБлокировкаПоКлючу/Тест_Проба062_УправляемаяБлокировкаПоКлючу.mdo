@@ -7,4 +7,6 @@
   </synonym>
   <comment>YAxUnit-проверки: параллельное ожидание managed lock, пределы и отмена задания</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

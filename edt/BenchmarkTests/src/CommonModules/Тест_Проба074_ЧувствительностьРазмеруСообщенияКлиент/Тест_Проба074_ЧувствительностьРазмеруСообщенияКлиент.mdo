@@ -7,4 +7,5 @@
   </synonym>
   <comment>Клиентский YAxUnit-тест размеров ASCII-эхо, контрольных сумм и ограничений сетевого измерения пробы 074</comment>
   <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

@@ -7,4 +7,6 @@
   </synonym>
   <comment>Анализ полосы чтения локальной DRAM при росте числа потоков</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

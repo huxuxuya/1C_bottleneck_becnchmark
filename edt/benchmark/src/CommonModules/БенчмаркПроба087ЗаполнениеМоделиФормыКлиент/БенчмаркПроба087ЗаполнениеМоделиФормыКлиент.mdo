@@ -7,4 +7,5 @@
   </synonym>
   <comment>Клиентское измерение присвоения готовой коллекции реквизиту формы</comment>
   <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

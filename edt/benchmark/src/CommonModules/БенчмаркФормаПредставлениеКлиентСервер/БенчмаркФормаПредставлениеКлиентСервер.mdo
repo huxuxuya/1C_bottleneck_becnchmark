@@ -8,5 +8,7 @@
   </synonym>
   <comment>Чистый разбор чисел из строки «Детали» для формы запуска бенчмарка (issue #18, шаг 1)</comment>
   <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>
+  <externalConnection>true</externalConnection>
 </mdclass:CommonModule>

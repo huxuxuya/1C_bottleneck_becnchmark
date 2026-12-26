@@ -7,4 +7,6 @@
   </synonym>
   <comment>YAxUnit-проверка задачи 13: живой полный прогон сохраняет гостевой блок guest/1 в реквизит документа</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

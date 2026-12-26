@@ -7,4 +7,5 @@
   </synonym>
   <comment>Клиентская YAxUnit-проверка формы, масштабов, контрольных сумм и отсутствия записи данных пробы 077</comment>
   <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

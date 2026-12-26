@@ -7,4 +7,6 @@
   </synonym>
   <comment>Измерение времени BSL-пакета с проверкой результата и сравнением с пробой 001</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

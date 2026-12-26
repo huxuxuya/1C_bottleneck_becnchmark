@@ -5,6 +5,7 @@
   <synonym><key>ru</key><value>Каталог BSL-диагностик</value></synonym>
   <comment>Исполняемые BSL-диагностики с явным указанием прямого измерения, прокси или недоступного источника</comment>
   <clientManagedApplication>false</clientManagedApplication>
-  <clientOrdinaryApplication>false</clientOrdinaryApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>
+  <externalConnection>true</externalConnection>
 </mdclass:CommonModule>

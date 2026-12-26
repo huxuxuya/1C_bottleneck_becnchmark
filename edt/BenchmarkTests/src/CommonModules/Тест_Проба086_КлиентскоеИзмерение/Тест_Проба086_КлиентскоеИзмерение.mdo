@@ -7,4 +7,5 @@
   </synonym>
   <comment>Клиентская YAxUnit-проверка параметров, ответов и очистки формы пробы 086</comment>
   <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

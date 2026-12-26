@@ -8,5 +8,7 @@
   </synonym>
   <comment>YAxUnit-проверка внешней аналитики теста Проба015_МежузловаяПолосаNUMA</comment>
   <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>
+  <externalConnection>true</externalConnection>
 </mdclass:CommonModule>

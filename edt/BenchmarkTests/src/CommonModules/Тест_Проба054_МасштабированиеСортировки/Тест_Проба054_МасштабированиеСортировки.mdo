@@ -7,4 +7,6 @@
   </synonym>
   <comment>YAxUnit-проверка контракта BSL-прокси сортировки строк табличной части</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

@@ -7,4 +7,6 @@
   </synonym>
   <comment>YAxUnit-тесты контракта метрик, клиент-серверной очереди, таймаутов и очистки Пробы 034</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

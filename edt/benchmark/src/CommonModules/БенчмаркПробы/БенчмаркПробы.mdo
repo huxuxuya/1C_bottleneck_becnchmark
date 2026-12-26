@@ -8,5 +8,7 @@
   </synonym>
   <comment>Атомарные и прикладные диагностические пробы (CPU, память, БД, транзакции, проведение)</comment>
   <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>
+  <externalConnection>true</externalConnection>
 </mdclass:CommonModule>

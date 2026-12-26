@@ -7,4 +7,6 @@
   </synonym>
   <comment>Контракты анализа и доступности пробы 029 без создания фоновой нагрузки</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

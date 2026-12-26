@@ -7,4 +7,5 @@
   </synonym>
   <comment>Клиентский YAxUnit-тест параметров, наблюдаемого этапа открытия и контрольных значений пробы 088</comment>
   <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

@@ -7,4 +7,6 @@
   </synonym>
   <comment>YAxUnit-проверки параллельных проведений регистра и контракта недоступности</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

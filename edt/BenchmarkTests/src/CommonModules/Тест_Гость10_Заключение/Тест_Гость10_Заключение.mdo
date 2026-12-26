@@ -7,4 +7,6 @@
   </synonym>
   <comment>YAxUnit-проверка задачи 10: заключение без усиления вывода 03, гейт заявки P2, неполный прогон без зелёного статуса, сравнение 05 дословно и санитизация экспорта</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

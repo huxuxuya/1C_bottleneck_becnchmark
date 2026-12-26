@@ -7,4 +7,6 @@
   </synonym>
   <comment>Ограниченный фоновой workload с идентификацией rphost через Native API</comment>
   <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>
