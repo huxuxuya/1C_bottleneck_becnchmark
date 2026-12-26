@@ -6,6 +6,7 @@
     <key>ru</key>
     <value>Проба 089. Разбор ответа веб-публикации</value>
   </synonym>
+  <comment>Серверный разбор JSON-ответа контрольного HTTP-обработчика пробы 089</comment>
   <clientManagedApplication>false</clientManagedApplication>
   <clientOrdinaryApplication>false</clientOrdinaryApplication>
   <server>true</server>
