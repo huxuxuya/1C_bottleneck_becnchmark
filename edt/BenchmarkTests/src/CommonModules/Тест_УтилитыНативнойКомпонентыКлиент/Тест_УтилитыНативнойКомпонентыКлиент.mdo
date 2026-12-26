@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="e170906d-360d-4afe-b03f-23d1395fa9a2">
-  <name>ТестовыеУтилитыНативнойКомпонентыКлиент</name>
+  <name>Тест_УтилитыНативнойКомпонентыКлиент</name>
   <synonym>
     <key>ru</key>
     <value>Тестовые утилиты нативной компоненты (клиент)</value>

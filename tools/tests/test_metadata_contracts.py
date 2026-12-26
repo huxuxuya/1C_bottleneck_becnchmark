@@ -133,10 +133,7 @@ BASELINE_SYNONYM_DEBT_BENCHMARK = frozenset({
 
 BASELINE_SYNONYM_DEBT_BENCHMARK_TESTS = frozenset()
 
-BASELINE_NAME_PREFIX_DEBT = frozenset({
-    "ТестовыеУтилитыНативнойКомпоненты",
-    "ТестовыеУтилитыНативнойКомпонентыКлиент",
-})
+BASELINE_NAME_PREFIX_DEBT = frozenset()
 
 BASELINE_CLIENT_SUFFIX_MISMATCH_BENCHMARK = frozenset()
 

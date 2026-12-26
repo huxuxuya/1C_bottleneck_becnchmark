@@ -11,11 +11,11 @@
   <useOneCommand>false</useOneCommand>
   <content>CommonModule.Тест_БенчмаркФормаПредставление_Клиент</content>
   <content>CommonModule.Тест_БенчмаркФормаПредставление_Сервер</content>
+  <content>CommonModule.Тест_УтилитыНативнойКомпоненты</content>
+  <content>CommonModule.Тест_УтилитыНативнойКомпонентыКлиент</content>
   <content>CommonModule.Тест_УтилитыНативныеКлиент</content>
   <content>CommonModule.Тест_УтилитыОбщие</content>
   <content>CommonModule.Тест_ФормаЗапускБенчмарка_ОткрытиеИЗапускКлиент</content>
   <content>CommonModule.Тест_ФормаПодсказкаТриасса_КонтрактКлиент</content>
   <content>CommonModule.Тест_ФормаПодсказкаТриасса_КонтрактСлужебный</content>
-  <content>CommonModule.ТестовыеУтилитыНативнойКомпоненты</content>
-  <content>CommonModule.ТестовыеУтилитыНативнойКомпонентыКлиент</content>
 </mdclass:Subsystem>
