@@ -96,6 +96,7 @@
   <commonModules>CommonModule.БенчмаркАнализаторыВнешнихЗамеров</commonModules>
   <commonModules>CommonModule.БенчмаркПроба027БазоваяЦенаСерверногоВызова</commonModules>
   <commonModules>CommonModule.БенчмаркПроба029РаспределениеРабочихПроцессов</commonModules>
+  <commonModules>CommonModule.БенчмаркФоновыеЗаданияПроб</commonModules>
   <commonModules>CommonModule.БенчмаркПроба078СерияСерверныхВызовов</commonModules>
   <commonModules>CommonModule.БенчмаркПроба034ОчередьФоновыхЗаданий</commonModules>
   <commonModules>CommonModule.БенчмаркПроба062УправляемаяБлокировкаПоКлючу</commonModules>
