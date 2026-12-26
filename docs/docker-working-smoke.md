@@ -39,7 +39,7 @@ PGDATA хранится в `build/data/pg-data-arm64-15` на хосте и пе
 - Образ PostgreSQL 15.20 имеет архитектуру `linux/arm64` и размер 571586782 байт. Проверены `UTF8`, `ru_RU.UTF-8`, `max_prepared_transactions=100` и `mchar` 2.2.2.
 - У `benchmark_ib` включена выдача клиентских лицензий параметром RAC `--license-distribution=allow`. Проверка `verify-issuance` подтвердила серверную и клиентскую лицензии с маршрутом и источником `issue8-licsrv:1561`. RAC показал `session_binding=detached`.
 - `make test-postgres` запустил все 223 теста. 219 завершились успешно, 4 завершились с runtime-ошибками, JUnit содержит 0 failures и 4 errors. В активной конфигурации не найдены методы `ЧислоИзПараметраДеталей` и `ЧислоИзПараметраДеталейКлиент`, хотя исходник и XML экспорт их содержат. Причина отсутствия методов в runtime ещё требует исправления.
-- JUnit: [junit.xml](../build/runs/arm64-live-retry/reports/junit.xml). Журнал YAxUnit: [yaxunit.log](../build/runs/arm64-live-retry/reports/yaxunit.log). Вывод клиента: [platform.log](../build/runs/arm64-live-retry/reports/platform.log). Журнал запуска: [run.log](../build/runs/arm64-live-retry/run.log).
+- JUnit: `build/runs/arm64-live-retry/reports/junit.xml`. Журнал YAxUnit: `build/runs/arm64-live-retry/reports/yaxunit.log`. Вывод клиента: `build/runs/arm64-live-retry/reports/platform.log`. Журнал запуска: `build/runs/arm64-live-retry/run.log`.
 - Проверка egress прошла: сервер 1С не имеет исходящего TCP в интернет, опубликованный порт 1540 доступен с хоста.
 
 ## Сборочные особенности ALT Linux p10

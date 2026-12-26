@@ -1,7 +1,7 @@
 # Карта расхождений формы `ЗапускБенчмарка` (Фаза 0)
 
 > Baseline ветки `feat/form-sdd-rework` от `main` (`ccbd581`).
-> Спецификация: [benchmark-form-spec.md](file:///Users/fedortimokhov/Documents/Projects/1C_bottleneck_becnchmark/docs/forms/benchmark-form-spec.md).
+> Спецификация: [benchmark-form-spec.md](benchmark-form-spec.md).
 > Проверка baseline: `make check-fast` — exit 0 (193 BSL-файла, 0 синтаксических ошибок, XML читается).
 
 ## 1. Структура вкладок `ВкладкиПульта` (`id=9417`, `pagesRepresentation = TabsOnTop`)
