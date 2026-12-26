@@ -154,7 +154,6 @@
   <informationRegisters>InformationRegister.ПопыткиПроб</informationRegisters>
   <informationRegisters>InformationRegister.РядыИзмерений</informationRegisters>
   <informationRegisters>InformationRegister.ПоказателиПопыток</informationRegisters>
-  <informationRegisters>InformationRegister.РезультатыПроб042</informationRegisters>
   <informationRegisters>InformationRegister.РезультатыФайловойПроб042</informationRegisters>
   <informationRegisters>InformationRegister.ПаспортаСистем</informationRegisters>
   <informationRegisters>InformationRegister.ФлагиОстановкиПрогонов</informationRegisters>
