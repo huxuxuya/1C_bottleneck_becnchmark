@@ -1,0 +1,290 @@
+name: Setup 1C and EDT (Windows)
+description: Locate 1C:Enterprise (1cv8/ibcmd/1cv8c), 1C:EDT CLI, and Java 25 (Axiom JDK), and prepare RUN_DIR and CI_CACHE.
+
+inputs:
+  run-prefix:
+    description: Prefix for RUN_DIR under RUNNER_TEMP (e.g. ci-1c, baseline-ci, release-1c)
+    required: true
+  ws-mode:
+    description: EDT workspace location mode (shared | temp | run)
+    required: false
+    default: 'shared'
+  run-subdirs:
+    description: Comma-separated subdirectories to create under RUN_DIR
+    required: false
+    default: 'xml\cf,ib'
+  cache-dir:
+    description: Persistent CI cache root directory
+    required: false
+    default: 'C:\ci-cache'
+  use-toolchain-cache:
+    description: Read/write toolchain.json in cache-dir
+    required: false
+    default: 'true'
+  require-v8:
+    description: Fail if 1cv8.exe is not found
+    required: false
+    default: 'true'
+  require-v8c:
+    description: Fail if 1cv8c.exe is not found
+    required: false
+    default: 'false'
+  require-ibcmd:
+    description: Fail if ibcmd.exe is not found
+    required: false
+    default: 'true'
+  compute-tree-hashes:
+    description: Export CF_TREE (HEAD:edt/benchmark) and CFE_TREE (HEAD:edt/BenchmarkTests)
+    required: false
+    default: 'false'
+  xml-cache-mode:
+    description: XML cache env to export (none | baseline | release)
+    required: false
+    default: 'none'
+  prune-cache:
+    description: Apply cache retention pruning in cache-dir
+    required: false
+    default: 'false'
+
+outputs:
+  edt-cli:
+    description: Path to 1cedtcli.exe
+    value: ${{ steps.setup.outputs.edt-cli }}
+  edt-dir-name:
+    description: Installed 1C:EDT directory name
+    value: ${{ steps.setup.outputs.edt-dir-name }}
+  edt-ws:
+    description: Path to EDT workspace directory
+    value: ${{ steps.setup.outputs.edt-ws }}
+  v8-exe:
+    description: Path to 1cv8.exe
+    value: ${{ steps.setup.outputs.v8-exe }}
+  v8-ver:
+    description: Installed 1C:Enterprise version directory name
+    value: ${{ steps.setup.outputs.v8-ver }}
+  v8c-exe:
+    description: Path to 1cv8c.exe
+    value: ${{ steps.setup.outputs.v8c-exe }}
+  ibcmd-exe:
+    description: Path to ibcmd.exe
+    value: ${{ steps.setup.outputs.ibcmd-exe }}
+  java-home:
+    description: JAVA_HOME path for Java 25 (Axiom JDK)
+    value: ${{ steps.setup.outputs.java-home }}
+  java-bin:
+    description: Java 25 bin directory path
+    value: ${{ steps.setup.outputs.java-bin }}
+  run-dir:
+    description: Prepared RUN_DIR path
+    value: ${{ steps.setup.outputs.run-dir }}
+  ci-cache:
+    description: Persistent CI cache directory path
+    value: ${{ steps.setup.outputs.ci-cache }}
+  cf-tree:
+    description: Git tree hash of edt/benchmark
+    value: ${{ steps.setup.outputs.cf-tree }}
+  cfe-tree:
+    description: Git tree hash of edt/BenchmarkTests
+    value: ${{ steps.setup.outputs.cfe-tree }}
+  cached-cf:
+    description: Cached cf XML directory (xml-cache-mode=baseline)
+    value: ${{ steps.setup.outputs.cached-cf }}
+  xml-cache-cf:
+    description: Cached cf XML directory with legacy fallback (xml-cache-mode=release)
+    value: ${{ steps.setup.outputs.xml-cache-cf }}
+
+runs:
+  using: composite
+  steps:
+    - name: Locate 1C, EDT CLI, Java 25 and prepare workspace
+      id: setup
+      shell: powershell
+      env:
+        INPUT_RUN_PREFIX: ${{ inputs.run-prefix }}
+        INPUT_WS_MODE: ${{ inputs.ws-mode }}
+        INPUT_RUN_SUBDIRS: ${{ inputs.run-subdirs }}
+        INPUT_CACHE_DIR: ${{ inputs.cache-dir }}
+        INPUT_USE_TOOLCHAIN_CACHE: ${{ inputs.use-toolchain-cache }}
+        INPUT_REQUIRE_V8: ${{ inputs.require-v8 }}
+        INPUT_REQUIRE_V8C: ${{ inputs.require-v8c }}
+        INPUT_REQUIRE_IBCMD: ${{ inputs.require-ibcmd }}
+        INPUT_COMPUTE_TREE_HASHES: ${{ inputs.compute-tree-hashes }}
+        INPUT_XML_CACHE_MODE: ${{ inputs.xml-cache-mode }}
+        INPUT_PRUNE_CACHE: ${{ inputs.prune-cache }}
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $cacheDir = if ($env:INPUT_CACHE_DIR) { $env:INPUT_CACHE_DIR } else { "C:\ci-cache" }
+        $useTcCache = ($env:INPUT_USE_TOOLCHAIN_CACHE -eq 'true')
+        $requireV8 = ($env:INPUT_REQUIRE_V8 -eq 'true')
+        $requireV8c = ($env:INPUT_REQUIRE_V8C -eq 'true')
+        $requireIbcmd = ($env:INPUT_REQUIRE_IBCMD -eq 'true')
+        $computeTrees = ($env:INPUT_COMPUTE_TREE_HASHES -eq 'true')
+        $xmlCacheMode = $env:INPUT_XML_CACHE_MODE
+        $pruneCache = ($env:INPUT_PRUNE_CACHE -eq 'true')
+
+        New-Item -ItemType Directory -Force -Path $cacheDir | Out-Null
+        $tcFile = Join-Path $cacheDir "toolchain.json"
+        $tc = $null
+        if ($useTcCache -and (Test-Path $tcFile)) {
+          try { $tc = Get-Content $tcFile -Raw -Encoding UTF8 | ConvertFrom-Json } catch { $tc = $null }
+        }
+
+        $tcOk = $false
+        if ($tc -and $tc.edtCli -and (Test-Path $tc.edtCli) -and $tc.v8Exe -and $tc.javaBin -and (Test-Path (Join-Path $tc.javaBin "java.exe"))) {
+          $tcOk = $true
+          if ($requireV8 -and -not (Test-Path $tc.v8Exe)) { $tcOk = $false }
+          if ($requireIbcmd -and (-not $tc.ibcmdExe -or -not (Test-Path $tc.ibcmdExe))) { $tcOk = $false }
+          if ($requireV8c) {
+            $tcV8c = Join-Path (Split-Path $tc.v8Exe) "1cv8c.exe"
+            if (-not (Test-Path $tcV8c)) { $tcOk = $false }
+          }
+        }
+
+        if ($tcOk) {
+          $edtCli = $tc.edtCli
+          $edtDirName = $tc.edtDirName
+          $v8Exe = $tc.v8Exe
+          $v8Ver = $tc.v8Ver
+          $v8cExe = Join-Path (Split-Path $v8Exe) "1cv8c.exe"
+          $ibcmdExe = $tc.ibcmdExe
+          $jHome = $tc.javaHome
+          $jBin = $tc.javaBin
+          Write-Host "Toolchain cache hit: $tcFile"
+        } else {
+          $edtDir = Get-ChildItem "C:\Program Files\1C\1CE\components\1c-edt-20*" -Directory -ErrorAction SilentlyContinue |
+            Sort-Object Name -Descending | Select-Object -First 1
+          if (-not $edtDir) { throw "1C:EDT not found in C:\Program Files\1C\1CE\components" }
+          $edtDirName = $edtDir.Name
+          $edtCli = Join-Path $edtDir.FullName "1cedtcli.exe"
+          if (-not (Test-Path $edtCli)) { throw "1cedtcli.exe not found in $($edtDir.FullName)" }
+
+          $v8 = Get-ChildItem "C:\Program Files\1cv8\8.*" -Directory -ErrorAction SilentlyContinue |
+            Sort-Object Name -Descending | Select-Object -First 1
+          if (-not $v8) { throw "1C:Enterprise 8.x (x64) not found in C:\Program Files\1cv8" }
+          $v8Exe = Join-Path $v8.FullName "bin\1cv8.exe"
+          $v8cExe = Join-Path $v8.FullName "bin\1cv8c.exe"
+          $ibcmdExe = Join-Path $v8.FullName "bin\ibcmd.exe"
+          $v8Ver = $v8.Name
+          if ($requireV8 -and -not (Test-Path $v8Exe)) { throw "1cv8.exe not found at $v8Exe" }
+          if ($requireV8c -and -not (Test-Path $v8cExe)) { throw "1cv8c.exe not found at $v8cExe" }
+          if ($requireIbcmd -and -not (Test-Path $ibcmdExe)) { throw "ibcmd.exe not found at $ibcmdExe" }
+
+          $prevEAP = $ErrorActionPreference
+          $ErrorActionPreference = 'Continue'
+          $java25 = Get-ChildItem "C:\Program Files\1C\1CE\components" -Recurse -Filter "java.exe" -ErrorAction SilentlyContinue |
+            Where-Object { (& $_.FullName -version 2>&1 | Out-String) -match 'version "25' } | Select-Object -First 1
+          $ErrorActionPreference = $prevEAP
+          if (-not $java25) { throw "Java 25 not found in C:\Program Files\1C\1CE\components" }
+          $jBin = Split-Path $java25.FullName
+          $jHome = Split-Path $jBin
+
+          if ($useTcCache -and (Test-Path $edtCli) -and (Test-Path $v8Exe) -and (Test-Path $ibcmdExe) -and (Test-Path (Join-Path $jBin "java.exe"))) {
+            @{ edtCli = $edtCli; edtDirName = $edtDirName; v8Exe = $v8Exe; v8Ver = $v8Ver; ibcmdExe = $ibcmdExe; javaHome = $jHome; javaBin = $jBin } |
+              ConvertTo-Json | Set-Content -Path $tcFile -Encoding UTF8
+          }
+        }
+
+        "JAVA_HOME=$jHome" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+        $jBin | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+        Write-Host "Java 25: $jBin\java.exe"
+
+        $runDir = Join-Path $env:RUNNER_TEMP "$($env:INPUT_RUN_PREFIX)-$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
+        switch ($env:INPUT_WS_MODE) {
+          'temp' { $wsDir = Join-Path $env:RUNNER_TEMP "$($env:INPUT_RUN_PREFIX)-ws-$($env:GITHUB_RUN_ID)" }
+          'run'  { $wsDir = Join-Path $runDir "edt-ws" }
+          default { $wsDir = Join-Path $env:LOCALAPPDATA "1c-ci-edt-ws" }
+        }
+
+        $dirs = @($runDir, $wsDir)
+        if ($env:INPUT_RUN_SUBDIRS) {
+          foreach ($sub in ($env:INPUT_RUN_SUBDIRS -split ',')) {
+            $trim = $sub.Trim()
+            if ($trim) { $dirs += (Join-Path $runDir $trim) }
+          }
+        }
+        New-Item -ItemType Directory -Force -Path $dirs | Out-Null
+
+        @(
+          "EDT_CLI=$edtCli",
+          "EDT_WS=$wsDir",
+          "V8_EXE=$v8Exe",
+          "V8_VER=$v8Ver",
+          "IBCMD_EXE=$ibcmdExe",
+          "RUN_DIR=$runDir",
+          "CI_CACHE=$cacheDir",
+          "EDT_DIR_NAME=$edtDirName"
+        ) | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+        if ($requireV8c -or (Test-Path $v8cExe)) {
+          "V8C_EXE=$v8cExe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+        }
+
+        @(
+          "edt-cli=$edtCli",
+          "edt-dir-name=$edtDirName",
+          "edt-ws=$wsDir",
+          "v8-exe=$v8Exe",
+          "v8-ver=$v8Ver",
+          "v8c-exe=$v8cExe",
+          "ibcmd-exe=$ibcmdExe",
+          "java-home=$jHome",
+          "java-bin=$jBin",
+          "run-dir=$runDir",
+          "ci-cache=$cacheDir"
+        ) | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+        $cfTree = ""
+        $cfeTree = ""
+        if ($computeTrees -or $xmlCacheMode -eq 'release') {
+          $cfTree = (git rev-parse HEAD:edt/benchmark).Trim()
+          if ($LASTEXITCODE -ne 0 -or -not $cfTree) {
+            throw "cannot compute git tree hash for edt/benchmark"
+          }
+        }
+        if ($computeTrees) {
+          $cfeTree = (git rev-parse HEAD:edt/BenchmarkTests).Trim()
+          if ($LASTEXITCODE -ne 0 -or -not $cfeTree) {
+            throw "cannot compute git tree hash for edt/BenchmarkTests"
+          }
+          "CF_TREE=$cfTree" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "CFE_TREE=$cfeTree" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "cf-tree=$cfTree" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "cfe-tree=$cfeTree" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Cache keys: cf=$cfTree cfe=$cfeTree edt=$edtDirName"
+        }
+
+        if ($xmlCacheMode -eq 'baseline') {
+          $edtTree = (git rev-parse HEAD:edt).Trim()
+          if ($LASTEXITCODE -ne 0 -or -not $edtTree) {
+            throw "cannot compute git tree hash for edt"
+          }
+          $cachedCf = Join-Path $cacheDir "xml-$edtTree-$edtDirName-v1\cf"
+          "CACHED_CF=$cachedCf" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "cached-cf=$cachedCf" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+        } elseif ($xmlCacheMode -eq 'release') {
+          $edtTree = (git rev-parse HEAD:edt).Trim()
+          if ($LASTEXITCODE -ne 0 -or -not $edtTree) {
+            throw "cannot compute git tree hash for edt"
+          }
+          $xmlCacheCf = Join-Path $cacheDir "xml-cf-$cfTree-$edtDirName-v1\cf"
+          if (-not (Test-Path (Join-Path $xmlCacheCf "Configuration.xml"))) {
+            $legacy = Join-Path $cacheDir "xml-$edtTree-$edtDirName-v1\cf"
+            if (Test-Path (Join-Path $legacy "Configuration.xml")) { $xmlCacheCf = $legacy }
+          }
+          "XML_CACHE_CF=$xmlCacheCf" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "xml-cache-cf=$xmlCacheCf" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+        }
+
+        if ($pruneCache) {
+          # Separate retention so test PRs never evict shared templates/base IBs
+          Get-ChildItem $cacheDir -Directory -Filter "xml-cf-*" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 3 | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+          Get-ChildItem $cacheDir -Directory -Filter "xml-cfe-*" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 3 | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+          Get-ChildItem $cacheDir -Directory -Filter "ib-tmpl-*" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 2 | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+          Get-ChildItem $cacheDir -Directory -Filter "ib-base-*" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 3 | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+          Get-ChildItem $cacheDir -Directory -Filter "ib-*" | Where-Object { $_.Name -notlike "ib-tmpl-*" -and $_.Name -notlike "ib-base-*" } | Sort-Object LastWriteTime -Descending | Select-Object -Skip 3 | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+        }
+
+        $global:LASTEXITCODE = 0
+        Write-Host "EDT CLI: $edtCli"
+        Write-Host "1cv8: $v8Exe"
+        Write-Host "RunDir: $runDir"

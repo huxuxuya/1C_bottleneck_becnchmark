@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="7be27fdc-92cb-473f-ab21-ad220adcb479">
+  <name>Тест_CPU_НативныеДиагностикиКлиент</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест CPU нативные диагностики клиент</value>
+  </synonym>
+  <comment>Клиентские YAxUnit-проверки Native API-диагностик CPU_002..CPU_009</comment>
+  <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+</mdclass:CommonModule>
