@@ -1,5 +1,7 @@
 # Карта расхождений формы `ЗапускБенчмарка` (Фаза 0)
 
+> **Статус:** исторический снимок Фазы 0.  
+> **Канонический визуальный стандарт:** [visual-system.md](visual-system.md).  
 > Baseline ветки `feat/form-sdd-rework` от `main` (`ccbd581`).
 > Спецификация: [benchmark-form-spec.md](benchmark-form-spec.md).
 > Проверка baseline: `make check-fast` — exit 0 (193 BSL-файла, 0 синтаксических ошибок, XML читается).

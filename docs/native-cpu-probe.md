@@ -1,6 +1,6 @@
 # Нативные CPU-диагностики через Native API
 
-[Главная](../README.md) · [Каталог проверок](probes/README.md) · [Сборка и запуск](development.md) · [Runbook](runbook.md)
+[Главная](../README.md) · [Каталог проверок](probes/README.md) · [Сборка и запуск](development.md) · [Runbook](runbook.md) · [process-info](../native/cpu-frequency/process-info.md) · [tcp-throughput](../native/cpu-frequency/tcp-throughput.md)
 
 ## Что делает компонента
 

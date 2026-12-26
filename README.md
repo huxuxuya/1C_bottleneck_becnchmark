@@ -75,4 +75,4 @@
 
 ## Документация
 
-[План диагностики внутри ВМ](docs/guest-diagnostics/README.md) · [Дерево проверок](docs/guest-diagnostics/test-tree.md) · [Каталог 90 проб](docs/probes/README.md) · [Протокол измерений](docs/probes/protocol.md) · [Нативные диагностики](docs/native-cpu-probe.md) · [Архитектура](docs/architecture.md) · [Сборка и запуск](docs/development.md) · [Runbook](docs/runbook.md) · [Замысел проекта](docs/idea.md) · [Лицензия](LICENSE)
+[Индекс документации](docs/README.md) · [План диагностики внутри ВМ](docs/guest-diagnostics/README.md) · [Дерево проверок](docs/guest-diagnostics/test-tree.md) · [Каталог 90 проб](docs/probes/README.md) · [Протокол измерений](docs/probes/protocol.md) · [Нативные диагностики](docs/native-cpu-probe.md) · [Архитектура](docs/architecture.md) · [Сборка и запуск](docs/development.md) · [Runbook](docs/runbook.md) · [Замысел проекта](docs/idea.md) · [Лицензия](LICENSE)
