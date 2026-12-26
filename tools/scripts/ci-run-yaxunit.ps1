@@ -1,0 +1,243 @@
+param(
+  [string]$InputTestScope = "",
+  [string]$EventName = $env:GITHUB_EVENT_NAME,
+  [string]$BaseRef = $env:GITHUB_BASE_REF
+)
+
+$ErrorActionPreference = 'Stop'
+
+$ib = "$($env:RUN_DIR)\ib"
+$reports = "$($env:RUN_DIR)\reports"
+$junit = Join-Path $reports "junit-windows.xml"
+$exitFile = Join-Path $reports "yaxunit-exit.txt"
+$yaxLog = Join-Path $reports "yaxunit.log"
+$platformLog = Join-Path $reports "platform.log"
+
+$scope = if ($InputTestScope) { $InputTestScope } else { 'all' }
+if ($EventName -eq "pull_request" -and -not $InputTestScope) {
+  $baseRefSpec = "origin/$BaseRef"
+  $prevEAP = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  git fetch --quiet --depth=1 origin "$BaseRef" *>$null
+  $changed = @(git -c core.quotepath=false diff --name-only "$baseRefSpec...HEAD" 2>$null)
+  if ($changed.Count -eq 0) {
+    $changed = @(git -c core.quotepath=false diff --name-only $baseRefSpec HEAD 2>$null)
+  }
+  $ErrorActionPreference = $prevEAP
+  $global:LASTEXITCODE = 0
+  $changed | Out-File -FilePath (Join-Path $reports "changed-files.txt") -Encoding utf8
+  Write-Host "Scope check changed files ($($changed.Count)): $($changed -join ', ')"
+  if ($changed.Count -gt 0) {
+    $ignorePattern = '(^edt/.*/Forms/.*/Form\.form$|^docs/|\.md$|\.png$|^\.github/workflows/|^tools/scripts/(ci_report\.py|capture-form-windows\.ps1)$|^tools/tests/test_ci_report\.py$)'
+    $formsPattern  = '(^edt/benchmark/src/.*/Forms/|^docs/|\.md$|\.png$|^\.github/workflows/|^tools/scripts/(ci_report\.py|capture-form-windows\.ps1)$|^tools/tests/test_ci_report\.py$)'
+    $onlyLayout = ($changed | Where-Object { $_ -notmatch $ignorePattern }).Count -eq 0
+    $onlyForms  = ($changed | Where-Object { $_ -notmatch $formsPattern }).Count -eq 0
+    if ($onlyLayout) {
+      $scope = 'skip'
+    } elseif ($onlyForms) {
+      $scope = 'smoke'
+    }
+  }
+}
+"EFFECTIVE_SCOPE=$scope" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+if ($scope -eq 'skip') {
+  Write-Host "Test scope: skip (layout/docs-only change or manual skip)"
+  exit 0
+}
+
+$cfgFile = if ($scope -eq 'all') { "yaxunit.json" } else { "yaxunit-smoke.json" }
+$shards = [int]$env:YAXUNIT_SHARDS
+if ($scope -ne 'all' -or $shards -le 1) { $shards = 1 }
+$py = Get-Command python -ErrorAction SilentlyContinue
+if (-not $py) { $py = Get-Command python3 -ErrorAction SilentlyContinue }
+if (-not $py -or -not (Test-Path "tools\scripts\yaxunit_shards.py")) { $shards = 1 }
+
+if ($shards -gt 1) {
+  Write-Host "Test scope: $scope ($cfgFile) - running $shards parallel LPT-balanced shards"
+  $shardDir = Join-Path $reports "shards"
+  New-Item -ItemType Directory -Force -Path $shardDir | Out-Null
+  $weightsFile = Join-Path $env:CI_CACHE "yaxunit-weights.json"
+  & $py.Source "tools\scripts\yaxunit_shards.py" plan `
+    --config (Join-Path $PWD "tools\config\$cfgFile") `
+    --out-dir $shardDir `
+    --shards $shards `
+    --weights-json $weightsFile `
+    --log-level INFO
+  if ($LASTEXITCODE -ne 0) { throw "yaxunit_shards.py plan failed ($LASTEXITCODE)" }
+
+  $manifest = Get-Content (Join-Path $shardDir "yaxunit-shards-manifest.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+  $swTotal = [Diagnostics.Stopwatch]::StartNew()
+  $procs = @()
+  $shardIbs = @()
+  foreach ($s in $manifest) {
+    $n = $s.index
+    $ibShard = Join-Path $env:RUN_DIR "ib-shard-$n"
+    robocopy "$ib" "$ibShard" /E /NFL /NDL /NJH /NJS /NP | Out-Null
+    if ($LASTEXITCODE -ge 8) { throw "robocopy ib-shard-$n failed ($LASTEXITCODE)" }
+    $global:LASTEXITCODE = 0
+    $shardIbs += $ibShard
+    $platLog = Join-Path $shardDir "platform-shard-$n.log"
+    $p = Start-Process -FilePath $env:V8_EXE -ArgumentList @("ENTERPRISE", "/F", "`"$ibShard`"", "/DisableStartupDialogs", "/DisableStartupMessages", "/CRunUnitTests=$($s.config)", "/Out", "`"$platLog`"") -PassThru -NoNewWindow
+    $null = $p.Handle
+    $procs += [PSCustomObject]@{ Index = $n; Proc = $p; Log = $s.log; ExitFile = $s.exitFile; Junit = $s.junit; PlatLog = $platLog; Done = $false; Elapsed = 0 }
+  }
+  Write-Host ("Cloned $shards File IBs and launched all shards in {0:N1}s" -f $swTotal.Elapsed.TotalSeconds)
+
+  # Overlap read-only form screenshot capture with YAxUnit shards (shards use ib-shard-1..N, leaving $ib untouched)
+  $shotProc = $null
+  $shotOut = Join-Path $reports "screenshots"
+  $shotLog = Join-Path $reports "shot-bg.log"
+  $changedFile = Join-Path $reports "changed-files.txt"
+  $needShots = ($env:GITHUB_EVENT_NAME -ne 'pull_request')
+  if (-not $needShots -and (Test-Path $changedFile)) {
+    $changedList = @(Get-Content $changedFile -Encoding UTF8 | Where-Object { $_ })
+    $uiPattern = '(Form\.form|/Forms/|capture-form-windows\.ps1|^docs/images/)'
+    $needShots = ($changedList | Where-Object { $_ -match $uiPattern }).Count -gt 0
+  }
+  if ($needShots -and (Test-Path (Join-Path $ib "1Cv8.1CD") -PathType Leaf)) {
+    $shotScript = Join-Path $PWD "tools\scripts\capture-form-windows.ps1"
+    $shotCmd = "& '$($shotScript -replace "'","''")' -V8Exe '$($env:V8_EXE -replace "'","''")' -IbPath '$($ib -replace "'","''")' -OutDir '$($shotOut -replace "'","''")' -Sizes @('1280x720','1440x900') -CaptureTabs"
+    $encodedShot = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($shotCmd))
+    $shotProc = Start-Process -FilePath "powershell.exe" `
+      -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-EncodedCommand", $encodedShot) `
+      -RedirectStandardOutput $shotLog -RedirectStandardError (Join-Path $reports "shot-bg.err.log") `
+      -PassThru -WindowStyle Hidden
+    $null = $shotProc.Handle
+    Write-Host "Started overlapped form screenshot capture (pid=$($shotProc.Id))"
+  }
+
+  $shot = $false
+  while ($true) {
+    $running = 0
+    $anyStarted = $false
+    foreach ($item in $procs) {
+      if (Test-Path $item.Log) { $anyStarted = $true }
+      if (-not $item.Done) {
+        if ($item.Proc.HasExited) {
+          $item.Done = $true
+          $item.Elapsed = [math]::Round($swTotal.Elapsed.TotalSeconds, 1)
+          Write-Host "Shard $($item.Index)/$shards exited (code=$($item.Proc.ExitCode)) at $($item.Elapsed)s"
+        } else {
+          $running++
+        }
+      }
+    }
+    if ($running -eq 0) { break }
+    if (-not $anyStarted -and -not $shot -and $swTotal.Elapsed.TotalSeconds -ge 45) {
+      $shot = $true
+      Write-Host "No YAxUnit shard started after 45s - capturing diagnostics"
+      Get-Process | Where-Object { $_.Name -like "1cv8*" } | ForEach-Object { Write-Host ("proc {0} pid={1} window='{2}'" -f $_.Name, $_.Id, $_.MainWindowTitle) }
+      try {
+        Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+        $vs = [System.Windows.Forms.SystemInformation]::VirtualScreen
+        $bmp = New-Object System.Drawing.Bitmap $vs.Width, $vs.Height
+        $g = [System.Drawing.Graphics]::FromImage($bmp)
+        $g.CopyFromScreen($vs.Left, $vs.Top, 0, 0, $bmp.Size)
+        $bmp.Save((Join-Path $reports "screen-1c-hang.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+        $g.Dispose(); $bmp.Dispose()
+      } catch { Write-Host "screenshot failed: $_" }
+    }
+    if (-not $anyStarted -and $swTotal.Elapsed.TotalSeconds -ge 180) {
+      foreach ($item in $procs) { if (-not $item.Done) { Stop-Process -Id $item.Proc.Id -Force -ErrorAction SilentlyContinue } }
+      throw "No YAxUnit shard started within 180s; killed all shards"
+    }
+    if ($swTotal.Elapsed.TotalSeconds -ge 900) {
+      foreach ($item in $procs) { if (-not $item.Done) { Stop-Process -Id $item.Proc.Id -Force -ErrorAction SilentlyContinue } }
+      throw "YAxUnit shards did not finish within 15 min; killed all shards"
+    }
+    Start-Sleep -Milliseconds 500
+  }
+
+  foreach ($ibShard in $shardIbs) {
+    Remove-Item -LiteralPath $ibShard -Recurse -Force -ErrorAction SilentlyContinue
+  }
+  Write-Host ("All $shards YAxUnit shards finished in {0:N1}s wall-clock" -f $swTotal.Elapsed.TotalSeconds)
+
+  if ($shotProc) {
+    if (-not $shotProc.WaitForExit(60000)) {
+      Stop-Process -Id $shotProc.Id -Force -ErrorAction SilentlyContinue
+      Write-Host "WARNING: overlapped screenshot capture timed out after 60s"
+    } else {
+      Write-Host "Overlapped screenshot capture exited with code=$($shotProc.ExitCode)"
+      "SHOTS_OVERLAPPED=true" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+    }
+    if (Test-Path $shotLog) { Get-Content $shotLog -ErrorAction SilentlyContinue | Write-Host }
+    $shotErr = Join-Path $reports "shot-bg.err.log"
+    if (Test-Path $shotErr) { Get-Content $shotErr -ErrorAction SilentlyContinue | Write-Host }
+  }
+
+  $failedShard = $null
+  foreach ($item in $procs) {
+    if (-not (Test-Path $item.ExitFile)) {
+      Get-Content $item.Log -ErrorAction SilentlyContinue | Write-Host
+      Get-Content $item.PlatLog -ErrorAction SilentlyContinue | Write-Host
+      throw "Shard $($item.Index) did not create $($item.ExitFile) (1cv8 exit=$($item.Proc.ExitCode))"
+    }
+    $rc = (Get-Content $item.ExitFile -Raw).Trim()
+    Write-Host "Shard $($item.Index) YAxUnit exit code: $rc"
+    if ($rc -ne "0" -and -not $failedShard) { $failedShard = $rc }
+  }
+
+  & $py.Source "tools\scripts\yaxunit_shards.py" merge `
+    --in-dir $shardDir `
+    --out-junit $junit `
+    --out-log $yaxLog `
+    --out-weights $weightsFile
+  if ($LASTEXITCODE -ne 0) { throw "yaxunit_shards.py merge failed ($LASTEXITCODE)" }
+
+  $finalExit = if ($failedShard) { $failedShard } else { "0" }
+  $finalExit | Out-File -FilePath $exitFile -Encoding ascii -NoNewline
+  if ($finalExit -ne "0") { throw "YAxUnit tests failed (exit=$finalExit)" }
+  return
+}
+
+Write-Host "Test scope: $scope ($cfgFile) - single process"
+$cfgObj = Get-Content (Join-Path $PWD "tools\config\$cfgFile") -Raw -Encoding UTF8 | ConvertFrom-Json
+$cfgObj.reportPath = $junit
+$cfgObj.exitCode = $exitFile
+$cfgObj.logging.file = $yaxLog
+$cfg = $cfgObj | ConvertTo-Json -Depth 6
+$cfgPath = Join-Path $reports "yaxunit-ci.json"
+[System.IO.File]::WriteAllText($cfgPath, $cfg, [System.Text.UTF8Encoding]::new($false))
+
+$p = Start-Process -FilePath $env:V8_EXE -ArgumentList @("ENTERPRISE", "/F", "`"$ib`"", "/DisableStartupDialogs", "/DisableStartupMessages", "/CRunUnitTests=$cfgPath", "/Out", "`"$platformLog`"") -PassThru -NoNewWindow
+$null = $p.Handle
+$sw = [Diagnostics.Stopwatch]::StartNew()
+$shot = $false
+while (-not $p.WaitForExit(1000)) {
+  $started = Test-Path $yaxLog
+  if (-not $started -and -not $shot -and $sw.Elapsed.TotalSeconds -ge 45) {
+    $shot = $true
+    Write-Host "YAxUnit has not started after 45s - capturing diagnostics"
+    Get-Process | Where-Object { $_.Name -like "1cv8*" } | ForEach-Object { Write-Host ("proc {0} pid={1} window='{2}'" -f $_.Name, $_.Id, $_.MainWindowTitle) }
+    try {
+      Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+      $vs = [System.Windows.Forms.SystemInformation]::VirtualScreen
+      $bmp = New-Object System.Drawing.Bitmap $vs.Width, $vs.Height
+      $g = [System.Drawing.Graphics]::FromImage($bmp)
+      $g.CopyFromScreen($vs.Left, $vs.Top, 0, 0, $bmp.Size)
+      $bmp.Save((Join-Path $reports "screen-1c-hang.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+      $g.Dispose(); $bmp.Dispose()
+    } catch { Write-Host "screenshot failed: $_" }
+  }
+  if (-not $started -and $sw.Elapsed.TotalSeconds -ge 180) {
+    Stop-Process -Id $p.Id -Force
+    throw "YAxUnit did not start within 180s (no yaxunit.log); 1cv8 killed. See screen-1c-hang.png in artifact"
+  }
+  if ($sw.Elapsed.TotalSeconds -ge 900) {
+    Stop-Process -Id $p.Id -Force
+    Get-Content $yaxLog -ErrorAction SilentlyContinue | Select-Object -Last 30 | Write-Host
+    throw "1cv8 ENTERPRISE did not finish in 15 min (killed)"
+  }
+}
+Write-Host ("1cv8 ENTERPRISE ran {0:N0}s" -f $sw.Elapsed.TotalSeconds)
+$v8Exit = $p.ExitCode
+Write-Host "1cv8 ENTERPRISE exit code: $v8Exit"
+if (-not (Test-Path $exitFile)) {
+  Get-Content $yaxLog -ErrorAction SilentlyContinue | Write-Host
+  Get-Content $platformLog -ErrorAction SilentlyContinue | Write-Host
+  throw "yaxunit-exit.txt was not created (1cv8 exit=$v8Exit) - YAxUnit did not run"
+}
+$yaxExit = (Get-Content $exitFile -Raw).Trim()
+Write-Host "YAxUnit exit code: $yaxExit"
+if ($yaxExit -ne "0") { throw "YAxUnit tests failed (exit=$yaxExit)" }
