@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="00fd11ea-916f-426e-8fa4-4bd8751a8beb">
+  <name>Тест_Пробы059_068_ТранзакцииИБлокировки</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тесты проб 059-068 (транзакции и блокировки)</value>
+  </synonym>
+  <comment>Объединенные серверные YAxUnit-проверки проб 059-061 и 064-068 (фиксация, реплика, блокировки, транзакции)</comment>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+</mdclass:CommonModule>

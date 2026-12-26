@@ -12,7 +12,6 @@
   <content>CommonModule.Тест_АдреснаяПараФиксации</content>
   <content>CommonModule.Тест_ГенераторИПроведениеДокумента_ДвиженияИОчистка</content>
   <content>CommonModule.Тест_ДиагностикиBSL_ИсполнениеПоКодам</content>
-  <content>CommonModule.Тест_ДиагностикиBSL_ПсевдонимTXSplitCommit</content>
   <content>CommonModule.Тест_ОбменJSON_БитыйJSON</content>
   <content>CommonModule.Тест_ОбменJSON_ВнешнийЭталон</content>
   <content>CommonModule.Тест_ОбменJSON_КруговойПеренос</content>

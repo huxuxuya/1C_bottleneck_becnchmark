@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="d15b3591-ff22-41ab-9ea7-467f339e8525">
+  <name>Тест_Пробы027_077_ВызовыИКонтекстКлиент</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тесты проб 027, 074, 077 (вызовы и контекст формы)</value>
+  </synonym>
+  <comment>Объединенные клиентские YAxUnit-проверки проб 027, 074 и 077 (серверные вызовы, размер сообщения, контекст формы)</comment>
+  <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+</mdclass:CommonModule>

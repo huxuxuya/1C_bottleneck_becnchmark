@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="db0eac90-0a70-45f2-8d88-eb8282610544">
+  <name>Тест_Пробы047_057_БДЗапросы</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тесты проб 047-057 (БД и запросы)</value>
+  </synonym>
+  <comment>Объединенные серверные YAxUnit-проверки проб 047-057 (индексы, кэш, запросы, сортировка, группировка)</comment>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+</mdclass:CommonModule>
