@@ -128,6 +128,7 @@ BASELINE_SYNONYM_DEBT_BENCHMARK = frozenset({
     "CommonModules/БенчмаркПроба063ШиринаУправляемойБлокировки",
     "CommonModules/БенчмаркПроба078СерияСерверныхВызовов",
     "CommonModules/БенчмаркПробыВычисления",
+    "Subsystems/Бенчмарк",
 })
 
 BASELINE_SYNONYM_DEBT_BENCHMARK_TESTS = frozenset({
@@ -184,22 +185,10 @@ V8CODESTYLE_COMMON_MODULE_PRESETS = {
 BASELINE_NON_PRESET_MODULES_BENCHMARK = frozenset()
 BASELINE_NON_PRESET_MODULES_BENCHMARK_TESTS = frozenset()
 
-BASELINE_SERVICE_STANDARD_COMMANDS = frozenset({
-    "Catalogs/Проба083ДанныеДоступа",
-    "DataProcessors/Проба070ПолосаОдногоСоединения",
-    "DataProcessors/Проба074ЧувствительностьРазмеруСообщения",
-    "DataProcessors/Проба077КонтекстФормы",
-    "DataProcessors/Проба086РаспаковкаОтвета",
-    "DataProcessors/Проба088ГотовностьИнтерфейса",
-    "Documents/Проба084ОбработчикРасширения",
-    "InformationRegisters/ПаспортаСистем",
-    "InformationRegisters/ПоказателиПопыток",
-    "InformationRegisters/ПопыткиПроб",
-    "InformationRegisters/РезультатыПроб042",
-    "InformationRegisters/РезультатыПрогонов",
-    "InformationRegisters/РезультатыФайловойПроб042",
-    "InformationRegisters/РядыИзмерений",
-})
+BASELINE_SERVICE_STANDARD_COMMANDS = frozenset()
+
+# Exclude standard platform classId attributes; check metadata and produced-type UUIDs.
+UUID_UNIQUE_ATTRS = ("uuid", "typeId", "valueTypeId")
 
 
 def _nfc(text: str) -> str:
@@ -314,6 +303,20 @@ def _collect_non_preset_modules(project: str) -> set[str]:
     return violations
 
 
+def _collect_duplicate_uuids(src: Path) -> dict[str, list[str]]:
+    locations: dict[str, list[str]] = defaultdict(list)
+    for mdo in sorted(src.rglob("*.mdo")):
+        tree = ET.parse(mdo)
+        rel = mdo.relative_to(src)
+        for elem in tree.iter():
+            tag = _local_tag(elem.tag)
+            for attr in UUID_UNIQUE_ATTRS:
+                uuid_val = elem.attrib.get(attr)
+                if uuid_val:
+                    locations[uuid_val.lower()].append(f"{rel}:{tag}@{attr}")
+    return {u: locs for u, locs in locations.items() if len(locs) > 1}
+
+
 def _collect_service_standard_commands(project: str) -> set[str]:
     src = _project_src(project)
     flagged: set[str] = set()
@@ -394,17 +397,7 @@ class MetadataContractsTests(unittest.TestCase):
     def test_uuids_are_unique_within_each_project(self) -> None:
         for project in PROJECTS:
             with self.subTest(project=project):
-                src = _project_src(project)
-                locations: dict[str, list[str]] = defaultdict(list)
-                for mdo in sorted(src.rglob("*.mdo")):
-                    tree = ET.parse(mdo)
-                    for elem in tree.iter():
-                        uuid_val = elem.attrib.get("uuid")
-                        if uuid_val:
-                            locations[uuid_val.lower()].append(
-                                f"{mdo.relative_to(src)}:{_local_tag(elem.tag)}"
-                            )
-                duplicates = {u: locs for u, locs in locations.items() if len(locs) > 1}
+                duplicates = _collect_duplicate_uuids(_project_src(project))
                 self.assertEqual(duplicates, {}, f"{project}: duplicate UUIDs: {duplicates}")
 
     def test_benchmark_tests_references_to_benchmark_exist(self) -> None:

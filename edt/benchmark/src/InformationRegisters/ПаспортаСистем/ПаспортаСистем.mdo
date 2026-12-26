@@ -4,12 +4,12 @@
     xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
     uuid="30000000-0000-4000-8000-000000000101">
   <producedTypes>
-    <selectionType typeId="30000000-0000-4000-8000-000000000102" valueTypeId="30000000-0000-4000-8000-000000000103"/>
-    <listType typeId="30000000-0000-4000-8000-000000000104" valueTypeId="30000000-0000-4000-8000-000000000105"/>
+    <selectionType typeId="3959594e-6585-4c9a-a48e-856afe1fc976" valueTypeId="58d93f92-fdc1-4afa-b1d2-cae1d43c45e8"/>
+    <listType typeId="acd46556-00ef-4db2-9355-b364ccee998a" valueTypeId="30000000-0000-4000-8000-000000000105"/>
     <recordSetType typeId="30000000-0000-4000-8000-000000000106" valueTypeId="30000000-0000-4000-8000-000000000107"/>
     <recordKeyType typeId="30000000-0000-4000-8000-000000000108" valueTypeId="30000000-0000-4000-8000-000000000109"/>
     <recordType typeId="30000000-0000-4000-8000-00000000010a" valueTypeId="30000000-0000-4000-8000-00000000010b"/>
-    <recordManagerType typeId="30000000-0000-4000-8000-00000000010c" valueTypeId="30000000-0000-4000-8000-00000000010d"/>
+    <recordManagerType typeId="9f7adee5-c321-4d87-aa71-41bdb2884920" valueTypeId="30000000-0000-4000-8000-00000000010d"/>
   </producedTypes>
   <name>ПаспортаСистем</name>
   <synonym><key>ru</key><value>Паспорта систем</value></synonym>
