@@ -24,6 +24,7 @@
   <content>CommonModule.Тест_Проба062_УправляемаяБлокировкаПоКлючу</content>
   <content>CommonModule.Тест_Проба063_ШиринаУправляемойБлокировки</content>
   <content>CommonModule.Тест_Проба070_ПолосаОдногоСоединенияКлиент</content>
+  <content>CommonModule.Тест_Проба070ПолосаОдногоСоединенияКлиентСервер</content>
   <content>CommonModule.Тест_Проба071072_НативнаяСетьКлиент</content>
   <content>CommonModule.Тест_Проба078_КлиентскоеИзмерениеКлиент</content>
   <content>CommonModule.Тест_Проба078_ПакетнаяИОдиночнаяОбработка</content>
@@ -32,6 +33,7 @@
   <content>CommonModule.Тест_Проба083_ОграниченияДоступаКДанным</content>
   <content>CommonModule.Тест_Проба083_ПодготовкаRLS</content>
   <content>CommonModule.Тест_Проба084_СтоимостьОбработчикаРасширения</content>
+  <content>CommonModule.Тест_Проба088ГотовностьИнтерфейсаКлиент</content>
   <content>CommonModule.Тест_Проба089_ПутьВебПубликацииКлиент</content>
   <content>CommonModule.Тест_Пробы001_011_CPU</content>
   <content>CommonModule.Тест_Пробы012_017_ВиртуализацияИNUMA</content>
@@ -41,4 +43,9 @@
   <content>CommonModule.Тест_Пробы059_068_ТранзакцииИБлокировки</content>
   <content>CommonModule.Тест_Пробы086_088_КлиентскиеИзмеренияКлиент</content>
   <content>CommonModule.Тест_Пробы_Базовые</content>
+  <content>DataProcessor.Тест_Проба070ПолосаОдногоСоединения</content>
+  <content>DataProcessor.Тест_Проба074ЧувствительностьРазмеруСообщения</content>
+  <content>DataProcessor.Тест_Проба077КонтекстФормы</content>
+  <content>DataProcessor.Тест_Проба086РаспаковкаОтвета</content>
+  <content>DataProcessor.Тест_Проба088ГотовностьИнтерфейса</content>
 </mdclass:Subsystem>

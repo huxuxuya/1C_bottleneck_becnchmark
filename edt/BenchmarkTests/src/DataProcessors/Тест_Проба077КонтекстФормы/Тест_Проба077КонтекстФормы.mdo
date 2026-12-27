@@ -5,14 +5,14 @@
     <objectType typeId="77000000-0000-4000-8000-000000000711" valueTypeId="77000000-0000-4000-8000-000000000712"/>
     <managerType typeId="77000000-0000-4000-8000-000000000713" valueTypeId="77000000-0000-4000-8000-000000000714"/>
   </producedTypes>
-  <name>Проба077КонтекстФормы</name>
+  <name>Тест_Проба077КонтекстФормы</name>
   <synonym>
     <key>ru</key>
     <value>Проба 077. Контекст формы</value>
   </synonym>
   <comment>Изолированная форма для сравнения контекстного и бесконтекстного серверных вызовов. Служебный harness для YAxUnit и клиентских проб</comment>
   <useStandardCommands>false</useStandardCommands>
-  <defaultForm>DataProcessor.Проба077КонтекстФормы.Form.Форма</defaultForm>
+  <defaultForm>DataProcessor.Тест_Проба077КонтекстФормы.Form.Форма</defaultForm>
   <forms uuid="77000000-0000-4000-8000-000000000720">
     <name>Форма</name>
     <synonym>
