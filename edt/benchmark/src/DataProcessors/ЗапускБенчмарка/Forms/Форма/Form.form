@@ -2467,6 +2467,34 @@
                   <throughAlign>DontUse</throughAlign>
                 </extInfo>
               </items>
+              <items xsi:type="form:Decoration">
+                <name>СтартЭталонСтендОписание</name>
+                <id>22515</id>
+                <title>
+                  <key>ru</key>
+                  <value></value>
+                </title>
+                <visible>false</visible>
+                <enabled>true</enabled>
+                <userVisible>
+                  <common>true</common>
+                </userVisible>
+                <type>Label</type>
+                <autoMaxHeight>true</autoMaxHeight>
+                <horizontalStretch>true</horizontalStretch>
+                <verticalStretch>false</verticalStretch>
+                <textColor xsi:type="core:ColorDef">
+                  <red>107</red>
+                  <green>114</green>
+                  <blue>128</blue>
+                </textColor>
+                <font xsi:type="core:FontDef">
+                  <height>8.0</height>
+                </font>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </items>
               <items xsi:type="form:Table">
                 <name>ТаблицаСтартСравнение</name>
                 <id>20351</id>

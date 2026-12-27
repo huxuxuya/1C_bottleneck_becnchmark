@@ -63,13 +63,13 @@ class TestComponentFilterBar(unittest.TestCase):
             "network|Сеть|",
             "server-1c|Сервер 1С|",
             "database|СУБД|",
-            "system|Вся система|",
+            "system|Операции|",
         ]
         positions = [self.pres_bsl.index(k) for k in keys]
         self.assertEqual(positions, sorted(positions))
         self.assertNotIn("storage|Диск|", self.pres_bsl)
         self.assertIn("server-1c|Сервер 1С|server-1c,storage|Сервер 1С", self.pres_bsl)
-        self.assertIn("system|Вся система|app-operations,load-tests|Вся система", self.pres_bsl)
+        self.assertIn("system|Операции|app-operations,load-tests|Операции", self.pres_bsl)
         self.assertIn("Или Норм = \"database\" Или Норм = \"system\" Тогда", self.pres_bsl)
         self.assertIn("Функция ЗаголовокКомпонентаФильтра(Знач КлючФильтра) Экспорт", self.pres_bsl)
         self.assertIn("Функция ЗвеноРезультатовПоКлючуКомпонента(Знач КлючФильтра) Экспорт", self.pres_bsl)
