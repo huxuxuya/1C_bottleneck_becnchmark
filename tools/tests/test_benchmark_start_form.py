@@ -37,7 +37,8 @@ class BenchmarkStartForm(unittest.TestCase):
         self.assertIn("ВыбратьЭталонИзИстории(Неопределено);", body)
         self.assertIn("СтартПросматриваемыйИД = ТекСтрока.ИдентификаторПрогона;", body)
         self.assertIn("ЗаполнитьТаблицуСравненияЭталонаНаСервере();", body)
-        self.assertIn("ТекущаяСтраница = Элементы.СтраницаСравнение", body)
+        self.assertIn("ОбновитьБлокСравненияСтартаПоСтроке(ТекСтрока)", body)
+        self.assertIn("ТекущаяСтраница = Элементы.СтраницаСтарт", body)
         self.assertNotIn("ВыбранныйЭталонИД =", body)
 
         activation = re.search(
@@ -120,6 +121,21 @@ class BenchmarkStartForm(unittest.TestCase):
             encoding="utf-8-sig")
         self.assertIn("Функция ОписаниеСтендаПрогона(Знач ИдентификаторПрогона) Экспорт", common)
         self.assertIn("ОшибкаЧтения", common)
+
+    def test_unconfirmed_state_keeps_tabs_visible_and_json_moved_to_file_menu(self):
+        module = (FORM_DIR / "Module.bsl").read_text(encoding="utf-8-sig")
+        match = re.search(
+            r'(?is)Если\s+НовоеСостояние\s*=\s*"НеПодтверждено"\s+Тогда(.*?)ИначеЕсли',
+            module,
+        )
+        self.assertIsNotNone(match)
+        self.assertIn("Элементы.ВкладкиПульта.Видимость = Истина;", match.group(1))
+        self.assertIn("Элементы.КнопкаВыполнитьПрогон.Видимость = Ложь;", match.group(1))
+        form = ET.parse(FORM_DIR / "Form.form").getroot()
+        compare_page = find_form_element(form, "СтраницаСравнение")
+        self.assertEqual(compare_page.findtext("visible"), "false")
+        self.assertIsNotNone(find_form_element(form, "КнопкаЭталонЗагрузитьJSON"))
+        self.assertIsNotNone(find_form_element(form, "КнопкаЭталонЭкспортJSON"))
 
     def test_index_rows_bound_to_nodes_and_empty_statuses(self):
         module = (FORM_DIR / "Module.bsl").read_text(encoding="utf-8-sig")
