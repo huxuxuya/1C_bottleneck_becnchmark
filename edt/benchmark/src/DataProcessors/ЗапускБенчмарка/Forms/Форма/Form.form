@@ -2362,7 +2362,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Left</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>16</width>
+                    <width>22</width>
                     <horizontalStretch>true</horizontalStretch>
                   </extInfo>
                 </items>
@@ -4914,6 +4914,22 @@
                   <buttonImportance>Normal</buttonImportance>
                 </items>
                 <items xsi:type="form:Button">
+                  <name>КнопкаМаршрутКонтекстноеДействие</name>
+                  <id>20494</id>
+                  <title>
+                    <key>ru</key>
+                    <value>Действие узла</value>
+                  </title>
+                  <visible>false</visible>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <type>UsualButton</type>
+                  <commandName>Form.Command.ВыполнитьКонтекстноеДействиеУзла</commandName>
+                  <buttonImportance>Normal</buttonImportance>
+                </items>
+                <items xsi:type="form:Button">
                   <name>КнопкаМаршрутПовторитьКаталог</name>
                   <id>9301</id>
                   <title>
@@ -4951,6 +4967,33 @@
                   <united>true</united>
                   <throughAlign>Auto</throughAlign>
                   <currentRowUse>Auto</currentRowUse>
+                </extInfo>
+              </items>
+              <items xsi:type="form:Decoration">
+                <name>ПолеМаршрутКонтекстнаяРемарка</name>
+                <id>20493</id>
+                <title>
+                  <key>ru</key>
+                  <value></value>
+                </title>
+                <visible>false</visible>
+                <enabled>true</enabled>
+                <userVisible>
+                  <common>true</common>
+                </userVisible>
+                <type>Label</type>
+                <autoMaxHeight>true</autoMaxHeight>
+                <horizontalStretch>true</horizontalStretch>
+                <textColor xsi:type="core:ColorDef">
+                  <red>107</red>
+                  <green>114</green>
+                  <blue>128</blue>
+                </textColor>
+                <font xsi:type="core:FontDef">
+                  <height>9.0</height>
+                </font>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
                 </extInfo>
               </items>
               <items xsi:type="form:Decoration">
@@ -6275,29 +6318,6 @@
                 <currentRowUse>Auto</currentRowUse>
               </extInfo>
             </items>
-            <visible>true</visible>
-            <enabled>true</enabled>
-            <userVisible>
-              <common>true</common>
-            </userVisible>
-            <title>
-              <key>ru</key>
-              <value>Подробности прогона</value>
-            </title>
-            <type>UsualGroup</type>
-            <extInfo xsi:type="form:UsualGroupExtInfo">
-              <group>Vertical</group>
-              <behavior>Collapsible</behavior>
-              <collapsed>true</collapsed>
-              <united>true</united>
-              <showTitle>true</showTitle>
-              <throughAlign>Auto</throughAlign>
-              <currentRowUse>Auto</currentRowUse>
-            </extInfo>
-          </items>
-          <items xsi:type="form:FormGroup">
-            <name>ГруппаДополнительныеЗамеры</name>
-            <id>2329</id>
             <items xsi:type="form:FormGroup">
               <name>ГруппаЕщёУсловия</name>
               <id>9311</id>
@@ -6317,64 +6337,6 @@
                 <horizontalStretch>true</horizontalStretch>
                 <extInfo xsi:type="form:LabelDecorationExtInfo">
                   <horizontalAlign>Left</horizontalAlign>
-                </extInfo>
-              </items>
-              <items xsi:type="form:Decoration">
-                <name>ПаспортСреды</name>
-                <id>2301</id>
-                <title>
-                  <key>ru</key>
-                  <value>Среда: определяется при открытии...</value>
-                </title>
-                <visible>true</visible>
-                <userVisible>
-                  <common>true</common>
-                </userVisible>
-                <type>Label</type>
-                <autoMaxWidth>true</autoMaxWidth>
-                <autoMaxHeight>true</autoMaxHeight>
-                <extInfo xsi:type="form:LabelDecorationExtInfo">
-                  <horizontalAlign>Left</horizontalAlign>
-                </extInfo>
-              </items>
-              <items xsi:type="form:FormGroup">
-                <name>ГруппаПаспортСистемы</name>
-                <id>2331</id>
-                <items xsi:type="form:Decoration">
-                  <name>ПаспортСистемыТекст</name>
-                  <id>2332</id>
-                  <title>
-                    <key>ru</key>
-                    <value>Паспорт не собран — выполните «Расширенный нативный замер CPU».</value>
-                  </title>
-                  <visible>true</visible>
-                  <userVisible>
-                    <common>true</common>
-                  </userVisible>
-                  <type>Label</type>
-                  <autoMaxHeight>true</autoMaxHeight>
-                  <extInfo xsi:type="form:LabelDecorationExtInfo">
-                    <horizontalAlign>Left</horizontalAlign>
-                  </extInfo>
-                </items>
-                <visible>true</visible>
-                <enabled>true</enabled>
-                <userVisible>
-                  <common>true</common>
-                </userVisible>
-                <title>
-                  <key>ru</key>
-                  <value>Паспорт системы (железо, с которого получены результаты)</value>
-                </title>
-                <type>UsualGroup</type>
-                <extInfo xsi:type="form:UsualGroupExtInfo">
-                  <group>Vertical</group>
-                  <behavior>Collapsible</behavior>
-                  <collapsed>true</collapsed>
-                  <united>true</united>
-                  <showTitle>true</showTitle>
-                  <throughAlign>Auto</throughAlign>
-                  <currentRowUse>Auto</currentRowUse>
                 </extInfo>
               </items>
               <items xsi:type="form:FormField">
@@ -6447,6 +6409,8 @@
               <type>UsualGroup</type>
               <extInfo xsi:type="form:UsualGroupExtInfo">
                 <group>Vertical</group>
+                <behavior>Collapsible</behavior>
+                <collapsed>true</collapsed>
                 <united>true</united>
                 <showTitle>true</showTitle>
                 <throughAlign>Auto</throughAlign>
@@ -6456,93 +6420,6 @@
             <items xsi:type="form:FormGroup">
               <name>ГруппаЕщёДополнительныеПроверки</name>
               <id>9312</id>
-              <items xsi:type="form:Button">
-                <name>КнопкаДиагностикаBSL</name>
-                <id>143</id>
-                <title>
-                  <key>ru</key>
-                  <value>Проверить звенья без сводного индекса</value>
-                </title>
-                <visible>true</visible>
-                <enabled>true</enabled>
-                <userVisible>
-                  <common>true</common>
-                </userVisible>
-                <extendedTooltip>
-                  <name>КнопкаДиагностикаBSLРасширеннаяПодсказка</name>
-                  <id>144</id>
-                  <title>
-                    <key>ru</key>
-                    <value>Прогоняет диагностики 028–090 и показывает состав сохранённых строк по звеньям. Индекс стенда не пересчитывается.</value>
-                  </title>
-                  <type>Label</type>
-                  <autoMaxWidth>true</autoMaxWidth>
-                  <autoMaxHeight>true</autoMaxHeight>
-                  <extInfo xsi:type="form:LabelDecorationExtInfo">
-                    <horizontalAlign>Left</horizontalAlign>
-                  </extInfo>
-                </extendedTooltip>
-                <type>UsualButton</type>
-                <commandName>Form.Command.ВыполнитьВсеДиагностикиBSL</commandName>
-              </items>
-              <items xsi:type="form:Button">
-                <name>КнопкаНативнаяПробаCPU</name>
-                <id>145</id>
-                <title>
-                  <key>ru</key>
-                  <value>Измерить частоту CPU</value>
-                </title>
-                <visible>true</visible>
-                <enabled>true</enabled>
-                <userVisible>
-                  <common>true</common>
-                </userVisible>
-                <extendedTooltip>
-                  <name>КнопкаНативнаяПробаCPUРасширеннаяПодсказка</name>
-                  <id>146</id>
-                  <title>
-                    <key>ru</key>
-                    <value>Однократный нативный замер: измеряет эффективную частоту CPU клиента и сервера 1С.</value>
-                  </title>
-                  <type>Label</type>
-                  <autoMaxWidth>true</autoMaxWidth>
-                  <autoMaxHeight>true</autoMaxHeight>
-                  <extInfo xsi:type="form:LabelDecorationExtInfo">
-                    <horizontalAlign>Left</horizontalAlign>
-                  </extInfo>
-                </extendedTooltip>
-                <type>UsualButton</type>
-                <commandName>Form.Command.ВыполнитьНативнуюПробуCPU</commandName>
-              </items>
-              <items xsi:type="form:Button">
-                <name>КнопкаНативныеДиагностикиCPU</name>
-                <id>147</id>
-                <title>
-                  <key>ru</key>
-                  <value>Расширенный замер CPU</value>
-                </title>
-                <visible>true</visible>
-                <enabled>true</enabled>
-                <userVisible>
-                  <common>true</common>
-                </userVisible>
-                <extendedTooltip>
-                  <name>КнопкаНативныеДиагностикиCPUРасширеннаяПодсказка</name>
-                  <id>148</id>
-                  <title>
-                    <key>ru</key>
-                    <value>Расширенный набор из 20 нативных замеров CPU: пропускная способность, латентность, память. Результаты видит только сервер 1С.</value>
-                  </title>
-                  <type>Label</type>
-                  <autoMaxWidth>true</autoMaxWidth>
-                  <autoMaxHeight>true</autoMaxHeight>
-                  <extInfo xsi:type="form:LabelDecorationExtInfo">
-                    <horizontalAlign>Left</horizontalAlign>
-                  </extInfo>
-                </extendedTooltip>
-                <type>UsualButton</type>
-                <commandName>Form.Command.ВыполнитьНативныеДиагностикиCPU</commandName>
-              </items>
               <items xsi:type="form:FormGroup">
                 <name>ГруппаВызовыКлиента</name>
                 <id>9041</id>
@@ -7230,6 +7107,8 @@
               <type>UsualGroup</type>
               <extInfo xsi:type="form:UsualGroupExtInfo">
                 <group>Vertical</group>
+                <behavior>Collapsible</behavior>
+                <collapsed>true</collapsed>
                 <united>true</united>
                 <showTitle>true</showTitle>
                 <throughAlign>Auto</throughAlign>
@@ -7359,6 +7238,89 @@
               <type>UsualGroup</type>
               <extInfo xsi:type="form:UsualGroupExtInfo">
                 <group>Vertical</group>
+                <behavior>Collapsible</behavior>
+                <collapsed>true</collapsed>
+                <united>true</united>
+                <showTitle>true</showTitle>
+                <throughAlign>Auto</throughAlign>
+                <currentRowUse>Auto</currentRowUse>
+              </extInfo>
+            </items>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <title>
+              <key>ru</key>
+              <value>Подробности прогона</value>
+            </title>
+            <type>UsualGroup</type>
+            <extInfo xsi:type="form:UsualGroupExtInfo">
+              <group>Vertical</group>
+              <behavior>Collapsible</behavior>
+              <collapsed>true</collapsed>
+              <united>true</united>
+              <showTitle>true</showTitle>
+              <throughAlign>Auto</throughAlign>
+              <currentRowUse>Auto</currentRowUse>
+            </extInfo>
+          </items>
+          <items xsi:type="form:FormGroup">
+            <name>ГруппаДополнительныеЗамеры</name>
+            <id>2329</id>
+            <items xsi:type="form:Decoration">
+              <name>ПаспортСреды</name>
+              <id>2301</id>
+              <title>
+                <key>ru</key>
+                <value>Среда: определяется при открытии...</value>
+              </title>
+              <visible>true</visible>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </items>
+            <items xsi:type="form:FormGroup">
+              <name>ГруппаПаспортСистемы</name>
+              <id>2331</id>
+              <items xsi:type="form:Decoration">
+                <name>ПаспортСистемыТекст</name>
+                <id>2332</id>
+                <title>
+                  <key>ru</key>
+                  <value>Паспорт не собран — выполните «20 замеров CPU: клиент + сервер 1С».</value>
+                </title>
+                <visible>true</visible>
+                <userVisible>
+                  <common>true</common>
+                </userVisible>
+                <type>Label</type>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </items>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <title>
+                <key>ru</key>
+                <value>Паспорт системы (железо, с которого получены результаты)</value>
+              </title>
+              <type>UsualGroup</type>
+              <extInfo xsi:type="form:UsualGroupExtInfo">
+                <group>Vertical</group>
+                <behavior>Collapsible</behavior>
+                <collapsed>true</collapsed>
                 <united>true</united>
                 <showTitle>true</showTitle>
                 <throughAlign>Auto</throughAlign>
@@ -9885,6 +9847,96 @@
             <commandName>Form.Command.ЗаписатьЭкспортГостя</commandName>
             <locationInCommandBar>InCommandBar</locationInCommandBar>
           </items>
+            <items xsi:type="form:Button">
+              <name>КнопкаДиагностикаBSL</name>
+              <id>143</id>
+              <title>
+                <key>ru</key>
+                <value>Проверить звенья без сводного индекса</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <extendedTooltip>
+                <name>КнопкаДиагностикаBSLРасширеннаяПодсказка</name>
+                <id>144</id>
+                <title>
+                  <key>ru</key>
+                  <value>Прогоняет диагностики 028–090 и показывает состав сохранённых строк по звеньям. Индекс стенда не пересчитывается.</value>
+                </title>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <type>UsualButton</type>
+              <commandName>Form.Command.ВыполнитьВсеДиагностикиBSL</commandName>
+              <locationInCommandBar>InCommandBar</locationInCommandBar>
+            </items>
+            <items xsi:type="form:Button">
+              <name>КнопкаНативнаяПробаCPU</name>
+              <id>145</id>
+              <title>
+                <key>ru</key>
+                <value>Частота CPU: клиент + сервер 1С</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <extendedTooltip>
+                <name>КнопкаНативнаяПробаCPUРасширеннаяПодсказка</name>
+                <id>146</id>
+                <title>
+                  <key>ru</key>
+                  <value>Однократный нативный замер эффективной частоты CPU: выполняется на клиенте и в процессе rphost (сервер 1С). CPU хоста СУБД не измеряется, результат не входит в общий индекс.</value>
+                </title>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <type>UsualButton</type>
+              <commandName>Form.Command.ВыполнитьНативнуюПробуCPU</commandName>
+              <locationInCommandBar>InCommandBar</locationInCommandBar>
+            </items>
+            <items xsi:type="form:Button">
+              <name>КнопкаНативныеДиагностикиCPU</name>
+              <id>147</id>
+              <title>
+                <key>ru</key>
+                <value>20 замеров CPU: клиент + сервер 1С</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <extendedTooltip>
+                <name>КнопкаНативныеДиагностикиCPUРасширеннаяПодсказка</name>
+                <id>148</id>
+                <title>
+                  <key>ru</key>
+                  <value>20 нативных замеров CPU на клиенте и 20 на сервере 1С (до 40 строк): пропускная способность, латентность, память. В файловой ИБ оба набора выполняются локально. CPU хоста СУБД не измеряется.</value>
+                </title>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <type>UsualButton</type>
+              <commandName>Form.Command.ВыполнитьНативныеДиагностикиCPU</commandName>
+              <locationInCommandBar>InCommandBar</locationInCommandBar>
+            </items>
           <visible>true</visible>
           <enabled>true</enabled>
           <userVisible>
@@ -11830,6 +11882,77 @@
         <common>true</common>
       </edit>
     </columns>
+    <columns>
+      <name>ПометкаПустойВетки</name>
+      <title>
+        <key>ru</key>
+        <value>Доступность пробы</value>
+      </title>
+      <id>9662</id>
+      <valueType>
+        <types>String</types>
+        <stringQualifiers />
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+    <columns>
+      <name>РемаркаДоступности</name>
+      <title>
+        <key>ru</key>
+        <value>Пояснение доступности</value>
+      </title>
+      <id>9663</id>
+      <valueType>
+        <types>String</types>
+        <stringQualifiers />
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+    <columns>
+      <name>ПарнаяСводкаCPU</name>
+      <title>
+        <key>ru</key>
+        <value>Парная сводка CPU</value>
+      </title>
+      <id>9664</id>
+      <valueType>
+        <types>String</types>
+        <stringQualifiers />
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+    <columns>
+      <name>ДополнительныйЗамерВнеОбщегоБалла</name>
+      <title>
+        <key>ru</key>
+        <value>Дополнительный замер вне общего балла</value>
+      </title>
+      <id>9665</id>
+      <valueType>
+        <types>Boolean</types>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
   </attributes>
   <attributes>
     <name>МаршрутВыбранныйУзел</name>
@@ -11985,7 +12108,7 @@
     <name>СлойСерверОценкаТекст</name>
     <title>
       <key>ru</key>
-      <value>Сервер приложений</value>
+      <value>Сервер 1С</value>
     </title>
     <id>9641</id>
     <valueType>
@@ -13258,7 +13381,7 @@
     <name>ВыполнитьНативнуюПробуCPU</name>
     <title>
       <key>ru</key>
-      <value>Измерить частоту CPU</value>
+      <value>Частота CPU: клиент + сервер 1С</value>
     </title>
     <id>4</id>
     <use>
@@ -13275,7 +13398,7 @@
     <name>ВыполнитьНативныеДиагностикиCPU</name>
     <title>
       <key>ru</key>
-      <value>Расширенный замер CPU</value>
+      <value>20 замеров CPU: клиент + сервер 1С</value>
     </title>
     <id>5</id>
     <use>
@@ -13531,6 +13654,23 @@
     <action xsi:type="form:FormCommandHandlerContainer">
       <handler>
         <name>ЗакрепитьВыбранныйЭталон</name>
+      </handler>
+    </action>
+    <currentRowUse>Auto</currentRowUse>
+  </formCommands>
+  <formCommands>
+    <name>ВыполнитьКонтекстноеДействиеУзла</name>
+    <title>
+      <key>ru</key>
+      <value>Контекстное действие узла</value>
+    </title>
+    <id>9583</id>
+    <use>
+      <common>true</common>
+    </use>
+    <action xsi:type="form:FormCommandHandlerContainer">
+      <handler>
+        <name>ВыполнитьКонтекстноеДействиеУзла</name>
       </handler>
     </action>
     <currentRowUse>Auto</currentRowUse>
