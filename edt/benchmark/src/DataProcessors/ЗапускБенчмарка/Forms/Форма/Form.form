@@ -232,7 +232,7 @@
         </font>
         <extInfo xsi:type="form:RadioButtonsFieldExtInfo">
           <radioButtonsType>Tumbler</radioButtonsType>
-          <columnsCount>5</columnsCount>
+          <columnsCount>6</columnsCount>
           <equalElementsWidth>false</equalElementsWidth>
         </extInfo>
       </items>

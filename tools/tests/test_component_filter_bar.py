@@ -10,6 +10,8 @@ FORM_XML = REPO_ROOT / "edt/benchmark/src/DataProcessors/ЗапускБенчм�
 FORM_BSL = REPO_ROOT / "edt/benchmark/src/DataProcessors/ЗапускБенчмарка/Forms/Форма/Module.bsl"
 PRES_BSL = REPO_ROOT / "edt/benchmark/src/CommonModules/БенчмаркФормаПредставлениеКлиентСервер/Module.bsl"
 START_BSL = REPO_ROOT / "edt/benchmark/src/CommonModules/БенчмаркФормаСтартСервер/Module.bsl"
+ROUTE_BSL = REPO_ROOT / "edt/benchmark/src/CommonModules/БенчмаркМаршрутДиагностики/Module.bsl"
+CATALOG_BSL = REPO_ROOT / "edt/benchmark/src/CommonModules/БенчмаркКаталогДиагностики/Module.bsl"
 
 OLD_BUTTONS = [
     "КнопкаФильтрВсе",
@@ -61,12 +63,18 @@ class TestComponentFilterBar(unittest.TestCase):
             "network|Сеть|",
             "server-1c|Сервер 1С|",
             "database|СУБД|",
+            "system|Вся система|",
         ]
         positions = [self.pres_bsl.index(k) for k in keys]
         self.assertEqual(positions, sorted(positions))
         self.assertNotIn("storage|Диск|", self.pres_bsl)
+        self.assertIn("server-1c|Сервер 1С|server-1c,storage|Сервер 1С", self.pres_bsl)
+        self.assertIn("system|Вся система|app-operations,load-tests|Вся система", self.pres_bsl)
+        self.assertIn("Или Норм = \"database\" Или Норм = \"system\" Тогда", self.pres_bsl)
         self.assertIn("Функция ЗаголовокКомпонентаФильтра(Знач КлючФильтра) Экспорт", self.pres_bsl)
         self.assertIn("Функция ЗвеноРезультатовПоКлючуКомпонента(Знач КлючФильтра) Экспорт", self.pres_bsl)
+        self.assertIn("Функция УчастокСоответствуетФильтруКомпонента(", self.pres_bsl)
+        self.assertIn("УчастокСоответствуетФильтруКомпонента(", self.form_bsl)
 
     def test_global_toolbar_hoisted_above_tabs_with_single_tumbler(self) -> None:
         root_names = [
@@ -97,7 +105,7 @@ class TestComponentFilterBar(unittest.TestCase):
         self.assertIsNotNone(field)
         self.assertEqual(field.findtext("type"), "RadioButtonField")
         self.assertEqual(field.findtext("extInfo/radioButtonsType"), "Tumbler")
-        self.assertEqual(field.findtext("extInfo/columnsCount"), "5")
+        self.assertEqual(field.findtext("extInfo/columnsCount"), "6")
         self.assertEqual(field.findtext("extInfo/equalElementsWidth"), "false")
         self.assertEqual(field.findtext("dataPath/segments"), "АктивныйФильтрКомпонента")
         handlers = {
@@ -202,6 +210,12 @@ class TestComponentFilterBar(unittest.TestCase):
             "Процедура ПрименитьФильтрКомпонентаНаСервере(", 1
         )[1].split("КонецПроцедуры", 1)[0]
         self.assertIn("ЗаполнитьТаблицуСравненияЭталонаНаСервере(Ложь)", apply_body)
+
+    def test_storage_section_renamed_to_disk_files(self) -> None:
+        for module in (ROUTE_BSL, CATALOG_BSL):
+            text = module.read_text(encoding="utf-8-sig")
+            self.assertIn("storage|Диск (файлы)", text)
+            self.assertNotIn("storage|Хранилище", text)
 
     def test_no_duplicate_ids_and_utf8_bom(self) -> None:
         for tag in ("items", "attributes", "formCommands"):
