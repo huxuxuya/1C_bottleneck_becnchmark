@@ -146,6 +146,28 @@ class StandTopologyTests(unittest.TestCase):
         self.assertIn("БенчмаркФормаПредставлениеКлиентСервер.ОписатьЯдраЦПСтарта(", srv_text)
         self.assertIn("Новый ФорматированнаяСтрока(", srv_text)
 
+    def test_topology_slots_have_coverage_notes(self):
+        env_text = ENV_MODULE.read_text(encoding="utf-8-sig")
+        self.assertIn("Функция ПокрытиеУзлаТопологии(", env_text)
+        self.assertIn("Функция ПокрытиеРолейТопологии(", env_text)
+        self.assertIn("Одна машина · все тесты идут здесь", env_text)
+        self.assertIn("нативный CPU и вызовы отдельно", env_text)
+        self.assertIn("ЦП (BSL/Native) · память · диск", env_text)
+        self.assertIn("только через запросы 1С · без замера CPU хоста", env_text)
+        self.assertIn('Слот.Вставить("Покрытие", Покрытие)', env_text)
+        self.assertRegex(env_text, r"ПокрытиеРолейТопологии\([^)]*\)")
+
+        start_srv = (
+            ROOT / "edt/benchmark/src/CommonModules/БенчмаркФормаСтартСервер/Module.bsl"
+        ).read_text(encoding="utf-8-sig")
+        self.assertIn("БенчмаркВозможностиСреды.ПокрытиеУзлаТопологии(", start_srv)
+        for field in ("ПокрытиеКлиент", "ПокрытиеСервер", "ПокрытиеБД"):
+            self.assertIn(f'Результат.Вставить("{field}"', start_srv)
+
+        form_text = FORM_BSL.read_text(encoding="utf-8-sig")
+        self.assertIn('Слот.Свойство("Покрытие"', form_text)
+        self.assertIn("ПокрытиеСтр", form_text)
+
 
 if __name__ == "__main__":
     unittest.main()

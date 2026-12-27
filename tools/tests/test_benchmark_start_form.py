@@ -10,6 +10,8 @@ from form_helpers import direct_child_items, find_form_element
 
 FORM_DIR = (Path(__file__).resolve().parents[2] /
             "edt/benchmark/src/DataProcessors/ЗапускБенчмарка/Forms/Форма")
+ROOT = Path(__file__).resolve().parents[2]
+SERVER_MODULE = ROOT / "edt/benchmark/src/CommonModules/БенчмаркФормаСтартСервер/Module.bsl"
 
 
 class BenchmarkStartForm(unittest.TestCase):
@@ -39,6 +41,39 @@ class BenchmarkStartForm(unittest.TestCase):
         self.assertIsNotNone(navigate)
         self.assertLess(select.start(), refresh.start())
         self.assertLess(refresh.start(), navigate.start())
+
+    def test_index_rows_bound_to_nodes_and_empty_statuses(self):
+        module = (FORM_DIR / "Module.bsl").read_text(encoding="utf-8-sig")
+        for label in (
+            "Сервер 1С · ЦП (код 1С)",
+            "Сервер 1С · Память",
+            "Сервер 1С ↔ СУБД · Запросы",
+            "Сервер 1С ↔ СУБД · Транзакции",
+            "Сервер 1С · Диск (файлы)",
+            "Клиент ↔ Сервер · Сеть",
+        ):
+            self.assertIn(label, module)
+        for old in (
+            "Код 1С (ЦП)",
+            "Память (коллекции)",
+            "Запросы СУБД",
+            "Транзакции СУБД",
+            "Клиент / Сеть",
+        ):
+            self.assertNotIn(old, module)
+        self.assertIn("Функция СтатусПустойКатегорииСтарта(", module)
+        self.assertIn("вне профиля", module)
+        self.assertIn("нет данных", module)
+        self.assertIn("ПоляПрогона.ЗаголовокПоследнегоПрогона", module)
+
+    def test_last_run_title_and_status_formatting_in_server_module(self):
+        server = SERVER_MODULE.read_text(encoding="utf-8-sig")
+        self.assertIn("Функция УзелХудшейПробыСтарта(", server)
+        self.assertIn("ЗаголовокПоследнегоПрогона", server)
+        self.assertIn("Сервер 1С ↔ СУБД", server)
+        self.assertIn("Клиент ↔ Сервер", server)
+        self.assertIn("вне профиля", server)
+        self.assertIn("нет данных", server)
 
 
 if __name__ == "__main__":
