@@ -10066,6 +10066,36 @@
           <buttonImportance>Normal</buttonImportance>
           <locationInCommandBar>InCommandBar</locationInCommandBar>
         </items>
+        <items xsi:type="form:Button">
+          <name>КнопкаСнятьБлокировкуПрогона</name>
+          <id>22520</id>
+          <title>
+            <key>ru</key>
+            <value>Снять блокировку</value>
+          </title>
+          <visible>false</visible>
+          <enabled>true</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <extendedTooltip>
+            <name>КнопкаСнятьБлокировкуПрогонаРасширеннаяПодсказка</name>
+            <id>22521</id>
+            <title>
+              <key>ru</key>
+              <value>Пометить зависший или неподтверждённый прогон как прерванный и разрешить новый запуск.</value>
+            </title>
+            <type>Label</type>
+            <autoMaxWidth>true</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </extendedTooltip>
+          <commandName>Form.Command.СнятьБлокировкуПрогона</commandName>
+          <buttonImportance>Normal</buttonImportance>
+          <locationInCommandBar>InCommandBar</locationInCommandBar>
+        </items>
         <visible>true</visible>
         <enabled>true</enabled>
         <userVisible>
@@ -14377,6 +14407,23 @@
     <action xsi:type="form:FormCommandHandlerContainer">
       <handler>
         <name>СкопироватьВыводПоКомпоненту</name>
+      </handler>
+    </action>
+    <currentRowUse>Auto</currentRowUse>
+  </formCommands>
+  <formCommands>
+    <name>СнятьБлокировкуПрогона</name>
+    <title>
+      <key>ru</key>
+      <value>Снять блокировку</value>
+    </title>
+    <id>22522</id>
+    <use>
+      <common>true</common>
+    </use>
+    <action xsi:type="form:FormCommandHandlerContainer">
+      <handler>
+        <name>СнятьБлокировкуПрогона</name>
       </handler>
     </action>
     <currentRowUse>Auto</currentRowUse>
