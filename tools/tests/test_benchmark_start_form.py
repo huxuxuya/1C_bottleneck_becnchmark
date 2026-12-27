@@ -54,11 +54,18 @@ class BenchmarkStartForm(unittest.TestCase):
             self.assertEqual(find_form_element(form, name).findtext("dataPath/segments"),
                              "ВыбранныйЭталонИД")
         history = find_form_element(form, "ШапкаЖурналаСтарта")
-        self.assertIsNotNone(find_form_element(history, "КнопкаСтартСравнитьСоСтрокой"))
-        self.assertIsNotNone(find_form_element(history, "КнопкаСтартЗакрепитьЭталон"))
+        self.assertIsNone(find_form_element(history, "КнопкаСтартСравнитьСоСтрокой"))
+        self.assertIsNone(find_form_element(history, "КнопкаСтартЗакрепитьЭталон"))
+        table = find_form_element(form, "ТаблицаСтартИстория")
+        self.assertIsNotNone(
+            find_form_element(table, "ТаблицаСтартИсторияКонтекстноеМенюВыбратьЭталон")
+        )
+        role = find_form_element(table, "СтартИсторияКолонкаРоль")
+        self.assertEqual(role.findtext("type"), "LabelField")
         module = (FORM_DIR / "Module.bsl").read_text(encoding="utf-8-sig")
-        self.assertIn("Элементы.КнопкаСтартСравнитьСоСтрокой.Видимость = Истина;", module)
-        self.assertIn("Элементы.КнопкаСтартЗакрепитьЭталон.Видимость = Истина;", module)
+        self.assertIn("Элементы.СтартИсторияКолонкаРоль.Гиперссылка = Истина;", module)
+        self.assertIn("Процедура СтартИсторияКолонкаРольНажатие(Элемент)", module)
+        self.assertIn("СохранитьЗакрепленныйЭталонНаСервере(ВыбранныйИД);", module)
 
     def test_reference_choice_shows_name_and_date_without_platform_tail(self):
         common = (ROOT / "edt/benchmark/src/CommonModules/БенчмаркХранилищеПрогонов/Module.bsl").read_text(
@@ -76,7 +83,7 @@ class BenchmarkStartForm(unittest.TestCase):
         title_text = "".join(
             el.text or "" for el in legend.iter() if el.tag.endswith("value")
         )
-        for token in ("★", "◉", "◆", "●"):
+        for token in ("★", "◆", "●"):
             self.assertIn(token, title_text)
         module = (FORM_DIR / "Module.bsl").read_text(encoding="utf-8-sig")
         self.assertIn(
