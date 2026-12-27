@@ -5062,6 +5062,43 @@
                   <horizontalAlign>Left</horizontalAlign>
                 </extInfo>
               </items>
+              <items xsi:type="form:FormField">
+                <name>ПолеМаршрутВыводКомпонента</name>
+                <id>20497</id>
+                <title>
+                  <key>ru</key>
+                  <value>Вывод по компоненту: выделите текст и скопируйте</value>
+                </title>
+                <visible>false</visible>
+                <enabled>true</enabled>
+                <userVisible>
+                  <common>true</common>
+                </userVisible>
+                <dataPath xsi:type="form:DataPath">
+                  <segments>МаршрутВыводКомпонента</segments>
+                </dataPath>
+                <titleLocation>Top</titleLocation>
+                <type>InputField</type>
+                <readOnly>true</readOnly>
+                <editMode>Enter</editMode>
+                <horizontalStretch>true</horizontalStretch>
+                <autoMaxWidth>false</autoMaxWidth>
+                <textColor xsi:type="core:ColorDef">
+                  <red>24</red>
+                  <green>24</green>
+                  <blue>27</blue>
+                </textColor>
+                <font xsi:type="core:FontDef">
+                  <height>9.0</height>
+                </font>
+                <extInfo xsi:type="form:InputFieldExtInfo">
+                  <height>7</height>
+                  <maxHeight>7</maxHeight>
+                  <wrap>true</wrap>
+                  <multiLine>true</multiLine>
+                  <textEdit>true</textEdit>
+                </extInfo>
+              </items>
               <items xsi:type="form:FormGroup">
                 <name>ГруппаКнопкиДействия</name>
                 <id>9456</id>
@@ -5137,6 +5174,36 @@
                   </userVisible>
                   <type>UsualButton</type>
                   <commandName>Form.Command.ВыполнитьКонтекстноеДействиеУзла</commandName>
+                  <buttonImportance>Normal</buttonImportance>
+                </items>
+                <items xsi:type="form:Button">
+                  <name>КнопкаМаршрутСкопироватьВывод</name>
+                  <id>20495</id>
+                  <title>
+                    <key>ru</key>
+                    <value>Скопировать вывод по компоненту</value>
+                  </title>
+                  <visible>false</visible>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <extendedTooltip>
+                    <name>КнопкаМаршрутСкопироватьВыводРасширеннаяПодсказка</name>
+                    <id>20496</id>
+                    <title>
+                      <key>ru</key>
+                      <value>Формирует текст для заявки: прогон, измерение с единицей, источник ориентира, результат дозамера и границы вывода. При недоступности буфера обмена текст остаётся в поле под карточкой.</value>
+                    </title>
+                    <type>Label</type>
+                    <autoMaxWidth>true</autoMaxWidth>
+                    <autoMaxHeight>true</autoMaxHeight>
+                    <extInfo xsi:type="form:LabelDecorationExtInfo">
+                      <horizontalAlign>Left</horizontalAlign>
+                    </extInfo>
+                  </extendedTooltip>
+                  <type>UsualButton</type>
+                  <commandName>Form.Command.СкопироватьВыводПоКомпоненту</commandName>
                   <buttonImportance>Normal</buttonImportance>
                 </items>
                 <items xsi:type="form:Button">
@@ -11327,6 +11394,24 @@
     </edit>
   </attributes>
   <attributes>
+    <name>МаршрутВыводКомпонента</name>
+    <title>
+      <key>ru</key>
+      <value>Вывод по выбранному компоненту для заявки</value>
+    </title>
+    <id>20468</id>
+    <valueType>
+      <types>String</types>
+      <stringQualifiers/>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
     <name>ГостьПодтверждённыйКодПрофиля</name>
     <title>
       <key>ru</key>
@@ -13956,6 +14041,23 @@
     <action xsi:type="form:FormCommandHandlerContainer">
       <handler>
         <name>ВыполнитьКонтекстноеДействиеУзла</name>
+      </handler>
+    </action>
+    <currentRowUse>Auto</currentRowUse>
+  </formCommands>
+  <formCommands>
+    <name>СкопироватьВыводПоКомпоненту</name>
+    <title>
+      <key>ru</key>
+      <value>Скопировать вывод по компоненту</value>
+    </title>
+    <id>9584</id>
+    <use>
+      <common>true</common>
+    </use>
+    <action xsi:type="form:FormCommandHandlerContainer">
+      <handler>
+        <name>СкопироватьВыводПоКомпоненту</name>
       </handler>
     </action>
     <currentRowUse>Auto</currentRowUse>

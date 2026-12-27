@@ -369,7 +369,80 @@ class NativeCpuRouteContract(unittest.TestCase):
         self.assertIn('Прав(Код, 1) = "C"', layer)
 
     # ------------------------------------------------------------------
-    # 6. UTF-8 BOM of changed BSL sources
+    # 6. Issue #207: CPU recheck explanation, refresh/restore, copy output
+    # ------------------------------------------------------------------
+    def test_cpu_recheck_explanation_in_card_and_dialog(self):
+        context = _callable_body(self.view, "Функция", "ОпределитьКонтекстУзлаМаршрута")
+        for token in (
+            "Проверим, воспроизводится ли замедление на клиенте и на сервере 1С",
+            "запуск на этом клиенте и в rphost без нагрузки на СУБД",
+            "Только сервер 1С → проверить загрузку CPU и ограничения vCPU",
+            "обе стороны → сравнить железо и среду",
+            "мало данных → вопрос стороны остаётся открытым",
+        ):
+            self.assertIn(token, context)
+
+        dialog = _callable_body(self.form, "Процедура", "ВыполнитьКонтекстноеДействиеУзла")
+        for token in (
+            "Проверим, воспроизводится ли замедление на клиенте и на сервере 1С",
+            "Замер запустится на этом клиенте и в rphost",
+            "Медленно только на сервере 1С → проверить загрузку CPU и ограничения vCPU",
+            "на обеих сторонах → сравнить железо и среду",
+            "мало данных → вопрос стороны остаётся открытым",
+        ):
+            self.assertIn(token, dialog)
+
+    def test_card_highlights_existing_pair_summary(self):
+        question = _callable_body(self.view, "Функция", "СформироватьВопросИДействиеУзла")
+        self.assertIn('"Дозамер CPU уже выполнялся: " + ПарнаяСводкаCPU', question)
+
+    def test_native_cpu_completion_refreshes_route_and_restores_node(self):
+        for proc_name in (
+            "ЗавершитьСборНативныхДиагностикИПаспортаCPU",
+            "ПослеИзмеренияНативнойПробыCPU",
+        ):
+            with self.subTest(proc=proc_name):
+                body = _callable_body(self.form, "Процедура", proc_name)
+                self.assertIn("ОбновитьГостевойБлокНаСервере();", body)
+                self.assertIn("МаршрутВосстановитьВыбраннуюВетвьНаКлиенте();", body)
+                self.assertLess(
+                    body.index("ОбновитьГостевойБлокНаСервере();"),
+                    body.index("МаршрутВосстановитьВыбраннуюВетвьНаКлиенте();"),
+                )
+
+    def test_copy_component_summary_wired_and_exported(self):
+        button = find_form_element(self.form_root, "КнопкаМаршрутСкопироватьВывод")
+        self.assertIsNotNone(button, "нет кнопки КнопкаМаршрутСкопироватьВывод")
+        self.assertEqual(
+            button.findtext("commandName"),
+            "Form.Command.СкопироватьВыводПоКомпоненту",
+        )
+        field = find_form_element(self.form_root, "ПолеМаршрутВыводКомпонента")
+        self.assertIsNotNone(field, "нет поля ПолеМаршрутВыводКомпонента")
+        command = find_form_element(self.form_root, "СкопироватьВыводПоКомпоненту")
+        self.assertIsNotNone(command, "нет команды СкопироватьВыводПоКомпоненту")
+        attribute = find_form_element(self.form_root, "МаршрутВыводКомпонента")
+        self.assertIsNotNone(attribute, "нет реквизита МаршрутВыводКомпонента")
+
+        self.assertRegex(
+            self.view,
+            r"Функция\s+ТекстПоляСтрокиУзла\s*\([^)]*\)\s*Экспорт",
+        )
+        formatter = _callable_body(self.view, "Функция", "СформироватьВыводПоКомпоненту")
+        for token in ("Компонент: ", "Прогон: ", "Измерение:", "Ориентир:", "источник ориентира:", "Границы вывода:"):
+            self.assertIn(token, formatter)
+
+        prepare = _callable_body(self.form, "Функция", "ПодготовитьВыводПоКомпонентуНаСервере")
+        self.assertIn("БенчмаркФормаПредставлениеКлиентСервер.ТекстПоляСтрокиУзла(", prepare)
+        self.assertNotRegex(prepare, r"(?<!\.)ТекстПоляСтрокиУзла\(")
+
+        copy_proc = _callable_body(self.form, "Процедура", "СкопироватьВыводПоКомпоненту")
+        self.assertIn("СредстваБуфераОбмена.ИспользованиеДоступно()", copy_proc)
+        self.assertIn("СредстваБуфераОбмена.ПоместитьДанныеАсинх(", copy_proc)
+        self.assertIn("Элементы.ПолеМаршрутВыводКомпонента.Видимость = Истина", copy_proc)
+
+    # ------------------------------------------------------------------
+    # 7. UTF-8 BOM of changed BSL sources
     # ------------------------------------------------------------------
     def test_changed_bsl_keep_utf8_bom(self):
         for path in AFFECTED_BSL:
