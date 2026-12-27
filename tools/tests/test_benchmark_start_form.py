@@ -91,6 +91,20 @@ class BenchmarkStartForm(unittest.TestCase):
             module,
         )
 
+    def test_component_filter_keeps_reference_and_delta_columns(self):
+        module = (FORM_DIR / "Module.bsl").read_text(encoding="utf-8-sig")
+        match = re.search(
+            r"(?is)Процедура\s+ЗаполнитьПробыКомпонентаСтартаНаКлиенте\s*\([^)]*\)(.*?)КонецПроцедуры",
+            module,
+        )
+        self.assertIsNotNone(match)
+        body = match.group(1)
+        self.assertIn("Элементы.СтартСравнениеКолонкаЭталон.Видимость = Истина;", body)
+        self.assertIn('Элементы.СтартСравнениеКолонкаДельта.Заголовок = "К эталону";', body)
+        self.assertIn("Для Каждого СтрокаСравнения Из ТаблицаСравненияЭталона Цикл", body)
+        self.assertIn("Стр.База =", body)
+        self.assertIn("Стр.Дельта =", body)
+
     def test_index_rows_bound_to_nodes_and_empty_statuses(self):
         module = (FORM_DIR / "Module.bsl").read_text(encoding="utf-8-sig")
         for label in (
