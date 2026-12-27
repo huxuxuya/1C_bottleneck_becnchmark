@@ -4439,6 +4439,7 @@
                   <commandName>Form.Command.ВернутьсяКГлавномуОтклонению</commandName>
                   <buttonImportance>Normal</buttonImportance>
                 </items>
+                <visible>true</visible>
                 <enabled>true</enabled>
                 <userVisible>
                   <common>true</common>

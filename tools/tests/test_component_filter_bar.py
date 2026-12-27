@@ -64,6 +64,9 @@ class TestComponentFilterBar(unittest.TestCase):
     def test_route_and_compare_bars_have_buttons_in_logical_order(self) -> None:
         route_group = _find_by_name(self.root, "items", "ГруппаМаршрутФильтрСтрока")
         self.assertIsNotNone(route_group)
+        route_vis = route_group.find("visible")
+        self.assertIsNotNone(route_vis)
+        self.assertEqual(route_vis.text, "true")
         route_buttons = [
             el.find("name").text
             for el in route_group.findall("items")
@@ -73,6 +76,9 @@ class TestComponentFilterBar(unittest.TestCase):
 
         compare_group = _find_by_name(self.root, "items", "ГруппаСравнениеФильтрКомпонентов")
         self.assertIsNotNone(compare_group)
+        compare_vis = compare_group.find("visible")
+        self.assertIsNotNone(compare_vis)
+        self.assertEqual(compare_vis.text, "true")
         compare_buttons = [
             el.find("name").text
             for el in compare_group.findall("items")
