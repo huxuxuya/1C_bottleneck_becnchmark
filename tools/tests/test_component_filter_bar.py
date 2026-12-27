@@ -84,18 +84,22 @@ class TestComponentFilterBar(unittest.TestCase):
         ]
         self.assertEqual(compare_children, ["ПолеСравнениеФильтрКомпонента"])
 
-        for field_name in ("ПолеМаршрутФильтрКомпонента", "ПолеСравнениеФильтрКомпонента"):
+        expected_handlers = {
+            "ПолеМаршрутФильтрКомпонента": "ПолеМаршрутФильтрКомпонентаПриИзменении",
+            "ПолеСравнениеФильтрКомпонента": "ПолеСравнениеФильтрКомпонентаПриИзменении",
+        }
+        for field_name, expected_handler in expected_handlers.items():
             field = _find_by_name(self.root, "items", field_name)
             self.assertIsNotNone(field, f"Missing {field_name}")
             self.assertEqual(field.findtext("type"), "RadioButtonField")
-            self.assertEqual(field.findtext("extInfo/radioButtonsType"), "RadioButtons")
+            self.assertEqual(field.findtext("extInfo/radioButtonsType"), "Tumbler")
             self.assertEqual(field.findtext("extInfo/columnsCount"), "5")
             self.assertEqual(field.findtext("dataPath/segments"), "АктивныйФильтрКомпонента")
             handlers = {
                 h.findtext("event"): h.findtext("name")
                 for h in field.findall("handlers")
             }
-            self.assertEqual(handlers.get("OnChange"), "АктивныйФильтрКомпонентаПриИзменении")
+            self.assertEqual(handlers.get("OnChange"), expected_handler)
 
         for old_btn in OLD_BUTTONS:
             self.assertIsNone(_find_by_name(self.root, "items", old_btn), f"Old button {old_btn} still exists")
@@ -105,7 +109,10 @@ class TestComponentFilterBar(unittest.TestCase):
         self.assertIsNotNone(attr)
         for cmd in OLD_COMMANDS:
             self.assertIsNone(_find_by_name(self.root, "formCommands", cmd), f"Old command {cmd} still exists")
-        self.assertIn("Процедура АктивныйФильтрКомпонентаПриИзменении(Элемент)", self.form_bsl)
+        self.assertIn("#Область ОбработчикиСобытийЭлементовШапкиФормы", self.form_bsl)
+        self.assertIn("Процедура ПолеМаршрутФильтрКомпонентаПриИзменении(Элемент)", self.form_bsl)
+        self.assertIn("Процедура ПолеСравнениеФильтрКомпонентаПриИзменении(Элемент)", self.form_bsl)
+        self.assertNotIn("АктивныйФильтрКомпонентаПриИзменении", self.form_bsl)
         self.assertIn("ЗаполнитьСпискиФильтраКомпонентовНаСервере()", self.form_bsl)
         self.assertIn("ПолучитьПорядокКомпонентовФильтра()", self.form_bsl)
         self.assertIn(".СписокВыбора.Добавить(ЭлементФильтра.Ключ, ЭлементФильтра.Заголовок)", self.form_bsl)

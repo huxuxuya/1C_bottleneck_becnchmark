@@ -3200,7 +3200,7 @@
                 <titleLocation>None</titleLocation>
                 <handlers>
                   <event>OnChange</event>
-                  <name>АктивныйФильтрКомпонентаПриИзменении</name>
+                  <name>ПолеМаршрутФильтрКомпонентаПриИзменении</name>
                 </handlers>
                 <extendedTooltip>
                   <name>ПолеМаршрутФильтрКомпонентаРасширеннаяПодсказка</name>
@@ -3226,7 +3226,7 @@
                   <height>9.0</height>
                 </font>
                 <extInfo xsi:type="form:RadioButtonsFieldExtInfo">
-                  <radioButtonsType>RadioButtons</radioButtonsType>
+                  <radioButtonsType>Tumbler</radioButtonsType>
                   <columnsCount>5</columnsCount>
                   <equalElementsWidth>false</equalElementsWidth>
                 </extInfo>
@@ -8651,7 +8651,7 @@
           <titleLocation>None</titleLocation>
           <handlers>
             <event>OnChange</event>
-            <name>АктивныйФильтрКомпонентаПриИзменении</name>
+            <name>ПолеСравнениеФильтрКомпонентаПриИзменении</name>
           </handlers>
           <extendedTooltip>
             <name>ПолеСравнениеФильтрКомпонентаРасширеннаяПодсказка</name>
@@ -8677,7 +8677,7 @@
             <height>9.0</height>
           </font>
           <extInfo xsi:type="form:RadioButtonsFieldExtInfo">
-            <radioButtonsType>RadioButtons</radioButtonsType>
+            <radioButtonsType>Tumbler</radioButtonsType>
             <columnsCount>5</columnsCount>
             <equalElementsWidth>false</equalElementsWidth>
           </extInfo>
