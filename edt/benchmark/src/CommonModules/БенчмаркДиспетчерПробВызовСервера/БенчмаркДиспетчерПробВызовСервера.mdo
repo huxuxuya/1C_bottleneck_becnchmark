@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="cbf86476-2a43-43ec-8753-25f41270fb4d">
+  <name>БенчмаркДиспетчерПробВызовСервера</name>
+  <synonym>
+    <key>ru</key>
+    <value>Диспетчер проб вызов сервера</value>
+  </synonym>
+  <comment>Серверные вызовы клиентского диспетчера проб</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>false</clientOrdinaryApplication>
+  <server>true</server>
+  <serverCall>true</serverCall>
+</mdclass:CommonModule>

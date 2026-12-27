@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="51748d40-7ad6-4dbd-a27f-f981951238ff">
+  <name>БенчмаркДиспетчерПроб</name>
+  <synonym>
+    <key>ru</key>
+    <value>Диспетчер проб бенчмарка</value>
+  </synonym>
+  <comment>Статический серверный диспетчер проб и точка расширения .cfe (#60, фаза 2)</comment>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+</mdclass:CommonModule>
