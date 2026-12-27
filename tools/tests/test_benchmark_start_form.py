@@ -40,6 +40,14 @@ class BenchmarkStartForm(unittest.TestCase):
         self.assertIn("ТекущаяСтраница = Элементы.СтраницаСравнение", body)
         self.assertNotIn("ВыбранныйЭталонИД =", body)
 
+        activation = re.search(
+            r"(?is)Процедура\s+ТаблицаСтартИсторияПриАктивизацииСтроки\s*\([^)]*\)(.*?)КонецПроцедуры",
+            module,
+        )
+        self.assertIsNotNone(activation)
+        self.assertNotIn("ТекущаяКолонка", activation.group(1))
+        self.assertIn("ОбновитьБлокСравненияСтартаПоСтроке(ТекСтрока);", activation.group(1))
+
     def test_both_selectors_share_reference_and_left_commands_are_visible(self):
         form = ET.parse(FORM_DIR / "Form.form").getroot()
         for name in ("ПолеСтартЭталон", "ПолеВыбранныйЭталон"):
