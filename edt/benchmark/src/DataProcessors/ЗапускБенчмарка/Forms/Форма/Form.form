@@ -1863,7 +1863,7 @@
             <key>ru</key>
             <value>Главное узкое место · время (↓ лучше)</value>
           </title>
-          <width>46</width>
+          <width>40</width>
           <horizontalStretch>true</horizontalStretch>
           <verticalStretch>false</verticalStretch>
           <type>UsualGroup</type>
@@ -1982,7 +1982,7 @@
               <commandName>Form.Command.ЗакрепитьВыбранныйЭталон</commandName>
               <buttonImportance>Normal</buttonImportance>
               <type>UsualButton</type>
-              <representation>PictureAndText</representation>
+              <representation>Text</representation>
               <autoMaxWidth>true</autoMaxWidth>
               <picture xsi:type="core:PictureRef">
                 <picture>CommonPicture.БенчмаркДекорЭталон</picture>
@@ -2037,7 +2037,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>12</width>
+                <width>8</width>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
@@ -2062,7 +2062,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>12</width>
+                <width>10</width>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
@@ -2087,7 +2087,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>7</width>
+                <width>5</width>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
@@ -2112,7 +2112,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>12</width>
+                <width>11</width>
                 <horizontalStretch>true</horizontalStretch>
               </extInfo>
             </items>
@@ -2137,7 +2137,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Right</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>7</width>
+                <width>5</width>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
@@ -2166,7 +2166,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Right</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>9</width>
+                <width>7</width>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
@@ -2195,7 +2195,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Right</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>5</width>
+                <width>3</width>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
@@ -2393,7 +2393,7 @@
           <userVisible>
             <common>true</common>
           </userVisible>
-          <width>58</width>
+          <width>48</width>
           <horizontalStretch>true</horizontalStretch>
           <verticalStretch>true</verticalStretch>
           <type>UsualGroup</type>
@@ -2441,7 +2441,7 @@
                     <height>9.0</height>
                   </font>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>28</width>
+                    <width>18</width>
                       <dropListButton>true</dropListButton>
                     <listChoiceMode>true</listChoiceMode>
                   </extInfo>
@@ -2552,7 +2552,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Left</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>26</width>
+                    <width>24</width>
                     <horizontalStretch>true</horizontalStretch>
                   </extInfo>
                 </items>
@@ -2577,7 +2577,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>9</width>
+                    <width>8</width>
                     <horizontalStretch>false</horizontalStretch>
                   </extInfo>
                 </items>
@@ -2602,7 +2602,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>7</width>
+                    <width>4</width>
                     <horizontalStretch>false</horizontalStretch>
                   </extInfo>
                 </items>
@@ -2627,7 +2627,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>15</width>
+                    <width>12</width>
                     <horizontalStretch>false</horizontalStretch>
                   </extInfo>
                 </items>
@@ -3272,7 +3272,7 @@
           <userVisible>
             <common>true</common>
           </userVisible>
-          <width>46</width>
+          <width>40</width>
           <horizontalStretch>true</horizontalStretch>
           <verticalStretch>true</verticalStretch>
           <type>UsualGroup</type>

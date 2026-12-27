@@ -56,6 +56,18 @@ class BenchmarkStartForm(unittest.TestCase):
         history = find_form_element(form, "ШапкаЖурналаСтарта")
         self.assertIsNotNone(find_form_element(history, "КнопкаСтартСравнитьСоСтрокой"))
         self.assertIsNotNone(find_form_element(history, "КнопкаСтартЗакрепитьЭталон"))
+        module = (FORM_DIR / "Module.bsl").read_text(encoding="utf-8-sig")
+        self.assertIn("Элементы.КнопкаСтартСравнитьСоСтрокой.Видимость = Истина;", module)
+        self.assertIn("Элементы.КнопкаСтартЗакрепитьЭталон.Видимость = Истина;", module)
+
+    def test_reference_choice_shows_name_and_date_without_platform_tail(self):
+        common = (ROOT / "edt/benchmark/src/CommonModules/БенчмаркХранилищеПрогонов/Module.bsl").read_text(
+            encoding="utf-8-sig")
+        self.assertIn('ПредставлениеЭталона = ОписаниеЭталона.Наименование + " · " + ДатаПрогона;', common)
+        self.assertIn('ИмяБазыЭталона + " · " + ДатаПрогона;', common)
+        self.assertNotIn("Подсказка", common[common.index("ПолучитьИсториюПрогоновДляСтарта"):common.index("СформироватьМодельИсторииСтарта")])
+        module = (FORM_DIR / "Module.bsl").read_text(encoding="utf-8-sig")
+        self.assertIn("Элементы.ПолеСтартЭталон.Подсказка = ЭталонСписка.Представление;", module)
 
     def test_index_rows_bound_to_nodes_and_empty_statuses(self):
         module = (FORM_DIR / "Module.bsl").read_text(encoding="utf-8-sig")
