@@ -155,6 +155,54 @@ class TestComponentFilterBar(unittest.TestCase):
         width = int(col.find("extInfo/width").text)
         self.assertGreaterEqual(width, 26)
 
+    def test_route_builders_keep_component_scope_for_empty_results(self) -> None:
+        for builder in ("ЗаполнитьМаршрутНаСервере", "ПостроитьДеревоКаталогаНаСервере"):
+            with self.subTest(builder=builder):
+                body = self.form_bsl.split(f"Процедура {builder}(", 1)[1].split(
+                    "КонецПроцедуры", 1
+                )[0]
+                self.assertEqual(body.count("МаршрутДобавитьСтрокиУзлов("), 1)
+                self.assertIn("УчастокАктивногоФильтраКомпонентаНаСервере()", body)
+                self.assertIn("ПерваяСтрокаКомпонентаМаршрутаНаСервере()", body)
+
+    def test_route_renders_measurement_reference_and_delta_in_separate_columns(self) -> None:
+        tree = _find_by_name(self.root, "items", "ДеревоМаршрута")
+        columns = {
+            el.findtext("name"): el
+            for el in tree.findall("items")
+            if el.findtext("visible") == "true"
+        }
+        paths = {
+            "МаршрутЗначениеФактаПоле": "МаршрутДерево.ЗамерИлиСтатус",
+            "МаршрутЭталонПоле": "МаршрутДерево.ЭталонТекстом",
+            "МаршрутКЭталонуПоле": "МаршрутДерево.КЭталонуТекстом",
+        }
+        for name, path in paths.items():
+            with self.subTest(column=name):
+                self.assertEqual(columns[name].findtext("dataPath/segments"), path)
+        self.assertIn("МаршрутИдентификаторПрогона, ВыбранныйЭталонИД", self.form_bsl)
+
+    def test_baseline_comparison_guards_and_avoids_duplicate_reads(self) -> None:
+        start_bsl = START_BSL.read_text(encoding="utf-8-sig")
+        self.assertIn("ИдПрогона = ИдЭталона Тогда", start_bsl)
+        self.assertIn("КоличествоСтрокСКодом", start_bsl)
+        for field in (
+            "ВерсияМетодики",
+            "ВерсияРеализации",
+            "МасштабНагрузки",
+            "МестоИсполнения",
+        ):
+            with self.subTest(field=field):
+                self.assertIn(field, start_bsl)
+        self.assertIn(
+            "ОбновитьСравнениеМаршрутаСЭталономНаСервере(ДанныеМаршрута.ИзмеренияМаршрута)",
+            self.form_bsl,
+        )
+        apply_body = self.form_bsl.split(
+            "Процедура ПрименитьФильтрКомпонентаНаСервере(", 1
+        )[1].split("КонецПроцедуры", 1)[0]
+        self.assertIn("ЗаполнитьТаблицуСравненияЭталонаНаСервере(Ложь)", apply_body)
+
     def test_no_duplicate_ids_and_utf8_bom(self) -> None:
         for tag in ("items", "attributes", "formCommands"):
             ids = [el.find("id").text for el in self.root.iter(tag) if el.find("id") is not None]
