@@ -4323,9 +4323,6 @@
                   <type>UsualButton</type>
                   <commandName>Form.Command.ПрименитьФильтрВсе</commandName>
                   <buttonImportance>Normal</buttonImportance>
-                  <font xsi:type="core:FontDef">
-                    <height>9.0</height>
-                  </font>
                 </items>
                 <items xsi:type="form:Button">
                   <name>КнопкаФильтрКлиент</name>
@@ -4352,9 +4349,6 @@
                   <type>UsualButton</type>
                   <commandName>Form.Command.ПрименитьФильтрКлиент</commandName>
                   <buttonImportance>Normal</buttonImportance>
-                  <font xsi:type="core:FontDef">
-                    <height>9.0</height>
-                  </font>
                 </items>
                 <items xsi:type="form:Button">
                   <name>КнопкаФильтрСеть</name>
@@ -4381,9 +4375,6 @@
                   <type>UsualButton</type>
                   <commandName>Form.Command.ПрименитьФильтрСеть</commandName>
                   <buttonImportance>Normal</buttonImportance>
-                  <font xsi:type="core:FontDef">
-                    <height>9.0</height>
-                  </font>
                 </items>
                 <items xsi:type="form:Button">
                   <name>КнопкаФильтрСервер1С</name>
@@ -4410,9 +4401,6 @@
                   <type>UsualButton</type>
                   <commandName>Form.Command.ПрименитьФильтрСервер1С</commandName>
                   <buttonImportance>Normal</buttonImportance>
-                  <font xsi:type="core:FontDef">
-                    <height>9.0</height>
-                  </font>
                 </items>
                 <items xsi:type="form:Button">
                   <name>КнопкаФильтрСУБД</name>
@@ -4439,9 +4427,6 @@
                   <type>UsualButton</type>
                   <commandName>Form.Command.ПрименитьФильтрСУБД</commandName>
                   <buttonImportance>Normal</buttonImportance>
-                  <font xsi:type="core:FontDef">
-                    <height>9.0</height>
-                  </font>
                 </items>
                 <items xsi:type="form:Button">
                   <name>КнопкаМаршрутКГлавномуОтклонению</name>
@@ -8753,9 +8738,6 @@
           <type>UsualButton</type>
           <commandName>Form.Command.ПрименитьФильтрВсе</commandName>
           <buttonImportance>Normal</buttonImportance>
-          <font xsi:type="core:FontDef">
-            <height>9.0</height>
-          </font>
         </items>
         <items xsi:type="form:Button">
           <name>КнопкаСравнениеФильтрКлиент</name>
@@ -8782,9 +8764,6 @@
           <type>UsualButton</type>
           <commandName>Form.Command.ПрименитьФильтрКлиент</commandName>
           <buttonImportance>Normal</buttonImportance>
-          <font xsi:type="core:FontDef">
-            <height>9.0</height>
-          </font>
         </items>
         <items xsi:type="form:Button">
           <name>КнопкаСравнениеФильтрСеть</name>
@@ -8811,9 +8790,6 @@
           <type>UsualButton</type>
           <commandName>Form.Command.ПрименитьФильтрСеть</commandName>
           <buttonImportance>Normal</buttonImportance>
-          <font xsi:type="core:FontDef">
-            <height>9.0</height>
-          </font>
         </items>
         <items xsi:type="form:Button">
           <name>КнопкаСравнениеФильтрСервер1С</name>
@@ -8840,9 +8816,6 @@
           <type>UsualButton</type>
           <commandName>Form.Command.ПрименитьФильтрСервер1С</commandName>
           <buttonImportance>Normal</buttonImportance>
-          <font xsi:type="core:FontDef">
-            <height>9.0</height>
-          </font>
         </items>
         <items xsi:type="form:Button">
           <name>КнопкаСравнениеФильтрСУБД</name>
@@ -8869,9 +8842,6 @@
           <type>UsualButton</type>
           <commandName>Form.Command.ПрименитьФильтрСУБД</commandName>
           <buttonImportance>Normal</buttonImportance>
-          <font xsi:type="core:FontDef">
-            <height>9.0</height>
-          </font>
         </items>
         <visible>true</visible>
         <enabled>true</enabled>
