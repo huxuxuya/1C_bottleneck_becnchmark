@@ -2391,7 +2391,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>10</width>
+                    <width>9</width>
                     <horizontalStretch>false</horizontalStretch>
                   </extInfo>
                 </items>
@@ -2416,7 +2416,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>20</width>
+                    <width>15</width>
                     <horizontalStretch>false</horizontalStretch>
                   </extInfo>
                 </items>
@@ -3182,6 +3182,55 @@
             <items xsi:type="form:FormGroup">
               <name>ГруппаМаршрутДерево</name>
               <id>9165</id>
+              <items xsi:type="form:FormField">
+                <name>ПолеМаршрутФильтрКомпонента</name>
+                <id>9710</id>
+                <title>
+                  <key>ru</key>
+                  <value>Компонент</value>
+                </title>
+                <visible>true</visible>
+                <enabled>true</enabled>
+                <userVisible>
+                  <common>true</common>
+                </userVisible>
+                <dataPath xsi:type="form:DataPath">
+                  <segments>АктивныйФильтрКомпонента</segments>
+                </dataPath>
+                <titleLocation>None</titleLocation>
+                <handlers>
+                  <event>OnChange</event>
+                  <name>АктивныйФильтрКомпонентаПриИзменении</name>
+                </handlers>
+                <extendedTooltip>
+                  <name>ПолеМаршрутФильтрКомпонентаРасширеннаяПодсказка</name>
+                  <id>9711</id>
+                  <type>Label</type>
+                  <autoMaxWidth>true</autoMaxWidth>
+                  <autoMaxHeight>true</autoMaxHeight>
+                  <extInfo xsi:type="form:LabelDecorationExtInfo">
+                    <horizontalAlign>Left</horizontalAlign>
+                  </extInfo>
+                </extendedTooltip>
+                <contextMenu>
+                  <name>ПолеМаршрутФильтрКомпонентаКонтекстноеМеню</name>
+                  <id>9712</id>
+                  <autoFill>true</autoFill>
+                </contextMenu>
+                <type>RadioButtonField</type>
+                <editMode>Enter</editMode>
+                <showInHeader>true</showInHeader>
+                <headerHorizontalAlign>Left</headerHorizontalAlign>
+                <showInFooter>true</showInFooter>
+                <font xsi:type="core:FontDef">
+                  <height>9.0</height>
+                </font>
+                <extInfo xsi:type="form:RadioButtonsFieldExtInfo">
+                  <radioButtonsType>RadioButtons</radioButtonsType>
+                  <columnsCount>5</columnsCount>
+                  <equalElementsWidth>false</equalElementsWidth>
+                </extInfo>
+              </items>
               <items xsi:type="form:Table">
                 <name>ДеревоМаршрута</name>
                 <id>9166</id>
@@ -4298,136 +4347,6 @@
               <items xsi:type="form:FormGroup">
                 <name>ГруппаМаршрутФильтрСтрока</name>
                 <id>9413</id>
-                <items xsi:type="form:Button">
-                  <name>КнопкаФильтрВсе</name>
-                  <id>9710</id>
-                  <title>
-                    <key>ru</key>
-                    <value>Все</value>
-                  </title>
-                  <visible>true</visible>
-                  <enabled>true</enabled>
-                  <userVisible>
-                    <common>true</common>
-                  </userVisible>
-                  <extendedTooltip>
-                    <name>КнопкаФильтрВсеРасширеннаяПодсказка</name>
-                    <id>9711</id>
-                    <type>Label</type>
-                    <autoMaxWidth>true</autoMaxWidth>
-                    <autoMaxHeight>true</autoMaxHeight>
-                    <extInfo xsi:type="form:LabelDecorationExtInfo">
-                      <horizontalAlign>Left</horizontalAlign>
-                    </extInfo>
-                  </extendedTooltip>
-                  <type>UsualButton</type>
-                  <commandName>Form.Command.ПрименитьФильтрВсе</commandName>
-                  <buttonImportance>Normal</buttonImportance>
-                </items>
-                <items xsi:type="form:Button">
-                  <name>КнопкаФильтрКлиент</name>
-                  <id>9712</id>
-                  <title>
-                    <key>ru</key>
-                    <value>Клиент</value>
-                  </title>
-                  <visible>true</visible>
-                  <enabled>true</enabled>
-                  <userVisible>
-                    <common>true</common>
-                  </userVisible>
-                  <extendedTooltip>
-                    <name>КнопкаФильтрКлиентРасширеннаяПодсказка</name>
-                    <id>9713</id>
-                    <type>Label</type>
-                    <autoMaxWidth>true</autoMaxWidth>
-                    <autoMaxHeight>true</autoMaxHeight>
-                    <extInfo xsi:type="form:LabelDecorationExtInfo">
-                      <horizontalAlign>Left</horizontalAlign>
-                    </extInfo>
-                  </extendedTooltip>
-                  <type>UsualButton</type>
-                  <commandName>Form.Command.ПрименитьФильтрКлиент</commandName>
-                  <buttonImportance>Normal</buttonImportance>
-                </items>
-                <items xsi:type="form:Button">
-                  <name>КнопкаФильтрСеть</name>
-                  <id>9714</id>
-                  <title>
-                    <key>ru</key>
-                    <value>Сеть</value>
-                  </title>
-                  <visible>true</visible>
-                  <enabled>true</enabled>
-                  <userVisible>
-                    <common>true</common>
-                  </userVisible>
-                  <extendedTooltip>
-                    <name>КнопкаФильтрСетьРасширеннаяПодсказка</name>
-                    <id>9715</id>
-                    <type>Label</type>
-                    <autoMaxWidth>true</autoMaxWidth>
-                    <autoMaxHeight>true</autoMaxHeight>
-                    <extInfo xsi:type="form:LabelDecorationExtInfo">
-                      <horizontalAlign>Left</horizontalAlign>
-                    </extInfo>
-                  </extendedTooltip>
-                  <type>UsualButton</type>
-                  <commandName>Form.Command.ПрименитьФильтрСеть</commandName>
-                  <buttonImportance>Normal</buttonImportance>
-                </items>
-                <items xsi:type="form:Button">
-                  <name>КнопкаФильтрСервер1С</name>
-                  <id>9716</id>
-                  <title>
-                    <key>ru</key>
-                    <value>Сервер 1С</value>
-                  </title>
-                  <visible>true</visible>
-                  <enabled>true</enabled>
-                  <userVisible>
-                    <common>true</common>
-                  </userVisible>
-                  <extendedTooltip>
-                    <name>КнопкаФильтрСервер1СРасширеннаяПодсказка</name>
-                    <id>9717</id>
-                    <type>Label</type>
-                    <autoMaxWidth>true</autoMaxWidth>
-                    <autoMaxHeight>true</autoMaxHeight>
-                    <extInfo xsi:type="form:LabelDecorationExtInfo">
-                      <horizontalAlign>Left</horizontalAlign>
-                    </extInfo>
-                  </extendedTooltip>
-                  <type>UsualButton</type>
-                  <commandName>Form.Command.ПрименитьФильтрСервер1С</commandName>
-                  <buttonImportance>Normal</buttonImportance>
-                </items>
-                <items xsi:type="form:Button">
-                  <name>КнопкаФильтрСУБД</name>
-                  <id>9718</id>
-                  <title>
-                    <key>ru</key>
-                    <value>СУБД</value>
-                  </title>
-                  <visible>true</visible>
-                  <enabled>true</enabled>
-                  <userVisible>
-                    <common>true</common>
-                  </userVisible>
-                  <extendedTooltip>
-                    <name>КнопкаФильтрСУБДРасширеннаяПодсказка</name>
-                    <id>9719</id>
-                    <type>Label</type>
-                    <autoMaxWidth>true</autoMaxWidth>
-                    <autoMaxHeight>true</autoMaxHeight>
-                    <extInfo xsi:type="form:LabelDecorationExtInfo">
-                      <horizontalAlign>Left</horizontalAlign>
-                    </extInfo>
-                  </extendedTooltip>
-                  <type>UsualButton</type>
-                  <commandName>Form.Command.ПрименитьФильтрСУБД</commandName>
-                  <buttonImportance>Normal</buttonImportance>
-                </items>
                 <items xsi:type="form:Button">
                   <name>КнопкаМаршрутКГлавномуОтклонению</name>
                   <id>9184</id>
@@ -8714,20 +8633,28 @@
       <items xsi:type="form:FormGroup">
         <name>ГруппаСравнениеФильтрКомпонентов</name>
         <id>9730</id>
-        <items xsi:type="form:Button">
-          <name>КнопкаСравнениеФильтрВсе</name>
+        <items xsi:type="form:FormField">
+          <name>ПолеСравнениеФильтрКомпонента</name>
           <id>9731</id>
           <title>
             <key>ru</key>
-            <value>Все</value>
+            <value>Компонент</value>
           </title>
           <visible>true</visible>
           <enabled>true</enabled>
           <userVisible>
             <common>true</common>
           </userVisible>
+          <dataPath xsi:type="form:DataPath">
+            <segments>АктивныйФильтрКомпонента</segments>
+          </dataPath>
+          <titleLocation>None</titleLocation>
+          <handlers>
+            <event>OnChange</event>
+            <name>АктивныйФильтрКомпонентаПриИзменении</name>
+          </handlers>
           <extendedTooltip>
-            <name>КнопкаСравнениеФильтрВсеРасширеннаяПодсказка</name>
+            <name>ПолеСравнениеФильтрКомпонентаРасширеннаяПодсказка</name>
             <id>9732</id>
             <type>Label</type>
             <autoMaxWidth>true</autoMaxWidth>
@@ -8736,113 +8663,24 @@
               <horizontalAlign>Left</horizontalAlign>
             </extInfo>
           </extendedTooltip>
-          <type>UsualButton</type>
-          <commandName>Form.Command.ПрименитьФильтрВсе</commandName>
-          <buttonImportance>Normal</buttonImportance>
-        </items>
-        <items xsi:type="form:Button">
-          <name>КнопкаСравнениеФильтрКлиент</name>
-          <id>9733</id>
-          <title>
-            <key>ru</key>
-            <value>Клиент</value>
-          </title>
-          <visible>true</visible>
-          <enabled>true</enabled>
-          <userVisible>
-            <common>true</common>
-          </userVisible>
-          <extendedTooltip>
-            <name>КнопкаСравнениеФильтрКлиентРасширеннаяПодсказка</name>
-            <id>9734</id>
-            <type>Label</type>
-            <autoMaxWidth>true</autoMaxWidth>
-            <autoMaxHeight>true</autoMaxHeight>
-            <extInfo xsi:type="form:LabelDecorationExtInfo">
-              <horizontalAlign>Left</horizontalAlign>
-            </extInfo>
-          </extendedTooltip>
-          <type>UsualButton</type>
-          <commandName>Form.Command.ПрименитьФильтрКлиент</commandName>
-          <buttonImportance>Normal</buttonImportance>
-        </items>
-        <items xsi:type="form:Button">
-          <name>КнопкаСравнениеФильтрСеть</name>
-          <id>9735</id>
-          <title>
-            <key>ru</key>
-            <value>Сеть</value>
-          </title>
-          <visible>true</visible>
-          <enabled>true</enabled>
-          <userVisible>
-            <common>true</common>
-          </userVisible>
-          <extendedTooltip>
-            <name>КнопкаСравнениеФильтрСетьРасширеннаяПодсказка</name>
-            <id>9736</id>
-            <type>Label</type>
-            <autoMaxWidth>true</autoMaxWidth>
-            <autoMaxHeight>true</autoMaxHeight>
-            <extInfo xsi:type="form:LabelDecorationExtInfo">
-              <horizontalAlign>Left</horizontalAlign>
-            </extInfo>
-          </extendedTooltip>
-          <type>UsualButton</type>
-          <commandName>Form.Command.ПрименитьФильтрСеть</commandName>
-          <buttonImportance>Normal</buttonImportance>
-        </items>
-        <items xsi:type="form:Button">
-          <name>КнопкаСравнениеФильтрСервер1С</name>
-          <id>9737</id>
-          <title>
-            <key>ru</key>
-            <value>Сервер 1С</value>
-          </title>
-          <visible>true</visible>
-          <enabled>true</enabled>
-          <userVisible>
-            <common>true</common>
-          </userVisible>
-          <extendedTooltip>
-            <name>КнопкаСравнениеФильтрСервер1СРасширеннаяПодсказка</name>
-            <id>9738</id>
-            <type>Label</type>
-            <autoMaxWidth>true</autoMaxWidth>
-            <autoMaxHeight>true</autoMaxHeight>
-            <extInfo xsi:type="form:LabelDecorationExtInfo">
-              <horizontalAlign>Left</horizontalAlign>
-            </extInfo>
-          </extendedTooltip>
-          <type>UsualButton</type>
-          <commandName>Form.Command.ПрименитьФильтрСервер1С</commandName>
-          <buttonImportance>Normal</buttonImportance>
-        </items>
-        <items xsi:type="form:Button">
-          <name>КнопкаСравнениеФильтрСУБД</name>
-          <id>9739</id>
-          <title>
-            <key>ru</key>
-            <value>СУБД</value>
-          </title>
-          <visible>true</visible>
-          <enabled>true</enabled>
-          <userVisible>
-            <common>true</common>
-          </userVisible>
-          <extendedTooltip>
-            <name>КнопкаСравнениеФильтрСУБДРасширеннаяПодсказка</name>
-            <id>9740</id>
-            <type>Label</type>
-            <autoMaxWidth>true</autoMaxWidth>
-            <autoMaxHeight>true</autoMaxHeight>
-            <extInfo xsi:type="form:LabelDecorationExtInfo">
-              <horizontalAlign>Left</horizontalAlign>
-            </extInfo>
-          </extendedTooltip>
-          <type>UsualButton</type>
-          <commandName>Form.Command.ПрименитьФильтрСУБД</commandName>
-          <buttonImportance>Normal</buttonImportance>
+          <contextMenu>
+            <name>ПолеСравнениеФильтрКомпонентаКонтекстноеМеню</name>
+            <id>9733</id>
+            <autoFill>true</autoFill>
+          </contextMenu>
+          <type>RadioButtonField</type>
+          <editMode>Enter</editMode>
+          <showInHeader>true</showInHeader>
+          <headerHorizontalAlign>Left</headerHorizontalAlign>
+          <showInFooter>true</showInFooter>
+          <font xsi:type="core:FontDef">
+            <height>9.0</height>
+          </font>
+          <extInfo xsi:type="form:RadioButtonsFieldExtInfo">
+            <radioButtonsType>RadioButtons</radioButtonsType>
+            <columnsCount>5</columnsCount>
+            <equalElementsWidth>false</equalElementsWidth>
+          </extInfo>
         </items>
         <visible>true</visible>
         <enabled>true</enabled>
@@ -13972,91 +13810,6 @@
     <action xsi:type="form:FormCommandHandlerContainer">
       <handler>
         <name>ВыполнитьКонтекстноеДействиеУзла</name>
-      </handler>
-    </action>
-    <currentRowUse>Auto</currentRowUse>
-  </formCommands>
-  <formCommands>
-    <name>ПрименитьФильтрВсе</name>
-    <title>
-      <key>ru</key>
-      <value>Все</value>
-    </title>
-    <id>9701</id>
-    <use>
-      <common>true</common>
-    </use>
-    <action xsi:type="form:FormCommandHandlerContainer">
-      <handler>
-        <name>ПрименитьФильтрВсе</name>
-      </handler>
-    </action>
-    <currentRowUse>Auto</currentRowUse>
-  </formCommands>
-  <formCommands>
-    <name>ПрименитьФильтрКлиент</name>
-    <title>
-      <key>ru</key>
-      <value>Клиент</value>
-    </title>
-    <id>9702</id>
-    <use>
-      <common>true</common>
-    </use>
-    <action xsi:type="form:FormCommandHandlerContainer">
-      <handler>
-        <name>ПрименитьФильтрКлиент</name>
-      </handler>
-    </action>
-    <currentRowUse>Auto</currentRowUse>
-  </formCommands>
-  <formCommands>
-    <name>ПрименитьФильтрСеть</name>
-    <title>
-      <key>ru</key>
-      <value>Сеть</value>
-    </title>
-    <id>9703</id>
-    <use>
-      <common>true</common>
-    </use>
-    <action xsi:type="form:FormCommandHandlerContainer">
-      <handler>
-        <name>ПрименитьФильтрСеть</name>
-      </handler>
-    </action>
-    <currentRowUse>Auto</currentRowUse>
-  </formCommands>
-  <formCommands>
-    <name>ПрименитьФильтрСервер1С</name>
-    <title>
-      <key>ru</key>
-      <value>Сервер 1С</value>
-    </title>
-    <id>9704</id>
-    <use>
-      <common>true</common>
-    </use>
-    <action xsi:type="form:FormCommandHandlerContainer">
-      <handler>
-        <name>ПрименитьФильтрСервер1С</name>
-      </handler>
-    </action>
-    <currentRowUse>Auto</currentRowUse>
-  </formCommands>
-  <formCommands>
-    <name>ПрименитьФильтрСУБД</name>
-    <title>
-      <key>ru</key>
-      <value>СУБД</value>
-    </title>
-    <id>9705</id>
-    <use>
-      <common>true</common>
-    </use>
-    <action xsi:type="form:FormCommandHandlerContainer">
-      <handler>
-        <name>ПрименитьФильтрСУБД</name>
       </handler>
     </action>
     <currentRowUse>Auto</currentRowUse>

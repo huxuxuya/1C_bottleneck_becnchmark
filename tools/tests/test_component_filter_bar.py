@@ -11,21 +11,19 @@ FORM_BSL = REPO_ROOT / "edt/benchmark/src/DataProcessors/ЗапускБенчм�
 PRES_BSL = REPO_ROOT / "edt/benchmark/src/CommonModules/БенчмаркФормаПредставлениеКлиентСервер/Module.bsl"
 START_BSL = REPO_ROOT / "edt/benchmark/src/CommonModules/БенчмаркФормаСтартСервер/Module.bsl"
 
-EXPECTED_ROUTE_BUTTONS = [
+OLD_BUTTONS = [
     "КнопкаФильтрВсе",
     "КнопкаФильтрКлиент",
     "КнопкаФильтрСеть",
     "КнопкаФильтрСервер1С",
     "КнопкаФильтрСУБД",
-]
-EXPECTED_COMPARE_BUTTONS = [
     "КнопкаСравнениеФильтрВсе",
     "КнопкаСравнениеФильтрКлиент",
     "КнопкаСравнениеФильтрСеть",
     "КнопкаСравнениеФильтрСервер1С",
     "КнопкаСравнениеФильтрСУБД",
 ]
-EXPECTED_COMMANDS = [
+OLD_COMMANDS = [
     "ПрименитьФильтрВсе",
     "ПрименитьФильтрКлиент",
     "ПрименитьФильтрСеть",
@@ -61,38 +59,56 @@ class TestComponentFilterBar(unittest.TestCase):
         self.assertEqual(positions, sorted(positions))
         self.assertNotIn("storage|Диск|", self.pres_bsl)
 
-    def test_route_and_compare_bars_have_buttons_in_logical_order(self) -> None:
-        route_group = _find_by_name(self.root, "items", "ГруппаМаршрутФильтрСтрока")
+    def test_route_and_compare_use_radio_buttons_in_place(self) -> None:
+        route_group = _find_by_name(self.root, "items", "ГруппаМаршрутДерево")
         self.assertIsNotNone(route_group)
-        route_vis = route_group.find("visible")
-        self.assertIsNotNone(route_vis)
-        self.assertEqual(route_vis.text, "true")
-        route_buttons = [
+        route_children = [
             el.find("name").text
             for el in route_group.findall("items")
-            if el.find("name") is not None and el.find("name").text.startswith("КнопкаФильтр")
+            if el.find("name") is not None
         ]
-        self.assertEqual(route_buttons, EXPECTED_ROUTE_BUTTONS)
+        self.assertIn("ПолеМаршрутФильтрКомпонента", route_children)
+        self.assertIn("ДеревоМаршрута", route_children)
+        self.assertLess(
+            route_children.index("ПолеМаршрутФильтрКомпонента"),
+            route_children.index("ДеревоМаршрута"),
+        )
 
         compare_group = _find_by_name(self.root, "items", "ГруппаСравнениеФильтрКомпонентов")
         self.assertIsNotNone(compare_group)
-        compare_vis = compare_group.find("visible")
-        self.assertIsNotNone(compare_vis)
-        self.assertEqual(compare_vis.text, "true")
-        compare_buttons = [
+        self.assertEqual(compare_group.findtext("visible"), "true")
+        compare_children = [
             el.find("name").text
             for el in compare_group.findall("items")
             if el.find("name") is not None
         ]
-        self.assertEqual(compare_buttons, EXPECTED_COMPARE_BUTTONS)
+        self.assertEqual(compare_children, ["ПолеСравнениеФильтрКомпонента"])
 
-    def test_commands_attribute_and_handlers_exist(self) -> None:
+        for field_name in ("ПолеМаршрутФильтрКомпонента", "ПолеСравнениеФильтрКомпонента"):
+            field = _find_by_name(self.root, "items", field_name)
+            self.assertIsNotNone(field, f"Missing {field_name}")
+            self.assertEqual(field.findtext("type"), "RadioButtonField")
+            self.assertEqual(field.findtext("extInfo/radioButtonsType"), "RadioButtons")
+            self.assertEqual(field.findtext("extInfo/columnsCount"), "5")
+            self.assertEqual(field.findtext("dataPath/segments"), "АктивныйФильтрКомпонента")
+            handlers = {
+                h.findtext("event"): h.findtext("name")
+                for h in field.findall("handlers")
+            }
+            self.assertEqual(handlers.get("OnChange"), "АктивныйФильтрКомпонентаПриИзменении")
+
+        for old_btn in OLD_BUTTONS:
+            self.assertIsNone(_find_by_name(self.root, "items", old_btn), f"Old button {old_btn} still exists")
+
+    def test_attribute_handler_and_choice_list_population(self) -> None:
         attr = _find_by_name(self.root, "attributes", "АктивныйФильтрКомпонента")
         self.assertIsNotNone(attr)
-        for cmd in EXPECTED_COMMANDS:
-            cmd_el = _find_by_name(self.root, "formCommands", cmd)
-            self.assertIsNotNone(cmd_el, f"Missing command {cmd}")
-            self.assertIn(f"Процедура {cmd}(Команда)", self.form_bsl)
+        for cmd in OLD_COMMANDS:
+            self.assertIsNone(_find_by_name(self.root, "formCommands", cmd), f"Old command {cmd} still exists")
+        self.assertIn("Процедура АктивныйФильтрКомпонентаПриИзменении(Элемент)", self.form_bsl)
+        self.assertIn("ЗаполнитьСпискиФильтраКомпонентовНаСервере()", self.form_bsl)
+        self.assertIn("ПолучитьПорядокКомпонентовФильтра()", self.form_bsl)
+        self.assertIn(".СписокВыбора.Добавить(ЭлементФильтра.Ключ, ЭлементФильтра.Заголовок)", self.form_bsl)
 
     def test_compare_dropdown_hidden_and_start_drilldown_wired(self) -> None:
         combo = _find_by_name(self.root, "items", "ПолеФильтрСлояСравнения")
