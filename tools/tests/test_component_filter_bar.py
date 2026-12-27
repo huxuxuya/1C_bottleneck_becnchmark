@@ -173,7 +173,7 @@ class TestComponentFilterBar(unittest.TestCase):
             if el.findtext("visible") == "true"
         }
         paths = {
-            "МаршрутЗначениеФактаПоле": "МаршрутДерево.ЗначениеФактаТекстом",
+            "МаршрутЗначениеФактаПоле": "МаршрутДерево.ЗамерИлиСтатус",
             "МаршрутЭталонПоле": "МаршрутДерево.ЭталонТекстом",
             "МаршрутКЭталонуПоле": "МаршрутДерево.КЭталонуТекстом",
         }
@@ -181,6 +181,27 @@ class TestComponentFilterBar(unittest.TestCase):
             with self.subTest(column=name):
                 self.assertEqual(columns[name].findtext("dataPath/segments"), path)
         self.assertIn("МаршрутИдентификаторПрогона, ВыбранныйЭталонИД", self.form_bsl)
+
+    def test_baseline_comparison_guards_and_avoids_duplicate_reads(self) -> None:
+        start_bsl = START_BSL.read_text(encoding="utf-8-sig")
+        self.assertIn("ИдПрогона = ИдЭталона Тогда", start_bsl)
+        self.assertIn("КоличествоСтрокСКодом", start_bsl)
+        for field in (
+            "ВерсияМетодики",
+            "ВерсияРеализации",
+            "МасштабНагрузки",
+            "МестоИсполнения",
+        ):
+            with self.subTest(field=field):
+                self.assertIn(field, start_bsl)
+        self.assertIn(
+            "ОбновитьСравнениеМаршрутаСЭталономНаСервере(ДанныеМаршрута.ИзмеренияМаршрута)",
+            self.form_bsl,
+        )
+        apply_body = self.form_bsl.split(
+            "Процедура ПрименитьФильтрКомпонентаНаСервере(", 1
+        )[1].split("КонецПроцедуры", 1)[0]
+        self.assertIn("ЗаполнитьТаблицуСравненияЭталонаНаСервере(Ложь)", apply_body)
 
     def test_no_duplicate_ids_and_utf8_bom(self) -> None:
         for tag in ("items", "attributes", "formCommands"):
