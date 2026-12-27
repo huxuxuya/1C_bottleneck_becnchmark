@@ -435,14 +435,14 @@ try {
     }
 
     # Auto-detect exact midpoints of tab headers on 1440x900 from the overview baseline.
-    # Capture "start" last so the window is already focused and settled from prior clicks.
+    # Verify each named tab independently of the initial overview.
     $geom = if (Test-Path $overviewPng) { Get-TabStripGeometry $overviewPng } else { @{ yEdge = 296; yClick = 283; centers = @(50, 145, 280) } }
     Write-Host "Detected tab geometry: yEdge=$($geom.yEdge) yClick=$($geom.yClick) centers=($($geom.centers -join ','))"
     $tabs = @(
       @{ name = "start"; x = $rect.Left + $geom.centers[0]; y = $rect.Top + $geom.yClick },
+      @{ name = "measurements"; x = $rect.Left + $geom.centers[1]; y = $rect.Top + $geom.yClick },
       @{ name = "files"; x = $rect.Left + $geom.centers[2]; y = $rect.Top + $geom.yClick }
     )
-    Remove-Item -LiteralPath (Join-Path $OutDir "form-1280x720-start.png") -Force -ErrorAction SilentlyContinue
     try {
       foreach ($t in $tabs) {
         try {
@@ -480,7 +480,8 @@ try {
               continue
             }
             $hash = (Get-FileHash -Path $pngPath -Algorithm SHA256).Hash
-            if (-not $seenHashes.ContainsKey($hash)) {
+            if (-not $seenHashes.ContainsKey($hash) -or
+                ($t.name -eq "measurements" -and $seenHashes[$hash] -eq "overview")) {
               $seenHashes[$hash] = $t.name
               Write-Host "Verified unique tab '$($t.name)' on attempt $attempt (hash=$($hash.Substring(0, 12)))"
               Publish-WindowScreenshot $pngPath (Join-Path $OutDir $name) $w $h
@@ -495,15 +496,20 @@ try {
             Write-Host "WARNING: no verified screenshot for tab '$($t.name)' after $maxAttempts attempts"
             Remove-Item -Path $pngPath -Force -ErrorAction SilentlyContinue
           }
-          # Resize only after verifying Start. No extra click or new client.
-          if ($capturedUnique -and $t.name -eq "start" -and $Sizes -contains "1280x720") {
-            $smallPath = Join-Path $rawDir "form-1280x720-start.png"
+          $smallName = $null
+          if ($t.name -in @("start", "measurements") -and $Sizes -contains "1280x720") {
+            $smallName = "form-1280x720-$($t.name).png"
+            Remove-Item -LiteralPath (Join-Path $OutDir $smallName) -Force -ErrorAction SilentlyContinue
+          }
+          # Resize only after verifying the active tab. No extra click or new client.
+          if ($capturedUnique -and $smallName) {
+            $smallPath = Join-Path $rawDir $smallName
             Save-WindowScreenshot -hwnd $hwnd -width 1280 -height 720 -filePath $smallPath
             if (-not (Test-ActiveTab $smallPath ($t.x - $rect.Left))) {
-              Write-Warning "Start tab lost after resize to 1280x720"
+              Write-Warning "Tab '$($t.name)' lost after resize to 1280x720"
               Remove-Item -LiteralPath $smallPath -Force
             } else {
-              Publish-WindowScreenshot $smallPath (Join-Path $OutDir "form-1280x720-start.png") 1280 720
+              Publish-WindowScreenshot $smallPath (Join-Path $OutDir $smallName) 1280 720
             }
           }
         } catch {
