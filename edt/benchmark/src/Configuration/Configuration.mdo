@@ -129,6 +129,8 @@
   <commonModules>CommonModule.БенчмаркРекомендацииДиагностики</commonModules>
   <commonModules>CommonModule.БенчмаркФормаПредставлениеКлиентСервер</commonModules>
   <commonModules>CommonModule.БенчмаркРеестрПроб</commonModules>
+  <commonModules>CommonModule.БенчмаркПроба026СкоростьBSL</commonModules>
+  <commonModules>CommonModule.БенчмаркПроба078КлиентСервер</commonModules>
   <commonModules>CommonModule.БенчмаркФормаМаршрутСервер</commonModules>
   <commonModules>CommonModule.БенчмаркФормаНативныеПробыСервер</commonModules>
   <commonModules>CommonModule.БенчмаркФормаСтартСервер</commonModules>
