@@ -137,6 +137,19 @@ class BenchmarkStartForm(unittest.TestCase):
         self.assertIsNotNone(find_form_element(form, "КнопкаЭталонЗагрузитьJSON"))
         self.assertIsNotNone(find_form_element(form, "КнопкаЭталонЭкспортJSON"))
 
+    def test_unconfirmed_state_has_unlock_button_and_server_handler(self):
+        form = ET.parse(FORM_DIR / "Form.form").getroot()
+        btn = find_form_element(form, "КнопкаСнятьБлокировкуПрогона")
+        self.assertIsNotNone(btn)
+        self.assertEqual(btn.findtext("commandName"), "Form.Command.СнятьБлокировкуПрогона")
+        module = (FORM_DIR / "Module.bsl").read_text(encoding="utf-8-sig")
+        self.assertIn("Процедура СнятьБлокировкуПрогона(Команда) Экспорт", module)
+        self.assertIn("Элементы.КнопкаСнятьБлокировкуПрогона.Видимость = Истина;", module)
+        self.assertIn("БенчмаркРаннерФоновыеЗадания.СнятьБлокировкуНеподтвержденныхПрогонов(", module)
+        bg = (ROOT / "edt/benchmark/src/CommonModules/БенчмаркРаннерФоновыеЗадания/Module.bsl").read_text(
+            encoding="utf-8-sig")
+        self.assertIn("Функция СнятьБлокировкуНеподтвержденныхПрогонов(", bg)
+
     def test_index_rows_bound_to_nodes_and_empty_statuses(self):
         module = (FORM_DIR / "Module.bsl").read_text(encoding="utf-8-sig")
         for label in (
