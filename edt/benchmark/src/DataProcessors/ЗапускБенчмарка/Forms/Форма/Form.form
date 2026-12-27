@@ -2582,6 +2582,31 @@
                   </extInfo>
                 </items>
                 <items xsi:type="form:FormField">
+                  <name>СтартСравнениеКолонкаЭталон</name>
+                  <id>22511</id>
+                  <title>
+                    <key>ru</key>
+                    <value>Эталон</value>
+                  </title>
+                  <visible>true</visible>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <dataPath xsi:type="form:DataPath">
+                    <segments>СтартСравнениеТаблица.База</segments>
+                  </dataPath>
+                  <type>InputField</type>
+                  <horizontalAlign>Right</horizontalAlign>
+                  <editMode>EnterOnInput</editMode>
+                  <showInHeader>true</showInHeader>
+                  <headerHorizontalAlign>Right</headerHorizontalAlign>
+                  <extInfo xsi:type="form:InputFieldExtInfo">
+                    <width>7</width>
+                    <horizontalStretch>false</horizontalStretch>
+                  </extInfo>
+                </items>
+                <items xsi:type="form:FormField">
                   <name>СтартСравнениеКолонкаДельта</name>
                   <id>20354</id>
                   <title>
@@ -13705,6 +13730,26 @@
         <value>Прогон</value>
       </title>
       <id>2</id>
+      <valueType>
+        <types>String</types>
+        <stringQualifiers>
+          <length>30</length>
+        </stringQualifiers>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+    <columns>
+      <name>База</name>
+      <title>
+        <key>ru</key>
+        <value>Эталон</value>
+      </title>
+      <id>5</id>
       <valueType>
         <types>String</types>
         <stringQualifiers>
