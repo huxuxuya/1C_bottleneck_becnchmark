@@ -8931,42 +8931,6 @@
             <listChoiceMode>true</listChoiceMode>
           </extInfo>
         </items>
-        <items xsi:type="form:Button">
-          <name>КнопкаЭталонЗагрузитьJSON</name>
-          <id>9563</id>
-          <title>
-            <key>ru</key>
-            <value>Загрузить эталон JSON…</value>
-          </title>
-          <visible>true</visible>
-          <enabled>true</enabled>
-          <userVisible>
-            <common>true</common>
-          </userVisible>
-          <type>UsualButton</type>
-          <commandName>Form.Command.ИмпортироватьПрогонИзJSON</commandName>
-          <buttonImportance>Normal</buttonImportance>
-          <representation>PictureAndText</representation>
-          <autoMaxWidth>true</autoMaxWidth>
-        </items>
-        <items xsi:type="form:Button">
-          <name>КнопкаЭталонЭкспортJSON</name>
-          <id>9564</id>
-          <title>
-            <key>ru</key>
-            <value>Поделиться / Экспорт JSON…</value>
-          </title>
-          <visible>true</visible>
-          <enabled>true</enabled>
-          <userVisible>
-            <common>true</common>
-          </userVisible>
-          <type>UsualButton</type>
-          <commandName>Form.Command.ЭкспортироватьПрогонВJSON</commandName>
-          <buttonImportance>Normal</buttonImportance>
-          <representation>PictureAndText</representation>
-          <autoMaxWidth>true</autoMaxWidth>
-        </items>
         <visible>true</visible>
         <enabled>true</enabled>
         <userVisible>
@@ -9963,7 +9927,7 @@
           <currentRowUse>Auto</currentRowUse>
         </extInfo>
       </items>
-      <visible>true</visible>
+      <visible>false</visible>
       <enabled>true</enabled>
       <userVisible>
         <common>true</common>
@@ -10378,6 +10342,38 @@
               </extendedTooltip>
               <type>UsualButton</type>
               <commandName>Form.Command.ВыполнитьНативныеДиагностикиCPU</commandName>
+              <locationInCommandBar>InCommandBar</locationInCommandBar>
+            </items>
+            <items xsi:type="form:Button">
+              <name>КнопкаЭталонЗагрузитьJSON</name>
+              <id>9563</id>
+              <title>
+                <key>ru</key>
+                <value>Загрузить эталон JSON…</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <type>UsualButton</type>
+              <commandName>Form.Command.ИмпортироватьПрогонИзJSON</commandName>
+              <locationInCommandBar>InCommandBar</locationInCommandBar>
+            </items>
+            <items xsi:type="form:Button">
+              <name>КнопкаЭталонЭкспортJSON</name>
+              <id>9564</id>
+              <title>
+                <key>ru</key>
+                <value>Поделиться / Экспорт JSON…</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <type>UsualButton</type>
+              <commandName>Form.Command.ЭкспортироватьПрогонВJSON</commandName>
               <locationInCommandBar>InCommandBar</locationInCommandBar>
             </items>
           <visible>true</visible>
