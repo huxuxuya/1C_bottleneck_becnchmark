@@ -12,6 +12,9 @@ Checks the BSL source contract for:
 from pathlib import Path
 import re
 import unittest
+import xml.etree.ElementTree as ET
+
+from form_helpers import find_form_element
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -24,10 +27,14 @@ VIEW = ROOT / "edt/benchmark/src/CommonModules/БенчмаркФормаПре�
 START = ROOT / "edt/benchmark/src/CommonModules/БенчмаркФормаСтартСервер/Module.bsl"
 NATIVE = ROOT / "edt/benchmark/src/CommonModules/БенчмаркФормаНативныеПробыСервер/Module.bsl"
 RUNNER = ROOT / "edt/benchmark/src/CommonModules/БенчмаркРаннер/Module.bsl"
+CAPABILITIES = ROOT / "edt/benchmark/src/CommonModules/БенчмаркВозможностиСреды/Module.bsl"
+STORAGE = ROOT / "edt/benchmark/src/CommonModules/БенчмаркХранилищеПрогонов/Module.bsl"
 FORM = ROOT / "edt/benchmark/src/DataProcessors/ЗапускБенчмарка/Forms/Форма/Module.bsl"
+FORM_XML = FORM.with_name("Form.form")
 
 AFFECTED_BSL = [
-    CATALOG, DIAGNOSTICS, ROUTE, LINKS, MENU, VIEW, START, NATIVE, RUNNER, FORM,
+    CATALOG, DIAGNOSTICS, ROUTE, LINKS, MENU, VIEW, START, NATIVE, RUNNER,
+    CAPABILITIES, STORAGE, FORM,
 ]
 
 
@@ -56,6 +63,7 @@ class NativeCpuRouteContract(unittest.TestCase):
         cls.native = _source(NATIVE)
         cls.runner = _source(RUNNER)
         cls.form = _source(FORM)
+        cls.form_root = ET.fromstring(_source(FORM_XML))
 
     # ------------------------------------------------------------------
     # 1. Catalog branches and leaves
@@ -297,6 +305,32 @@ class NativeCpuRouteContract(unittest.TestCase):
             rows,
         )
         self.assertIn("СтартКлиентХост);", self.form)
+
+    def test_form_tree_columns_declare_all_assigned_node_fields(self):
+        rows = _callable_body(self.form, "Процедура", "МаршрутДобавитьСтрокиУзлов")
+        assigned = set(re.findall(r"СтрокаУзла\.(\w+)\s*=", rows))
+        self.assertIn("ПарнаяСводкаCPU", assigned)
+        self.assertIn("ДополнительныйЗамерВнеОбщегоБалла", assigned)
+
+        tree_attribute = find_form_element(self.form_root, "МаршрутДерево")
+        self.assertIsNotNone(tree_attribute, "нет реквизита МаршрутДерево")
+        columns = {
+            column.findtext("name") for column in tree_attribute.findall("columns")
+        }
+        missing = sorted(assigned - columns)
+        self.assertEqual(
+            missing,
+            [],
+            f"колонки МаршрутДерево не объявлены в Form.form: {missing}",
+        )
+
+    def test_context_action_button_bound_to_command(self):
+        button = find_form_element(self.form_root, "КнопкаМаршрутКонтекстноеДействие")
+        self.assertIsNotNone(button, "нет кнопки КнопкаМаршрутКонтекстноеДействие")
+        self.assertEqual(
+            button.findtext("commandName"),
+            "Form.Command.ВыполнитьКонтекстноеДействиеУзла",
+        )
 
     # ------------------------------------------------------------------
     # 5. Human names and exact layer on the comparison tab

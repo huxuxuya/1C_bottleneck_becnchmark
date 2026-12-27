@@ -7295,7 +7295,7 @@
                 <id>2332</id>
                 <title>
                   <key>ru</key>
-                  <value>Паспорт не собран — выполните «Расширенный нативный замер CPU».</value>
+                  <value>Паспорт не собран — выполните «20 замеров CPU: клиент + сервер 1С».</value>
                 </title>
                 <visible>true</visible>
                 <userVisible>
@@ -11910,6 +11910,41 @@
       <valueType>
         <types>String</types>
         <stringQualifiers />
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+    <columns>
+      <name>ПарнаяСводкаCPU</name>
+      <title>
+        <key>ru</key>
+        <value>Парная сводка CPU</value>
+      </title>
+      <id>9664</id>
+      <valueType>
+        <types>String</types>
+        <stringQualifiers />
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+    <columns>
+      <name>ДополнительныйЗамерВнеОбщегоБалла</name>
+      <title>
+        <key>ru</key>
+        <value>Дополнительный замер вне общего балла</value>
+      </title>
+      <id>9665</id>
+      <valueType>
+        <types>Boolean</types>
       </valueType>
       <view>
         <common>true</common>
