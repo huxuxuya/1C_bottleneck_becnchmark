@@ -3333,6 +3333,101 @@
                   <currentRowUse>Auto</currentRowUse>
                 </extInfo>
               </items>
+              <items xsi:type="form:FormGroup">
+                <name>ГруппаМаршрутОтборСостояния</name>
+                <id>20501</id>
+                <items xsi:type="form:FormField">
+                  <name>ПолеОтборСостояния</name>
+                  <id>20502</id>
+                  <title>
+                    <key>ru</key>
+                    <value>Состояние</value>
+                  </title>
+                  <visible>true</visible>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <dataPath xsi:type="form:DataPath">
+                    <segments>АктивныйОтборСостояния</segments>
+                  </dataPath>
+                  <titleLocation>None</titleLocation>
+                  <handlers>
+                    <event>OnChange</event>
+                    <name>ПолеОтборСостоянияПриИзменении</name>
+                  </handlers>
+                  <extendedTooltip>
+                    <name>ПолеОтборСостоянияРасширеннаяПодсказка</name>
+                    <id>20503</id>
+                    <type>Label</type>
+                    <autoMaxWidth>true</autoMaxWidth>
+                    <autoMaxHeight>true</autoMaxHeight>
+                    <extInfo xsi:type="form:LabelDecorationExtInfo">
+                      <horizontalAlign>Left</horizontalAlign>
+                    </extInfo>
+                  </extendedTooltip>
+                  <contextMenu>
+                    <name>ПолеОтборСостоянияКонтекстноеМеню</name>
+                    <id>20504</id>
+                    <autoFill>true</autoFill>
+                  </contextMenu>
+                  <type>RadioButtonField</type>
+                  <editMode>Enter</editMode>
+                  <showInHeader>true</showInHeader>
+                  <headerHorizontalAlign>Left</headerHorizontalAlign>
+                  <showInFooter>true</showInFooter>
+                  <font xsi:type="core:FontDef">
+                    <height>9.0</height>
+                  </font>
+                  <extInfo xsi:type="form:RadioButtonsFieldExtInfo">
+                    <radioButtonsType>Tumbler</radioButtonsType>
+                    <columnsCount>4</columnsCount>
+                    <equalElementsWidth>false</equalElementsWidth>
+                  </extInfo>
+                </items>
+                <visible>true</visible>
+                <enabled>true</enabled>
+                <userVisible>
+                  <common>true</common>
+                </userVisible>
+                <horizontalStretch>true</horizontalStretch>
+                <verticalStretch>false</verticalStretch>
+                <type>UsualGroup</type>
+                <extInfo xsi:type="form:UsualGroupExtInfo">
+                  <group>AlwaysHorizontal</group>
+                  <horizontalSpacing>Half</horizontalSpacing>
+                  <verticalAlign>Center</verticalAlign>
+                  <united>true</united>
+                  <throughAlign>DontUse</throughAlign>
+                </extInfo>
+              </items>
+              <items xsi:type="form:Decoration">
+                <name>ПолеМаршрутПустогоОтбора</name>
+                <id>20505</id>
+                <title>
+                  <key>ru</key>
+                  <value></value>
+                </title>
+                <visible>false</visible>
+                <enabled>true</enabled>
+                <userVisible>
+                  <common>true</common>
+                </userVisible>
+                <type>Label</type>
+                <autoMaxHeight>true</autoMaxHeight>
+                <horizontalStretch>true</horizontalStretch>
+                <textColor xsi:type="core:ColorDef">
+                  <red>107</red>
+                  <green>114</green>
+                  <blue>128</blue>
+                </textColor>
+                <font xsi:type="core:FontDef">
+                  <height>9.0</height>
+                </font>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </items>
               <items xsi:type="form:Table">
                 <name>ДеревоМаршрута</name>
                 <id>9166</id>
@@ -13493,6 +13588,26 @@
       <value>Активный фильтр компонента</value>
     </title>
     <id>9700</id>
+    <valueType>
+      <types>String</types>
+      <stringQualifiers>
+        <length>24</length>
+      </stringQualifiers>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>АктивныйОтборСостояния</name>
+    <title>
+      <key>ru</key>
+      <value>Активный отбор состояния дерева</value>
+    </title>
+    <id>20500</id>
     <valueType>
       <types>String</types>
       <stringQualifiers>
