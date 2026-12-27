@@ -121,6 +121,10 @@ class BenchmarkStartForm(unittest.TestCase):
             encoding="utf-8-sig")
         self.assertIn("Функция ОписаниеСтендаПрогона(Знач ИдентификаторПрогона) Экспорт", common)
         self.assertIn("ОшибкаЧтения", common)
+        self.assertIn("РегистрСведений.ПаспортаСистем", common)
+        self.assertIn("СформироватьКраткуюСтрокуПаспортаУзла", common)
+        self.assertIsNotNone(find_form_element(form, "СтартПросматриваемыйСтендОписание"))
+        self.assertIn("ОбновитьПаспортПросматриваемогоПрогонаНаСервере(", module)
 
     def test_unconfirmed_state_keeps_tabs_visible_and_json_moved_to_file_menu(self):
         module = (FORM_DIR / "Module.bsl").read_text(encoding="utf-8-sig")
