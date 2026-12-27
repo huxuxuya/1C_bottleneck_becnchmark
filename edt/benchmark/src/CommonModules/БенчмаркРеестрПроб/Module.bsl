@@ -135,6 +135,7 @@
 
 	Карта = Новый Соответствие;
 	Карта.Вставить("TX_SPLIT_COMMIT", "TX_SINGLE_COMMIT");
+	Карта.Вставить("059", "TX_SINGLE_COMMIT");
 	Карта.Вставить("001", "BSL_FIXED_SPEED");
 	Карта.Вставить("026", "BSL_ADAPTIVE_SPEED");
 	Карта.Вставить("027", "CLIENT_RTT_BASELINE");
