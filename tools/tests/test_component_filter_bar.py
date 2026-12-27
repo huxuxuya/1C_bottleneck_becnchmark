@@ -32,6 +32,13 @@ OLD_COMMANDS = [
 ]
 
 
+OLD_PER_TAB_FILTERS = [
+    "ПолеМаршрутФильтрКомпонента",
+    "ПолеСравнениеФильтрКомпонента",
+    "ГруппаСравнениеФильтрКомпонентов",
+]
+
+
 def _find_by_name(root: ET.Element, tag: str, name: str) -> ET.Element | None:
     for el in root.iter(tag):
         name_el = el.find("name")
@@ -58,51 +65,53 @@ class TestComponentFilterBar(unittest.TestCase):
         positions = [self.pres_bsl.index(k) for k in keys]
         self.assertEqual(positions, sorted(positions))
         self.assertNotIn("storage|Диск|", self.pres_bsl)
+        self.assertIn("Функция ЗаголовокКомпонентаФильтра(Знач КлючФильтра) Экспорт", self.pres_bsl)
+        self.assertIn("Функция ЗвеноРезультатовПоКлючуКомпонента(Знач КлючФильтра) Экспорт", self.pres_bsl)
 
-    def test_route_and_compare_use_radio_buttons_in_place(self) -> None:
-        route_group = _find_by_name(self.root, "items", "ГруппаМаршрутДерево")
-        self.assertIsNotNone(route_group)
-        route_children = [
-            el.find("name").text
-            for el in route_group.findall("items")
+    def test_global_toolbar_hoisted_above_tabs_with_single_tumbler(self) -> None:
+        root_names = [
+            el.findtext("name")
+            for el in self.root.findall("items")
             if el.find("name") is not None
         ]
-        self.assertIn("ПолеМаршрутФильтрКомпонента", route_children)
-        self.assertIn("ДеревоМаршрута", route_children)
-        self.assertLess(
-            route_children.index("ПолеМаршрутФильтрКомпонента"),
-            route_children.index("ДеревоМаршрута"),
-        )
+        self.assertIn("ГруппаСтартШапка", root_names)
+        self.assertIn("ВкладкиПульта", root_names)
+        self.assertLess(root_names.index("ГруппаСтартШапка"), root_names.index("ВкладкиПульта"))
 
-        compare_group = _find_by_name(self.root, "items", "ГруппаСравнениеФильтрКомпонентов")
-        self.assertIsNotNone(compare_group)
-        self.assertEqual(compare_group.findtext("visible"), "true")
-        compare_children = [
-            el.find("name").text
-            for el in compare_group.findall("items")
+        toolbar = _find_by_name(self.root, "items", "ГруппаСтартШапка")
+        self.assertIsNotNone(toolbar)
+        tabs = _find_by_name(self.root, "items", "ВкладкиПульта")
+        self.assertEqual(tabs.findtext("extInfo/pagesRepresentation"), "TabsOnTop")
+
+        filter_group = _find_by_name(toolbar, "items", "ГруппаГлобальныйФильтрКомпонентов")
+        self.assertIsNotNone(filter_group)
+        self.assertEqual(filter_group.findtext("visible"), "true")
+        group_children = [
+            el.findtext("name")
+            for el in filter_group.findall("items")
             if el.find("name") is not None
         ]
-        self.assertEqual(compare_children, ["ПолеСравнениеФильтрКомпонента"])
+        self.assertEqual(group_children, ["ПодписьФильтраКомпонента", "ПолеФильтрКомпонента"])
 
-        expected_handlers = {
-            "ПолеМаршрутФильтрКомпонента": "ПолеМаршрутФильтрКомпонентаПриИзменении",
-            "ПолеСравнениеФильтрКомпонента": "ПолеСравнениеФильтрКомпонентаПриИзменении",
+        field = _find_by_name(filter_group, "items", "ПолеФильтрКомпонента")
+        self.assertIsNotNone(field)
+        self.assertEqual(field.findtext("type"), "RadioButtonField")
+        self.assertEqual(field.findtext("extInfo/radioButtonsType"), "Tumbler")
+        self.assertEqual(field.findtext("extInfo/columnsCount"), "5")
+        self.assertEqual(field.findtext("extInfo/equalElementsWidth"), "false")
+        self.assertEqual(field.findtext("dataPath/segments"), "АктивныйФильтрКомпонента")
+        handlers = {
+            h.findtext("event"): h.findtext("name")
+            for h in field.findall("handlers")
         }
-        for field_name, expected_handler in expected_handlers.items():
-            field = _find_by_name(self.root, "items", field_name)
-            self.assertIsNotNone(field, f"Missing {field_name}")
-            self.assertEqual(field.findtext("type"), "RadioButtonField")
-            self.assertEqual(field.findtext("extInfo/radioButtonsType"), "Tumbler")
-            self.assertEqual(field.findtext("extInfo/columnsCount"), "5")
-            self.assertEqual(field.findtext("dataPath/segments"), "АктивныйФильтрКомпонента")
-            handlers = {
-                h.findtext("event"): h.findtext("name")
-                for h in field.findall("handlers")
-            }
-            self.assertEqual(handlers.get("OnChange"), expected_handler)
+        self.assertEqual(handlers.get("OnChange"), "ПолеФильтрКомпонентаПриИзменении")
 
-        for old_btn in OLD_BUTTONS:
-            self.assertIsNone(_find_by_name(self.root, "items", old_btn), f"Old button {old_btn} still exists")
+        old_right_panel = _find_by_name(self.root, "items", "ПанельКнопокСтартаСправа")
+        self.assertIsNotNone(old_right_panel)
+        self.assertEqual(old_right_panel.findtext("visible"), "false")
+
+        for old_item in OLD_BUTTONS + OLD_PER_TAB_FILTERS:
+            self.assertIsNone(_find_by_name(self.root, "items", old_item), f"Old item {old_item} still exists")
 
     def test_attribute_handler_and_choice_list_population(self) -> None:
         attr = _find_by_name(self.root, "attributes", "АктивныйФильтрКомпонента")
@@ -110,9 +119,17 @@ class TestComponentFilterBar(unittest.TestCase):
         for cmd in OLD_COMMANDS:
             self.assertIsNone(_find_by_name(self.root, "formCommands", cmd), f"Old command {cmd} still exists")
         self.assertIn("#Область ОбработчикиСобытийЭлементовШапкиФормы", self.form_bsl)
-        self.assertIn("Процедура ПолеМаршрутФильтрКомпонентаПриИзменении(Элемент)", self.form_bsl)
-        self.assertIn("Процедура ПолеСравнениеФильтрКомпонентаПриИзменении(Элемент)", self.form_bsl)
-        self.assertNotIn("АктивныйФильтрКомпонентаПриИзменении", self.form_bsl)
+        self.assertIn("Процедура ПолеФильтрКомпонентаПриИзменении(Элемент)", self.form_bsl)
+        self.assertIn("ПрименитьФильтрКомпонентаНаСервере(АктивныйФильтрКомпонента);", self.form_bsl)
+        self.assertIn("ПрименитьОтборТаблицыРезультатовНаКлиенте();", self.form_bsl)
+        self.assertIn("ОбновитьТаблицуСравненияСтартаНаКлиенте();", self.form_bsl)
+        self.assertIn("Процедура ЗаполнитьПробыКомпонентаСтартаНаКлиенте(Знач КлючФильтра)", self.form_bsl)
+        for legacy in (
+            "АктивныйФильтрКомпонентаПриИзменении",
+            "ПолеМаршрутФильтрКомпонента",
+            "ПолеСравнениеФильтрКомпонента",
+        ):
+            self.assertNotIn(legacy, self.form_bsl)
         self.assertIn("ЗаполнитьСпискиФильтраКомпонентовНаСервере()", self.form_bsl)
         self.assertIn("ПолучитьПорядокКомпонентовФильтра()", self.form_bsl)
         self.assertIn(".СписокВыбора.Добавить(ЭлементФильтра.Ключ, ЭлементФильтра.Заголовок)", self.form_bsl)
