@@ -25,7 +25,7 @@ class BenchmarkStartForm(unittest.TestCase):
         self.assertIn("СтартИстория.Дельта", columns)
         self.assertIn("СтартИстория.Изменение", columns)
 
-    def test_history_selection_refreshes_comparison_for_chosen_run(self):
+    def test_history_role_chooses_base_and_data_column_opens_details(self):
         module = (FORM_DIR / "Module.bsl").read_text(encoding="utf-8-sig")
         handler = re.search(
             r"(?is)Процедура\s+ТаблицаСтартИсторияВыбор\s*\([^)]*\)(.*?)КонецПроцедуры",
@@ -33,14 +33,41 @@ class BenchmarkStartForm(unittest.TestCase):
         )
         self.assertIsNotNone(handler)
         body = handler.group(1)
-        select = re.search(r"ВыбранныйЭталонИД\s*=\s*[\w.]+\.ИдентификаторПрогона\b", body)
-        refresh = re.search(r"ЗаполнитьТаблицуСравненияЭталонаНаСервере\s*\(", body)
-        navigate = re.search(r"ТекущаяСтраница\s*=\s*Элементы\.СтраницаСравнение\b", body)
-        self.assertIsNotNone(select)
-        self.assertIsNotNone(refresh)
-        self.assertIsNotNone(navigate)
-        self.assertLess(select.start(), refresh.start())
-        self.assertLess(refresh.start(), navigate.start())
+        self.assertRegex(body, r"Поле = Элементы.СтартИсторияКолонкаРоль\s+Тогда")
+        self.assertIn("ВыбратьЭталонИзИстории(Неопределено);", body)
+        self.assertIn("СтартПросматриваемыйИД = ТекСтрока.ИдентификаторПрогона;", body)
+        self.assertIn("ЗаполнитьТаблицуСравненияЭталонаНаСервере();", body)
+        self.assertIn("ТекущаяСтраница = Элементы.СтраницаСравнение", body)
+        self.assertNotIn("ВыбранныйЭталонИД =", body)
+
+        activation = re.search(
+            r"(?is)Процедура\s+ТаблицаСтартИсторияПриАктивизацииСтроки\s*\([^)]*\)(.*?)КонецПроцедуры",
+            module,
+        )
+        self.assertIsNotNone(activation)
+        self.assertNotIn("ТекущаяКолонка", activation.group(1))
+        self.assertIn("ОбновитьБлокСравненияСтартаПоСтроке(ТекСтрока);", activation.group(1))
+
+    def test_both_selectors_share_reference_and_left_commands_are_visible(self):
+        form = ET.parse(FORM_DIR / "Form.form").getroot()
+        for name in ("ПолеСтартЭталон", "ПолеВыбранныйЭталон"):
+            self.assertEqual(find_form_element(form, name).findtext("dataPath/segments"),
+                             "ВыбранныйЭталонИД")
+        history = find_form_element(form, "ШапкаЖурналаСтарта")
+        self.assertIsNotNone(find_form_element(history, "КнопкаСтартСравнитьСоСтрокой"))
+        self.assertIsNotNone(find_form_element(history, "КнопкаСтартЗакрепитьЭталон"))
+        module = (FORM_DIR / "Module.bsl").read_text(encoding="utf-8-sig")
+        self.assertIn("Элементы.КнопкаСтартСравнитьСоСтрокой.Видимость = Истина;", module)
+        self.assertIn("Элементы.КнопкаСтартЗакрепитьЭталон.Видимость = Истина;", module)
+
+    def test_reference_choice_shows_name_and_date_without_platform_tail(self):
+        common = (ROOT / "edt/benchmark/src/CommonModules/БенчмаркХранилищеПрогонов/Module.bsl").read_text(
+            encoding="utf-8-sig")
+        self.assertIn('ПредставлениеЭталона = ОписаниеЭталона.Наименование + " · " + ДатаПрогона;', common)
+        self.assertIn('ИмяБазыЭталона + " · " + ДатаПрогона;', common)
+        self.assertNotIn("Подсказка", common[common.index("ПолучитьИсториюПрогоновДляСтарта"):common.index("СформироватьМодельИсторииСтарта")])
+        module = (FORM_DIR / "Module.bsl").read_text(encoding="utf-8-sig")
+        self.assertIn("Элементы.ПолеСтартЭталон.Подсказка = ЭталонСписка.Представление;", module)
 
     def test_index_rows_bound_to_nodes_and_empty_statuses(self):
         module = (FORM_DIR / "Module.bsl").read_text(encoding="utf-8-sig")
