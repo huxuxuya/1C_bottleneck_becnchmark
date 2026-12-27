@@ -63,6 +63,7 @@
   <commonModules>CommonModule.Тест_Проба062_УправляемаяБлокировкаПоКлючу</commonModules>
   <commonModules>CommonModule.Тест_Проба063_ШиринаУправляемойБлокировки</commonModules>
   <commonModules>CommonModule.Тест_Проба070_ПолосаОдногоСоединенияКлиент</commonModules>
+  <commonModules>CommonModule.Тест_Проба070ПолосаОдногоСоединенияКлиентСервер</commonModules>
   <commonModules>CommonModule.Тест_Проба071072_НативнаяСетьКлиент</commonModules>
   <commonModules>CommonModule.Тест_Проба078_КлиентскоеИзмерениеКлиент</commonModules>
   <commonModules>CommonModule.Тест_Проба078_ПакетнаяИОдиночнаяОбработка</commonModules>
@@ -71,6 +72,7 @@
   <commonModules>CommonModule.Тест_Проба083_ОграниченияДоступаКДанным</commonModules>
   <commonModules>CommonModule.Тест_Проба083_ПодготовкаRLS</commonModules>
   <commonModules>CommonModule.Тест_Проба084_СтоимостьОбработчикаРасширения</commonModules>
+  <commonModules>CommonModule.Тест_Проба088ГотовностьИнтерфейсаКлиент</commonModules>
   <commonModules>CommonModule.Тест_Проба089_ПутьВебПубликацииКлиент</commonModules>
   <commonModules>CommonModule.Тест_Пробы001_011_CPU</commonModules>
   <commonModules>CommonModule.Тест_Пробы012_017_ВиртуализацияИNUMA</commonModules>
@@ -94,4 +96,9 @@
   <commonModules>CommonModule.Тест_ХранилищеПрогонов_Контракт</commonModules>
   <commonModules>CommonModule.Тест_КонтрактПроб</commonModules>
   <commonModules>CommonModule.Тест_Ядро_ТестовыйРасчет</commonModules>
+  <dataProcessors>DataProcessor.Тест_Проба070ПолосаОдногоСоединения</dataProcessors>
+  <dataProcessors>DataProcessor.Тест_Проба074ЧувствительностьРазмеруСообщения</dataProcessors>
+  <dataProcessors>DataProcessor.Тест_Проба077КонтекстФормы</dataProcessors>
+  <dataProcessors>DataProcessor.Тест_Проба086РаспаковкаОтвета</dataProcessors>
+  <dataProcessors>DataProcessor.Тест_Проба088ГотовностьИнтерфейса</dataProcessors>
 </mdclass:Configuration>

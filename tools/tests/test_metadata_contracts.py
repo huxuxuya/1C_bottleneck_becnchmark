@@ -366,8 +366,9 @@ class MetadataContractsTests(unittest.TestCase):
 
     def test_benchmark_tests_references_to_benchmark_exist(self) -> None:
         bm_objects = _load_objects_by_dir("benchmark")
+        bt_objects = _load_objects_by_dir("BenchmarkTests")
         bm_modules = bm_objects["CommonModules"]
-        bt_modules = _load_objects_by_dir("BenchmarkTests")["CommonModules"]
+        bt_modules = bt_objects["CommonModules"]
         bad_refs: list[str] = []
 
         for bsl in sorted(_project_src("BenchmarkTests").rglob("*.bsl")):
@@ -378,7 +379,8 @@ class MetadataContractsTests(unittest.TestCase):
                 literal = lit_match.group(1)
                 for m in STRING_META_REF_RE.finditer(literal):
                     kind, name = m.group(1), _nfc(m.group(2))
-                    if name not in bm_objects[SINGULAR_RU_TO_DIR[kind]]:
+                    dir_name = SINGULAR_RU_TO_DIR[kind]
+                    if name not in bm_objects[dir_name] and name not in bt_objects[dir_name]:
                         line_no = clean.count("\n", 0, lit_match.start()) + 1
                         bad_refs.append(f"{rel}:{line_no}: {kind}.{name}")
 
@@ -389,7 +391,8 @@ class MetadataContractsTests(unittest.TestCase):
             ):
                 for m in rx.finditer(no_strings):
                     kind, name = m.group(1), _nfc(m.group(2))
-                    if name not in bm_objects[mapping[kind]]:
+                    dir_name = mapping[kind]
+                    if name not in bm_objects[dir_name] and name not in bt_objects[dir_name]:
                         line_no = no_strings.count("\n", 0, m.start()) + 1
                         bad_refs.append(f"{rel}:{line_no}: {kind}.{name}")
 
@@ -477,9 +480,11 @@ class MetadataContractsTests(unittest.TestCase):
         cfg_root = ET.parse(_project_src("BenchmarkTests") / "Configuration" / "Configuration.mdo").getroot()
         prefix = _nfc((cfg_root.findtext("{*}namePrefix") or "").strip())
         self.assertEqual(prefix, "Тест_")
+        bt_objects = _load_objects_by_dir("BenchmarkTests")
         violations = {
-            name
-            for name in _load_objects_by_dir("BenchmarkTests")["CommonModules"]
+            f"{dirname}/{name}"
+            for dirname in ("CommonModules", "DataProcessors")
+            for name in bt_objects[dirname]
             if not name.startswith(prefix)
         }
         self.assertRatchet(violations, BASELINE_NAME_PREFIX_DEBT, f"BenchmarkTests namePrefix {prefix!r}")

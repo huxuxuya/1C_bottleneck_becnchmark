@@ -106,8 +106,6 @@
   <commonModules>CommonModule.БенчмаркПроба087ЗаполнениеМоделиФормыКлиент</commonModules>
   <commonModules>CommonModule.БенчмаркПроба083ОграниченияДоступаКДанным</commonModules>
   <commonModules>CommonModule.БенчмаркПроба081КонкуренцияЗаИтоги</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба088ГотовностьИнтерфейсаКлиент</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба070ПолосаОдногоСоединенияКлиентСервер</commonModules>
   <commonModules>CommonModule.БенчмаркДиагностикиBSL</commonModules>
   <commonModules>CommonModule.БенчмаркПроба035СменаРабочегоПроцесса</commonModules>
   <commonModules>CommonModule.БенчмаркПроба035СборСменыРабочегоПроцессаКлиентСервер</commonModules>
@@ -146,11 +144,6 @@
   <documents>Document.ПрогонИспытаний</documents>
   <documents>Document.Проба084ОбработчикРасширения</documents>
   <dataProcessors>DataProcessor.ЗапускБенчмарка</dataProcessors>
-  <dataProcessors>DataProcessor.Проба077КонтекстФормы</dataProcessors>
-  <dataProcessors>DataProcessor.Проба088ГотовностьИнтерфейса</dataProcessors>
-  <dataProcessors>DataProcessor.Проба086РаспаковкаОтвета</dataProcessors>
-  <dataProcessors>DataProcessor.Проба070ПолосаОдногоСоединения</dataProcessors>
-  <dataProcessors>DataProcessor.Проба074ЧувствительностьРазмеруСообщения</dataProcessors>
   <informationRegisters>InformationRegister.РезультатыПрогонов</informationRegisters>
   <informationRegisters>InformationRegister.ПопыткиПроб</informationRegisters>
   <informationRegisters>InformationRegister.РядыИзмерений</informationRegisters>

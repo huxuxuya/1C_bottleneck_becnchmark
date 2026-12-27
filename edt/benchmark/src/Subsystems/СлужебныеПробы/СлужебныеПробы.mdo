@@ -5,15 +5,10 @@
     <key>ru</key>
     <value>Служебные пробы</value>
   </synonym>
-  <comment>Служебные обработки-обёртки, тестовые объекты, технические регистры, роли и макеты эталонов</comment>
+  <comment>Тестовые объекты, технические регистры, роли и макеты эталонов</comment>
   <includeHelpInContents>false</includeHelpInContents>
   <includeInCommandInterface>false</includeInCommandInterface>
   <useOneCommand>false</useOneCommand>
-  <content>DataProcessor.Проба070ПолосаОдногоСоединения</content>
-  <content>DataProcessor.Проба074ЧувствительностьРазмеруСообщения</content>
-  <content>DataProcessor.Проба077КонтекстФормы</content>
-  <content>DataProcessor.Проба086РаспаковкаОтвета</content>
-  <content>DataProcessor.Проба088ГотовностьИнтерфейса</content>
   <content>Catalog.Проба083ДанныеДоступа</content>
   <content>Document.Проба084ОбработчикРасширения</content>
   <content>EventSubscription.БенчмаркПроба084ОбработчикРасширения</content>
