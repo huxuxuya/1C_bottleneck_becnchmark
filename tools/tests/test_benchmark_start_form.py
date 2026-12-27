@@ -105,6 +105,22 @@ class BenchmarkStartForm(unittest.TestCase):
         self.assertIn("Стр.База =", body)
         self.assertIn("Стр.Дельта =", body)
 
+    def test_reference_stand_description_is_shown_below_selector(self):
+        form = ET.parse(FORM_DIR / "Form.form").getroot()
+        group = find_form_element(form, "ГруппаСтартСравнение")
+        self.assertIsNotNone(group)
+        stand_label = find_form_element(group, "СтартЭталонСтендОписание")
+        self.assertIsNotNone(stand_label)
+        module = (FORM_DIR / "Module.bsl").read_text(encoding="utf-8-sig")
+        self.assertIn("БенчмаркХранилищеПрогонов.ОписаниеСтендаПрогона(ВыбранныйИД)", module)
+        self.assertIn('"Стенд эталона: " + ОписаниеСтендаЭталона.Текст', module)
+        self.assertIn("Описание стенда для этого эталона не сохранено", module)
+        self.assertIn("Не удалось загрузить описание стенда", module)
+        common = (ROOT / "edt/benchmark/src/CommonModules/БенчмаркХранилищеПрогонов/Module.bsl").read_text(
+            encoding="utf-8-sig")
+        self.assertIn("Функция ОписаниеСтендаПрогона(Знач ИдентификаторПрогона) Экспорт", common)
+        self.assertIn("ОшибкаЧтения", common)
+
     def test_index_rows_bound_to_nodes_and_empty_statuses(self):
         module = (FORM_DIR / "Module.bsl").read_text(encoding="utf-8-sig")
         for label in (
