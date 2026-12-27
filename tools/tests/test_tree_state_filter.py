@@ -94,8 +94,8 @@ class TestTreeStateFilter(unittest.TestCase):
         component_fn = _procedure_body(
             self.form_bsl, "Функция", "МаршрутУзелПодходитПоКомпоненту"
         )
-        self.assertIn("УчастокНРег = НРег(УчастокТекст);", component_fn)
-        self.assertIn("Если УчастокНРег = УчастокФильтра Тогда", component_fn)
+        self.assertIn("УчастокСоответствуетФильтруКомпонента(", component_fn)
+        self.assertIn("УчастокТекст, УчастокФильтра", component_fn)
         self.assertIn("КлючФильтраКомпонентаПоПодсистемеСтарта(", component_fn)
 
         state_fn = _procedure_body(
