@@ -1928,66 +1928,6 @@
                 <horizontalAlign>Left</horizontalAlign>
               </extInfo>
             </items>
-            <items xsi:type="form:Button">
-              <name>КнопкаСтартСравнитьСоСтрокой</name>
-              <id>22503</id>
-              <title>
-                <key>ru</key>
-                <value>Сравнить с выбранным</value>
-              </title>
-              <enabled>true</enabled>
-              <userVisible>
-                <common>true</common>
-              </userVisible>
-              <extendedTooltip>
-                <name>КнопкаСтартСравнитьСоСтрокойРасширеннаяПодсказка</name>
-                <id>22504</id>
-                <type>Label</type>
-                <autoMaxWidth>true</autoMaxWidth>
-                <autoMaxHeight>true</autoMaxHeight>
-                <extInfo xsi:type="form:LabelDecorationExtInfo">
-                  <horizontalAlign>Left</horizontalAlign>
-                </extInfo>
-              </extendedTooltip>
-              <commandName>Form.Command.ВыбратьЭталонИзИстории</commandName>
-              <buttonImportance>Normal</buttonImportance>
-              <type>UsualButton</type>
-              <representation>PictureAndText</representation>
-              <autoMaxWidth>true</autoMaxWidth>
-              <picture xsi:type="core:PictureRef">
-                <picture>CommonPicture.БенчмаркДействиеСравнить</picture>
-              </picture>
-            </items>
-            <items xsi:type="form:Button">
-              <name>КнопкаСтартЗакрепитьЭталон</name>
-              <id>20329</id>
-              <title>
-                <key>ru</key>
-                <value>Закрепить эталон</value>
-              </title>
-              <enabled>true</enabled>
-              <userVisible>
-                <common>true</common>
-              </userVisible>
-              <extendedTooltip>
-                <name>КнопкаСтартЗакрепитьЭталонРасширеннаяПодсказка</name>
-                <id>20330</id>
-                <type>Label</type>
-                <autoMaxWidth>true</autoMaxWidth>
-                <autoMaxHeight>true</autoMaxHeight>
-                <extInfo xsi:type="form:LabelDecorationExtInfo">
-                  <horizontalAlign>Left</horizontalAlign>
-                </extInfo>
-              </extendedTooltip>
-              <commandName>Form.Command.ЗакрепитьВыбранныйЭталон</commandName>
-              <buttonImportance>Normal</buttonImportance>
-              <type>UsualButton</type>
-              <representation>Text</representation>
-              <autoMaxWidth>true</autoMaxWidth>
-              <picture xsi:type="core:PictureRef">
-                <picture>CommonPicture.БенчмаркДекорЭталон</picture>
-              </picture>
-            </items>
             <visible>true</visible>
             <enabled>true</enabled>
             <userVisible>
@@ -2031,12 +1971,16 @@
               <dataPath xsi:type="form:DataPath">
                 <segments>СтартИстория.Роль</segments>
               </dataPath>
-              <type>InputField</type>
+              <handlers>
+                <event>Click</event>
+                <name>СтартИсторияКолонкаРольНажатие</name>
+              </handlers>
+              <type>LabelField</type>
               <horizontalAlign>Left</horizontalAlign>
               <editMode>EnterOnInput</editMode>
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
-              <extInfo xsi:type="form:InputFieldExtInfo">
+              <extInfo xsi:type="form:LabelFieldExtInfo">
                 <width>7</width>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
@@ -2343,6 +2287,34 @@
             <contextMenu>
               <name>ТаблицаСтартИсторияКонтекстноеМеню</name>
               <id>9911</id>
+              <items xsi:type="form:Button">
+                <name>ТаблицаСтартИсторияКонтекстноеМенюВыбратьЭталон</name>
+                <id>22512</id>
+                <title>
+                  <key>ru</key>
+                  <value>Сделать эталоном</value>
+                </title>
+                <visible>true</visible>
+                <enabled>true</enabled>
+                <userVisible>
+                  <common>true</common>
+                </userVisible>
+                <extendedTooltip>
+                  <name>ТаблицаСтартИсторияКонтекстноеМенюВыбратьЭталонРасширеннаяПодсказка</name>
+                  <id>22513</id>
+                  <type>Label</type>
+                  <autoMaxWidth>true</autoMaxWidth>
+                  <autoMaxHeight>true</autoMaxHeight>
+                  <extInfo xsi:type="form:LabelDecorationExtInfo">
+                    <horizontalAlign>Left</horizontalAlign>
+                  </extInfo>
+                </extendedTooltip>
+                <commandName>Form.Command.ВыбратьЭталонИзИстории</commandName>
+                <type>CommandBarButton</type>
+                <representation>Auto</representation>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+              </items>
               <autoFill>true</autoFill>
             </contextMenu>
             <readOnly>true</readOnly>
@@ -2372,7 +2344,7 @@
             <id>9517</id>
             <title>
               <key>ru</key>
-              <value>★ закреплён · ◉ эталон · ◆ готовый · ● прогон</value>
+              <value>★ эталон · ◆ готовый · ● прогон · клик по роли — выбрать</value>
             </title>
             <enabled>true</enabled>
             <userVisible>
@@ -14335,27 +14307,10 @@
     <currentRowUse>Auto</currentRowUse>
   </formCommands>
   <formCommands>
-    <name>ЗакрепитьВыбранныйЭталон</name>
-    <title>
-      <key>ru</key>
-      <value>Закрепить эталон</value>
-    </title>
-    <id>9582</id>
-    <use>
-      <common>true</common>
-    </use>
-    <action xsi:type="form:FormCommandHandlerContainer">
-      <handler>
-        <name>ЗакрепитьВыбранныйЭталон</name>
-      </handler>
-    </action>
-    <currentRowUse>Auto</currentRowUse>
-  </formCommands>
-  <formCommands>
     <name>ВыбратьЭталонИзИстории</name>
     <title>
       <key>ru</key>
-      <value>Сравнить с выбранным</value>
+      <value>Сделать эталоном</value>
     </title>
     <id>22510</id>
     <use>
