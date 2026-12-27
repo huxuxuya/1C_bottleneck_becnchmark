@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Contract tests for the unified logical component filter bar (#200)."""
+
+from pathlib import Path
+import unittest
+import xml.etree.ElementTree as ET
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+FORM_XML = REPO_ROOT / "edt/benchmark/src/DataProcessors/ЗапускБенчмарка/Forms/Форма/Form.form"
+FORM_BSL = REPO_ROOT / "edt/benchmark/src/DataProcessors/ЗапускБенчмарка/Forms/Форма/Module.bsl"
+PRES_BSL = REPO_ROOT / "edt/benchmark/src/CommonModules/БенчмаркФормаПредставлениеКлиентСервер/Module.bsl"
+START_BSL = REPO_ROOT / "edt/benchmark/src/CommonModules/БенчмаркФормаСтартСервер/Module.bsl"
+
+OLD_BUTTONS = [
+    "КнопкаФильтрВсе",
+    "КнопкаФильтрКлиент",
+    "КнопкаФильтрСеть",
+    "КнопкаФильтрСервер1С",
+    "КнопкаФильтрСУБД",
+    "КнопкаСравнениеФильтрВсе",
+    "КнопкаСравнениеФильтрКлиент",
+    "КнопкаСравнениеФильтрСеть",
+    "КнопкаСравнениеФильтрСервер1С",
+    "КнопкаСравнениеФильтрСУБД",
+]
+OLD_COMMANDS = [
+    "ПрименитьФильтрВсе",
+    "ПрименитьФильтрКлиент",
+    "ПрименитьФильтрСеть",
+    "ПрименитьФильтрСервер1С",
+    "ПрименитьФильтрСУБД",
+]
+
+
+OLD_PER_TAB_FILTERS = [
+    "ПолеМаршрутФильтрКомпонента",
+    "ПолеСравнениеФильтрКомпонента",
+    "ГруппаСравнениеФильтрКомпонентов",
+]
+
+
+def _find_by_name(root: ET.Element, tag: str, name: str) -> ET.Element | None:
+    for el in root.iter(tag):
+        name_el = el.find("name")
+        if name_el is not None and name_el.text == name:
+            return el
+    return None
+
+
+class TestComponentFilterBar(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.root = ET.parse(FORM_XML).getroot()
+        cls.form_bsl = FORM_BSL.read_text(encoding="utf-8-sig")
+        cls.pres_bsl = PRES_BSL.read_text(encoding="utf-8-sig")
+
+    def test_logical_order_in_presentation_module(self) -> None:
+        keys = [
+            "all|Все|",
+            "client|Клиент|",
+            "network|Сеть|",
+            "server-1c|Сервер 1С|",
+            "database|СУБД|",
+        ]
+        positions = [self.pres_bsl.index(k) for k in keys]
+        self.assertEqual(positions, sorted(positions))
+        self.assertNotIn("storage|Диск|", self.pres_bsl)
+        self.assertIn("Функция ЗаголовокКомпонентаФильтра(Знач КлючФильтра) Экспорт", self.pres_bsl)
+        self.assertIn("Функция ЗвеноРезультатовПоКлючуКомпонента(Знач КлючФильтра) Экспорт", self.pres_bsl)
+
+    def test_global_toolbar_hoisted_above_tabs_with_single_tumbler(self) -> None:
+        root_names = [
+            el.findtext("name")
+            for el in self.root.findall("items")
+            if el.find("name") is not None
+        ]
+        self.assertIn("ГруппаСтартШапка", root_names)
+        self.assertIn("ВкладкиПульта", root_names)
+        self.assertLess(root_names.index("ГруппаСтартШапка"), root_names.index("ВкладкиПульта"))
+
+        toolbar = _find_by_name(self.root, "items", "ГруппаСтартШапка")
+        self.assertIsNotNone(toolbar)
+        tabs = _find_by_name(self.root, "items", "ВкладкиПульта")
+        self.assertEqual(tabs.findtext("extInfo/pagesRepresentation"), "TabsOnTop")
+
+        filter_group = _find_by_name(toolbar, "items", "ГруппаГлобальныйФильтрКомпонентов")
+        self.assertIsNotNone(filter_group)
+        self.assertEqual(filter_group.findtext("visible"), "true")
+        group_children = [
+            el.findtext("name")
+            for el in filter_group.findall("items")
+            if el.find("name") is not None
+        ]
+        self.assertEqual(group_children, ["ПодписьФильтраКомпонента", "ПолеФильтрКомпонента"])
+
+        field = _find_by_name(filter_group, "items", "ПолеФильтрКомпонента")
+        self.assertIsNotNone(field)
+        self.assertEqual(field.findtext("type"), "RadioButtonField")
+        self.assertEqual(field.findtext("extInfo/radioButtonsType"), "Tumbler")
+        self.assertEqual(field.findtext("extInfo/columnsCount"), "5")
+        self.assertEqual(field.findtext("extInfo/equalElementsWidth"), "false")
+        self.assertEqual(field.findtext("dataPath/segments"), "АктивныйФильтрКомпонента")
+        handlers = {
+            h.findtext("event"): h.findtext("name")
+            for h in field.findall("handlers")
+        }
+        self.assertEqual(handlers.get("OnChange"), "ПолеФильтрКомпонентаПриИзменении")
+
+        old_right_panel = _find_by_name(self.root, "items", "ПанельКнопокСтартаСправа")
+        self.assertIsNotNone(old_right_panel)
+        self.assertEqual(old_right_panel.findtext("visible"), "false")
+
+        for old_item in OLD_BUTTONS + OLD_PER_TAB_FILTERS:
+            self.assertIsNone(_find_by_name(self.root, "items", old_item), f"Old item {old_item} still exists")
+
+    def test_attribute_handler_and_choice_list_population(self) -> None:
+        attr = _find_by_name(self.root, "attributes", "АктивныйФильтрКомпонента")
+        self.assertIsNotNone(attr)
+        for cmd in OLD_COMMANDS:
+            self.assertIsNone(_find_by_name(self.root, "formCommands", cmd), f"Old command {cmd} still exists")
+        self.assertIn("#Область ОбработчикиСобытийЭлементовШапкиФормы", self.form_bsl)
+        self.assertIn("Процедура ПолеФильтрКомпонентаПриИзменении(Элемент)", self.form_bsl)
+        self.assertIn("ПрименитьФильтрКомпонентаНаСервере(АктивныйФильтрКомпонента);", self.form_bsl)
+        self.assertIn("ПрименитьОтборТаблицыРезультатовНаКлиенте();", self.form_bsl)
+        self.assertIn("ОбновитьТаблицуСравненияСтартаНаКлиенте();", self.form_bsl)
+        self.assertIn("Процедура ЗаполнитьПробыКомпонентаСтартаНаКлиенте(Знач КлючФильтра)", self.form_bsl)
+        for legacy in (
+            "АктивныйФильтрКомпонентаПриИзменении",
+            "ПолеМаршрутФильтрКомпонента",
+            "ПолеСравнениеФильтрКомпонента",
+        ):
+            self.assertNotIn(legacy, self.form_bsl)
+        self.assertIn("ЗаполнитьСпискиФильтраКомпонентовНаСервере()", self.form_bsl)
+        self.assertIn("ПолучитьПорядокКомпонентовФильтра()", self.form_bsl)
+        self.assertIn(".СписокВыбора.Добавить(ЭлементФильтра.Ключ, ЭлементФильтра.Заголовок)", self.form_bsl)
+
+    def test_compare_dropdown_hidden_and_start_drilldown_wired(self) -> None:
+        combo = _find_by_name(self.root, "items", "ПолеФильтрСлояСравнения")
+        self.assertIsNotNone(combo)
+        vis = combo.find("visible")
+        self.assertIsNotNone(vis)
+        self.assertEqual(vis.text, "false")
+
+        tbl = _find_by_name(self.root, "items", "ТаблицаСтартСравнение")
+        self.assertIsNotNone(tbl)
+        handlers = {
+            h.find("event").text: h.find("name").text
+            for h in tbl.findall("handlers")
+        }
+        self.assertEqual(handlers.get("Selection"), "ТаблицаСтартСравнениеВыбор")
+        self.assertIn("Процедура ТаблицаСтартСравнениеВыбор(", self.form_bsl)
+
+        col = _find_by_name(self.root, "items", "СтартСравнениеКолонкаСлой")
+        self.assertIsNotNone(col)
+        width = int(col.find("extInfo/width").text)
+        self.assertGreaterEqual(width, 26)
+
+    def test_no_duplicate_ids_and_utf8_bom(self) -> None:
+        for tag in ("items", "attributes", "formCommands"):
+            ids = [el.find("id").text for el in self.root.iter(tag) if el.find("id") is not None]
+            dups = [i for i in set(ids) if ids.count(i) > 1]
+            self.assertEqual(dups, [], f"Duplicate {tag} ids: {dups}")
+
+        for bsl in (FORM_BSL, PRES_BSL, START_BSL):
+            raw = bsl.read_bytes()
+            self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM: {bsl}")
+
+
+if __name__ == "__main__":
+    unittest.main()
