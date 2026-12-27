@@ -2398,7 +2398,7 @@
           <userVisible>
             <common>true</common>
           </userVisible>
-          <width>48</width>
+          <width>56</width>
           <horizontalStretch>true</horizontalStretch>
           <verticalStretch>true</verticalStretch>
           <type>UsualGroup</type>
