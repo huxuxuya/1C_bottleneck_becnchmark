@@ -69,6 +69,21 @@ class BenchmarkStartForm(unittest.TestCase):
         module = (FORM_DIR / "Module.bsl").read_text(encoding="utf-8-sig")
         self.assertIn("Элементы.ПолеСтартЭталон.Подсказка = ЭталонСписка.Представление;", module)
 
+    def test_history_role_legend_is_visible_below_history(self):
+        form = ET.parse(FORM_DIR / "Form.form").getroot()
+        legend = find_form_element(form, "ПолеСтартПоследниеПрогоны")
+        self.assertIsNotNone(legend)
+        title_text = "".join(
+            el.text or "" for el in legend.iter() if el.tag.endswith("value")
+        )
+        for token in ("★", "◉", "◆", "●"):
+            self.assertIn(token, title_text)
+        module = (FORM_DIR / "Module.bsl").read_text(encoding="utf-8-sig")
+        self.assertIn(
+            "Элементы.ПолеСтартПоследниеПрогоны.Видимость = ЕстьИсторияСтарта;",
+            module,
+        )
+
     def test_index_rows_bound_to_nodes_and_empty_statuses(self):
         module = (FORM_DIR / "Module.bsl").read_text(encoding="utf-8-sig")
         for label in (
