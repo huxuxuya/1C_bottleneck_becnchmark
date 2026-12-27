@@ -17,7 +17,6 @@ EXPECTED_ROUTE_BUTTONS = [
     "КнопкаФильтрСеть",
     "КнопкаФильтрСервер1С",
     "КнопкаФильтрСУБД",
-    "КнопкаФильтрДиск",
 ]
 EXPECTED_COMPARE_BUTTONS = [
     "КнопкаСравнениеФильтрВсе",
@@ -25,7 +24,6 @@ EXPECTED_COMPARE_BUTTONS = [
     "КнопкаСравнениеФильтрСеть",
     "КнопкаСравнениеФильтрСервер1С",
     "КнопкаСравнениеФильтрСУБД",
-    "КнопкаСравнениеФильтрДиск",
 ]
 EXPECTED_COMMANDS = [
     "ПрименитьФильтрВсе",
@@ -33,7 +31,6 @@ EXPECTED_COMMANDS = [
     "ПрименитьФильтрСеть",
     "ПрименитьФильтрСервер1С",
     "ПрименитьФильтрСУБД",
-    "ПрименитьФильтрДиск",
 ]
 
 
@@ -59,10 +56,10 @@ class TestComponentFilterBar(unittest.TestCase):
             "network|Сеть|",
             "server-1c|Сервер 1С|",
             "database|СУБД|",
-            "storage|Диск|",
         ]
         positions = [self.pres_bsl.index(k) for k in keys]
         self.assertEqual(positions, sorted(positions))
+        self.assertNotIn("storage|Диск|", self.pres_bsl)
 
     def test_route_and_compare_bars_have_buttons_in_logical_order(self) -> None:
         route_group = _find_by_name(self.root, "items", "ГруппаМаршрутФильтрСтрока")

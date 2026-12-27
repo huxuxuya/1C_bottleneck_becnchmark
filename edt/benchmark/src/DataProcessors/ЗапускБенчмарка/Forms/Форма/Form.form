@@ -4444,35 +4444,6 @@
                   </font>
                 </items>
                 <items xsi:type="form:Button">
-                  <name>КнопкаФильтрДиск</name>
-                  <id>9720</id>
-                  <title>
-                    <key>ru</key>
-                    <value>Диск</value>
-                  </title>
-                  <visible>true</visible>
-                  <enabled>true</enabled>
-                  <userVisible>
-                    <common>true</common>
-                  </userVisible>
-                  <extendedTooltip>
-                    <name>КнопкаФильтрДискРасширеннаяПодсказка</name>
-                    <id>9721</id>
-                    <type>Label</type>
-                    <autoMaxWidth>true</autoMaxWidth>
-                    <autoMaxHeight>true</autoMaxHeight>
-                    <extInfo xsi:type="form:LabelDecorationExtInfo">
-                      <horizontalAlign>Left</horizontalAlign>
-                    </extInfo>
-                  </extendedTooltip>
-                  <type>UsualButton</type>
-                  <commandName>Form.Command.ПрименитьФильтрДиск</commandName>
-                  <buttonImportance>Normal</buttonImportance>
-                  <font xsi:type="core:FontDef">
-                    <height>9.0</height>
-                  </font>
-                </items>
-                <items xsi:type="form:Button">
                   <name>КнопкаМаршрутКГлавномуОтклонению</name>
                   <id>9184</id>
                   <enabled>true</enabled>
@@ -8897,35 +8868,6 @@
           </extendedTooltip>
           <type>UsualButton</type>
           <commandName>Form.Command.ПрименитьФильтрСУБД</commandName>
-          <buttonImportance>Normal</buttonImportance>
-          <font xsi:type="core:FontDef">
-            <height>9.0</height>
-          </font>
-        </items>
-        <items xsi:type="form:Button">
-          <name>КнопкаСравнениеФильтрДиск</name>
-          <id>9741</id>
-          <title>
-            <key>ru</key>
-            <value>Диск</value>
-          </title>
-          <visible>true</visible>
-          <enabled>true</enabled>
-          <userVisible>
-            <common>true</common>
-          </userVisible>
-          <extendedTooltip>
-            <name>КнопкаСравнениеФильтрДискРасширеннаяПодсказка</name>
-            <id>9742</id>
-            <type>Label</type>
-            <autoMaxWidth>true</autoMaxWidth>
-            <autoMaxHeight>true</autoMaxHeight>
-            <extInfo xsi:type="form:LabelDecorationExtInfo">
-              <horizontalAlign>Left</horizontalAlign>
-            </extInfo>
-          </extendedTooltip>
-          <type>UsualButton</type>
-          <commandName>Form.Command.ПрименитьФильтрДиск</commandName>
           <buttonImportance>Normal</buttonImportance>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
@@ -14144,23 +14086,6 @@
     <action xsi:type="form:FormCommandHandlerContainer">
       <handler>
         <name>ПрименитьФильтрСУБД</name>
-      </handler>
-    </action>
-    <currentRowUse>Auto</currentRowUse>
-  </formCommands>
-  <formCommands>
-    <name>ПрименитьФильтрДиск</name>
-    <title>
-      <key>ru</key>
-      <value>Диск</value>
-    </title>
-    <id>9706</id>
-    <use>
-      <common>true</common>
-    </use>
-    <action xsi:type="form:FormCommandHandlerContainer">
-      <handler>
-        <name>ПрименитьФильтрДиск</name>
       </handler>
     </action>
     <currentRowUse>Auto</currentRowUse>
