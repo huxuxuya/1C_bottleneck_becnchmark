@@ -155,6 +155,16 @@ class TestComponentFilterBar(unittest.TestCase):
         width = int(col.find("extInfo/width").text)
         self.assertGreaterEqual(width, 26)
 
+    def test_route_builders_keep_component_scope_for_empty_results(self) -> None:
+        for builder in ("ЗаполнитьМаршрутНаСервере", "ПостроитьДеревоКаталогаНаСервере"):
+            with self.subTest(builder=builder):
+                body = self.form_bsl.split(f"Процедура {builder}(", 1)[1].split(
+                    "КонецПроцедуры", 1
+                )[0]
+                self.assertEqual(body.count("МаршрутДобавитьСтрокиУзлов("), 1)
+                self.assertIn("УчастокАктивногоФильтраКомпонентаНаСервере()", body)
+                self.assertIn("ПерваяСтрокаКомпонентаМаршрутаНаСервере()", body)
+
     def test_no_duplicate_ids_and_utf8_bom(self) -> None:
         for tag in ("items", "attributes", "formCommands"):
             ids = [el.find("id").text for el in self.root.iter(tag) if el.find("id") is not None]
