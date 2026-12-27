@@ -4455,7 +4455,7 @@
                 <key>ru</key>
                 <value>Дерево диагностики</value>
               </title>
-              <width>53</width>
+              <width>60</width>
               <height>19</height>
               <horizontalStretch>true</horizontalStretch>
               <type>UsualGroup</type>
@@ -5106,7 +5106,8 @@
                   </extendedTooltip>
                   <type>UsualButton</type>
                   <commandName>Form.Command.ОткрытьГостевыеДетали</commandName>
-                  <autoMaxWidth>true</autoMaxWidth>
+                  <width>18</width>
+                  <autoMaxWidth>false</autoMaxWidth>
                   <horizontalStretch>false</horizontalStretch>
                   <buttonImportance>Normal</buttonImportance>
                 </items>
@@ -5173,771 +5174,6 @@
                   <horizontalAlign>Left</horizontalAlign>
                 </extInfo>
               </items>
-              <items xsi:type="form:Decoration">
-                <name>ПолеМаршрутЗазорМетаданных</name>
-                <id>20482</id>
-                <title>
-                  <key>ru</key>
-                  <value></value>
-                </title>
-                <visible>true</visible>
-                <enabled>true</enabled>
-                <userVisible>
-                  <common>true</common>
-                </userVisible>
-                <type>Label</type>
-                <height>1</height>
-                <autoMaxHeight>false</autoMaxHeight>
-                <font xsi:type="core:FontDef">
-                  <height>4.0</height>
-                </font>
-                <extInfo xsi:type="form:LabelDecorationExtInfo">
-                  <horizontalAlign>Left</horizontalAlign>
-                </extInfo>
-              </items>
-              <items xsi:type="form:FormGroup">
-                <name>ГруппаМаршрутКарточкиНиз</name>
-                <id>9690</id>
-                <items xsi:type="form:FormGroup">
-                  <name>ГруппаКарточкаПрофильИСтенд</name>
-                  <id>9471</id>
-                  <items xsi:type="form:Decoration">
-                    <name>ЗаголовокКарточкаПрофильИСтенд</name>
-                    <id>20470</id>
-                    <title>
-                      <key>ru</key>
-                      <value>Профиль и стенд</value>
-                    </title>
-                    <visible>true</visible>
-                    <enabled>true</enabled>
-                    <userVisible>
-                      <common>true</common>
-                    </userVisible>
-                    <type>Label</type>
-                    <autoMaxHeight>true</autoMaxHeight>
-                    <textColor xsi:type="core:ColorDef">
-                      <red>107</red>
-                      <green>114</green>
-                      <blue>128</blue>
-                    </textColor>
-                    <font xsi:type="core:FontDef">
-                      <height>9.0</height>
-                    </font>
-                    <extInfo xsi:type="form:LabelDecorationExtInfo">
-                      <horizontalAlign>Left</horizontalAlign>
-                    </extInfo>
-                  </items>
-                  <items xsi:type="form:FormGroup">
-                    <name>ГруппаСтендСетка</name>
-                    <id>20484</id>
-                    <items xsi:type="form:FormGroup">
-                      <name>ГруппаСтендКлючи</name>
-                      <id>20485</id>
-                      <items xsi:type="form:Decoration">
-                        <name>КлючСтендОхват</name>
-                        <id>9473</id>
-                        <title>
-                          <key>ru</key>
-                          <value>Охват профиля</value>
-                        </title>
-                        <visible>true</visible>
-                        <enabled>true</enabled>
-                        <userVisible>
-                          <common>true</common>
-                        </userVisible>
-                        <type>Label</type>
-                        <width>13</width>
-                        <autoMaxWidth>false</autoMaxWidth>
-                        <autoMaxHeight>true</autoMaxHeight>
-                        <horizontalStretch>false</horizontalStretch>
-                        <textColor xsi:type="core:ColorDef">
-                          <red>107</red>
-                          <green>114</green>
-                          <blue>128</blue>
-                        </textColor>
-                        <font xsi:type="core:FontDef">
-                          <height>9.0</height>
-                        </font>
-                        <extInfo xsi:type="form:LabelDecorationExtInfo">
-                          <horizontalAlign>Left</horizontalAlign>
-                        </extInfo>
-                      </items>
-                      <items xsi:type="form:Decoration">
-                        <name>КлючСтендРежим</name>
-                        <id>9476</id>
-                        <title>
-                          <key>ru</key>
-                          <value>Режим ИБ</value>
-                        </title>
-                        <visible>true</visible>
-                        <enabled>true</enabled>
-                        <userVisible>
-                          <common>true</common>
-                        </userVisible>
-                        <type>Label</type>
-                        <width>13</width>
-                        <autoMaxWidth>false</autoMaxWidth>
-                        <autoMaxHeight>true</autoMaxHeight>
-                        <horizontalStretch>false</horizontalStretch>
-                        <textColor xsi:type="core:ColorDef">
-                          <red>107</red>
-                          <green>114</green>
-                          <blue>128</blue>
-                        </textColor>
-                        <font xsi:type="core:FontDef">
-                          <height>9.0</height>
-                        </font>
-                        <extInfo xsi:type="form:LabelDecorationExtInfo">
-                          <horizontalAlign>Left</horizontalAlign>
-                        </extInfo>
-                      </items>
-                      <items xsi:type="form:Decoration">
-                        <name>КлючСтендСУБД</name>
-                        <id>9479</id>
-                        <title>
-                          <key>ru</key>
-                          <value>СУБД</value>
-                        </title>
-                        <visible>true</visible>
-                        <enabled>true</enabled>
-                        <userVisible>
-                          <common>true</common>
-                        </userVisible>
-                        <type>Label</type>
-                        <width>13</width>
-                        <autoMaxWidth>false</autoMaxWidth>
-                        <autoMaxHeight>true</autoMaxHeight>
-                        <horizontalStretch>false</horizontalStretch>
-                        <textColor xsi:type="core:ColorDef">
-                          <red>107</red>
-                          <green>114</green>
-                          <blue>128</blue>
-                        </textColor>
-                        <font xsi:type="core:FontDef">
-                          <height>9.0</height>
-                        </font>
-                        <extInfo xsi:type="form:LabelDecorationExtInfo">
-                          <horizontalAlign>Left</horizontalAlign>
-                        </extInfo>
-                      </items>
-                      <items xsi:type="form:Decoration">
-                        <name>КлючСтендПлатформа</name>
-                        <id>9482</id>
-                        <title>
-                          <key>ru</key>
-                          <value>Платформа</value>
-                        </title>
-                        <visible>true</visible>
-                        <enabled>true</enabled>
-                        <userVisible>
-                          <common>true</common>
-                        </userVisible>
-                        <type>Label</type>
-                        <width>13</width>
-                        <autoMaxWidth>false</autoMaxWidth>
-                        <autoMaxHeight>true</autoMaxHeight>
-                        <horizontalStretch>false</horizontalStretch>
-                        <textColor xsi:type="core:ColorDef">
-                          <red>107</red>
-                          <green>114</green>
-                          <blue>128</blue>
-                        </textColor>
-                        <font xsi:type="core:FontDef">
-                          <height>9.0</height>
-                        </font>
-                        <extInfo xsi:type="form:LabelDecorationExtInfo">
-                          <horizontalAlign>Left</horizontalAlign>
-                        </extInfo>
-                      </items>
-                      <visible>true</visible>
-                      <enabled>true</enabled>
-                      <userVisible>
-                        <common>true</common>
-                      </userVisible>
-                      <type>UsualGroup</type>
-                      <extInfo xsi:type="form:UsualGroupExtInfo">
-                        <group>Vertical</group>
-                        <verticalSpacing>None</verticalSpacing>
-                        <united>true</united>
-                        <throughAlign>DontUse</throughAlign>
-                        <currentRowUse>Auto</currentRowUse>
-                      </extInfo>
-                    </items>
-                    <items xsi:type="form:FormGroup">
-                      <name>ГруппаСтендЗначения</name>
-                      <id>20486</id>
-                      <items xsi:type="form:Decoration">
-                        <name>ПолеКарточкаОхватПрофиля</name>
-                        <id>9474</id>
-                        <title>
-                          <key>ru</key>
-                          <value>—</value>
-                        </title>
-                        <visible>true</visible>
-                        <enabled>true</enabled>
-                        <userVisible>
-                          <common>true</common>
-                        </userVisible>
-                        <type>Label</type>
-                        <autoMaxHeight>true</autoMaxHeight>
-                        <horizontalStretch>true</horizontalStretch>
-                        <textColor xsi:type="core:ColorDef">
-                          <red>24</red>
-                          <green>24</green>
-                          <blue>27</blue>
-                        </textColor>
-                        <font xsi:type="core:FontDef">
-                          <height>9.0</height>
-                        </font>
-                        <extInfo xsi:type="form:LabelDecorationExtInfo">
-                          <horizontalAlign>Left</horizontalAlign>
-                        </extInfo>
-                      </items>
-                      <items xsi:type="form:Decoration">
-                        <name>ПолеКарточкаРежимИБ</name>
-                        <id>9477</id>
-                        <title>
-                          <key>ru</key>
-                          <value>—</value>
-                        </title>
-                        <visible>true</visible>
-                        <enabled>true</enabled>
-                        <userVisible>
-                          <common>true</common>
-                        </userVisible>
-                        <type>Label</type>
-                        <autoMaxHeight>true</autoMaxHeight>
-                        <horizontalStretch>true</horizontalStretch>
-                        <textColor xsi:type="core:ColorDef">
-                          <red>24</red>
-                          <green>24</green>
-                          <blue>27</blue>
-                        </textColor>
-                        <font xsi:type="core:FontDef">
-                          <height>9.0</height>
-                        </font>
-                        <extInfo xsi:type="form:LabelDecorationExtInfo">
-                          <horizontalAlign>Left</horizontalAlign>
-                        </extInfo>
-                      </items>
-                      <items xsi:type="form:Decoration">
-                        <name>ПолеКарточкаСУБД</name>
-                        <id>9480</id>
-                        <title>
-                          <key>ru</key>
-                          <value>—</value>
-                        </title>
-                        <visible>true</visible>
-                        <enabled>true</enabled>
-                        <userVisible>
-                          <common>true</common>
-                        </userVisible>
-                        <type>Label</type>
-                        <autoMaxHeight>true</autoMaxHeight>
-                        <horizontalStretch>true</horizontalStretch>
-                        <textColor xsi:type="core:ColorDef">
-                          <red>24</red>
-                          <green>24</green>
-                          <blue>27</blue>
-                        </textColor>
-                        <font xsi:type="core:FontDef">
-                          <height>9.0</height>
-                        </font>
-                        <extInfo xsi:type="form:LabelDecorationExtInfo">
-                          <horizontalAlign>Left</horizontalAlign>
-                        </extInfo>
-                      </items>
-                      <items xsi:type="form:Decoration">
-                        <name>ПолеКарточкаПлатформа</name>
-                        <id>9483</id>
-                        <title>
-                          <key>ru</key>
-                          <value>—</value>
-                        </title>
-                        <visible>true</visible>
-                        <enabled>true</enabled>
-                        <userVisible>
-                          <common>true</common>
-                        </userVisible>
-                        <type>Label</type>
-                        <autoMaxHeight>true</autoMaxHeight>
-                        <horizontalStretch>true</horizontalStretch>
-                        <textColor xsi:type="core:ColorDef">
-                          <red>24</red>
-                          <green>24</green>
-                          <blue>27</blue>
-                        </textColor>
-                        <font xsi:type="core:FontDef">
-                          <height>9.0</height>
-                        </font>
-                        <extInfo xsi:type="form:LabelDecorationExtInfo">
-                          <horizontalAlign>Left</horizontalAlign>
-                        </extInfo>
-                      </items>
-                      <visible>true</visible>
-                      <enabled>true</enabled>
-                      <userVisible>
-                        <common>true</common>
-                      </userVisible>
-                      <horizontalStretch>true</horizontalStretch>
-                      <type>UsualGroup</type>
-                      <extInfo xsi:type="form:UsualGroupExtInfo">
-                        <group>Vertical</group>
-                        <verticalSpacing>None</verticalSpacing>
-                        <united>true</united>
-                        <throughAlign>DontUse</throughAlign>
-                        <currentRowUse>Auto</currentRowUse>
-                      </extInfo>
-                    </items>
-                    <visible>true</visible>
-                    <enabled>true</enabled>
-                    <userVisible>
-                      <common>true</common>
-                    </userVisible>
-                    <type>UsualGroup</type>
-                    <extInfo xsi:type="form:UsualGroupExtInfo">
-                      <group>AlwaysHorizontal</group>
-                      <horizontalSpacing>Single</horizontalSpacing>
-                      <united>true</united>
-                      <throughAlign>DontUse</throughAlign>
-                      <currentRowUse>Auto</currentRowUse>
-                    </extInfo>
-                  </items>
-                  <visible>true</visible>
-                  <enabled>true</enabled>
-                  <userVisible>
-                    <common>true</common>
-                  </userVisible>
-                  <title>
-                    <key>ru</key>
-                    <value>Профиль и стенд</value>
-                  </title>
-                  <width>36</width>
-                  <horizontalStretch>true</horizontalStretch>
-                  <type>UsualGroup</type>
-                  <extInfo xsi:type="form:UsualGroupExtInfo">
-                    <group>Vertical</group>
-                    <verticalSpacing>Half</verticalSpacing>
-                    <representation>None</representation>
-                    <united>true</united>
-                    <showTitle>false</showTitle>
-                    <throughAlign>DontUse</throughAlign>
-                    <currentRowUse>Auto</currentRowUse>
-                  </extInfo>
-                </items>
-                <items xsi:type="form:FormGroup">
-                  <name>ГруппаМаршрутСлоиОценка</name>
-                  <id>9600</id>
-                  <items xsi:type="form:Decoration">
-                    <name>ЗаголовокМаршрутСлоиОценка</name>
-                    <id>20471</id>
-                    <title>
-                      <key>ru</key>
-                      <value>Индекс и оценки по слоям</value>
-                    </title>
-                    <visible>true</visible>
-                    <enabled>true</enabled>
-                    <userVisible>
-                      <common>true</common>
-                    </userVisible>
-                    <type>Label</type>
-                    <autoMaxHeight>true</autoMaxHeight>
-                    <textColor xsi:type="core:ColorDef">
-                      <red>107</red>
-                      <green>114</green>
-                      <blue>128</blue>
-                    </textColor>
-                    <font xsi:type="core:FontDef">
-                      <height>9.0</height>
-                    </font>
-                    <extInfo xsi:type="form:LabelDecorationExtInfo">
-                      <horizontalAlign>Left</horizontalAlign>
-                    </extInfo>
-                  </items>
-                  <items xsi:type="form:FormGroup">
-                    <name>ГруппаСлойСетка</name>
-                    <id>20487</id>
-                    <items xsi:type="form:FormGroup">
-                      <name>ГруппаСлойКлючи</name>
-                      <id>20488</id>
-                      <items xsi:type="form:Decoration">
-                        <name>КлючСлойОбщий</name>
-                        <id>20472</id>
-                        <title>
-                          <key>ru</key>
-                          <value>Общий индекс</value>
-                        </title>
-                        <visible>true</visible>
-                        <enabled>true</enabled>
-                        <userVisible>
-                          <common>true</common>
-                        </userVisible>
-                        <type>Label</type>
-                        <width>12</width>
-                        <autoMaxWidth>false</autoMaxWidth>
-                        <autoMaxHeight>true</autoMaxHeight>
-                        <horizontalStretch>false</horizontalStretch>
-                        <textColor xsi:type="core:ColorDef">
-                          <red>107</red>
-                          <green>114</green>
-                          <blue>128</blue>
-                        </textColor>
-                        <font xsi:type="core:FontDef">
-                          <height>9.0</height>
-                        </font>
-                        <extInfo xsi:type="form:LabelDecorationExtInfo">
-                          <horizontalAlign>Left</horizontalAlign>
-                        </extInfo>
-                      </items>
-                      <items xsi:type="form:Decoration">
-                        <name>КлючСлойСервер</name>
-                        <id>20473</id>
-                        <title>
-                          <key>ru</key>
-                          <value>Сервер 1С</value>
-                        </title>
-                        <visible>true</visible>
-                        <enabled>true</enabled>
-                        <userVisible>
-                          <common>true</common>
-                        </userVisible>
-                        <type>Label</type>
-                        <width>12</width>
-                        <autoMaxWidth>false</autoMaxWidth>
-                        <autoMaxHeight>true</autoMaxHeight>
-                        <horizontalStretch>false</horizontalStretch>
-                        <textColor xsi:type="core:ColorDef">
-                          <red>107</red>
-                          <green>114</green>
-                          <blue>128</blue>
-                        </textColor>
-                        <font xsi:type="core:FontDef">
-                          <height>9.0</height>
-                        </font>
-                        <extInfo xsi:type="form:LabelDecorationExtInfo">
-                          <horizontalAlign>Left</horizontalAlign>
-                        </extInfo>
-                      </items>
-                      <items xsi:type="form:Decoration">
-                        <name>КлючСлойСУБД</name>
-                        <id>20474</id>
-                        <title>
-                          <key>ru</key>
-                          <value>СУБД</value>
-                        </title>
-                        <visible>true</visible>
-                        <enabled>true</enabled>
-                        <userVisible>
-                          <common>true</common>
-                        </userVisible>
-                        <type>Label</type>
-                        <width>12</width>
-                        <autoMaxWidth>false</autoMaxWidth>
-                        <autoMaxHeight>true</autoMaxHeight>
-                        <horizontalStretch>false</horizontalStretch>
-                        <textColor xsi:type="core:ColorDef">
-                          <red>107</red>
-                          <green>114</green>
-                          <blue>128</blue>
-                        </textColor>
-                        <font xsi:type="core:FontDef">
-                          <height>9.0</height>
-                        </font>
-                        <extInfo xsi:type="form:LabelDecorationExtInfo">
-                          <horizontalAlign>Left</horizontalAlign>
-                        </extInfo>
-                      </items>
-                      <items xsi:type="form:Decoration">
-                        <name>КлючСлойКлиент</name>
-                        <id>20475</id>
-                        <title>
-                          <key>ru</key>
-                          <value>Клиент</value>
-                        </title>
-                        <visible>true</visible>
-                        <enabled>true</enabled>
-                        <userVisible>
-                          <common>true</common>
-                        </userVisible>
-                        <type>Label</type>
-                        <width>12</width>
-                        <autoMaxWidth>false</autoMaxWidth>
-                        <autoMaxHeight>true</autoMaxHeight>
-                        <horizontalStretch>false</horizontalStretch>
-                        <textColor xsi:type="core:ColorDef">
-                          <red>107</red>
-                          <green>114</green>
-                          <blue>128</blue>
-                        </textColor>
-                        <font xsi:type="core:FontDef">
-                          <height>9.0</height>
-                        </font>
-                        <extInfo xsi:type="form:LabelDecorationExtInfo">
-                          <horizontalAlign>Left</horizontalAlign>
-                        </extInfo>
-                      </items>
-                      <items xsi:type="form:Decoration">
-                        <name>КлючСлойСетьДиск</name>
-                        <id>20476</id>
-                        <title>
-                          <key>ru</key>
-                          <value>Сеть и диск</value>
-                        </title>
-                        <visible>true</visible>
-                        <enabled>true</enabled>
-                        <userVisible>
-                          <common>true</common>
-                        </userVisible>
-                        <type>Label</type>
-                        <width>12</width>
-                        <autoMaxWidth>false</autoMaxWidth>
-                        <autoMaxHeight>true</autoMaxHeight>
-                        <horizontalStretch>false</horizontalStretch>
-                        <textColor xsi:type="core:ColorDef">
-                          <red>107</red>
-                          <green>114</green>
-                          <blue>128</blue>
-                        </textColor>
-                        <font xsi:type="core:FontDef">
-                          <height>9.0</height>
-                        </font>
-                        <extInfo xsi:type="form:LabelDecorationExtInfo">
-                          <horizontalAlign>Left</horizontalAlign>
-                        </extInfo>
-                      </items>
-                      <visible>true</visible>
-                      <enabled>true</enabled>
-                      <userVisible>
-                        <common>true</common>
-                      </userVisible>
-                      <type>UsualGroup</type>
-                      <extInfo xsi:type="form:UsualGroupExtInfo">
-                        <group>Vertical</group>
-                        <verticalSpacing>None</verticalSpacing>
-                        <united>true</united>
-                        <throughAlign>DontUse</throughAlign>
-                        <currentRowUse>Auto</currentRowUse>
-                      </extInfo>
-                    </items>
-                    <items xsi:type="form:FormGroup">
-                      <name>ГруппаСлойЗначения</name>
-                      <id>20489</id>
-                      <items xsi:type="form:Decoration">
-                        <name>ПолеСводкаОбщийИндекс</name>
-                        <id>9601</id>
-                        <title>
-                          <key>ru</key>
-                          <value>—</value>
-                        </title>
-                        <visible>true</visible>
-                        <enabled>true</enabled>
-                        <userVisible>
-                          <common>true</common>
-                        </userVisible>
-                        <type>Label</type>
-                        <width>10</width>
-                        <autoMaxWidth>false</autoMaxWidth>
-                        <autoMaxHeight>true</autoMaxHeight>
-                        <horizontalStretch>false</horizontalStretch>
-                        <textColor xsi:type="core:ColorDef">
-                          <red>24</red>
-                          <green>24</green>
-                          <blue>27</blue>
-                        </textColor>
-                        <font xsi:type="core:FontDef">
-                          <height>9.0</height>
-                        </font>
-                        <extInfo xsi:type="form:LabelDecorationExtInfo">
-                          <horizontalAlign>Left</horizontalAlign>
-                        </extInfo>
-                      </items>
-                      <items xsi:type="form:Decoration">
-                        <name>ПолеСлойСерверОценка</name>
-                        <id>9602</id>
-                        <title>
-                          <key>ru</key>
-                          <value>—</value>
-                        </title>
-                        <visible>true</visible>
-                        <enabled>true</enabled>
-                        <userVisible>
-                          <common>true</common>
-                        </userVisible>
-                        <type>Label</type>
-                        <width>10</width>
-                        <autoMaxWidth>false</autoMaxWidth>
-                        <autoMaxHeight>true</autoMaxHeight>
-                        <horizontalStretch>false</horizontalStretch>
-                        <textColor xsi:type="core:ColorDef">
-                          <red>24</red>
-                          <green>24</green>
-                          <blue>27</blue>
-                        </textColor>
-                        <font xsi:type="core:FontDef">
-                          <height>9.0</height>
-                        </font>
-                        <extInfo xsi:type="form:LabelDecorationExtInfo">
-                          <horizontalAlign>Left</horizontalAlign>
-                        </extInfo>
-                      </items>
-                      <items xsi:type="form:Decoration">
-                        <name>ПолеСлойСУБДОценка</name>
-                        <id>9603</id>
-                        <title>
-                          <key>ru</key>
-                          <value>—</value>
-                        </title>
-                        <visible>true</visible>
-                        <enabled>true</enabled>
-                        <userVisible>
-                          <common>true</common>
-                        </userVisible>
-                        <type>Label</type>
-                        <width>10</width>
-                        <autoMaxWidth>false</autoMaxWidth>
-                        <autoMaxHeight>true</autoMaxHeight>
-                        <horizontalStretch>false</horizontalStretch>
-                        <textColor xsi:type="core:ColorDef">
-                          <red>24</red>
-                          <green>24</green>
-                          <blue>27</blue>
-                        </textColor>
-                        <font xsi:type="core:FontDef">
-                          <height>9.0</height>
-                        </font>
-                        <extInfo xsi:type="form:LabelDecorationExtInfo">
-                          <horizontalAlign>Left</horizontalAlign>
-                        </extInfo>
-                      </items>
-                      <items xsi:type="form:Decoration">
-                        <name>ПолеСлойКлиентОценка</name>
-                        <id>9604</id>
-                        <title>
-                          <key>ru</key>
-                          <value>—</value>
-                        </title>
-                        <visible>true</visible>
-                        <enabled>true</enabled>
-                        <userVisible>
-                          <common>true</common>
-                        </userVisible>
-                        <type>Label</type>
-                        <width>10</width>
-                        <autoMaxWidth>false</autoMaxWidth>
-                        <autoMaxHeight>true</autoMaxHeight>
-                        <horizontalStretch>false</horizontalStretch>
-                        <textColor xsi:type="core:ColorDef">
-                          <red>24</red>
-                          <green>24</green>
-                          <blue>27</blue>
-                        </textColor>
-                        <font xsi:type="core:FontDef">
-                          <height>9.0</height>
-                        </font>
-                        <extInfo xsi:type="form:LabelDecorationExtInfo">
-                          <horizontalAlign>Left</horizontalAlign>
-                        </extInfo>
-                      </items>
-                      <items xsi:type="form:Decoration">
-                        <name>ПолеСлойСетьДискОценка</name>
-                        <id>9605</id>
-                        <title>
-                          <key>ru</key>
-                          <value>—</value>
-                        </title>
-                        <visible>true</visible>
-                        <enabled>true</enabled>
-                        <userVisible>
-                          <common>true</common>
-                        </userVisible>
-                        <type>Label</type>
-                        <width>10</width>
-                        <autoMaxWidth>false</autoMaxWidth>
-                        <autoMaxHeight>true</autoMaxHeight>
-                        <horizontalStretch>false</horizontalStretch>
-                        <textColor xsi:type="core:ColorDef">
-                          <red>24</red>
-                          <green>24</green>
-                          <blue>27</blue>
-                        </textColor>
-                        <font xsi:type="core:FontDef">
-                          <height>9.0</height>
-                        </font>
-                        <extInfo xsi:type="form:LabelDecorationExtInfo">
-                          <horizontalAlign>Left</horizontalAlign>
-                        </extInfo>
-                      </items>
-                      <visible>true</visible>
-                      <enabled>true</enabled>
-                      <userVisible>
-                        <common>true</common>
-                      </userVisible>
-                      <horizontalStretch>true</horizontalStretch>
-                      <type>UsualGroup</type>
-                      <extInfo xsi:type="form:UsualGroupExtInfo">
-                        <group>Vertical</group>
-                        <verticalSpacing>None</verticalSpacing>
-                        <united>true</united>
-                        <throughAlign>DontUse</throughAlign>
-                        <currentRowUse>Auto</currentRowUse>
-                      </extInfo>
-                    </items>
-                    <visible>true</visible>
-                    <enabled>true</enabled>
-                    <userVisible>
-                      <common>true</common>
-                    </userVisible>
-                    <type>UsualGroup</type>
-                    <extInfo xsi:type="form:UsualGroupExtInfo">
-                      <group>AlwaysHorizontal</group>
-                      <horizontalSpacing>Single</horizontalSpacing>
-                      <united>true</united>
-                      <throughAlign>DontUse</throughAlign>
-                      <currentRowUse>Auto</currentRowUse>
-                    </extInfo>
-                  </items>
-                  <visible>true</visible>
-                  <enabled>true</enabled>
-                  <userVisible>
-                    <common>true</common>
-                  </userVisible>
-                  <title>
-                    <key>ru</key>
-                    <value>Индекс и оценки по слоям</value>
-                  </title>
-                  <width>24</width>
-                  <horizontalStretch>true</horizontalStretch>
-                  <type>UsualGroup</type>
-                  <extInfo xsi:type="form:UsualGroupExtInfo">
-                    <group>Vertical</group>
-                    <verticalSpacing>Half</verticalSpacing>
-                    <representation>None</representation>
-                    <united>true</united>
-                    <showTitle>false</showTitle>
-                    <throughAlign>DontUse</throughAlign>
-                    <currentRowUse>Auto</currentRowUse>
-                  </extInfo>
-                </items>
-                <visible>true</visible>
-                <enabled>true</enabled>
-                <userVisible>
-                  <common>true</common>
-                </userVisible>
-
-                <title>
-                  <key>ru</key>
-                  <value>Сведения о прогоне</value>
-                </title>
-                <type>UsualGroup</type>
-                <extInfo xsi:type="form:UsualGroupExtInfo">
-                  <group>AlwaysHorizontal</group>
-                  <horizontalSpacing>Double</horizontalSpacing>
-                  <behavior>Collapsible</behavior>
-                  <collapsed>true</collapsed>
-                  <showTitle>true</showTitle>
-                  <throughAlign>DontUse</throughAlign>
-                </extInfo>
-              </items>
               <visible>true</visible>
               <enabled>true</enabled>
               <userVisible>
@@ -5947,7 +5183,7 @@
                 <key>ru</key>
                 <value>Выбранный узел</value>
               </title>
-              <width>65</width>
+              <width>58</width>
               <horizontalStretch>true</horizontalStretch>
               <type>UsualGroup</type>
               <extInfo xsi:type="form:UsualGroupExtInfo">
@@ -5995,6 +5231,741 @@
           <items xsi:type="form:FormGroup">
             <name>ГруппаПодробностиПрогона</name>
             <id>9345</id>
+            <items xsi:type="form:FormGroup">
+              <name>ГруппаМаршрутКарточкиНиз</name>
+              <id>9690</id>
+              <items xsi:type="form:FormGroup">
+                <name>ГруппаКарточкаПрофильИСтенд</name>
+                <id>9471</id>
+                <items xsi:type="form:Decoration">
+                  <name>ЗаголовокКарточкаПрофильИСтенд</name>
+                  <id>20470</id>
+                  <title>
+                    <key>ru</key>
+                    <value>Профиль и стенд</value>
+                  </title>
+                  <visible>true</visible>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <type>Label</type>
+                  <autoMaxHeight>true</autoMaxHeight>
+                  <textColor xsi:type="core:ColorDef">
+                    <red>107</red>
+                    <green>114</green>
+                    <blue>128</blue>
+                  </textColor>
+                  <font xsi:type="core:FontDef">
+                    <height>9.0</height>
+                  </font>
+                  <extInfo xsi:type="form:LabelDecorationExtInfo">
+                    <horizontalAlign>Left</horizontalAlign>
+                  </extInfo>
+                </items>
+                <items xsi:type="form:FormGroup">
+                  <name>ГруппаСтендСетка</name>
+                  <id>20484</id>
+                  <items xsi:type="form:FormGroup">
+                    <name>ГруппаСтендКлючи</name>
+                    <id>20485</id>
+                    <items xsi:type="form:Decoration">
+                      <name>КлючСтендОхват</name>
+                      <id>9473</id>
+                      <title>
+                        <key>ru</key>
+                        <value>Охват профиля</value>
+                      </title>
+                      <visible>true</visible>
+                      <enabled>true</enabled>
+                      <userVisible>
+                        <common>true</common>
+                      </userVisible>
+                      <type>Label</type>
+                      <width>13</width>
+                      <autoMaxWidth>false</autoMaxWidth>
+                      <autoMaxHeight>true</autoMaxHeight>
+                      <horizontalStretch>false</horizontalStretch>
+                      <textColor xsi:type="core:ColorDef">
+                        <red>107</red>
+                        <green>114</green>
+                        <blue>128</blue>
+                      </textColor>
+                      <font xsi:type="core:FontDef">
+                        <height>9.0</height>
+                      </font>
+                      <extInfo xsi:type="form:LabelDecorationExtInfo">
+                        <horizontalAlign>Left</horizontalAlign>
+                      </extInfo>
+                    </items>
+                    <items xsi:type="form:Decoration">
+                      <name>КлючСтендРежим</name>
+                      <id>9476</id>
+                      <title>
+                        <key>ru</key>
+                        <value>Режим ИБ</value>
+                      </title>
+                      <visible>true</visible>
+                      <enabled>true</enabled>
+                      <userVisible>
+                        <common>true</common>
+                      </userVisible>
+                      <type>Label</type>
+                      <width>13</width>
+                      <autoMaxWidth>false</autoMaxWidth>
+                      <autoMaxHeight>true</autoMaxHeight>
+                      <horizontalStretch>false</horizontalStretch>
+                      <textColor xsi:type="core:ColorDef">
+                        <red>107</red>
+                        <green>114</green>
+                        <blue>128</blue>
+                      </textColor>
+                      <font xsi:type="core:FontDef">
+                        <height>9.0</height>
+                      </font>
+                      <extInfo xsi:type="form:LabelDecorationExtInfo">
+                        <horizontalAlign>Left</horizontalAlign>
+                      </extInfo>
+                    </items>
+                    <items xsi:type="form:Decoration">
+                      <name>КлючСтендСУБД</name>
+                      <id>9479</id>
+                      <title>
+                        <key>ru</key>
+                        <value>СУБД</value>
+                      </title>
+                      <visible>true</visible>
+                      <enabled>true</enabled>
+                      <userVisible>
+                        <common>true</common>
+                      </userVisible>
+                      <type>Label</type>
+                      <width>13</width>
+                      <autoMaxWidth>false</autoMaxWidth>
+                      <autoMaxHeight>true</autoMaxHeight>
+                      <horizontalStretch>false</horizontalStretch>
+                      <textColor xsi:type="core:ColorDef">
+                        <red>107</red>
+                        <green>114</green>
+                        <blue>128</blue>
+                      </textColor>
+                      <font xsi:type="core:FontDef">
+                        <height>9.0</height>
+                      </font>
+                      <extInfo xsi:type="form:LabelDecorationExtInfo">
+                        <horizontalAlign>Left</horizontalAlign>
+                      </extInfo>
+                    </items>
+                    <items xsi:type="form:Decoration">
+                      <name>КлючСтендПлатформа</name>
+                      <id>9482</id>
+                      <title>
+                        <key>ru</key>
+                        <value>Платформа</value>
+                      </title>
+                      <visible>true</visible>
+                      <enabled>true</enabled>
+                      <userVisible>
+                        <common>true</common>
+                      </userVisible>
+                      <type>Label</type>
+                      <width>13</width>
+                      <autoMaxWidth>false</autoMaxWidth>
+                      <autoMaxHeight>true</autoMaxHeight>
+                      <horizontalStretch>false</horizontalStretch>
+                      <textColor xsi:type="core:ColorDef">
+                        <red>107</red>
+                        <green>114</green>
+                        <blue>128</blue>
+                      </textColor>
+                      <font xsi:type="core:FontDef">
+                        <height>9.0</height>
+                      </font>
+                      <extInfo xsi:type="form:LabelDecorationExtInfo">
+                        <horizontalAlign>Left</horizontalAlign>
+                      </extInfo>
+                    </items>
+                    <visible>true</visible>
+                    <enabled>true</enabled>
+                    <userVisible>
+                      <common>true</common>
+                    </userVisible>
+                    <type>UsualGroup</type>
+                    <extInfo xsi:type="form:UsualGroupExtInfo">
+                      <group>Vertical</group>
+                      <verticalSpacing>None</verticalSpacing>
+                      <united>true</united>
+                      <throughAlign>DontUse</throughAlign>
+                      <currentRowUse>Auto</currentRowUse>
+                    </extInfo>
+                  </items>
+                  <items xsi:type="form:FormGroup">
+                    <name>ГруппаСтендЗначения</name>
+                    <id>20486</id>
+                    <items xsi:type="form:Decoration">
+                      <name>ПолеКарточкаОхватПрофиля</name>
+                      <id>9474</id>
+                      <title>
+                        <key>ru</key>
+                        <value>—</value>
+                      </title>
+                      <visible>true</visible>
+                      <enabled>true</enabled>
+                      <userVisible>
+                        <common>true</common>
+                      </userVisible>
+                      <type>Label</type>
+                      <autoMaxHeight>true</autoMaxHeight>
+                      <horizontalStretch>true</horizontalStretch>
+                      <textColor xsi:type="core:ColorDef">
+                        <red>24</red>
+                        <green>24</green>
+                        <blue>27</blue>
+                      </textColor>
+                      <font xsi:type="core:FontDef">
+                        <height>9.0</height>
+                      </font>
+                      <extInfo xsi:type="form:LabelDecorationExtInfo">
+                        <horizontalAlign>Left</horizontalAlign>
+                      </extInfo>
+                    </items>
+                    <items xsi:type="form:Decoration">
+                      <name>ПолеКарточкаРежимИБ</name>
+                      <id>9477</id>
+                      <title>
+                        <key>ru</key>
+                        <value>—</value>
+                      </title>
+                      <visible>true</visible>
+                      <enabled>true</enabled>
+                      <userVisible>
+                        <common>true</common>
+                      </userVisible>
+                      <type>Label</type>
+                      <autoMaxHeight>true</autoMaxHeight>
+                      <horizontalStretch>true</horizontalStretch>
+                      <textColor xsi:type="core:ColorDef">
+                        <red>24</red>
+                        <green>24</green>
+                        <blue>27</blue>
+                      </textColor>
+                      <font xsi:type="core:FontDef">
+                        <height>9.0</height>
+                      </font>
+                      <extInfo xsi:type="form:LabelDecorationExtInfo">
+                        <horizontalAlign>Left</horizontalAlign>
+                      </extInfo>
+                    </items>
+                    <items xsi:type="form:Decoration">
+                      <name>ПолеКарточкаСУБД</name>
+                      <id>9480</id>
+                      <title>
+                        <key>ru</key>
+                        <value>—</value>
+                      </title>
+                      <visible>true</visible>
+                      <enabled>true</enabled>
+                      <userVisible>
+                        <common>true</common>
+                      </userVisible>
+                      <type>Label</type>
+                      <autoMaxHeight>true</autoMaxHeight>
+                      <horizontalStretch>true</horizontalStretch>
+                      <textColor xsi:type="core:ColorDef">
+                        <red>24</red>
+                        <green>24</green>
+                        <blue>27</blue>
+                      </textColor>
+                      <font xsi:type="core:FontDef">
+                        <height>9.0</height>
+                      </font>
+                      <extInfo xsi:type="form:LabelDecorationExtInfo">
+                        <horizontalAlign>Left</horizontalAlign>
+                      </extInfo>
+                    </items>
+                    <items xsi:type="form:Decoration">
+                      <name>ПолеКарточкаПлатформа</name>
+                      <id>9483</id>
+                      <title>
+                        <key>ru</key>
+                        <value>—</value>
+                      </title>
+                      <visible>true</visible>
+                      <enabled>true</enabled>
+                      <userVisible>
+                        <common>true</common>
+                      </userVisible>
+                      <type>Label</type>
+                      <autoMaxHeight>true</autoMaxHeight>
+                      <horizontalStretch>true</horizontalStretch>
+                      <textColor xsi:type="core:ColorDef">
+                        <red>24</red>
+                        <green>24</green>
+                        <blue>27</blue>
+                      </textColor>
+                      <font xsi:type="core:FontDef">
+                        <height>9.0</height>
+                      </font>
+                      <extInfo xsi:type="form:LabelDecorationExtInfo">
+                        <horizontalAlign>Left</horizontalAlign>
+                      </extInfo>
+                    </items>
+                    <visible>true</visible>
+                    <enabled>true</enabled>
+                    <userVisible>
+                      <common>true</common>
+                    </userVisible>
+                    <horizontalStretch>true</horizontalStretch>
+                    <type>UsualGroup</type>
+                    <extInfo xsi:type="form:UsualGroupExtInfo">
+                      <group>Vertical</group>
+                      <verticalSpacing>None</verticalSpacing>
+                      <united>true</united>
+                      <throughAlign>DontUse</throughAlign>
+                      <currentRowUse>Auto</currentRowUse>
+                    </extInfo>
+                  </items>
+                  <visible>true</visible>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <type>UsualGroup</type>
+                  <extInfo xsi:type="form:UsualGroupExtInfo">
+                    <group>AlwaysHorizontal</group>
+                    <horizontalSpacing>Single</horizontalSpacing>
+                    <united>true</united>
+                    <throughAlign>DontUse</throughAlign>
+                    <currentRowUse>Auto</currentRowUse>
+                  </extInfo>
+                </items>
+                <visible>true</visible>
+                <enabled>true</enabled>
+                <userVisible>
+                  <common>true</common>
+                </userVisible>
+                <title>
+                  <key>ru</key>
+                  <value>Профиль и стенд</value>
+                </title>
+                <width>36</width>
+                <horizontalStretch>true</horizontalStretch>
+                <type>UsualGroup</type>
+                <extInfo xsi:type="form:UsualGroupExtInfo">
+                  <group>Vertical</group>
+                  <verticalSpacing>Half</verticalSpacing>
+                  <representation>None</representation>
+                  <united>true</united>
+                  <showTitle>false</showTitle>
+                  <throughAlign>DontUse</throughAlign>
+                  <currentRowUse>Auto</currentRowUse>
+                </extInfo>
+              </items>
+              <items xsi:type="form:FormGroup">
+                <name>ГруппаМаршрутСлоиОценка</name>
+                <id>9600</id>
+                <items xsi:type="form:Decoration">
+                  <name>ЗаголовокМаршрутСлоиОценка</name>
+                  <id>20471</id>
+                  <title>
+                    <key>ru</key>
+                    <value>Индекс и оценки по слоям</value>
+                  </title>
+                  <visible>true</visible>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <type>Label</type>
+                  <autoMaxHeight>true</autoMaxHeight>
+                  <textColor xsi:type="core:ColorDef">
+                    <red>107</red>
+                    <green>114</green>
+                    <blue>128</blue>
+                  </textColor>
+                  <font xsi:type="core:FontDef">
+                    <height>9.0</height>
+                  </font>
+                  <extInfo xsi:type="form:LabelDecorationExtInfo">
+                    <horizontalAlign>Left</horizontalAlign>
+                  </extInfo>
+                </items>
+                <items xsi:type="form:FormGroup">
+                  <name>ГруппаСлойСетка</name>
+                  <id>20487</id>
+                  <items xsi:type="form:FormGroup">
+                    <name>ГруппаСлойКлючи</name>
+                    <id>20488</id>
+                    <items xsi:type="form:Decoration">
+                      <name>КлючСлойОбщий</name>
+                      <id>20472</id>
+                      <title>
+                        <key>ru</key>
+                        <value>Общий индекс</value>
+                      </title>
+                      <visible>true</visible>
+                      <enabled>true</enabled>
+                      <userVisible>
+                        <common>true</common>
+                      </userVisible>
+                      <type>Label</type>
+                      <width>12</width>
+                      <autoMaxWidth>false</autoMaxWidth>
+                      <autoMaxHeight>true</autoMaxHeight>
+                      <horizontalStretch>false</horizontalStretch>
+                      <textColor xsi:type="core:ColorDef">
+                        <red>107</red>
+                        <green>114</green>
+                        <blue>128</blue>
+                      </textColor>
+                      <font xsi:type="core:FontDef">
+                        <height>9.0</height>
+                      </font>
+                      <extInfo xsi:type="form:LabelDecorationExtInfo">
+                        <horizontalAlign>Left</horizontalAlign>
+                      </extInfo>
+                    </items>
+                    <items xsi:type="form:Decoration">
+                      <name>КлючСлойСервер</name>
+                      <id>20473</id>
+                      <title>
+                        <key>ru</key>
+                        <value>Сервер 1С</value>
+                      </title>
+                      <visible>true</visible>
+                      <enabled>true</enabled>
+                      <userVisible>
+                        <common>true</common>
+                      </userVisible>
+                      <type>Label</type>
+                      <width>12</width>
+                      <autoMaxWidth>false</autoMaxWidth>
+                      <autoMaxHeight>true</autoMaxHeight>
+                      <horizontalStretch>false</horizontalStretch>
+                      <textColor xsi:type="core:ColorDef">
+                        <red>107</red>
+                        <green>114</green>
+                        <blue>128</blue>
+                      </textColor>
+                      <font xsi:type="core:FontDef">
+                        <height>9.0</height>
+                      </font>
+                      <extInfo xsi:type="form:LabelDecorationExtInfo">
+                        <horizontalAlign>Left</horizontalAlign>
+                      </extInfo>
+                    </items>
+                    <items xsi:type="form:Decoration">
+                      <name>КлючСлойСУБД</name>
+                      <id>20474</id>
+                      <title>
+                        <key>ru</key>
+                        <value>СУБД</value>
+                      </title>
+                      <visible>true</visible>
+                      <enabled>true</enabled>
+                      <userVisible>
+                        <common>true</common>
+                      </userVisible>
+                      <type>Label</type>
+                      <width>12</width>
+                      <autoMaxWidth>false</autoMaxWidth>
+                      <autoMaxHeight>true</autoMaxHeight>
+                      <horizontalStretch>false</horizontalStretch>
+                      <textColor xsi:type="core:ColorDef">
+                        <red>107</red>
+                        <green>114</green>
+                        <blue>128</blue>
+                      </textColor>
+                      <font xsi:type="core:FontDef">
+                        <height>9.0</height>
+                      </font>
+                      <extInfo xsi:type="form:LabelDecorationExtInfo">
+                        <horizontalAlign>Left</horizontalAlign>
+                      </extInfo>
+                    </items>
+                    <items xsi:type="form:Decoration">
+                      <name>КлючСлойКлиент</name>
+                      <id>20475</id>
+                      <title>
+                        <key>ru</key>
+                        <value>Клиент</value>
+                      </title>
+                      <visible>true</visible>
+                      <enabled>true</enabled>
+                      <userVisible>
+                        <common>true</common>
+                      </userVisible>
+                      <type>Label</type>
+                      <width>12</width>
+                      <autoMaxWidth>false</autoMaxWidth>
+                      <autoMaxHeight>true</autoMaxHeight>
+                      <horizontalStretch>false</horizontalStretch>
+                      <textColor xsi:type="core:ColorDef">
+                        <red>107</red>
+                        <green>114</green>
+                        <blue>128</blue>
+                      </textColor>
+                      <font xsi:type="core:FontDef">
+                        <height>9.0</height>
+                      </font>
+                      <extInfo xsi:type="form:LabelDecorationExtInfo">
+                        <horizontalAlign>Left</horizontalAlign>
+                      </extInfo>
+                    </items>
+                    <items xsi:type="form:Decoration">
+                      <name>КлючСлойСетьДиск</name>
+                      <id>20476</id>
+                      <title>
+                        <key>ru</key>
+                        <value>Сеть и диск</value>
+                      </title>
+                      <visible>true</visible>
+                      <enabled>true</enabled>
+                      <userVisible>
+                        <common>true</common>
+                      </userVisible>
+                      <type>Label</type>
+                      <width>12</width>
+                      <autoMaxWidth>false</autoMaxWidth>
+                      <autoMaxHeight>true</autoMaxHeight>
+                      <horizontalStretch>false</horizontalStretch>
+                      <textColor xsi:type="core:ColorDef">
+                        <red>107</red>
+                        <green>114</green>
+                        <blue>128</blue>
+                      </textColor>
+                      <font xsi:type="core:FontDef">
+                        <height>9.0</height>
+                      </font>
+                      <extInfo xsi:type="form:LabelDecorationExtInfo">
+                        <horizontalAlign>Left</horizontalAlign>
+                      </extInfo>
+                    </items>
+                    <visible>true</visible>
+                    <enabled>true</enabled>
+                    <userVisible>
+                      <common>true</common>
+                    </userVisible>
+                    <type>UsualGroup</type>
+                    <extInfo xsi:type="form:UsualGroupExtInfo">
+                      <group>Vertical</group>
+                      <verticalSpacing>None</verticalSpacing>
+                      <united>true</united>
+                      <throughAlign>DontUse</throughAlign>
+                      <currentRowUse>Auto</currentRowUse>
+                    </extInfo>
+                  </items>
+                  <items xsi:type="form:FormGroup">
+                    <name>ГруппаСлойЗначения</name>
+                    <id>20489</id>
+                    <items xsi:type="form:Decoration">
+                      <name>ПолеСводкаОбщийИндекс</name>
+                      <id>9601</id>
+                      <title>
+                        <key>ru</key>
+                        <value>—</value>
+                      </title>
+                      <visible>true</visible>
+                      <enabled>true</enabled>
+                      <userVisible>
+                        <common>true</common>
+                      </userVisible>
+                      <type>Label</type>
+                      <width>10</width>
+                      <autoMaxWidth>false</autoMaxWidth>
+                      <autoMaxHeight>true</autoMaxHeight>
+                      <horizontalStretch>false</horizontalStretch>
+                      <textColor xsi:type="core:ColorDef">
+                        <red>24</red>
+                        <green>24</green>
+                        <blue>27</blue>
+                      </textColor>
+                      <font xsi:type="core:FontDef">
+                        <height>9.0</height>
+                      </font>
+                      <extInfo xsi:type="form:LabelDecorationExtInfo">
+                        <horizontalAlign>Left</horizontalAlign>
+                      </extInfo>
+                    </items>
+                    <items xsi:type="form:Decoration">
+                      <name>ПолеСлойСерверОценка</name>
+                      <id>9602</id>
+                      <title>
+                        <key>ru</key>
+                        <value>—</value>
+                      </title>
+                      <visible>true</visible>
+                      <enabled>true</enabled>
+                      <userVisible>
+                        <common>true</common>
+                      </userVisible>
+                      <type>Label</type>
+                      <width>10</width>
+                      <autoMaxWidth>false</autoMaxWidth>
+                      <autoMaxHeight>true</autoMaxHeight>
+                      <horizontalStretch>false</horizontalStretch>
+                      <textColor xsi:type="core:ColorDef">
+                        <red>24</red>
+                        <green>24</green>
+                        <blue>27</blue>
+                      </textColor>
+                      <font xsi:type="core:FontDef">
+                        <height>9.0</height>
+                      </font>
+                      <extInfo xsi:type="form:LabelDecorationExtInfo">
+                        <horizontalAlign>Left</horizontalAlign>
+                      </extInfo>
+                    </items>
+                    <items xsi:type="form:Decoration">
+                      <name>ПолеСлойСУБДОценка</name>
+                      <id>9603</id>
+                      <title>
+                        <key>ru</key>
+                        <value>—</value>
+                      </title>
+                      <visible>true</visible>
+                      <enabled>true</enabled>
+                      <userVisible>
+                        <common>true</common>
+                      </userVisible>
+                      <type>Label</type>
+                      <width>10</width>
+                      <autoMaxWidth>false</autoMaxWidth>
+                      <autoMaxHeight>true</autoMaxHeight>
+                      <horizontalStretch>false</horizontalStretch>
+                      <textColor xsi:type="core:ColorDef">
+                        <red>24</red>
+                        <green>24</green>
+                        <blue>27</blue>
+                      </textColor>
+                      <font xsi:type="core:FontDef">
+                        <height>9.0</height>
+                      </font>
+                      <extInfo xsi:type="form:LabelDecorationExtInfo">
+                        <horizontalAlign>Left</horizontalAlign>
+                      </extInfo>
+                    </items>
+                    <items xsi:type="form:Decoration">
+                      <name>ПолеСлойКлиентОценка</name>
+                      <id>9604</id>
+                      <title>
+                        <key>ru</key>
+                        <value>—</value>
+                      </title>
+                      <visible>true</visible>
+                      <enabled>true</enabled>
+                      <userVisible>
+                        <common>true</common>
+                      </userVisible>
+                      <type>Label</type>
+                      <width>10</width>
+                      <autoMaxWidth>false</autoMaxWidth>
+                      <autoMaxHeight>true</autoMaxHeight>
+                      <horizontalStretch>false</horizontalStretch>
+                      <textColor xsi:type="core:ColorDef">
+                        <red>24</red>
+                        <green>24</green>
+                        <blue>27</blue>
+                      </textColor>
+                      <font xsi:type="core:FontDef">
+                        <height>9.0</height>
+                      </font>
+                      <extInfo xsi:type="form:LabelDecorationExtInfo">
+                        <horizontalAlign>Left</horizontalAlign>
+                      </extInfo>
+                    </items>
+                    <items xsi:type="form:Decoration">
+                      <name>ПолеСлойСетьДискОценка</name>
+                      <id>9605</id>
+                      <title>
+                        <key>ru</key>
+                        <value>—</value>
+                      </title>
+                      <visible>true</visible>
+                      <enabled>true</enabled>
+                      <userVisible>
+                        <common>true</common>
+                      </userVisible>
+                      <type>Label</type>
+                      <width>10</width>
+                      <autoMaxWidth>false</autoMaxWidth>
+                      <autoMaxHeight>true</autoMaxHeight>
+                      <horizontalStretch>false</horizontalStretch>
+                      <textColor xsi:type="core:ColorDef">
+                        <red>24</red>
+                        <green>24</green>
+                        <blue>27</blue>
+                      </textColor>
+                      <font xsi:type="core:FontDef">
+                        <height>9.0</height>
+                      </font>
+                      <extInfo xsi:type="form:LabelDecorationExtInfo">
+                        <horizontalAlign>Left</horizontalAlign>
+                      </extInfo>
+                    </items>
+                    <visible>true</visible>
+                    <enabled>true</enabled>
+                    <userVisible>
+                      <common>true</common>
+                    </userVisible>
+                    <horizontalStretch>true</horizontalStretch>
+                    <type>UsualGroup</type>
+                    <extInfo xsi:type="form:UsualGroupExtInfo">
+                      <group>Vertical</group>
+                      <verticalSpacing>None</verticalSpacing>
+                      <united>true</united>
+                      <throughAlign>DontUse</throughAlign>
+                      <currentRowUse>Auto</currentRowUse>
+                    </extInfo>
+                  </items>
+                  <visible>true</visible>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <type>UsualGroup</type>
+                  <extInfo xsi:type="form:UsualGroupExtInfo">
+                    <group>AlwaysHorizontal</group>
+                    <horizontalSpacing>Single</horizontalSpacing>
+                    <united>true</united>
+                    <throughAlign>DontUse</throughAlign>
+                    <currentRowUse>Auto</currentRowUse>
+                  </extInfo>
+                </items>
+                <visible>true</visible>
+                <enabled>true</enabled>
+                <userVisible>
+                  <common>true</common>
+                </userVisible>
+                <title>
+                  <key>ru</key>
+                  <value>Индекс и оценки по слоям</value>
+                </title>
+                <width>24</width>
+                <horizontalStretch>true</horizontalStretch>
+                <type>UsualGroup</type>
+                <extInfo xsi:type="form:UsualGroupExtInfo">
+                  <group>Vertical</group>
+                  <verticalSpacing>Half</verticalSpacing>
+                  <representation>None</representation>
+                  <united>true</united>
+                  <showTitle>false</showTitle>
+                  <throughAlign>DontUse</throughAlign>
+                  <currentRowUse>Auto</currentRowUse>
+                </extInfo>
+              </items>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <type>UsualGroup</type>
+              <extInfo xsi:type="form:UsualGroupExtInfo">
+                <group>AlwaysHorizontal</group>
+                <horizontalSpacing>Double</horizontalSpacing>
+                <throughAlign>DontUse</throughAlign>
+              </extInfo>
+            </items>
             <items xsi:type="form:FormGroup">
               <name>ГруппаГостьПодробностиШапки</name>
               <id>9195</id>
