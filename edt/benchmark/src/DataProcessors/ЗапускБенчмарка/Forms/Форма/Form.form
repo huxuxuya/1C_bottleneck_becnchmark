@@ -2037,7 +2037,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>8</width>
+                <width>7</width>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
@@ -2062,7 +2062,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>10</width>
+                <width>9</width>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
@@ -2112,7 +2112,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>11</width>
+                <width>9</width>
                 <horizontalStretch>true</horizontalStretch>
               </extInfo>
             </items>
@@ -2166,7 +2166,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Right</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>7</width>
+                <width>6</width>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
@@ -2372,7 +2372,7 @@
             <id>9517</id>
             <title>
               <key>ru</key>
-              <value>История</value>
+              <value>★ закреплён · ◉ эталон · ◆ готовый · ● прогон</value>
             </title>
             <enabled>true</enabled>
             <userVisible>
@@ -2381,8 +2381,13 @@
             <type>Label</type>
             <autoMaxHeight>true</autoMaxHeight>
             <horizontalStretch>true</horizontalStretch>
+            <textColor xsi:type="core:ColorDef">
+              <red>107</red>
+              <green>114</green>
+              <blue>128</blue>
+            </textColor>
             <font xsi:type="core:FontDef">
-              <height>9.0</height>
+              <height>8.0</height>
             </font>
             <extInfo xsi:type="form:LabelDecorationExtInfo">
               <horizontalAlign>Left</horizontalAlign>
