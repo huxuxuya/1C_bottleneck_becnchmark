@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="268" viewBox="0 0 1200 268" role="img" aria-label="YAxUnit Functional Tests Board">
+  <rect width="1200" height="268" fill="#FFFFFF" stroke="#D6DCE5" stroke-width="1"/>
+  <rect width="1200" height="5" fill="#071E3D"/>
+  <text x="44" y="34" font-family="-apple-system, 'Segoe UI', 'Liberation Sans', Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="0.14em" fill="#0055A4">EXHIBIT 03 · FUNCTIONAL VERIFICATION (YAXUNIT)</text>
+  <text x="44" y="62" font-family="Georgia, Cambria, 'Times New Roman', serif" font-size="22" font-weight="700" fill="#071E3D">Результаты тестов и самые медленные кейсы</text>
+  <rect x="1008" y="30" width="148" height="24" rx="2" fill="#F5F7FA" stroke="#D6DCE5" stroke-width="1"/>
+  <text x="1082" y="46" text-anchor="middle" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#071E3D">SCOPE: ALL</text>
+  <line x1="428" y1="86" x2="428" y2="244" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="44" y="88" font-family="-apple-system, 'Segoe UI', 'Liberation Sans', Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#64748B">СВОДКА ВЫПОЛНЕНИЯ</text>
+  <text x="456" y="88" font-family="-apple-system, 'Segoe UI', 'Liberation Sans', Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="0.08em" fill="#64748B">ТОП-5 САМЫХ МЕДЛЕННЫХ ТЕСТОВ</text>
+  <circle cx="136" cy="162" r="54" fill="none" stroke="#E2E8F0" stroke-width="20"/><text x="136" y="162" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'Liberation Sans', Arial, sans-serif" font-size="13" font-weight="700" fill="#64748B">N/V</text><text x="136" y="180" text-anchor="middle" font-family="-apple-system, 'Segoe UI', 'Liberation Sans', Arial, sans-serif" font-size="9.5" fill="#94A3B8">0 tests</text>
+  <rect x="228" y="128" width="10" height="10" fill="#0F766E"/><text x="246" y="138" font-family="-apple-system, 'Segoe UI', 'Liberation Sans', Arial, sans-serif" font-size="12" fill="#334155">Passed: <tspan font-weight="700" fill="#071E3D">0</tspan></text><rect x="228" y="156" width="10" height="10" fill="#B91C1C"/><text x="246" y="166" font-family="-apple-system, 'Segoe UI', 'Liberation Sans', Arial, sans-serif" font-size="12" fill="#334155">Failed: <tspan font-weight="700" fill="#071E3D">0</tspan></text><rect x="228" y="184" width="10" height="10" fill="#94A3B8"/><text x="246" y="194" font-family="-apple-system, 'Segoe UI', 'Liberation Sans', Arial, sans-serif" font-size="12" fill="#334155">Skipped: <tspan font-weight="700" fill="#071E3D">0</tspan></text>
+  <text x="456" y="158" font-family="-apple-system, 'Segoe UI', 'Liberation Sans', Arial, sans-serif" font-size="12" fill="#64748B">В этом прогоне данные YAxUnit JUnit не формировались.</text>
+</svg>
