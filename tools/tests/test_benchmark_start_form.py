@@ -114,9 +114,12 @@ class BenchmarkStartForm(unittest.TestCase):
         self.assertIsNotNone(stand_label)
         module = (FORM_DIR / "Module.bsl").read_text(encoding="utf-8-sig")
         self.assertIn("БенчмаркХранилищеПрогонов.ОписаниеСтендаПрогона(ВыбранныйИД)", module)
-        self.assertIn('"Стенд эталона: " + ОписаниеСтендаЭталона.Текст', module)
+        self.assertIn("СтартЭталонПаспортГруппа", module)
+        self.assertIn("СтартПросматриваемыйПаспортГруппа", module)
         self.assertIn("Описание стенда для этого эталона не сохранено", module)
         self.assertIn("Не удалось загрузить описание стенда", module)
+        self.assertIsNotNone(find_form_element(group, "СтартЭталонПаспортГруппа"))
+        self.assertIsNotNone(find_form_element(form, "СтартПросматриваемыйПаспортГруппа"))
         common = (ROOT / "edt/benchmark/src/CommonModules/БенчмаркХранилищеПрогонов/Module.bsl").read_text(
             encoding="utf-8-sig")
         self.assertIn("Функция ОписаниеСтендаПрогона(Знач ИдентификаторПрогона) Экспорт", common)
