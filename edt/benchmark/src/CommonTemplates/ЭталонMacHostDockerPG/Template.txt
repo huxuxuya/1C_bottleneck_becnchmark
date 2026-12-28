@@ -267,7 +267,7 @@
   }
  ],
  "ПаспортаСистем": {
-  "Клиент": "{\"context\":\"client\",\"source\":\"platform\",\"platformVersion\":\"8.5.1.1529\",\"platformType\":\"MacOS x86-64\",\"osVersion\":\"Darwin 27.0.0 Darwin Kernel Version 27.0.0: Tue Aug 11 21:22:49 PDT 2026; root:xnu-13432.1.9~1/RELEASE_ARM64_T6000\",\"processor\":\"x86_64\",\"memoryMB\":\"65 536\",\"hostname\":\"MacBook-Pro.local\"}",
+  "Клиент": "{\"context\":\"client\",\"source\":\"platform\",\"platformVersion\":\"8.5.1.1529\",\"platformType\":\"MacOS x86-64\",\"osVersion\":\"Darwin 27.0.0 Darwin Kernel Version 27.0.0: Tue Aug 11 21:22:49 PDT 2026; root:xnu-13432.1.9~1/RELEASE_ARM64_T6000\",\"processor\":\"x86_64\",\"memoryMB\":\"65 536\",\"hostname\":\"macbook-client\"}",
   "Сервер": "{\n \"context\": \"server\",\n \"source\": \"platform\",\n \"platformVersion\": \"8.5.1.1529\",\n \"platformType\": \"Linux ARM64\",\n \"osVersion\": \"Linux 5.15.49-linuxkit #1 SMP PREEMPT Tue Sep 13 07:51:32 UTC 2022\",\n \"processor\": \"aarch64\",\n \"memoryMB\": \"3 933\",\n \"hostname\": \"1c-server\",\n \"dbMode\": \"Клиент-серверный\",\n \"dbms\": \"\",\n \"configVersion\": \"0.2.4\"\n}"
  },
  "ДиагностикаГостя": {
@@ -3172,7 +3172,7 @@
   "ТипСУБД": "",
   "КоличествоПроб": 20,
   "ДлительностьСек": 9,
-  "ВыходнойФайл": "/Users/fedortimokhov/Documents/Projects/1C_bottleneck_becnchmark/build/baselines/mac-host-docker-pg.json",
+  "ВыходнойФайл": "baselines/mac-host-docker-pg.json",
   "Успешно": true,
   "Ошибка": "",
   "ОбщийБалл": 459.6,

@@ -3172,7 +3172,7 @@
   "ТипСУБД": "",
   "КоличествоПроб": 20,
   "ДлительностьСек": 10,
-  "ВыходнойФайл": "/Users/fedortimokhov/Documents/Projects/1C_bottleneck_becnchmark/build/baselines/mac-file.json",
+  "ВыходнойФайл": "baselines/mac-file.json",
   "Успешно": true,
   "Ошибка": "",
   "ОбщийБалл": 938.8,
