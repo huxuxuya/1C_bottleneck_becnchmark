@@ -95,16 +95,16 @@ class ComparabilityAndFiltersTests(unittest.TestCase):
         self.assertIn('Элементы.ЗаголовокСравненияСтарта.Заголовок = "⚠ " + Сопоставимость.Причина;', block_body)
         self.assertIn("несопоставимо (", block_body)
 
-    def test_environment_filters_and_file_ib_profile_hiding(self):
+    def test_environment_filters_and_file_ib_profile_labels(self):
         storage_text = STORAGE_MODULE.read_text(encoding="utf-8-sig")
         form_text = FORM_MODULE.read_text(encoding="utf-8-sig")
 
         init_body = _extract_proc(form_text, "Процедура", "ИнициализироватьСпискиФильтров")
         self.assertIn('ЭтоФайловаяИБ = (РежимИБФормы = "Файловый")', init_body)
-        self.assertIn("Если Не ЭтоФайловаяИБ Тогда", init_body)
-        idx_guard = init_body.index("Если Не ЭтоФайловаяИБ Тогда")
-        self.assertLess(idx_guard, init_body.index('"guest-posting"'))
-        self.assertLess(idx_guard, init_body.index('"guest-mixed"'))
+        self.assertIn("Если ЭтоФайловаяИБ Тогда", init_body)
+        self.assertIn("только К/С — недоступно в файловой", init_body)
+        self.assertGreaterEqual(init_body.count('"guest-posting"'), 2)
+        self.assertGreaterEqual(init_body.count('"guest-mixed"'), 2)
         self.assertIn('Элементы.ПолеСтартФильтрСреда.СписокВыбора.Добавить("Текущая"', init_body)
         self.assertIn('Элементы.ПолеСтартФильтрСреда.СписокВыбора.Добавить("Все"', init_body)
         self.assertIn('Элементы.ПолеСтартФильтрТипаПрогонов.СписокВыбора.Добавить("ПолныеИБазовые"', init_body)

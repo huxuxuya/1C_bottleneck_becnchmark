@@ -285,6 +285,193 @@
     </extInfo>
   </items>
   <items xsi:type="form:FormGroup">
+    <name>ГруппаЖивойПрогрессПрогона</name>
+    <id>22800</id>
+    <items xsi:type="form:Decoration">
+      <name>ПолеЖивойПрогрессЗаголовок</name>
+      <id>22802</id>
+      <title>
+        <key>ru</key>
+        <value>◐ Выполняется проверка…</value>
+      </title>
+      <visible>true</visible>
+      <enabled>true</enabled>
+      <userVisible>
+        <common>true</common>
+      </userVisible>
+      <extendedTooltip>
+        <name>ПолеЖивойПрогрессЗаголовокРасширеннаяПодсказка</name>
+        <id>22803</id>
+        <type>Label</type>
+        <autoMaxWidth>true</autoMaxWidth>
+        <autoMaxHeight>true</autoMaxHeight>
+        <extInfo xsi:type="form:LabelDecorationExtInfo">
+          <horizontalAlign>Left</horizontalAlign>
+        </extInfo>
+      </extendedTooltip>
+      <type>Label</type>
+      <autoMaxHeight>true</autoMaxHeight>
+      <horizontalStretch>true</horizontalStretch>
+      <textColor xsi:type="core:ColorDef">
+        <red>17</red>
+        <green>24</green>
+        <blue>39</blue>
+      </textColor>
+      <font xsi:type="core:FontDef">
+        <height>10.0</height>
+        <bold>true</bold>
+      </font>
+      <extInfo xsi:type="form:LabelDecorationExtInfo">
+        <horizontalAlign>Left</horizontalAlign>
+      </extInfo>
+    </items>
+    <items xsi:type="form:FormField">
+      <name>ИндикаторПрогрессаПрогона</name>
+      <id>22804</id>
+      <title>
+        <key>ru</key>
+        <value>Ход выполнения</value>
+      </title>
+      <visible>true</visible>
+      <enabled>true</enabled>
+      <userVisible>
+        <common>true</common>
+      </userVisible>
+      <dataPath xsi:type="form:DataPath">
+        <segments>ПроцентПрогрессаПрогона</segments>
+      </dataPath>
+      <titleLocation>None</titleLocation>
+      <extendedTooltip>
+        <name>ИндикаторПрогрессаПрогонаРасширеннаяПодсказка</name>
+        <id>22805</id>
+        <type>Label</type>
+        <autoMaxWidth>true</autoMaxWidth>
+        <autoMaxHeight>true</autoMaxHeight>
+        <extInfo xsi:type="form:LabelDecorationExtInfo">
+          <horizontalAlign>Left</horizontalAlign>
+        </extInfo>
+      </extendedTooltip>
+      <contextMenu>
+        <name>ИндикаторПрогрессаПрогонаКонтекстноеМеню</name>
+        <id>22806</id>
+        <autoFill>true</autoFill>
+      </contextMenu>
+      <type>ProgressBarField</type>
+      <editMode>Enter</editMode>
+      <showInHeader>true</showInHeader>
+      <headerHorizontalAlign>Left</headerHorizontalAlign>
+      <showInFooter>true</showInFooter>
+      <height>1</height>
+      <horizontalStretch>true</horizontalStretch>
+      <extInfo xsi:type="form:ProgressBarFieldExtInfo">
+        <minValue>0</minValue>
+        <maxValue>100</maxValue>
+        <showPercent>true</showPercent>
+      </extInfo>
+    </items>
+    <items xsi:type="form:Decoration">
+      <name>ПолеЖивойПрогрессТекущийТест</name>
+      <id>22807</id>
+      <title>
+        <key>ru</key>
+        <value>Сейчас тестируется: подготовка…</value>
+      </title>
+      <visible>true</visible>
+      <enabled>true</enabled>
+      <userVisible>
+        <common>true</common>
+      </userVisible>
+      <extendedTooltip>
+        <name>ПолеЖивойПрогрессТекущийТестРасширеннаяПодсказка</name>
+        <id>22808</id>
+        <type>Label</type>
+        <autoMaxWidth>true</autoMaxWidth>
+        <autoMaxHeight>true</autoMaxHeight>
+        <extInfo xsi:type="form:LabelDecorationExtInfo">
+          <horizontalAlign>Left</horizontalAlign>
+        </extInfo>
+      </extendedTooltip>
+      <type>Label</type>
+      <autoMaxHeight>true</autoMaxHeight>
+      <horizontalStretch>true</horizontalStretch>
+      <textColor xsi:type="core:ColorDef">
+        <red>30</red>
+        <green>64</green>
+        <blue>175</blue>
+      </textColor>
+      <font xsi:type="core:FontDef">
+        <height>9.5</height>
+      </font>
+      <extInfo xsi:type="form:LabelDecorationExtInfo">
+        <horizontalAlign>Left</horizontalAlign>
+      </extInfo>
+    </items>
+    <items xsi:type="form:Decoration">
+      <name>ПолеЖивойПрогрессВыполнено</name>
+      <id>22809</id>
+      <title>
+        <key>ru</key>
+        <value></value>
+      </title>
+      <visible>false</visible>
+      <enabled>true</enabled>
+      <userVisible>
+        <common>true</common>
+      </userVisible>
+      <extendedTooltip>
+        <name>ПолеЖивойПрогрессВыполненоРасширеннаяПодсказка</name>
+        <id>22810</id>
+        <type>Label</type>
+        <autoMaxWidth>true</autoMaxWidth>
+        <autoMaxHeight>true</autoMaxHeight>
+        <extInfo xsi:type="form:LabelDecorationExtInfo">
+          <horizontalAlign>Left</horizontalAlign>
+        </extInfo>
+      </extendedTooltip>
+      <type>Label</type>
+      <autoMaxHeight>true</autoMaxHeight>
+      <horizontalStretch>true</horizontalStretch>
+      <textColor xsi:type="core:ColorDef">
+        <red>75</red>
+        <green>85</green>
+        <blue>99</blue>
+      </textColor>
+      <font xsi:type="core:FontDef">
+        <height>9.0</height>
+      </font>
+      <extInfo xsi:type="form:LabelDecorationExtInfo">
+        <horizontalAlign>Left</horizontalAlign>
+      </extInfo>
+    </items>
+    <visible>false</visible>
+    <enabled>true</enabled>
+    <userVisible>
+      <common>true</common>
+    </userVisible>
+    <extendedTooltip>
+      <name>ГруппаЖивойПрогрессПрогонаРасширеннаяПодсказка</name>
+      <id>22801</id>
+      <type>Label</type>
+      <autoMaxWidth>true</autoMaxWidth>
+      <autoMaxHeight>true</autoMaxHeight>
+      <extInfo xsi:type="form:LabelDecorationExtInfo">
+        <horizontalAlign>Left</horizontalAlign>
+      </extInfo>
+    </extendedTooltip>
+    <horizontalStretch>true</horizontalStretch>
+    <verticalStretch>false</verticalStretch>
+    <type>UsualGroup</type>
+    <extInfo xsi:type="form:UsualGroupExtInfo">
+      <group>Vertical</group>
+      <behavior>Auto</behavior>
+      <representation>NormalSeparation</representation>
+      <united>true</united>
+      <showTitle>false</showTitle>
+      <throughAlign>DontUse</throughAlign>
+      <currentRowUse>Auto</currentRowUse>
+    </extInfo>
+  </items>
+  <items xsi:type="form:FormGroup">
     <name>ВкладкиПульта</name>
     <id>9417</id>
     <items xsi:type="form:FormGroup">
@@ -3813,6 +4000,33 @@
                   <commandName>Form.Command.ВернутьсяКГлавномуОтклонению</commandName>
                   <buttonImportance>Normal</buttonImportance>
                 </items>
+                <items xsi:type="form:Button">
+                  <name>КнопкаЗапуститьВыбранныйТест</name>
+                  <id>22811</id>
+                  <title>
+                    <key>ru</key>
+                    <value>▶ Запустить выбранный тест</value>
+                  </title>
+                  <visible>true</visible>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <extendedTooltip>
+                    <name>КнопкаЗапуститьВыбранныйТестРасширеннаяПодсказка</name>
+                    <id>22812</id>
+                    <type>Label</type>
+                    <autoMaxWidth>true</autoMaxWidth>
+                    <autoMaxHeight>true</autoMaxHeight>
+                    <extInfo xsi:type="form:LabelDecorationExtInfo">
+                      <horizontalAlign>Left</horizontalAlign>
+                    </extInfo>
+                  </extendedTooltip>
+                  <type>UsualButton</type>
+                  <commandName>Form.Command.ЗапуститьВыбранныйТестИзДерева</commandName>
+                  <representation>Auto</representation>
+                  <buttonImportance>Usual</buttonImportance>
+                </items>
                 <visible>true</visible>
                 <enabled>true</enabled>
                 <userVisible>
@@ -3827,6 +4041,43 @@
                   <verticalAlign>Center</verticalAlign>
                   <united>true</united>
                   <throughAlign>DontUse</throughAlign>
+                </extInfo>
+              </items>
+              <items xsi:type="form:Decoration">
+                <name>ПолеСводкаСостоянияДерева</name>
+                <id>22813</id>
+                <title>
+                  <key>ru</key>
+                  <value>Выберите любой тест или группу в дереве и нажмите «▶ Запустить выбранный тест»</value>
+                </title>
+                <visible>true</visible>
+                <enabled>true</enabled>
+                <userVisible>
+                  <common>true</common>
+                </userVisible>
+                <extendedTooltip>
+                  <name>ПолеСводкаСостоянияДереваРасширеннаяПодсказка</name>
+                  <id>22814</id>
+                  <type>Label</type>
+                  <autoMaxWidth>true</autoMaxWidth>
+                  <autoMaxHeight>true</autoMaxHeight>
+                  <extInfo xsi:type="form:LabelDecorationExtInfo">
+                    <horizontalAlign>Left</horizontalAlign>
+                  </extInfo>
+                </extendedTooltip>
+                <type>Label</type>
+                <autoMaxHeight>true</autoMaxHeight>
+                <horizontalStretch>true</horizontalStretch>
+                <textColor xsi:type="core:ColorDef">
+                  <red>75</red>
+                  <green>85</green>
+                  <blue>99</blue>
+                </textColor>
+                <font xsi:type="core:FontDef">
+                  <height>9.0</height>
+                </font>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
                 </extInfo>
               </items>
               <items xsi:type="form:Decoration">
@@ -3942,19 +4193,20 @@
                     <key>ru</key>
                     <value>Статус</value>
                   </title>
-                  <visible>false</visible>
+                  <visible>true</visible>
                   <enabled>true</enabled>
                   <userVisible>
                     <common>true</common>
                   </userVisible>
                   <dataPath xsi:type="form:DataPath">
-                    <segments>МаршрутДерево.РезультатТекстом</segments>
+                    <segments>МаршрутДерево.СтатусОтображение</segments>
                   </dataPath>
                   <type>InputField</type>
                   <editMode>EnterOnInput</editMode>
                   <showInHeader>true</showInHeader>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>15</width>
+                    <width>19</width>
+                    <horizontalStretch>false</horizontalStretch>
                     <chooseType>true</chooseType>
                     <typeDomainEnabled>true</typeDomainEnabled>
                     <textEdit>true</textEdit>
@@ -3965,7 +4217,7 @@
                   <id>9330</id>
                   <title>
                     <key>ru</key>
-                    <value>Замер</value>
+                    <value>Измерение</value>
                   </title>
                   <visible>true</visible>
                   <enabled>true</enabled>
@@ -3981,7 +4233,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>8</width>
+                    <width>13</width>
                     <horizontalStretch>false</horizontalStretch>
                     <chooseType>true</chooseType>
                     <typeDomainEnabled>true</typeDomainEnabled>
@@ -5006,6 +5258,31 @@
                 <contextMenu>
                   <name>ДеревоМаршрутаКонтекстноеМеню</name>
                   <id>9923</id>
+                  <items xsi:type="form:Button">
+                    <name>ДеревоМаршрутаКонтекстноеМенюЗапуститьТест</name>
+                    <id>22815</id>
+                    <title>
+                      <key>ru</key>
+                      <value>▶ Запустить выбранный тест / группу</value>
+                    </title>
+                    <visible>true</visible>
+                    <enabled>true</enabled>
+                    <userVisible>
+                      <common>true</common>
+                    </userVisible>
+                    <extendedTooltip>
+                      <name>ДеревоМаршрутаКонтекстноеМенюЗапуститьТестРасширеннаяПодсказка</name>
+                      <id>22816</id>
+                      <type>Label</type>
+                      <autoMaxWidth>true</autoMaxWidth>
+                      <autoMaxHeight>true</autoMaxHeight>
+                      <extInfo xsi:type="form:LabelDecorationExtInfo">
+                        <horizontalAlign>Left</horizontalAlign>
+                      </extInfo>
+                    </extendedTooltip>
+                    <commandName>Form.Command.ЗапуститьВыбранныйТестИзДерева</commandName>
+                    <representation>Auto</representation>
+                  </items>
                   <autoFill>true</autoFill>
                 </contextMenu>
                 <representation>Tree</representation>
@@ -12753,9 +13030,27 @@
       <name>ЗамерИлиСтатус</name>
       <title>
         <key>ru</key>
-        <value>Замер</value>
+        <value>Измерение</value>
       </title>
       <id>93</id>
+      <valueType>
+        <types>String</types>
+        <stringQualifiers/>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+    <columns>
+      <name>СтатусОтображение</name>
+      <title>
+        <key>ru</key>
+        <value>Статус</value>
+      </title>
+      <id>94</id>
       <valueType>
         <types>String</types>
         <stringQualifiers/>
@@ -14589,6 +14884,26 @@
       <common>true</common>
     </edit>
   </attributes>
+  <attributes>
+    <name>ПроцентПрогрессаПрогона</name>
+    <title>
+      <key>ru</key>
+      <value>Процент выполнения прогона</value>
+    </title>
+    <id>22850</id>
+    <valueType>
+      <types>Number</types>
+      <numberQualifiers>
+        <precision>3</precision>
+      </numberQualifiers>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
   <formCommands>
     <name>ЗамерПослеИзменения</name>
     <title>
@@ -15209,6 +15524,23 @@
     <action xsi:type="form:FormCommandHandlerContainer">
       <handler>
         <name>СнятьБлокировкуПрогона</name>
+      </handler>
+    </action>
+    <currentRowUse>Auto</currentRowUse>
+  </formCommands>
+  <formCommands>
+    <name>ЗапуститьВыбранныйТестИзДерева</name>
+    <title>
+      <key>ru</key>
+      <value>▶ Запустить выбранный тест</value>
+    </title>
+    <id>22860</id>
+    <use>
+      <common>true</common>
+    </use>
+    <action xsi:type="form:FormCommandHandlerContainer">
+      <handler>
+        <name>ЗапуститьВыбранныйТестИзДерева</name>
       </handler>
     </action>
     <currentRowUse>Auto</currentRowUse>
