@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths:
       - 'edt/**'
-      - 'tools/**'
       - 'native/**'
   workflow_dispatch:
     inputs:
@@ -26,6 +25,9 @@ on:
         default: false
         type: boolean
 
+env:
+  RELEASE_EVERY_N_PRS: '10'
+
 concurrency:
   group: release-1c-main
   cancel-in-progress: false
@@ -35,13 +37,77 @@ permissions:
   actions: read
 
 jobs:
-  release-cf:
-    name: Bump Version, Build .cf & Publish Release
+  release-gate:
+    name: Bump version & check 10-PR release gate
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'push' &&
        github.actor != 'github-actions[bot]' &&
        !contains(github.event.head_commit.message, '[skip ci]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      should_release: ${{ steps.gate.outputs.should_release }}
+      already_bumped: ${{ steps.gate.outputs.already_bumped }}
+      commit_sha: ${{ steps.gate.outputs.commit_sha }}
+      pr_count: ${{ steps.gate.outputs.pr_count }}
+      last_tag: ${{ steps.gate.outputs.last_tag }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Bump version on push & evaluate PR threshold
+        id: gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          last_tag=$(git describe --tags --abbrev=0 --match "v*" 2>/dev/null || true)
+          if [ -n "$last_tag" ]; then
+            rev_range="${last_tag}..HEAD"
+          else
+            rev_range="HEAD"
+          fi
+          pr_count=$(python3 tools/scripts/bump_version.py --count-prs --range "$rev_range")
+          echo "last_tag=$last_tag" >> "$GITHUB_OUTPUT"
+          echo "pr_count=$pr_count" >> "$GITHUB_OUTPUT"
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+            echo "already_bumped=false" >> "$GITHUB_OUTPUT"
+            echo "commit_sha=" >> "$GITHUB_OUTPUT"
+            echo "Manual release requested (PRs since ${last_tag:-start}: $pr_count)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          new_ver=$(python3 tools/scripts/bump_version.py --bump auto --write | tr -d '[:space:]')
+          echo "Bumped Configuration.mdo version to $new_ver"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add edt/benchmark/src/Configuration/Configuration.mdo
+          git commit -m "chore(release): bump version to ${new_ver} [skip ci]"
+          git fetch --quiet origin main
+          git pull --rebase origin main
+          git push origin HEAD:main
+          bump_sha=$(git rev-parse HEAD)
+
+          echo "already_bumped=true" >> "$GITHUB_OUTPUT"
+          echo "commit_sha=$bump_sha" >> "$GITHUB_OUTPUT"
+
+          threshold="${RELEASE_EVERY_N_PRS}"
+          if [ "$pr_count" -ge "$threshold" ]; then
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+            echo "Version bumped to ${new_ver}. Release gate passed: ${pr_count}/${threshold} PRs since ${last_tag:-start}." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+            echo "Version bumped to ${new_ver}. Release skipped: ${pr_count}/${threshold} PRs since ${last_tag:-start}." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+  release-cf:
+    name: Build .cf & Publish Release
+    needs: release-gate
+    if: needs.release-gate.outputs.should_release == 'true'
     runs-on: [self-hosted, Windows, X64, palit-release]
     timeout-minutes: 30
     defaults:
@@ -56,6 +122,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: ${{ needs.release-gate.outputs.commit_sha || github.sha }}
 
       - name: Locate 1C, EDT CLI and Java 25
         uses: ./.github/actions/setup-1c-windows
@@ -74,15 +141,16 @@ jobs:
       - name: Compute / bump configuration version
         id: ver
         run: |
-          if ("${{ github.event_name }}" -eq "push") {
-            $bump = "auto"
-          } else {
-            $bump = "${{ inputs.bump }}"
-          }
-          if ($bump -eq "none") {
+          if ("${{ needs.release-gate.outputs.already_bumped }}" -eq "true") {
+            $bump = "none"
             $newVer = (python tools/scripts/bump_version.py --get).Trim()
           } else {
-            $newVer = (python tools/scripts/bump_version.py --bump $bump --write).Trim()
+            $bump = "${{ inputs.bump }}"
+            if ($bump -eq "none") {
+              $newVer = (python tools/scripts/bump_version.py --get).Trim()
+            } else {
+              $newVer = (python tools/scripts/bump_version.py --bump $bump --write).Trim()
+            }
           }
           if ($LASTEXITCODE -ne 0 -or -not $newVer) { throw "bump_version.py failed" }
           $tag = "v$newVer"
@@ -199,22 +267,30 @@ jobs:
           "$hash  $fileName" | Out-File -FilePath (Join-Path $env:RUN_DIR "dist\SHA256SUMS.txt") -Encoding ascii
           Write-Host "Built $fileName ($((Get-Item $cfPath).Length) bytes), sha256=$hash"
 
-      - name: Commit bumped version and create tag
+      - name: Commit bumped version (manual dispatch)
         if: steps.ver.outputs.bump != 'none'
         run: |
-          $tag = "${{ steps.ver.outputs.tag }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add edt/benchmark/src/Configuration/Configuration.mdo
           git commit -m "chore(release): bump version to ${{ steps.ver.outputs.version }} [skip ci]"
           git fetch --quiet origin main --tags
           git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Create and push release tag
+        if: steps.ver.outputs.bump != 'none' || needs.release-gate.outputs.already_bumped == 'true'
+        run: |
+          $tag = "${{ steps.ver.outputs.tag }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --quiet origin --tags
           if (-not (git tag -l $tag)) {
             git tag -a $tag -m "Release $tag"
+            git push origin $tag
           } else {
             Write-Host "Tag $tag already exists; skipping tag creation."
           }
-          git push origin HEAD:main --follow-tags
 
       - name: Publish GitHub Release
         env:
