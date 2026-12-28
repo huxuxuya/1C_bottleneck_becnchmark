@@ -241,8 +241,8 @@ function Get-TabStripGeometry([string]$path) {
 
 # Only the active tab interrupts the grey bottom rule of the tab strip.
 # Compare a strip along yEdge with the page background 3px below.
-function Test-ActiveTab([string]$path, [int]$expectedX) {
-  $geom = Get-TabStripGeometry $path
+function Test-ActiveTab([string]$path, [int]$expectedX, $cachedGeom = $null) {
+  $geom = if ($null -ne $cachedGeom) { $cachedGeom } else { Get-TabStripGeometry $path }
   $yEdge = $geom.yEdge
   $centers = $geom.centers
   $bitmap = [System.Drawing.Bitmap]::new($path)
@@ -272,7 +272,7 @@ function Save-WindowScreenshot([IntPtr]$hwnd, [int]$width, [int]$height, [string
   [void][Win32Shot]::ShowWindow($hwnd, [Win32Shot]::SW_RESTORE)
   [void][Win32Shot]::SetWindowPos($hwnd, [IntPtr]::Zero, 0, 0, $width, $height, ([Win32Shot]::SWP_NOZORDER -bor [Win32Shot]::SWP_SHOWWINDOW))
   [void][Win32Shot]::SetForegroundWindow($hwnd)
-  Start-Sleep -Milliseconds 250
+  Start-Sleep -Milliseconds 120
 
   # PrintWindow renders in physical pixels, even if the caller uses logical coordinates.
   $rect = [Win32Shot]::GetPhysicalWindowRect($hwnd)
@@ -398,7 +398,7 @@ try {
     [void][Win32Shot]::SetWindowPos($hwnd, [Win32Shot]::HWND_TOPMOST, 0, 0, $w, $h, [Win32Shot]::SWP_SHOWWINDOW)
     [void][Win32Shot]::BringWindowToTop($hwnd)
     [void][Win32Shot]::SetForegroundWindow($hwnd)
-    Start-Sleep -Milliseconds 250
+    Start-Sleep -Milliseconds 120
     $rect = New-Object Win32Shot+RECT
     if (-not [Win32Shot]::GetWindowRect($hwnd, [ref]$rect)) {
       throw "Cannot read 1C window bounds for tab clicks"
@@ -411,8 +411,8 @@ try {
     $scrollX = $rect.Left + [Math]::Min(1150, [int]($w * 0.8))
     $scrollY = $rect.Top + [Math]::Min(450, [int]($h * 0.5))
     Write-Host "Scrolling outer form to top at ($scrollX,$scrollY)..."
-    [Win32Shot]::ScrollUpAt($scrollX, $scrollY, 12)
-    Start-Sleep -Milliseconds 250
+    [Win32Shot]::ScrollUpAt($scrollX, $scrollY, 6)
+    Start-Sleep -Milliseconds 120
 
     # Track hashes so we never silently publish a duplicate of another tab.
     $seenHashes = @{}
@@ -473,9 +473,9 @@ try {
               Start-Sleep -Milliseconds 300
               [Win32Shot]::ClickAt($clickX, $clickY)
             }
-            Start-Sleep -Milliseconds 350
+            Start-Sleep -Milliseconds 200
             Save-WindowScreenshot -hwnd $hwnd -width $w -height $h -filePath $pngPath
-            if (-not (Test-ActiveTab $pngPath ($t.x - $rect.Left))) {
+            if (-not (Test-ActiveTab $pngPath ($t.x - $rect.Left) $geom)) {
               Write-Host "Tab '$($t.name)' not active on attempt $attempt; retrying"
               Remove-Item -LiteralPath $pngPath -Force
               continue
@@ -506,7 +506,7 @@ try {
           if ($capturedUnique -and $smallName) {
             $smallPath = Join-Path $rawDir $smallName
             Save-WindowScreenshot -hwnd $hwnd -width 1280 -height 720 -filePath $smallPath
-            if (-not (Test-ActiveTab $smallPath ($t.x - $rect.Left))) {
+            if (-not (Test-ActiveTab $smallPath ($t.x - $rect.Left) $geom)) {
               Write-Warning "Tab '$($t.name)' lost after resize to 1280x720"
               Remove-Item -LiteralPath $smallPath -Force
             } else {
@@ -527,9 +527,6 @@ try {
   }
   if (-not $proc.HasExited) {
     Write-Host "Closing 1C client..."
-    [void]$proc.CloseMainWindow()
-    if (-not $proc.WaitForExit(8000)) {
-      Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
-    }
+    Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
   }
 }
