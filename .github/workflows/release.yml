@@ -121,7 +121,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
           ref: ${{ needs.release-gate.outputs.commit_sha || github.sha }}
 
       - name: Locate 1C, EDT CLI and Java 25
@@ -230,8 +230,29 @@ jobs:
           $built = $false
           if ($env:IBCMD_EXE -and (Test-Path $env:IBCMD_EXE)) {
             try {
-              & $env:IBCMD_EXE infobase create --db-path="$ibDir" --data="$srvData" --force
-              if ($LASTEXITCODE -ne 0) { throw "ibcmd infobase create failed ($LASTEXITCODE)" }
+              $v8Ver = if ($env:V8_VER) { $env:V8_VER } else { Split-Path (Split-Path (Split-Path $env:IBCMD_EXE)) -Leaf }
+              $ibEmptyCache = "C:\ci-cache\ib-empty-$v8Ver-v1"
+              $ibEmptyMarker = Join-Path $ibEmptyCache ".complete"
+              if (Test-Path $ibEmptyMarker) {
+                Write-Host "Restoring empty File IB from cache: $ibEmptyCache"
+                robocopy "$ibEmptyCache" "$ibDir" /E /XF .complete /NFL /NDL /NJH /NJS /NP | Out-Null
+                if ($LASTEXITCODE -ge 8) { throw "robocopy restore ib-empty failed ($LASTEXITCODE)" }
+                $global:LASTEXITCODE = 0
+                (Get-Item $ibEmptyCache).LastWriteTime = Get-Date
+              } else {
+                $ibEmptyTmp = "$ibEmptyCache.tmp"
+                if (Test-Path $ibEmptyTmp) { Remove-Item $ibEmptyTmp -Recurse -Force }
+                New-Item -ItemType Directory -Force -Path $ibEmptyTmp | Out-Null
+                Write-Host "Building empty File IB cache: $ibEmptyCache"
+                & $env:IBCMD_EXE infobase create --db-path="$ibEmptyTmp" --data="$srvData" --force
+                if ($LASTEXITCODE -ne 0) { throw "ibcmd infobase create failed ($LASTEXITCODE)" }
+                "ok" | Out-File (Join-Path $ibEmptyTmp ".complete") -Encoding ascii
+                if (Test-Path $ibEmptyCache) { Remove-Item $ibEmptyCache -Recurse -Force }
+                Move-Item $ibEmptyTmp $ibEmptyCache
+                robocopy "$ibEmptyCache" "$ibDir" /E /XF .complete /NFL /NDL /NJH /NJS /NP | Out-Null
+                if ($LASTEXITCODE -ge 8) { throw "robocopy restore ib-empty failed ($LASTEXITCODE)" }
+                $global:LASTEXITCODE = 0
+              }
               & $env:IBCMD_EXE infobase config import --db-path="$ibDir" --data="$srvData" "$xmlDir"
               if ($LASTEXITCODE -ne 0) { throw "ibcmd config import failed ($LASTEXITCODE)" }
               & $env:IBCMD_EXE infobase config save --db-path="$ibDir" --data="$srvData" "$cfPath"
