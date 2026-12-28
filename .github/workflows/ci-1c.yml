@@ -128,7 +128,8 @@ jobs:
         id: cache
         run: |
           $xmlCfCache = Join-Path $env:CI_CACHE "xml-cf-$($env:CF_TREE)-$($env:EDT_DIR_NAME)-v1"
-          $xmlCfeCache = Join-Path $env:CI_CACHE "xml-cfe-$($env:CFE_TREE)-$($env:CF_TREE)-$($env:EDT_DIR_NAME)-v1"
+          $xmlCfeCache = Join-Path $env:CI_CACHE "xml-cfe-$($env:CFE_TREE)-$($env:EDT_DIR_NAME)-v1"
+          $valCfeCache = Join-Path $env:CI_CACHE "val-cfe-$($env:CFE_TREE)-$($env:CF_TREE)-$($env:EDT_DIR_NAME)-v1"
           $ibTmplCache = Join-Path $env:CI_CACHE "ib-tmpl-$($env:V8_VER)-yax25.04-v1"
           $ibBaseCache = Join-Path $env:CI_CACHE "ib-base-$($env:CF_TREE)-$($env:V8_VER)-yax25.04-v1"
           $ibCache = Join-Path $env:CI_CACHE "ib-$($env:CF_TREE)-$($env:CFE_TREE)-$($env:V8_VER)-yax25.04-v1"
@@ -136,26 +137,31 @@ jobs:
           $cfHit = ((Test-Path (Join-Path $xmlCfCache ".complete")) -and
             (Test-Path (Join-Path $xmlCfCache "cf\Configuration.xml") -PathType Leaf) -and
             (Test-Path (Join-Path $xmlCfCache "edt-validate-benchmark.tsv") -PathType Leaf))
-          $cfeHit = ((Test-Path (Join-Path $xmlCfeCache ".complete")) -and
-            (Test-Path (Join-Path $xmlCfeCache "BenchmarkTests\Configuration.xml") -PathType Leaf) -and
-            (Test-Path (Join-Path $xmlCfeCache "edt-validate-BenchmarkTests.tsv") -PathType Leaf))
+          $cfeXmlHit = ((Test-Path (Join-Path $xmlCfeCache ".complete")) -and
+            (Test-Path (Join-Path $xmlCfeCache "BenchmarkTests\Configuration.xml") -PathType Leaf))
+          $cfeValHit = ((Test-Path (Join-Path $valCfeCache ".complete")) -and
+            (Test-Path (Join-Path $valCfeCache "edt-validate-BenchmarkTests.tsv") -PathType Leaf))
+          $cfeHit = $cfeXmlHit -and $cfeValHit
           $hit = $cfHit -and $cfeHit
           $ibTmplHit = (Test-Path (Join-Path $ibTmplCache ".complete"))
           $ibBaseHit = $cfHit -and (Test-Path (Join-Path $ibBaseCache ".complete"))
-          $ibHit = $hit -and (Test-Path (Join-Path $ibCache ".complete"))
+          $ibHit = $cfHit -and $cfeXmlHit -and (Test-Path (Join-Path $ibCache ".complete"))
 
           "XML_CF_CACHE=$xmlCfCache" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "XML_CFE_CACHE=$xmlCfeCache" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "VAL_CFE_CACHE=$valCfeCache" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "IB_TMPL_CACHE=$ibTmplCache" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "IB_BASE_CACHE=$ibBaseCache" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "IB_CACHE=$ibCache" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "CF_HIT=$($cfHit.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "CFE_XML_HIT=$($cfeXmlHit.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "CFE_VAL_HIT=$($cfeValHit.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "CFE_HIT=$($cfeHit.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "CACHE_HIT=$($hit.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "IB_TMPL_HIT=$($ibTmplHit.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "IB_BASE_HIT=$($ibBaseHit.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "IB_CACHE_HIT=$($ibHit.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          Write-Host "Cache status: cf=$cfHit cfe=$cfeHit | ibTmpl=$ibTmplHit ibBase=$ibBaseHit ibFull=$ibHit"
+          Write-Host "Cache status: cf=$cfHit cfeXml=$cfeXmlHit cfeVal=$cfeValHit | ibTmpl=$ibTmplHit ibBase=$ibBaseHit ibFull=$ibHit"
 
       - name: EDT Validate & Export to XML
         if: env.CACHE_HIT != 'true'
@@ -164,9 +170,10 @@ jobs:
       - name: Restore EDT reports and XML from cache
         run: |
           Copy-Item (Join-Path $env:XML_CF_CACHE "edt-validate-benchmark.tsv") (Join-Path $env:RUN_DIR "reports") -Force
-          Copy-Item (Join-Path $env:XML_CFE_CACHE "edt-validate-BenchmarkTests.tsv") (Join-Path $env:RUN_DIR "reports") -Force
+          Copy-Item (Join-Path $env:VAL_CFE_CACHE "edt-validate-BenchmarkTests.tsv") (Join-Path $env:RUN_DIR "reports") -Force
           (Get-Item $env:XML_CF_CACHE).LastWriteTime = Get-Date
           (Get-Item $env:XML_CFE_CACHE).LastWriteTime = Get-Date
+          (Get-Item $env:VAL_CFE_CACHE).LastWriteTime = Get-Date
 
       - name: Create File IB and Load Configurations
         run: |
