@@ -164,7 +164,7 @@
         <id>9713</id>
         <title>
           <key>ru</key>
-          <value>Фильтр:</value>
+          <value>Участок:</value>
         </title>
         <visible>true</visible>
         <enabled>true</enabled>
@@ -2454,6 +2454,149 @@
               <throughAlign>DontUse</throughAlign>
             </extInfo>
           </items>
+          <items xsi:type="form:FormGroup">
+            <name>ГруппаДействияИсторииСтарта</name>
+            <id>22900</id>
+            <items xsi:type="form:Button">
+              <name>КнопкаИсторияОткрытьРазбор</name>
+              <id>22901</id>
+              <title>
+                <key>ru</key>
+                <value>Открыть разбор →</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <extendedTooltip>
+                <name>КнопкаИсторияОткрытьРазборРасширеннаяПодсказка</name>
+                <id>22902</id>
+                <title>
+                  <key>ru</key>
+                  <value>Открывает выбранный в истории прогон на вкладке «Общие замеры» с деревом тестов и карточками узлов.</value>
+                </title>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <type>UsualButton</type>
+              <commandName>Form.Command.ОткрытьВыбранныйПрогонВРазборе</commandName>
+              <representation>Auto</representation>
+              <buttonImportance>Main</buttonImportance>
+            </items>
+            <items xsi:type="form:Button">
+              <name>КнопкаИсторияСделатьЭталоном</name>
+              <id>22903</id>
+              <title>
+                <key>ru</key>
+                <value>★ Эталон</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <extendedTooltip>
+                <name>КнопкаИсторияСделатьЭталономРасширеннаяПодсказка</name>
+                <id>22904</id>
+                <title>
+                  <key>ru</key>
+                  <value>Назначить выбранную строку базой сравнения (эталоном).</value>
+                </title>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <type>UsualButton</type>
+              <commandName>Form.Command.ВыбратьЭталонИзИстории</commandName>
+              <representation>Auto</representation>
+              <buttonImportance>Usual</buttonImportance>
+            </items>
+            <items xsi:type="form:Button">
+              <name>КнопкаИсторияЗаметка</name>
+              <id>22905</id>
+              <title>
+                <key>ru</key>
+                <value>Заметка…</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <extendedTooltip>
+                <name>КнопкаИсторияЗаметкаРасширеннаяПодсказка</name>
+                <id>22906</id>
+                <title>
+                  <key>ru</key>
+                  <value>Добавить или изменить пометку «Что меняли» для выбранного прогона.</value>
+                </title>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <type>UsualButton</type>
+              <commandName>Form.Command.УстановитьЗаметкуПрогона</commandName>
+              <representation>Auto</representation>
+              <buttonImportance>Usual</buttonImportance>
+            </items>
+            <items xsi:type="form:Button">
+              <name>КнопкаИсторияУдалить</name>
+              <id>22907</id>
+              <title>
+                <key>ru</key>
+                <value>Удалить</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <extendedTooltip>
+                <name>КнопкаИсторияУдалитьРасширеннаяПодсказка</name>
+                <id>22908</id>
+                <title>
+                  <key>ru</key>
+                  <value>Удалить выбранный пользовательский прогон из истории (встроенные эталоны защищены).</value>
+                </title>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <type>UsualButton</type>
+              <commandName>Form.Command.УдалитьВыбранныйПрогон</commandName>
+              <representation>Auto</representation>
+              <buttonImportance>Usual</buttonImportance>
+            </items>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <horizontalStretch>true</horizontalStretch>
+            <verticalStretch>false</verticalStretch>
+            <type>UsualGroup</type>
+            <extInfo xsi:type="form:UsualGroupExtInfo">
+              <group>AlwaysHorizontal</group>
+              <horizontalSpacing>Half</horizontalSpacing>
+              <verticalAlign>Center</verticalAlign>
+              <united>true</united>
+              <throughAlign>DontUse</throughAlign>
+            </extInfo>
+          </items>
           <items xsi:type="form:Table">
             <name>ТаблицаСтартИстория</name>
             <id>9841</id>
@@ -2541,7 +2684,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>5</width>
+                <width>11</width>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
@@ -2566,7 +2709,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>14</width>
+                <width>22</width>
                 <horizontalStretch>true</horizontalStretch>
               </extInfo>
             </items>
@@ -2797,6 +2940,34 @@
             <contextMenu>
               <name>ТаблицаСтартИсторияКонтекстноеМеню</name>
               <id>9911</id>
+              <items xsi:type="form:Button">
+                <name>ТаблицаСтартИсторияКонтекстноеМенюОткрытьРазбор</name>
+                <id>22909</id>
+                <title>
+                  <key>ru</key>
+                  <value>Открыть разбор →</value>
+                </title>
+                <visible>true</visible>
+                <enabled>true</enabled>
+                <userVisible>
+                  <common>true</common>
+                </userVisible>
+                <extendedTooltip>
+                  <name>ТаблицаСтартИсторияКонтекстноеМенюОткрытьРазборРасширеннаяПодсказка</name>
+                  <id>22910</id>
+                  <type>Label</type>
+                  <autoMaxWidth>true</autoMaxWidth>
+                  <autoMaxHeight>true</autoMaxHeight>
+                  <extInfo xsi:type="form:LabelDecorationExtInfo">
+                    <horizontalAlign>Left</horizontalAlign>
+                  </extInfo>
+                </extendedTooltip>
+                <commandName>Form.Command.ОткрытьВыбранныйПрогонВРазборе</commandName>
+                <type>CommandBarButton</type>
+                <representation>Auto</representation>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+              </items>
               <items xsi:type="form:Button">
                 <name>ТаблицаСтартИсторияКонтекстноеМенюВыбратьЭталон</name>
                 <id>22512</id>
@@ -3872,8 +4043,9 @@
             <id>9329</id>
             <title>
               <key>ru</key>
-              <value>Быстрый профиль · один сеанс</value>
+              <value>Замеров ещё не было — нажмите «Запустить» вверху или выберите прогон на вкладке «Стенд»</value>
             </title>
+            <visible>true</visible>
             <enabled>true</enabled>
             <userVisible>
               <common>true</common>
@@ -3881,9 +4053,51 @@
             <type>Label</type>
             <autoMaxHeight>true</autoMaxHeight>
             <horizontalStretch>true</horizontalStretch>
-            <textColor xsi:type="core:ColorDef"/>
+            <textColor xsi:type="core:ColorDef">
+              <red>24</red>
+              <green>24</green>
+              <blue>27</blue>
+            </textColor>
             <font xsi:type="core:FontDef">
-              <height>11.0</height>
+              <height>9.5</height>
+              <bold>true</bold>
+            </font>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </items>
+          <items xsi:type="form:Decoration">
+            <name>ПолеРазборСводкаПрогона</name>
+            <id>22911</id>
+            <title>
+              <key>ru</key>
+              <value>Итог по прогону появится после выполнения замеров.</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <extendedTooltip>
+              <name>ПолеРазборСводкаПрогонаРасширеннаяПодсказка</name>
+              <id>22912</id>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <type>Label</type>
+            <autoMaxHeight>true</autoMaxHeight>
+            <horizontalStretch>true</horizontalStretch>
+            <textColor xsi:type="core:ColorDef">
+              <red>75</red>
+              <green>85</green>
+              <blue>99</blue>
+            </textColor>
+            <font xsi:type="core:FontDef">
+              <height>9.0</height>
             </font>
             <extInfo xsi:type="form:LabelDecorationExtInfo">
               <horizontalAlign>Left</horizontalAlign>
@@ -3940,6 +4154,34 @@
               <items xsi:type="form:FormGroup">
                 <name>ГруппаМаршрутОтборСостояния</name>
                 <id>20501</id>
+                <items xsi:type="form:Decoration">
+                  <name>ПодписьОтбораСостояния</name>
+                  <id>22913</id>
+                  <title>
+                    <key>ru</key>
+                    <value>Статус:</value>
+                  </title>
+                  <visible>true</visible>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <type>Label</type>
+                  <autoMaxWidth>true</autoMaxWidth>
+                  <autoMaxHeight>true</autoMaxHeight>
+                  <horizontalStretch>false</horizontalStretch>
+                  <textColor xsi:type="core:ColorDef">
+                    <red>107</red>
+                    <green>114</green>
+                    <blue>128</blue>
+                  </textColor>
+                  <font xsi:type="core:FontDef">
+                    <height>9.0</height>
+                  </font>
+                  <extInfo xsi:type="form:LabelDecorationExtInfo">
+                    <horizontalAlign>Left</horizontalAlign>
+                  </extInfo>
+                </items>
                 <items xsi:type="form:FormField">
                   <name>ПолеОтборСостояния</name>
                   <id>20502</id>
@@ -6134,8 +6376,10 @@
                 <searchOnInput>Auto</searchOnInput>
                 <initialListView>Auto</initialListView>
                 <horizontalStretch>true</horizontalStretch>
-                <verticalStretch>false</verticalStretch>
-                <height>2</height>
+                <verticalStretch>true</verticalStretch>
+                <height>7</height>
+                <heightInTableRows>7</heightInTableRows>
+                <heightControlVariant>InTableRows</heightControlVariant>
                 <font xsi:type="core:FontDef">
                   <height>9.0</height>
                 </font>
@@ -6205,7 +6449,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>11</width>
+                    <width>13</width>
                     <horizontalStretch>false</horizontalStretch>
                   </extInfo>
                 </items>
@@ -6230,7 +6474,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>8</width>
+                    <width>12</width>
                     <horizontalStretch>false</horizontalStretch>
                   </extInfo>
                 </items>
@@ -11085,96 +11329,6 @@
             <locationInCommandBar>InCommandBar</locationInCommandBar>
           </items>
             <items xsi:type="form:Button">
-              <name>КнопкаДиагностикаBSL</name>
-              <id>143</id>
-              <title>
-                <key>ru</key>
-                <value>Проверить подсистемы отдельно</value>
-              </title>
-              <visible>true</visible>
-              <enabled>true</enabled>
-              <userVisible>
-                <common>true</common>
-              </userVisible>
-              <extendedTooltip>
-                <name>КнопкаДиагностикаBSLРасширеннаяПодсказка</name>
-                <id>144</id>
-                <title>
-                  <key>ru</key>
-                  <value>Запускает дополнительные тесты сервера 1С, СУБД, диска и сети. Общий индекс скорости при этом не пересчитывается.</value>
-                </title>
-                <type>Label</type>
-                <autoMaxWidth>true</autoMaxWidth>
-                <autoMaxHeight>true</autoMaxHeight>
-                <extInfo xsi:type="form:LabelDecorationExtInfo">
-                  <horizontalAlign>Left</horizontalAlign>
-                </extInfo>
-              </extendedTooltip>
-              <type>UsualButton</type>
-              <commandName>Form.Command.ВыполнитьВсеДиагностикиBSL</commandName>
-              <locationInCommandBar>InCommandBar</locationInCommandBar>
-            </items>
-            <items xsi:type="form:Button">
-              <name>КнопкаНативнаяПробаCPU</name>
-              <id>145</id>
-              <title>
-                <key>ru</key>
-                <value>Частота процессора: клиент + сервер 1С</value>
-              </title>
-              <visible>true</visible>
-              <enabled>true</enabled>
-              <userVisible>
-                <common>true</common>
-              </userVisible>
-              <extendedTooltip>
-                <name>КнопкаНативнаяПробаCPUРасширеннаяПодсказка</name>
-                <id>146</id>
-                <title>
-                  <key>ru</key>
-                  <value>Быстрый аппаратный замер частоты процессора: выполняется на клиенте и в рабочем процессе сервера 1С. Процессор сервера СУБД не измеряется, результат не входит в общий индекс.</value>
-                </title>
-                <type>Label</type>
-                <autoMaxWidth>true</autoMaxWidth>
-                <autoMaxHeight>true</autoMaxHeight>
-                <extInfo xsi:type="form:LabelDecorationExtInfo">
-                  <horizontalAlign>Left</horizontalAlign>
-                </extInfo>
-              </extendedTooltip>
-              <type>UsualButton</type>
-              <commandName>Form.Command.ВыполнитьНативнуюПробуCPU</commandName>
-              <locationInCommandBar>InCommandBar</locationInCommandBar>
-            </items>
-            <items xsi:type="form:Button">
-              <name>КнопкаНативныеДиагностикиCPU</name>
-              <id>147</id>
-              <title>
-                <key>ru</key>
-                <value>20 тестов процессора: клиент + сервер 1С</value>
-              </title>
-              <visible>true</visible>
-              <enabled>true</enabled>
-              <userVisible>
-                <common>true</common>
-              </userVisible>
-              <extendedTooltip>
-                <name>КнопкаНативныеДиагностикиCPUРасширеннаяПодсказка</name>
-                <id>148</id>
-                <title>
-                  <key>ru</key>
-                  <value>20 аппаратных тестов процессора на клиенте и 20 на сервере 1С (до 40 строк): скорость расчётов, задержки и память. В файловой ИБ оба набора выполняются локально. Процессор сервера СУБД не измеряется.</value>
-                </title>
-                <type>Label</type>
-                <autoMaxWidth>true</autoMaxWidth>
-                <autoMaxHeight>true</autoMaxHeight>
-                <extInfo xsi:type="form:LabelDecorationExtInfo">
-                  <horizontalAlign>Left</horizontalAlign>
-                </extInfo>
-              </extendedTooltip>
-              <type>UsualButton</type>
-              <commandName>Form.Command.ВыполнитьНативныеДиагностикиCPU</commandName>
-              <locationInCommandBar>InCommandBar</locationInCommandBar>
-            </items>
-            <items xsi:type="form:Button">
               <name>КнопкаЭталонЗагрузитьJSON</name>
               <id>9563</id>
               <title>
@@ -11246,6 +11400,111 @@
           <title>
             <key>ru</key>
             <value>Файл</value>
+          </title>
+          <type>Popup</type>
+          <extInfo xsi:type="form:PopupGroupExtInfo"/>
+        </items>
+        <items xsi:type="form:FormGroup">
+          <name>МенюДопТесты</name>
+          <id>22914</id>
+          <items xsi:type="form:Button">
+            <name>КнопкаДиагностикаBSL</name>
+            <id>143</id>
+            <title>
+              <key>ru</key>
+              <value>Проверить подсистемы отдельно</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <extendedTooltip>
+              <name>КнопкаДиагностикаBSLРасширеннаяПодсказка</name>
+              <id>144</id>
+              <title>
+                <key>ru</key>
+                <value>Запускает дополнительные тесты сервера 1С, СУБД, диска и сети. Общий индекс скорости при этом не пересчитывается.</value>
+              </title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <type>UsualButton</type>
+            <commandName>Form.Command.ВыполнитьВсеДиагностикиBSL</commandName>
+            <locationInCommandBar>InCommandBar</locationInCommandBar>
+          </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаНативнаяПробаCPU</name>
+            <id>145</id>
+            <title>
+              <key>ru</key>
+              <value>Частота процессора: клиент + сервер 1С</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <extendedTooltip>
+              <name>КнопкаНативнаяПробаCPUРасширеннаяПодсказка</name>
+              <id>146</id>
+              <title>
+                <key>ru</key>
+                <value>Быстрый аппаратный замер частоты процессора на клиенте и в рабочем процессе сервера 1С. В файловой ИБ выполняется локально. Процессор сервера СУБД не измеряется. Результат не входит в общий индекс.</value>
+              </title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <type>UsualButton</type>
+            <commandName>Form.Command.ВыполнитьНативнуюПробуCPU</commandName>
+            <locationInCommandBar>InCommandBar</locationInCommandBar>
+          </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаНативныеДиагностикиCPU</name>
+            <id>147</id>
+            <title>
+              <key>ru</key>
+              <value>20 тестов процессора: клиент + сервер 1С</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <extendedTooltip>
+              <name>КнопкаНативныеДиагностикиCPUРасширеннаяПодсказка</name>
+              <id>148</id>
+              <title>
+                <key>ru</key>
+                <value>20 аппаратных тестов процессора на клиенте и 20 на сервере 1С (до 40 строк). В файловой ИБ выполняется локально. Процессор сервера СУБД не измеряется.</value>
+              </title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <type>UsualButton</type>
+            <commandName>Form.Command.ВыполнитьНативныеДиагностикиCPU</commandName>
+            <locationInCommandBar>InCommandBar</locationInCommandBar>
+          </items>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <title>
+            <key>ru</key>
+            <value>Доп. тесты</value>
           </title>
           <type>Popup</type>
           <extInfo xsi:type="form:PopupGroupExtInfo"/>
@@ -14904,6 +15163,23 @@
       <common>true</common>
     </edit>
   </attributes>
+  <attributes>
+    <name>ТекущийРежимФайловый</name>
+    <title>
+      <key>ru</key>
+      <value>Признак файловой информационной базы</value>
+    </title>
+    <id>22920</id>
+    <valueType>
+      <types>Boolean</types>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
   <formCommands>
     <name>ЗамерПослеИзменения</name>
     <title>
@@ -15541,6 +15817,23 @@
     <action xsi:type="form:FormCommandHandlerContainer">
       <handler>
         <name>ЗапуститьВыбранныйТестИзДерева</name>
+      </handler>
+    </action>
+    <currentRowUse>Auto</currentRowUse>
+  </formCommands>
+  <formCommands>
+    <name>ОткрытьВыбранныйПрогонВРазборе</name>
+    <title>
+      <key>ru</key>
+      <value>Открыть разбор →</value>
+    </title>
+    <id>22921</id>
+    <use>
+      <common>true</common>
+    </use>
+    <action xsi:type="form:FormCommandHandlerContainer">
+      <handler>
+        <name>ОткрытьВыбранныйПрогонВРазборе</name>
       </handler>
     </action>
     <currentRowUse>Auto</currentRowUse>

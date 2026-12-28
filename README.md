@@ -68,16 +68,6 @@
 | **Вкладка «Общие замеры»** | ![Вкладка «Общие замеры»](docs/images/ui-after-run.png) |
 <!-- SCREENSHOTS:END -->
 
-<details>
-<summary>Ещё экраны интерфейса…</summary>
-
-| Экран | Снимок |
-|---|---|
-| **Детали замера** | ![Детали замера](docs/images/ui-details.png) |
-| **Файлы и Native API** | ![Файлы и Native API](docs/images/ui-files-native.png) |
-
-</details>
-
 ---
 
 ## С чего начать (3 простых примера)
