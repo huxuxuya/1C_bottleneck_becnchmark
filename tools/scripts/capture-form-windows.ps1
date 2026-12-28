@@ -222,19 +222,18 @@ function Get-TabStripGeometry([string]$path) {
               $divs += $dx
             }
           }
-          if ($divs.Count -ge 4) {
-            $centers = @(
-              [int](($divs[0] + $divs[1]) / 2),
-              [int](($divs[1] + $divs[2]) / 2),
-              [int](($divs[2] + $divs[3]) / 2)
-            )
+          if ($divs.Count -ge 3) {
+            $centers = @()
+            for ($i = 0; $i -lt [Math]::Min(3, $divs.Count - 1); $i++) {
+              $centers += [int](($divs[$i] + $divs[$i + 1]) / 2)
+            }
             return @{ yEdge = $y; yClick = [Math]::Max(0, $y - 13); centers = $centers }
           }
         }
       }
     }
-    Write-Host "TabStripGeometry fallback: no tab strip rule with 4+ dividers found in y=200..520 (scan x=$scanLeft..$scanRight)"
-    return @{ yEdge = 296; yClick = 283; centers = @(43, 110, 227) }
+    Write-Host "TabStripGeometry fallback: no tab strip rule with 3+ dividers found in y=200..520 (scan x=$scanLeft..$scanRight)"
+    return @{ yEdge = 296; yClick = 283; centers = @(44, 129) }
   } finally {
     $bitmap.Dispose()
   }
@@ -440,9 +439,11 @@ try {
     Write-Host "Detected tab geometry: yEdge=$($geom.yEdge) yClick=$($geom.yClick) centers=($($geom.centers -join ','))"
     $tabs = @(
       @{ name = "start"; x = $rect.Left + $geom.centers[0]; y = $rect.Top + $geom.yClick },
-      @{ name = "measurements"; x = $rect.Left + $geom.centers[1]; y = $rect.Top + $geom.yClick },
-      @{ name = "files"; x = $rect.Left + $geom.centers[2]; y = $rect.Top + $geom.yClick }
+      @{ name = "measurements"; x = $rect.Left + $geom.centers[1]; y = $rect.Top + $geom.yClick }
     )
+    if ($geom.centers.Count -ge 3) {
+      $tabs += @{ name = "files"; x = $rect.Left + $geom.centers[2]; y = $rect.Top + $geom.yClick }
+    }
     try {
       foreach ($t in $tabs) {
         try {
