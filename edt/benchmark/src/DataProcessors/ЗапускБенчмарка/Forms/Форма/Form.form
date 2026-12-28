@@ -1875,7 +1875,7 @@
             <throughAlign>DontUse</throughAlign>
           </extInfo>
         </items>
-        <visible>true</visible>
+        <visible>false</visible>
         <enabled>true</enabled>
         <userVisible>
           <common>true</common>
@@ -1987,12 +1987,12 @@
             <horizontalStretch>true</horizontalStretch>
             <verticalStretch>false</verticalStretch>
             <textColor xsi:type="core:ColorDef">
-              <red>107</red>
-              <green>114</green>
-              <blue>128</blue>
+              <red>24</red>
+              <green>24</green>
+              <blue>27</blue>
             </textColor>
             <font xsi:type="core:FontDef">
-              <height>8.0</height>
+              <height>9.0</height>
             </font>
             <extInfo xsi:type="form:LabelDecorationExtInfo">
               <horizontalAlign>Left</horizontalAlign>
@@ -2465,9 +2465,9 @@
             </contextMenu>
             <readOnly>true</readOnly>
             <autoMaxWidth>true</autoMaxWidth>
-            <height>3</height>
+            <height>7</height>
             <autoMaxHeight>true</autoMaxHeight>
-            <heightInTableRows>3</heightInTableRows>
+            <heightInTableRows>7</heightInTableRows>
             <heightControlVariant>InTableRows</heightControlVariant>
             <autoMaxRowsCount>true</autoMaxRowsCount>
             <header>true</header>
@@ -2604,12 +2604,12 @@
                 <horizontalStretch>true</horizontalStretch>
                 <verticalStretch>false</verticalStretch>
                 <textColor xsi:type="core:ColorDef">
-                  <red>107</red>
-                  <green>114</green>
-                  <blue>128</blue>
+                  <red>24</red>
+                  <green>24</green>
+                  <blue>27</blue>
                 </textColor>
                 <font xsi:type="core:FontDef">
-                  <height>8.0</height>
+                  <height>9.0</height>
                 </font>
                 <extInfo xsi:type="form:LabelDecorationExtInfo">
                   <horizontalAlign>Left</horizontalAlign>
@@ -2941,9 +2941,9 @@
                   <autoFill>true</autoFill>
                 </contextMenu>
                 <readOnly>true</readOnly>
-                <height>3</height>
+                <height>7</height>
                 <autoMaxHeight>true</autoMaxHeight>
-                <heightInTableRows>3</heightInTableRows>
+                <heightInTableRows>7</heightInTableRows>
                 <heightControlVariant>InTableRows</heightControlVariant>
                 <autoMaxRowsCount>true</autoMaxRowsCount>
                 <header>true</header>
@@ -3489,7 +3489,7 @@
           <userVisible>
             <common>true</common>
           </userVisible>
-          <width>40</width>
+          <width>44</width>
           <horizontalStretch>true</horizontalStretch>
           <verticalStretch>true</verticalStretch>
           <type>UsualGroup</type>
@@ -3511,7 +3511,7 @@
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
           <group>AlwaysHorizontal</group>
-          <horizontalSpacing>Single</horizontalSpacing>
+          <horizontalSpacing>Double</horizontalSpacing>
           <verticalAlign>Top</verticalAlign>
           <united>true</united>
           <throughAlign>DontUse</throughAlign>
@@ -3539,7 +3539,7 @@
       <type>Page</type>
       <extInfo xsi:type="form:PageGroupExtInfo">
         <group>Vertical</group>
-        <verticalSpacing>None</verticalSpacing>
+        <verticalSpacing>Half</verticalSpacing>
         <showTitle>true</showTitle>
       </extInfo>
     </items>
