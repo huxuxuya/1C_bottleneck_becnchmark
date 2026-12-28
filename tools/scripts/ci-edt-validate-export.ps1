@@ -12,30 +12,6 @@ $cfTmp = "$($env:XML_CF_CACHE).tmp"
 $cfeTmp = "$($env:XML_CFE_CACHE).tmp"
 $valTmp = "$($env:VAL_CFE_CACHE).tmp"
 
-# Put exports BEFORE validates so ibcmd can build the File IB in parallel
-# while 1cedtcli finishes validating both projects (#235).
-# BenchmarkTests XML export depends only on CFE_TREE; validation depends on CFE_TREE + CF_TREE (#231).
-if ($env:CF_HIT -ne 'true') {
-  if (Test-Path $cfTmp) { Remove-Item $cfTmp -Recurse -Force }
-  New-Item -ItemType Directory -Force -Path "$cfTmp\cf" | Out-Null
-  $cfFwd = ($cfTmp -replace '\\', '/')
-  $exportCmds += "export --project $root/edt/benchmark --configuration-files $cfFwd/cf"
-  $validateCmds += "validate --file $cfFwd/edt-validate-benchmark.tsv --project-list $root/edt/benchmark"
-}
-if ($env:CFE_XML_HIT -ne 'true') {
-  if (Test-Path $cfeTmp) { Remove-Item $cfeTmp -Recurse -Force }
-  New-Item -ItemType Directory -Force -Path "$cfeTmp\BenchmarkTests" | Out-Null
-  $cfeFwd = ($cfeTmp -replace '\\', '/')
-  $exportCmds += "export --project $root/edt/BenchmarkTests --configuration-files $cfeFwd/BenchmarkTests"
-}
-if ($env:CFE_VAL_HIT -ne 'true') {
-  if (Test-Path $valTmp) { Remove-Item $valTmp -Recurse -Force }
-  New-Item -ItemType Directory -Force -Path $valTmp | Out-Null
-  $valFwd = ($valTmp -replace '\\', '/')
-  $validateCmds += "validate --file $valFwd/edt-validate-BenchmarkTests.tsv --project-list $root/edt/BenchmarkTests"
-}
-$cmds = @($exportCmds) + @($validateCmds)
-
 function Finalize-XmlCache([string]$tmpDir, [string]$finalDir, [string]$subDir) {
   $xmlDir = Join-Path $tmpDir $subDir
   if (-not (Test-Path (Join-Path $xmlDir "Configuration.xml"))) {
@@ -60,6 +36,74 @@ function Finalize-ValCache([string]$tmpDir, [string]$finalDir, [string]$tsvName)
   if (Test-Path $finalDir) { Remove-Item $finalDir -Recurse -Force }
   Move-Item $tmpDir $finalDir
 }
+
+# Opt-in warm 1cedtcli daemon (#236). Transparently falls back to cold CLI on any miss/error.
+if ($env:CI_EDT_DAEMON_URL) {
+  try {
+    $daemonBase = $env:CI_EDT_DAEMON_URL.TrimEnd('/')
+    $health = Invoke-RestMethod -Uri "$daemonBase/health" -TimeoutSec 1 -ErrorAction Stop
+    if ($health.ready) {
+      if ($env:CF_HIT -ne 'true') {
+        if (Test-Path $cfTmp) { Remove-Item $cfTmp -Recurse -Force }
+        New-Item -ItemType Directory -Force -Path "$cfTmp\cf" | Out-Null
+      }
+      if ($env:CFE_XML_HIT -ne 'true') {
+        if (Test-Path $cfeTmp) { Remove-Item $cfeTmp -Recurse -Force }
+        New-Item -ItemType Directory -Force -Path "$cfeTmp\BenchmarkTests" | Out-Null
+      }
+      if ($env:CFE_VAL_HIT -ne 'true') {
+        if (Test-Path $valTmp) { Remove-Item $valTmp -Recurse -Force }
+        New-Item -ItemType Directory -Force -Path $valTmp | Out-Null
+      }
+      $payload = @{
+        repo_root    = $PWD.Path
+        need_cf      = ($env:CF_HIT -ne 'true')
+        need_cfe_xml = ($env:CFE_XML_HIT -ne 'true')
+        need_cfe_val = ($env:CFE_VAL_HIT -ne 'true')
+        xml_cf_out   = (Join-Path $cfTmp "cf")
+        val_cf_out   = (Join-Path $cfTmp "edt-validate-benchmark.tsv")
+        xml_cfe_out  = (Join-Path $cfeTmp "BenchmarkTests")
+        val_cfe_out  = (Join-Path $valTmp "edt-validate-BenchmarkTests.tsv")
+      } | ConvertTo-Json -Depth 3
+      $headers = @{ "Content-Type" = "application/json; charset=utf-8" }
+      if ($env:CI_EDT_DAEMON_TOKEN) { $headers["X-CI-Token"] = $env:CI_EDT_DAEMON_TOKEN }
+      $resp = Invoke-RestMethod -Method Post -Uri "$daemonBase/run" -Headers $headers -Body ([Text.Encoding]::UTF8.GetBytes($payload)) -TimeoutSec 240 -ErrorAction Stop
+      if ($resp.ok) {
+        if ($env:CF_HIT -ne 'true') { Finalize-XmlCache $cfTmp $env:XML_CF_CACHE "cf" }
+        if ($env:CFE_XML_HIT -ne 'true') { Finalize-XmlCache $cfeTmp $env:XML_CFE_CACHE "BenchmarkTests" }
+        if ($env:CFE_VAL_HIT -ne 'true') { Finalize-ValCache $valTmp $env:VAL_CFE_CACHE "edt-validate-BenchmarkTests.tsv" }
+        Write-Host "[daemon] Warm 1cedtcli completed in $($resp.elapsed_s)s (changed=$($resp.changed), commands=$($resp.commands))"
+        return
+      }
+    }
+  } catch {
+    Write-Host "[daemon] Warm 1cedtcli unavailable or requested fallback ($_); running cold CLI."
+  }
+}
+
+# Put exports BEFORE validates so ibcmd can build the File IB in parallel
+# while 1cedtcli finishes validating both projects (#235).
+# BenchmarkTests XML export depends only on CFE_TREE; validation depends on CFE_TREE + CF_TREE (#231).
+if ($env:CF_HIT -ne 'true') {
+  if (Test-Path $cfTmp) { Remove-Item $cfTmp -Recurse -Force }
+  New-Item -ItemType Directory -Force -Path "$cfTmp\cf" | Out-Null
+  $cfFwd = ($cfTmp -replace '\\', '/')
+  $exportCmds += "export --project $root/edt/benchmark --configuration-files $cfFwd/cf"
+  $validateCmds += "validate --file $cfFwd/edt-validate-benchmark.tsv --project-list $root/edt/benchmark"
+}
+if ($env:CFE_XML_HIT -ne 'true') {
+  if (Test-Path $cfeTmp) { Remove-Item $cfeTmp -Recurse -Force }
+  New-Item -ItemType Directory -Force -Path "$cfeTmp\BenchmarkTests" | Out-Null
+  $cfeFwd = ($cfeTmp -replace '\\', '/')
+  $exportCmds += "export --project $root/edt/BenchmarkTests --configuration-files $cfeFwd/BenchmarkTests"
+}
+if ($env:CFE_VAL_HIT -ne 'true') {
+  if (Test-Path $valTmp) { Remove-Item $valTmp -Recurse -Force }
+  New-Item -ItemType Directory -Force -Path $valTmp | Out-Null
+  $valFwd = ($valTmp -replace '\\', '/')
+  $validateCmds += "validate --file $valFwd/edt-validate-BenchmarkTests.tsv --project-list $root/edt/BenchmarkTests"
+}
+$cmds = @($exportCmds) + @($validateCmds)
 
 $sw = [Diagnostics.Stopwatch]::StartNew()
 Write-Host "Running EDT batch (cf_hit=$($env:CF_HIT), cfe_xml_hit=$($env:CFE_XML_HIT), cfe_val_hit=$($env:CFE_VAL_HIT)): $($cmds.Count) command(s) (export-first for ibcmd overlap)"
