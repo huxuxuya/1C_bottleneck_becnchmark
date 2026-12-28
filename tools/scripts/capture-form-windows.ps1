@@ -149,6 +149,19 @@ public static class Win32Shot {
     return hitPid == pid;
   }
 
+  public static string GetPointWindowInfo(int x, int y) {
+    POINT pt = new POINT();
+    pt.X = x;
+    pt.Y = y;
+    IntPtr hit = WindowFromPoint(pt);
+    if (hit == IntPtr.Zero) return "hit=0";
+    uint hitPid = 0;
+    GetWindowThreadProcessId(hit, out hitPid);
+    System.Text.StringBuilder sb = new System.Text.StringBuilder(64);
+    GetClassName(hit, sb, sb.Capacity);
+    return "hwnd=" + hit + " pid=" + hitPid + " class=" + sb.ToString();
+  }
+
   public static string PostClickAt(int x, int y) {
     POINT pt = new POINT();
     pt.X = x;
@@ -426,17 +439,18 @@ try {
     $scaleX = ($physicalRect.Right - $physicalRect.Left) / ($rect.Right - $rect.Left)
     $scaleY = ($physicalRect.Bottom - $physicalRect.Top) / ($rect.Bottom - $rect.Top)
     Write-Host "Window scale (physical/logical): x=$scaleX y=$scaleY"
-    Publish-WindowScreenshot $overviewPng (Join-Path $OutDir "form-1440x900.png") $w $h
-    if (Test-Path $overviewPng) {
-      $overviewHash = (Get-FileHash -Path $overviewPng -Algorithm SHA256).Hash
+    $overviewLogicalPng = Join-Path $OutDir "form-1440x900.png"
+    Publish-WindowScreenshot $overviewPng $overviewLogicalPng $w $h
+    if (Test-Path $overviewLogicalPng) {
+      $overviewHash = (Get-FileHash -Path $overviewLogicalPng -Algorithm SHA256).Hash
       $seenHashes[$overviewHash] = "overview"
       Write-Host "Baseline overview hash: $($overviewHash.Substring(0, 12))"
     }
 
-    # Auto-detect exact midpoints of tab headers on 1440x900 from the overview baseline.
-    # Verify each named tab independently of the initial overview.
-    $geom = if (Test-Path $overviewPng) { Get-TabStripGeometry $overviewPng } else { @{ yEdge = 296; yClick = 283; centers = @(50, 145, 280) } }
-    Write-Host "Detected tab geometry: yEdge=$($geom.yEdge) yClick=$($geom.yClick) centers=($($geom.centers -join ','))"
+    # Auto-detect exact midpoints of tab headers on the normalized logical 1440x900 PNG
+    # so detection and verification stay independent of monitor DPI scaling (100/125/150/200%).
+    $geom = if (Test-Path $overviewLogicalPng) { Get-TabStripGeometry $overviewLogicalPng } else { @{ yEdge = 294; yClick = 281; centers = @(44, 130) } }
+    Write-Host "Detected logical tab geometry: yEdge=$($geom.yEdge) yClick=$($geom.yClick) centers=($($geom.centers -join ','))"
     $tabs = @(
       @{ name = "start"; x = $rect.Left + $geom.centers[0]; y = $rect.Top + $geom.yClick },
       @{ name = "measurements"; x = $rect.Left + $geom.centers[1]; y = $rect.Top + $geom.yClick }
@@ -449,7 +463,10 @@ try {
         try {
           $name = "form-1440x900-$($t.name).png"
           $pngPath = Join-Path $rawDir $name
-          Remove-Item -LiteralPath (Join-Path $OutDir $name) -Force -ErrorAction SilentlyContinue
+          $pubPath = Join-Path $OutDir $name
+          $verifyPath = Join-Path $rawDir "verify-$name"
+          Remove-Item -LiteralPath $pubPath -Force -ErrorAction SilentlyContinue
+          Remove-Item -LiteralPath $verifyPath -Force -ErrorAction SilentlyContinue
           $maxAttempts = 3
           $capturedUnique = $false
           for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
@@ -457,35 +474,42 @@ try {
             [void][Win32Shot]::BringWindowToTop($hwnd)
             [void][Win32Shot]::SetForegroundWindow($hwnd)
             $cy = if ($attempt -eq 3) { $t.y - 2 } else { $t.y }
-            $clickX = [int][Math]::Round($rect.Left + (($t.x - $rect.Left) / $scaleX))
-            $clickY = [int][Math]::Round($rect.Top + (($cy - $rect.Top) / $scaleY))
+            $clickX = [int]$t.x
+            $clickY = [int]$cy
             $on1c = [Win32Shot]::IsPointOnPid($clickX, $clickY, $targetPid)
-            if (-not $on1c) { continue }
+            if (-not $on1c) {
+              $hitInfo = [Win32Shot]::GetPointWindowInfo($clickX, $clickY)
+              Write-Host "Tab '$($t.name)' attempt $attempt skipped: ($clickX,$clickY) covered by [$hitInfo] (expected pid=$targetPid)"
+              Start-Sleep -Milliseconds 300
+              continue
+            }
             if ($attempt -eq 1) {
               $info = [Win32Shot]::PostClickAt($clickX, $clickY)
-              Write-Host "Tab '$($t.name)' attempt $attempt PostMessage ($clickX,$clickY) [png=$($t.x),$cy scale=$scaleX,$scaleY] $info"
+              Write-Host "Tab '$($t.name)' attempt $attempt PostMessage ($clickX,$clickY) [logical, scale=$scaleX,$scaleY] $info"
             } elseif ($attempt -eq 2) {
-              Write-Host "Tab '$($t.name)' attempt $attempt mouse_event ($clickX,$clickY) [png=$($t.x),$cy scale=$scaleX,$scaleY] on1C=$on1c"
+              Write-Host "Tab '$($t.name)' attempt $attempt mouse_event ($clickX,$clickY) [logical, scale=$scaleX,$scaleY] on1C=$on1c"
               [Win32Shot]::ClickAt($clickX, $clickY)
             } else {
               $info = [Win32Shot]::PostClickAt($clickX, $clickY)
-              Write-Host "Tab '$($t.name)' attempt $attempt PostMessage+Click ($clickX,$clickY) [png=$($t.x),$cy scale=$scaleX,$scaleY] $info"
+              Write-Host "Tab '$($t.name)' attempt $attempt PostMessage+Click ($clickX,$clickY) [logical, scale=$scaleX,$scaleY] $info"
               Start-Sleep -Milliseconds 300
               [Win32Shot]::ClickAt($clickX, $clickY)
             }
             Start-Sleep -Milliseconds 200
             Save-WindowScreenshot -hwnd $hwnd -width $w -height $h -filePath $pngPath
-            if (-not (Test-ActiveTab $pngPath ($t.x - $rect.Left) $geom)) {
+            Publish-WindowScreenshot $pngPath $verifyPath $w $h
+            if (-not (Test-ActiveTab $verifyPath ($t.x - $rect.Left) $geom)) {
               Write-Host "Tab '$($t.name)' not active on attempt $attempt; retrying"
-              Remove-Item -LiteralPath $pngPath -Force
+              Remove-Item -LiteralPath $pngPath -Force -ErrorAction SilentlyContinue
+              Remove-Item -LiteralPath $verifyPath -Force -ErrorAction SilentlyContinue
               continue
             }
-            $hash = (Get-FileHash -Path $pngPath -Algorithm SHA256).Hash
+            $hash = (Get-FileHash -Path $verifyPath -Algorithm SHA256).Hash
             if (-not $seenHashes.ContainsKey($hash) -or
                 ($t.name -eq "measurements" -and $seenHashes[$hash] -eq "overview")) {
               $seenHashes[$hash] = $t.name
               Write-Host "Verified unique tab '$($t.name)' on attempt $attempt (hash=$($hash.Substring(0, 12)))"
-              Publish-WindowScreenshot $pngPath (Join-Path $OutDir $name) $w $h
+              Copy-Item -LiteralPath $verifyPath -Destination $pubPath -Force
               $capturedUnique = $true
               break
             }
@@ -505,12 +529,15 @@ try {
           # Resize only after verifying the active tab. No extra click or new client.
           if ($capturedUnique -and $smallName) {
             $smallPath = Join-Path $rawDir $smallName
+            $smallVerifyPath = Join-Path $rawDir "verify-$smallName"
             Save-WindowScreenshot -hwnd $hwnd -width 1280 -height 720 -filePath $smallPath
-            if (-not (Test-ActiveTab $smallPath ($t.x - $rect.Left) $geom)) {
+            Publish-WindowScreenshot $smallPath $smallVerifyPath 1280 720
+            if (-not (Test-ActiveTab $smallVerifyPath ($t.x - $rect.Left) $null)) {
               Write-Warning "Tab '$($t.name)' lost after resize to 1280x720"
-              Remove-Item -LiteralPath $smallPath -Force
+              Remove-Item -LiteralPath $smallPath -Force -ErrorAction SilentlyContinue
+              Remove-Item -LiteralPath $smallVerifyPath -Force -ErrorAction SilentlyContinue
             } else {
-              Publish-WindowScreenshot $smallPath (Join-Path $OutDir $smallName) 1280 720
+              Copy-Item -LiteralPath $smallVerifyPath -Destination (Join-Path $OutDir $smallName) -Force
             }
           }
         } catch {
