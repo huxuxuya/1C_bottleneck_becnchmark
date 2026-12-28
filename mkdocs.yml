@@ -1,0 +1,50 @@
+site_name: 1C Bottleneck Benchmark
+site_description: Диагностика узких мест 1С внутри ВМ — 90 проверяемых проб от клика и BSL до SQL, транзакций и диска
+site_url: https://huxuxuya.github.io/1C_bottleneck_becnchmark/
+repo_url: https://github.com/huxuxuya/1C_bottleneck_becnchmark
+repo_name: huxuxuya/1C_bottleneck_becnchmark
+docs_dir: docs
+
+theme:
+  name: material
+  language: ru
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: Переключить на тёмную тему
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: teal
+      toggle:
+        icon: material/brightness-4
+        name: Переключить на светлую тему
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+plugins:
+  - search:
+      lang:
+        - ru
+        - en
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
