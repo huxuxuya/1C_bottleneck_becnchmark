@@ -5751,7 +5751,7 @@
                 <initialListView>Auto</initialListView>
                 <horizontalStretch>true</horizontalStretch>
                 <verticalStretch>false</verticalStretch>
-                <height>5</height>
+                <height>3</height>
                 <font xsi:type="core:FontDef">
                   <height>9.0</height>
                 </font>
@@ -5790,11 +5790,14 @@
                   <dataPath xsi:type="form:DataPath">
                     <segments>ТаблицаЗамеровУзла.Операция</segments>
                   </dataPath>
-                  <type>LabelField</type>
-                  <width>20</width>
-                  <horizontalStretch>true</horizontalStretch>
-                  <extInfo xsi:type="form:LabelFieldExtInfo">
-                    <horizontalAlign>Left</horizontalAlign>
+                  <type>InputField</type>
+                  <horizontalAlign>Left</horizontalAlign>
+                  <editMode>EnterOnInput</editMode>
+                  <showInHeader>true</showInHeader>
+                  <headerHorizontalAlign>Left</headerHorizontalAlign>
+                  <extInfo xsi:type="form:InputFieldExtInfo">
+                    <width>20</width>
+                    <horizontalStretch>true</horizontalStretch>
                   </extInfo>
                 </items>
                 <items xsi:type="form:FormField">
@@ -5812,11 +5815,14 @@
                   <dataPath xsi:type="form:DataPath">
                     <segments>ТаблицаЗамеровУзла.Факт</segments>
                   </dataPath>
-                  <type>LabelField</type>
-                  <width>11</width>
-                  <horizontalStretch>false</horizontalStretch>
-                  <extInfo xsi:type="form:LabelFieldExtInfo">
-                    <horizontalAlign>Right</horizontalAlign>
+                  <type>InputField</type>
+                  <horizontalAlign>Right</horizontalAlign>
+                  <editMode>EnterOnInput</editMode>
+                  <showInHeader>true</showInHeader>
+                  <headerHorizontalAlign>Right</headerHorizontalAlign>
+                  <extInfo xsi:type="form:InputFieldExtInfo">
+                    <width>11</width>
+                    <horizontalStretch>false</horizontalStretch>
                   </extInfo>
                 </items>
                 <items xsi:type="form:FormField">
@@ -5834,11 +5840,14 @@
                   <dataPath xsi:type="form:DataPath">
                     <segments>ТаблицаЗамеровУзла.Эталон</segments>
                   </dataPath>
-                  <type>LabelField</type>
-                  <width>11</width>
-                  <horizontalStretch>false</horizontalStretch>
-                  <extInfo xsi:type="form:LabelFieldExtInfo">
-                    <horizontalAlign>Right</horizontalAlign>
+                  <type>InputField</type>
+                  <horizontalAlign>Right</horizontalAlign>
+                  <editMode>EnterOnInput</editMode>
+                  <showInHeader>true</showInHeader>
+                  <headerHorizontalAlign>Right</headerHorizontalAlign>
+                  <extInfo xsi:type="form:InputFieldExtInfo">
+                    <width>9</width>
+                    <horizontalStretch>false</horizontalStretch>
                   </extInfo>
                 </items>
                 <items xsi:type="form:FormField">
@@ -5856,11 +5865,14 @@
                   <dataPath xsi:type="form:DataPath">
                     <segments>ТаблицаЗамеровУзла.Разница</segments>
                   </dataPath>
-                  <type>LabelField</type>
-                  <width>10</width>
-                  <horizontalStretch>false</horizontalStretch>
-                  <extInfo xsi:type="form:LabelFieldExtInfo">
-                    <horizontalAlign>Right</horizontalAlign>
+                  <type>InputField</type>
+                  <horizontalAlign>Right</horizontalAlign>
+                  <editMode>EnterOnInput</editMode>
+                  <showInHeader>true</showInHeader>
+                  <headerHorizontalAlign>Right</headerHorizontalAlign>
+                  <extInfo xsi:type="form:InputFieldExtInfo">
+                    <width>9</width>
+                    <horizontalStretch>false</horizontalStretch>
                   </extInfo>
                 </items>
               </items>
