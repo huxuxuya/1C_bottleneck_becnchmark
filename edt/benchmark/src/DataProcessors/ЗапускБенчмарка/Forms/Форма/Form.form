@@ -5751,7 +5751,7 @@
                 <initialListView>Auto</initialListView>
                 <horizontalStretch>true</horizontalStretch>
                 <verticalStretch>false</verticalStretch>
-                <height>3</height>
+                <height>2</height>
                 <font xsi:type="core:FontDef">
                   <height>9.0</height>
                 </font>
@@ -5796,7 +5796,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Left</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>20</width>
+                    <width>18</width>
                     <horizontalStretch>true</horizontalStretch>
                   </extInfo>
                 </items>
@@ -5846,7 +5846,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>9</width>
+                    <width>8</width>
                     <horizontalStretch>false</horizontalStretch>
                   </extInfo>
                 </items>
@@ -5871,7 +5871,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>9</width>
+                    <width>13</width>
                     <horizontalStretch>false</horizontalStretch>
                   </extInfo>
                 </items>
