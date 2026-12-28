@@ -34,6 +34,25 @@ try {
   $changedFile = Join-Path $reports "overlay-changed.txt"
   if (Test-Path (Join-Path $reports "changed-files.txt")) {
     Copy-Item (Join-Path $reports "changed-files.txt") $changedFile -Force
+  } elseif ($env:PR_NUM -and $env:GH_TOKEN -and $env:GITHUB_REPOSITORY) {
+    $headers = @{
+      Authorization = "Bearer $($env:GH_TOKEN)"
+      "User-Agent"  = "ci-1c"
+      Accept        = "application/vnd.github+json"
+    }
+    $apiFiles = @()
+    for ($page = 1; $page -le 3; $page++) {
+      $uri = "https://api.github.com/repos/$($env:GITHUB_REPOSITORY)/pulls/$($env:PR_NUM)/files?per_page=100&page=$page"
+      $resp = Invoke-RestMethod -Headers $headers -Uri $uri -Method Get
+      $items = @($resp)
+      if ($items.Count -eq 1 -and $items[0] -is [System.Array]) { $items = $items[0] }
+      if ($items.Count -eq 0) { break }
+      foreach ($item in $items) {
+        if ($item -and $item.filename) { $apiFiles += [string]$item.filename }
+      }
+      if ($items.Count -lt 100) { break }
+    }
+    [System.IO.File]::WriteAllLines($changedFile, [string[]]$apiFiles, [System.Text.UTF8Encoding]::new($false))
   } else {
     $prevEAP = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'

@@ -165,6 +165,8 @@ jobs:
 
       - name: EDT Validate & Export to XML
         if: env.CACHE_HIT != 'true'
+        env:
+          CI_EDT_DAEMON_URL: ${{ vars.CI_EDT_DAEMON_URL || '' }}
         run: '& ".\tools\scripts\ci-edt-validate-export.ps1"'
 
       - name: Restore EDT reports and XML from cache
@@ -178,6 +180,8 @@ jobs:
       - name: Create File IB and Load Configurations
         env:
           ENABLE_BSL_OVERLAY: ${{ vars.ENABLE_BSL_OVERLAY || 'false' }}
+          GH_TOKEN: ${{ github.token }}
+          PR_NUM: ${{ github.event.pull_request.number || '' }}
         run: |
           if ($env:IB_BUILT_OVERLAPPED -ne 'true' -and $env:ENABLE_BSL_OVERLAY -eq 'true') {
             & ".\tools\scripts\ci-bsl-overlay.ps1"

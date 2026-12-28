@@ -166,6 +166,7 @@ jobs:
         if: steps.diff.outputs.skip != 'true' && steps.diff.outputs.run_bsl_ls == 'true'
         env:
           DIFF_MODE: ${{ steps.diff.outputs.mode }}
+          CI_BSL_LS_DAEMON_URL: ${{ vars.CI_BSL_LS_DAEMON_URL || '' }}
         run: '& ".\tools\scripts\ci-sonar-bsl-ls.ps1" -DiffMode $env:DIFF_MODE'
 
       - name: Publish Fast PR BSL Comment (no sonar-scanner)
