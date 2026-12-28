@@ -176,12 +176,28 @@ jobs:
           (Get-Item $env:VAL_CFE_CACHE).LastWriteTime = Get-Date
 
       - name: Create File IB and Load Configurations
+        env:
+          ENABLE_BSL_OVERLAY: ${{ vars.ENABLE_BSL_OVERLAY || 'false' }}
         run: |
-          if ($env:IB_BUILT_OVERLAPPED -eq 'true' -and (Test-Path (Join-Path $env:RUN_DIR "ib\1Cv8.1CD"))) {
-            Write-Host "Skipping Create File IB (already built in parallel with EDT validate)"
-            return
+          if ($env:IB_BUILT_OVERLAPPED -ne 'true' -and $env:ENABLE_BSL_OVERLAY -eq 'true') {
+            & ".\tools\scripts\ci-bsl-overlay.ps1"
           }
-          & ".\tools\scripts\ci-build-file-ib.ps1"
+          if ($env:IB_BUILT_OVERLAPPED -eq 'true' -and (Test-Path (Join-Path $env:RUN_DIR "ib\1Cv8.1CD"))) {
+            Write-Host "Skipping Create File IB (already built in parallel or via BSL-overlay)"
+          } else {
+            & ".\tools\scripts\ci-build-file-ib.ps1"
+          }
+          if ("${{ github.event_name }}" -eq "push" -and "${{ github.ref }}" -eq "refs/heads/main" -and $env:CI_CACHE) {
+            $baseline = @{
+              sha           = $env:GITHUB_SHA
+              cf_tree       = $env:CF_TREE
+              cfe_tree      = $env:CFE_TREE
+              xml_cf_cache  = $env:XML_CF_CACHE
+              xml_cfe_cache = $env:XML_CFE_CACHE
+              ib_cache      = $env:IB_CACHE
+            } | ConvertTo-Json -Depth 3
+            [System.IO.File]::WriteAllText((Join-Path $env:CI_CACHE "main-baseline.json"), $baseline, [System.Text.UTF8Encoding]::new($false))
+          }
 
       - name: Run YAxUnit Tests
         env:
