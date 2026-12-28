@@ -44,6 +44,7 @@ permissions:
   contents: write
   pull-requests: write
   actions: read
+  security-events: write
 
 jobs:
   sonar:
@@ -241,6 +242,26 @@ jobs:
             }
           }
           Write-Host ("sonar-scanner finished in {0:N1}s" -f $sw.Elapsed.TotalSeconds)
+
+      - name: Convert BSL JSON to SARIF
+        id: sarif
+        if: steps.diff.outputs.run_bsl_ls == 'true'
+        continue-on-error: true
+        run: |
+          if (Test-Path "build\sonar\bsl-json.json") {
+            python tools/scripts/bsl_json_to_sarif.py --in-json "build\sonar\bsl-json.json" --out-sarif "build\sonar\bsl.sarif" --repo-root .
+            if (Test-Path "build\sonar\bsl.sarif") {
+              "ready=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+            }
+          }
+
+      - name: Upload BSL SARIF to Code Scanning
+        if: steps.sarif.outputs.ready == 'true'
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: build/sonar/bsl.sarif
+          category: bsl-language-server
 
       - name: Publish SonarQube Summary Report
         if: always() && steps.diff.outputs.skip != 'true' && steps.diff.outputs.mode != 'diff'
