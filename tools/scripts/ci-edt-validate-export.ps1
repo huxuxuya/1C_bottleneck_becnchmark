@@ -10,9 +10,11 @@ $exportCmds = @()
 $validateCmds = @()
 $cfTmp = "$($env:XML_CF_CACHE).tmp"
 $cfeTmp = "$($env:XML_CFE_CACHE).tmp"
+$valTmp = "$($env:VAL_CFE_CACHE).tmp"
 
 # Put exports BEFORE validates so ibcmd can build the File IB in parallel
 # while 1cedtcli finishes validating both projects (#235).
+# BenchmarkTests XML export depends only on CFE_TREE; validation depends on CFE_TREE + CF_TREE (#231).
 if ($env:CF_HIT -ne 'true') {
   if (Test-Path $cfTmp) { Remove-Item $cfTmp -Recurse -Force }
   New-Item -ItemType Directory -Force -Path "$cfTmp\cf" | Out-Null
@@ -20,12 +22,17 @@ if ($env:CF_HIT -ne 'true') {
   $exportCmds += "export --project $root/edt/benchmark --configuration-files $cfFwd/cf"
   $validateCmds += "validate --file $cfFwd/edt-validate-benchmark.tsv --project-list $root/edt/benchmark"
 }
-if ($env:CFE_HIT -ne 'true') {
+if ($env:CFE_XML_HIT -ne 'true') {
   if (Test-Path $cfeTmp) { Remove-Item $cfeTmp -Recurse -Force }
   New-Item -ItemType Directory -Force -Path "$cfeTmp\BenchmarkTests" | Out-Null
   $cfeFwd = ($cfeTmp -replace '\\', '/')
   $exportCmds += "export --project $root/edt/BenchmarkTests --configuration-files $cfeFwd/BenchmarkTests"
-  $validateCmds += "validate --file $cfeFwd/edt-validate-BenchmarkTests.tsv --project-list $root/edt/BenchmarkTests"
+}
+if ($env:CFE_VAL_HIT -ne 'true') {
+  if (Test-Path $valTmp) { Remove-Item $valTmp -Recurse -Force }
+  New-Item -ItemType Directory -Force -Path $valTmp | Out-Null
+  $valFwd = ($valTmp -replace '\\', '/')
+  $validateCmds += "validate --file $valFwd/edt-validate-BenchmarkTests.tsv --project-list $root/edt/BenchmarkTests"
 }
 $cmds = @($exportCmds) + @($validateCmds)
 
@@ -45,8 +52,17 @@ function Finalize-XmlCache([string]$tmpDir, [string]$finalDir, [string]$subDir) 
   Move-Item $tmpDir $finalDir
 }
 
+function Finalize-ValCache([string]$tmpDir, [string]$finalDir, [string]$tsvName) {
+  if (-not (Test-Path (Join-Path $tmpDir $tsvName) -PathType Leaf)) {
+    throw "EDT validate did not produce $tsvName in $tmpDir"
+  }
+  "ok" | Out-File (Join-Path $tmpDir ".complete") -Encoding ascii
+  if (Test-Path $finalDir) { Remove-Item $finalDir -Recurse -Force }
+  Move-Item $tmpDir $finalDir
+}
+
 $sw = [Diagnostics.Stopwatch]::StartNew()
-Write-Host "Running EDT batch (cf_hit=$($env:CF_HIT), cfe_hit=$($env:CFE_HIT)): $($cmds.Count) command(s) (export-first for ibcmd overlap)"
+Write-Host "Running EDT batch (cf_hit=$($env:CF_HIT), cfe_xml_hit=$($env:CFE_XML_HIT), cfe_val_hit=$($env:CFE_VAL_HIT)): $($cmds.Count) command(s) (export-first for ibcmd overlap)"
 [System.IO.File]::WriteAllText($batchFile, (($cmds -join "`n") + "`n"), [System.Text.UTF8Encoding]::new($false))
 if (Test-Path $log) { Remove-Item $log -Force }
 if (Test-Path $errLog) { Remove-Item $errLog -Force }
@@ -67,7 +83,7 @@ Pop-Location
 
 $exportsReady = {
   $needCf = ($env:CF_HIT -ne 'true')
-  $needCfe = ($env:CFE_HIT -ne 'true')
+  $needCfe = ($env:CFE_XML_HIT -ne 'true')
   $okCf = (-not $needCf) -or ((Test-Path (Join-Path $cfTmp "cf\Configuration.xml")) -and (Test-Path (Join-Path $cfTmp "cf\ConfigDumpInfo.xml")))
   $okCfe = (-not $needCfe) -or ((Test-Path (Join-Path $cfeTmp "BenchmarkTests\Configuration.xml")) -and (Test-Path (Join-Path $cfeTmp "BenchmarkTests\ConfigDumpInfo.xml")))
   if (-not ($okCf -and $okCfe)) { return $false }
@@ -81,10 +97,10 @@ $exportsReady = {
 }
 
 while (-not $edtProc.HasExited) {
-  if (-not $finalized -and $validateCmds.Count -gt 0 -and (& $exportsReady)) {
+  if (-not $finalized -and $exportCmds.Count -gt 0 -and $validateCmds.Count -gt 0 -and (& $exportsReady)) {
     try {
       if ($env:CF_HIT -ne 'true') { Finalize-XmlCache $cfTmp $env:XML_CF_CACHE "cf" }
-      if ($env:CFE_HIT -ne 'true') { Finalize-XmlCache $cfeTmp $env:XML_CFE_CACHE "BenchmarkTests" }
+      if ($env:CFE_XML_HIT -ne 'true') { Finalize-XmlCache $cfeTmp $env:XML_CFE_CACHE "BenchmarkTests" }
       $finalized = $true
       Write-Host ("[overlap] Exports finished at {0:N1}s; starting ci-build-file-ib.ps1 in parallel with EDT validate..." -f $sw.Elapsed.TotalSeconds)
       $ibProc = Start-Process -FilePath "powershell.exe" `
@@ -139,5 +155,8 @@ Write-Host ("EDT batch finished in {0:N1}s" -f $sw.Elapsed.TotalSeconds)
 
 if (-not $finalized) {
   if ($env:CF_HIT -ne 'true') { Finalize-XmlCache $cfTmp $env:XML_CF_CACHE "cf" }
-  if ($env:CFE_HIT -ne 'true') { Finalize-XmlCache $cfeTmp $env:XML_CFE_CACHE "BenchmarkTests" }
+  if ($env:CFE_XML_HIT -ne 'true') { Finalize-XmlCache $cfeTmp $env:XML_CFE_CACHE "BenchmarkTests" }
+}
+if ($env:CFE_VAL_HIT -ne 'true') {
+  Finalize-ValCache $valTmp $env:VAL_CFE_CACHE "edt-validate-BenchmarkTests.tsv"
 }

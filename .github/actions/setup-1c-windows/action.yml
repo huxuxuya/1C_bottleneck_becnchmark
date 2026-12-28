@@ -279,6 +279,7 @@ runs:
           # Separate retention so test PRs never evict shared templates/base IBs
           Get-ChildItem $cacheDir -Directory -Filter "xml-cf-*" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 3 | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
           Get-ChildItem $cacheDir -Directory -Filter "xml-cfe-*" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 3 | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+          Get-ChildItem $cacheDir -Directory -Filter "val-cfe-*" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 3 | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
           Get-ChildItem $cacheDir -Directory -Filter "ib-tmpl-*" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 2 | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
           Get-ChildItem $cacheDir -Directory -Filter "ib-base-*" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 3 | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
           Get-ChildItem $cacheDir -Directory -Filter "ib-*" | Where-Object { $_.Name -notlike "ib-tmpl-*" -and $_.Name -notlike "ib-base-*" } | Sort-Object LastWriteTime -Descending | Select-Object -Skip 3 | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
