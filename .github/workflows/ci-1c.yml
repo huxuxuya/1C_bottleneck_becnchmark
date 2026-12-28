@@ -136,7 +136,12 @@ jobs:
           (Get-Item $env:XML_CFE_CACHE).LastWriteTime = Get-Date
 
       - name: Create File IB and Load Configurations
-        run: '& ".\tools\scripts\ci-build-file-ib.ps1"'
+        run: |
+          if ($env:IB_BUILT_OVERLAPPED -eq 'true' -and (Test-Path (Join-Path $env:RUN_DIR "ib\1Cv8.1CD"))) {
+            Write-Host "Skipping Create File IB (already built in parallel with EDT validate)"
+            return
+          }
+          & ".\tools\scripts\ci-build-file-ib.ps1"
 
       - name: Compile BSL in 1C Designer
         run: |
