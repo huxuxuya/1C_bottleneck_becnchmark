@@ -35,6 +35,8 @@ concurrency:
 permissions:
   contents: write
   actions: read
+  id-token: write
+  attestations: write
 
 jobs:
   release-gate:
@@ -335,6 +337,12 @@ jobs:
             }
             gh @args
           }
+
+      - name: Attest build provenance for .cf
+        continue-on-error: true
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: ${{ env.RUN_DIR }}/dist/benchmark-${{ steps.ver.outputs.tag }}.cf
 
       - name: Publish Audit Board (Big4/Gartner)
         if: always()
