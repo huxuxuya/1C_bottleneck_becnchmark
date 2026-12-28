@@ -435,7 +435,7 @@ jobs:
             cp public-dashboard/report.html public-dashboard/index.html
           fi
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: public-dashboard
       - name: Deploy to GitHub Pages
