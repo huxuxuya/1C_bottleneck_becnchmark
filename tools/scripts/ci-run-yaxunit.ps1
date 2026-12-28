@@ -70,6 +70,22 @@ if ($EventName -eq "pull_request") {
       $scope = 'skip'
     } elseif ($onlyForms) {
       $scope = 'smoke'
+    } elseif ($env:ENABLE_YAXUNIT_AFFECTED -eq 'true' -and (Test-Path "tools\scripts\ci_yaxunit_impact.py")) {
+      $pyImpact = Get-Command python -ErrorAction SilentlyContinue
+      if (-not $pyImpact) { $pyImpact = Get-Command python3 -ErrorAction SilentlyContinue }
+      if ($pyImpact) {
+        $affectedCfgPath = Join-Path $reports "yaxunit-affected.json"
+        $impactRaw = & $pyImpact.Source "tools\scripts\ci_yaxunit_impact.py" --changed-files $changedFileOut --out-config $affectedCfgPath
+        if ($LASTEXITCODE -eq 0 -and $impactRaw) {
+          $impactObj = $impactRaw | ConvertFrom-Json
+          if ($impactObj.scope -eq 'affected' -and (Test-Path $affectedCfgPath)) {
+            $scope = 'affected'
+            Write-Host "PR affected test selection ($($impactObj.modules.Count) module(s)): $($impactObj.modules -join ', ')"
+          } else {
+            Write-Host "PR impact analysis kept scope='$($impactObj.scope)' ($($impactObj.reason))"
+          }
+        }
+      }
     }
   }
 }
@@ -80,6 +96,11 @@ if ($scope -eq 'skip') {
 }
 
 $cfgFile = if ($scope -eq 'all') { "yaxunit.json" } else { "yaxunit-smoke.json" }
+$cfgSourcePath = if ($scope -eq 'affected' -and (Test-Path (Join-Path $reports "yaxunit-affected.json"))) {
+  Join-Path $reports "yaxunit-affected.json"
+} else {
+  Join-Path $PWD "tools\config\$cfgFile"
+}
 $shards = [int]$env:YAXUNIT_SHARDS
 if ($scope -ne 'all' -or $shards -le 1) { $shards = 1 }
 $py = Get-Command python -ErrorAction SilentlyContinue
@@ -312,8 +333,8 @@ if ($shards -gt 1) {
   return
 }
 
-Write-Host "Test scope: $scope ($cfgFile) - single process"
-$cfgObj = Get-Content (Join-Path $PWD "tools\config\$cfgFile") -Raw -Encoding UTF8 | ConvertFrom-Json
+Write-Host "Test scope: $scope ($cfgSourcePath) - single process"
+$cfgObj = Get-Content $cfgSourcePath -Raw -Encoding UTF8 | ConvertFrom-Json
 $cfgObj.reportPath = $junit
 $cfgObj.exitCode = $exitFile
 $cfgObj.logging.file = $yaxLog
