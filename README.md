@@ -1,4 +1,7 @@
-![1C Bottleneck Benchmark — диагностический отчёт](docs/images/readme-hero.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-hero-dark.svg">
+  <img alt="1C Bottleneck Benchmark — диагностический отчёт" src="docs/images/readme-hero.svg">
+</picture>
 
 <p align="center">
   <a href="https://github.com/huxuxuya/1C_bottleneck_becnchmark/releases/latest"><img alt="Latest Release" src="https://img.shields.io/github/v/release/huxuxuya/1C_bottleneck_becnchmark?style=flat-square&label=release&color=0055A4"></a>
@@ -30,7 +33,10 @@
 
 Ниже — полный маршрут расследования простым языком. Начинаем с обычной жалобы пользователя, делаем быстрый срез из 7 проверок, а дальше спускаемся **только туда, где реально найдена проблема**.
 
-[![Поиск узкого места идёт сверху вниз: от жалобы к причине, без угадывания](docs/guest-diagnostics/test-tree.svg)](docs/guest-diagnostics/test-tree.md)
+<a href="docs/guest-diagnostics/test-tree.md"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/guest-diagnostics/test-tree-dark.svg">
+  <img alt="Поиск узкого места идёт сверху вниз: от жалобы к причине, без угадывания" src="docs/guest-diagnostics/test-tree.svg">
+</picture></a>
 
 [Подробный разбор каждой ветви и примеры →](docs/guest-diagnostics/test-tree.md)
 
@@ -40,7 +46,10 @@
 
 90 методик разделены на 10 понятных групп — от окна пользователя до хранилища и виртуализации. Это позволяет не смешивать медленный код 1С с ожиданием диска или потерей пакетов в сети.
 
-![90 готовых сценариев покрывают весь путь работы 1С — от клика до диска](docs/images/probe-coverage.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/probe-coverage-dark.svg">
+  <img alt="90 готовых сценариев покрывают весь путь работы 1С — от клика до диска" src="docs/images/probe-coverage.svg">
+</picture>
 
 [Открыть полный каталог 90 методик →](docs/probes/README.md)
 
