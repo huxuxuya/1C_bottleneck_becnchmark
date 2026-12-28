@@ -2188,6 +2188,85 @@
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo"><group>AlwaysHorizontal</group><horizontalSpacing>Single</horizontalSpacing><united>true</united><throughAlign>DontUse</throughAlign></extInfo>
           </items>
+          <items xsi:type="form:FormGroup">
+            <name>ГруппаФильтрыИсторииСтарта</name>
+            <id>22700</id>
+            <items xsi:type="form:FormField">
+              <name>ПолеСтартФильтрСреда</name>
+              <id>22701</id>
+              <title>
+                <key>ru</key>
+                <value>Среда</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <dataPath xsi:type="form:DataPath">
+                <segments>СтартФильтрСреда</segments>
+              </dataPath>
+              <handlers>
+                <event>OnChange</event>
+                <name>СтартФильтрыИсторииПриИзменении</name>
+              </handlers>
+              <type>InputField</type>
+              <horizontalStretch>false</horizontalStretch>
+              <font xsi:type="core:FontDef">
+                <height>8.5</height>
+              </font>
+              <extInfo xsi:type="form:InputFieldExtInfo">
+                <width>18</width>
+                <dropListButton>true</dropListButton>
+                <listChoiceMode>true</listChoiceMode>
+              </extInfo>
+            </items>
+            <items xsi:type="form:FormField">
+              <name>ПолеСтартФильтрТипаПрогонов</name>
+              <id>22702</id>
+              <title>
+                <key>ru</key>
+                <value>Тип</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <dataPath xsi:type="form:DataPath">
+                <segments>СтартФильтрТипаПрогонов</segments>
+              </dataPath>
+              <handlers>
+                <event>OnChange</event>
+                <name>СтартФильтрыИсторииПриИзменении</name>
+              </handlers>
+              <type>InputField</type>
+              <horizontalStretch>false</horizontalStretch>
+              <font xsi:type="core:FontDef">
+                <height>8.5</height>
+              </font>
+              <extInfo xsi:type="form:InputFieldExtInfo">
+                <width>18</width>
+                <dropListButton>true</dropListButton>
+                <listChoiceMode>true</listChoiceMode>
+              </extInfo>
+            </items>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <horizontalStretch>true</horizontalStretch>
+            <verticalStretch>false</verticalStretch>
+            <type>UsualGroup</type>
+            <extInfo xsi:type="form:UsualGroupExtInfo">
+              <group>AlwaysHorizontal</group>
+              <horizontalSpacing>Single</horizontalSpacing>
+              <verticalAlign>Center</verticalAlign>
+              <united>true</united>
+              <throughAlign>DontUse</throughAlign>
+            </extInfo>
+          </items>
           <items xsi:type="form:Table">
             <name>ТаблицаСтартИстория</name>
             <id>9841</id>
@@ -2554,6 +2633,34 @@
                   </extInfo>
                 </extendedTooltip>
                 <commandName>Form.Command.ВыбратьЭталонИзИстории</commandName>
+                <type>CommandBarButton</type>
+                <representation>Auto</representation>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+              </items>
+              <items xsi:type="form:Button">
+                <name>ТаблицаСтартИсторияКонтекстноеМенюЗаметкаПрогона</name>
+                <id>22703</id>
+                <title>
+                  <key>ru</key>
+                  <value>Заметка к прогону...</value>
+                </title>
+                <visible>true</visible>
+                <enabled>true</enabled>
+                <userVisible>
+                  <common>true</common>
+                </userVisible>
+                <extendedTooltip>
+                  <name>ТаблицаСтартИсторияКонтекстноеМенюЗаметкаПрогонаРасширеннаяПодсказка</name>
+                  <id>22704</id>
+                  <type>Label</type>
+                  <autoMaxWidth>true</autoMaxWidth>
+                  <autoMaxHeight>true</autoMaxHeight>
+                  <extInfo xsi:type="form:LabelDecorationExtInfo">
+                    <horizontalAlign>Left</horizontalAlign>
+                  </extInfo>
+                </extendedTooltip>
+                <commandName>Form.Command.УстановитьЗаметкуПрогона</commandName>
                 <type>CommandBarButton</type>
                 <representation>Auto</representation>
                 <autoMaxWidth>true</autoMaxWidth>
@@ -13842,6 +13949,127 @@
         <common>true</common>
       </edit>
     </columns>
+    <columns>
+      <name>РежимИБ</name>
+      <title>
+        <key>ru</key>
+        <value>Режим ИБ</value>
+      </title>
+      <id>22705</id>
+      <valueType>
+        <types>String</types>
+        <stringQualifiers>
+          <length>32</length>
+        </stringQualifiers>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+    <columns>
+      <name>МасштабЧисло</name>
+      <title>
+        <key>ru</key>
+        <value>Масштаб</value>
+      </title>
+      <id>22706</id>
+      <valueType>
+        <types>Number</types>
+        <numberQualifiers>
+          <precision>10</precision>
+          <scale>2</scale>
+        </numberQualifiers>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+    <columns>
+      <name>ЯдроПроб</name>
+      <title>
+        <key>ru</key>
+        <value>Проб ядра</value>
+      </title>
+      <id>22707</id>
+      <valueType>
+        <types>Number</types>
+        <numberQualifiers>
+          <precision>4</precision>
+        </numberQualifiers>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+    <columns>
+      <name>ТипПрогона</name>
+      <title>
+        <key>ru</key>
+        <value>Тип прогона</value>
+      </title>
+      <id>22708</id>
+      <valueType>
+        <types>String</types>
+        <stringQualifiers>
+          <length>24</length>
+        </stringQualifiers>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+  </attributes>
+  <attributes>
+    <name>СтартФильтрСреда</name>
+    <title>
+      <key>ru</key>
+      <value>Фильтр среды истории</value>
+    </title>
+    <id>22709</id>
+    <valueType>
+      <types>String</types>
+      <stringQualifiers>
+        <length>16</length>
+      </stringQualifiers>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартФильтрТипаПрогонов</name>
+    <title>
+      <key>ru</key>
+      <value>Фильтр типа прогонов</value>
+    </title>
+    <id>22710</id>
+    <valueType>
+      <types>String</types>
+      <stringQualifiers>
+        <length>24</length>
+      </stringQualifiers>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
   </attributes>
   <attributes>
     <name>СтартПоследнийИД</name>
@@ -14913,6 +15141,23 @@
     <action xsi:type="form:FormCommandHandlerContainer">
       <handler>
         <name>ВыбратьЭталонИзИстории</name>
+      </handler>
+    </action>
+    <currentRowUse>Auto</currentRowUse>
+  </formCommands>
+  <formCommands>
+    <name>УстановитьЗаметкуПрогона</name>
+    <title>
+      <key>ru</key>
+      <value>Заметка к прогону...</value>
+    </title>
+    <id>22711</id>
+    <use>
+      <common>true</common>
+    </use>
+    <action xsi:type="form:FormCommandHandlerContainer">
+      <handler>
+        <name>УстановитьЗаметкуПрогона</name>
       </handler>
     </action>
     <currentRowUse>Auto</currentRowUse>
