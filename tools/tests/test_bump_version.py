@@ -49,6 +49,30 @@ class BumpVersionTests(unittest.TestCase):
         self.assertEqual(bump_version.detect_bump("feat(ci)!: change artifact format"), "major")
         self.assertEqual(bump_version.detect_bump("refactor: cleanup\n\nBREAKING CHANGE: API moved"), "major")
 
+    def test_detect_bump_from_messages_picks_highest(self) -> None:
+        self.assertEqual(bump_version.detect_bump_from_messages([]), "patch")
+        self.assertEqual(bump_version.detect_bump_from_messages(["fix: a", "chore: b"]), "patch")
+        self.assertEqual(bump_version.detect_bump_from_messages(["fix: a", "feat: b", "refactor: c"]), "minor")
+        self.assertEqual(bump_version.detect_bump_from_messages(["feat: a", "fix!: b"]), "major")
+        self.assertEqual(
+            bump_version.detect_bump_from_messages(["feat: a", "chore: b\n\nBREAKING CHANGE: yes"]),
+            "major",
+        )
+
+    def test_count_merged_prs(self) -> None:
+        subjects = [
+            "feat(ui): add passport (#224)",
+            "fix(ui): handle empty state (#225)",
+            "feat(ui): align Tab 2 with v15 (#115) (#116)",
+            "Merge pull request #230 from org/branch",
+            "feat(ui): duplicate ref (#224)",
+            "fix(load): direct push without pr",
+            "chore(release): bump version to 0.21.3 [skip ci]",
+            "docs: auto-update README screenshots from CI [skip ci]",
+            "",
+        ]
+        self.assertEqual(bump_version.count_merged_prs(subjects), 4)
+
     def test_dry_run_does_not_modify_file(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             mdo = self._make_mdo(tmp)
