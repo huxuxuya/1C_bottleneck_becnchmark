@@ -1,0 +1,53 @@
+name: 'Fast Checkout (no submodules, no post-clean)'
+description: 'Fast shallow checkout using local git.exe on self-hosted Windows runners without persisting credentials in .git/config.'
+inputs:
+  token:
+    description: 'GitHub token for fetching private repositories'
+    required: false
+    default: ${{ github.token }}
+runs:
+  using: 'composite'
+  steps:
+    - name: Fast shallow checkout
+      shell: powershell
+      env:
+        GH_FETCH_TOKEN: ${{ inputs.token }}
+        GH_REPO: ${{ github.repository }}
+        GH_SERVER: ${{ github.server_url }}
+        GH_EVENT: ${{ github.event_name }}
+        GH_REF: ${{ github.ref }}
+        GH_SHA: ${{ github.sha }}
+        GH_PR_NUM: ${{ github.event.pull_request.number }}
+      run: |
+        $ErrorActionPreference = 'Stop'
+        git config --global core.longpaths true
+        $remoteUrl = "$env:GH_SERVER/$env:GH_REPO.git"
+        if (-not (Test-Path ".git")) {
+          git init -q .
+          git remote add origin $remoteUrl
+        } else {
+          git remote set-url origin $remoteUrl
+        }
+        $fetchRef = if ($env:GH_EVENT -eq 'pull_request' -and $env:GH_PR_NUM) {
+          "refs/pull/$env:GH_PR_NUM/merge"
+        } elseif ($env:GH_SHA) {
+          $env:GH_SHA
+        } else {
+          $env:GH_REF
+        }
+        $extraArgs = @()
+        if ($env:GH_FETCH_TOKEN) {
+          $b64 = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("x-access-token:$env:GH_FETCH_TOKEN"))
+          $extraArgs += @("-c", "http.extraheader=AUTHORIZATION: basic $b64")
+        }
+        Write-Host "Fetching $fetchRef (depth=1, no-tags)..."
+        & git @extraArgs fetch --no-tags --depth=1 --force origin $fetchRef
+        if ($LASTEXITCODE -ne 0) {
+          throw "git fetch failed with exit code $LASTEXITCODE"
+        }
+        git checkout --force --detach FETCH_HEAD
+        if ($LASTEXITCODE -ne 0) {
+          throw "git checkout failed with exit code $LASTEXITCODE"
+        }
+        git clean -ffdx -q
+        Write-Host ("Checked out " + (git rev-parse --short HEAD))
