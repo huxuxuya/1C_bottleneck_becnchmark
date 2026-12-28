@@ -86,6 +86,93 @@ $py = Get-Command python -ErrorAction SilentlyContinue
 if (-not $py) { $py = Get-Command python3 -ErrorAction SilentlyContinue }
 if (-not $py -or -not (Test-Path "tools\scripts\yaxunit_shards.py")) { $shards = 1 }
 
+function Start-OverlappedScreenshots {
+  $shotOut = Join-Path $reports "screenshots"
+  $shotLog = Join-Path $reports "shot-bg.log"
+  $changedFile = Join-Path $reports "changed-files.txt"
+  $needShots = ($env:GITHUB_EVENT_NAME -ne 'pull_request')
+  if (-not $needShots -and (Test-Path $changedFile)) {
+    $changedList = @(Get-Content $changedFile -Encoding UTF8 | ForEach-Object { $_.TrimStart([char]0xFEFF) } | Where-Object { $_ })
+    $uiPattern = '(^edt/.*/Forms/|Form\.form$|capture-form-windows\.ps1$|^docs/images/)'
+    $needShots = ($changedList | Where-Object { $_ -cmatch $uiPattern }).Count -gt 0
+  }
+  if ($needShots -and (Test-Path (Join-Path $ib "1Cv8.1CD") -PathType Leaf)) {
+    $shotScript = Join-Path $PWD "tools\scripts\capture-form-windows.ps1"
+    $shotCmd = "& '$($shotScript -replace "'","''")' -V8Exe '$($env:V8_EXE -replace "'","''")' -IbPath '$($ib -replace "'","''")' -OutDir '$($shotOut -replace "'","''")' -Sizes @('1280x720','1440x900') -CaptureTabs"
+    $encodedShot = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($shotCmd))
+    $sp = Start-Process -FilePath "powershell.exe" `
+      -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-EncodedCommand", $encodedShot) `
+      -RedirectStandardOutput $shotLog -RedirectStandardError (Join-Path $reports "shot-bg.err.log") `
+      -PassThru -WindowStyle Hidden
+    $null = $sp.Handle
+    Write-Host "Started overlapped form screenshot capture (pid=$($sp.Id))"
+    return $sp
+  }
+  return $null
+}
+
+function Wait-OverlappedScreenshots($ShotProc) {
+  if (-not $ShotProc) { return }
+  $shotLog = Join-Path $reports "shot-bg.log"
+  $shotErr = Join-Path $reports "shot-bg.err.log"
+  if (-not $ShotProc.WaitForExit(60000)) {
+    Stop-Process -Id $ShotProc.Id -Force -ErrorAction SilentlyContinue
+    Write-Host "WARNING: overlapped screenshot capture timed out after 60s"
+  } else {
+    Write-Host "Overlapped screenshot capture exited with code=$($ShotProc.ExitCode)"
+    if ($ShotProc.ExitCode -eq 0) {
+      "SHOTS_OVERLAPPED=true" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+    }
+  }
+  if (Test-Path $shotLog) { Get-Content $shotLog -ErrorAction SilentlyContinue | Write-Host }
+  if (Test-Path $shotErr) { Get-Content $shotErr -ErrorAction SilentlyContinue | Write-Host }
+}
+
+function Start-OverlappedCompile {
+  if ($env:IB_CACHE_HIT -eq 'true' -and (Test-Path (Join-Path $env:IB_CACHE ".compile-ok"))) {
+    "0" | Out-File (Join-Path $reports "designer-check-exit.txt") -Encoding ascii -NoNewline
+    "COMPILE_OVERLAPPED=true" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+    Write-Host "Skipping 1C Designer compilation (warm IB cache has .compile-ok marker)"
+    return $null
+  }
+  if (-not (Test-Path (Join-Path $ib "1Cv8.1CD") -PathType Leaf)) { return $null }
+  $ibCompile = Join-Path $env:RUN_DIR "ib-compile"
+  robocopy "$ib" "$ibCompile" /E /NFL /NDL /NJH /NJS /NP | Out-Null
+  if ($LASTEXITCODE -ge 8) { throw "robocopy ib-compile failed ($LASTEXITCODE)" }
+  $global:LASTEXITCODE = 0
+  $log = Join-Path $reports "designer-check.log"
+  $result = Join-Path $reports "designer-check-exit.txt"
+  $args1c = @("DESIGNER", "/F", "`"$ibCompile`"", "/DisableStartupDialogs", "/DisableStartupMessages",
+    "/CheckConfig", "-ThickClientManagedApplication", "-ThinClient", "-Server",
+    "/Out", "`"$log`"", "/DumpResult", "`"$result`"")
+  $designer = Start-Process -FilePath $env:V8_EXE -ArgumentList $args1c -PassThru
+  $null = $designer.Handle
+  Write-Host "Started overlapped 1C Designer /CheckConfig (pid=$($designer.Id))"
+  return [PSCustomObject]@{ Proc = $designer; Ib = $ibCompile; Log = $log; Result = $result }
+}
+
+function Wait-OverlappedCompile($CompileCtx) {
+  if (-not $CompileCtx) { return }
+  try {
+    $finished = $CompileCtx.Proc.WaitForExit(180000)
+    if (-not $finished) { Stop-Process -Id $CompileCtx.Proc.Id -Force -ErrorAction SilentlyContinue }
+    if (Test-Path $CompileCtx.Log) { Get-Content -LiteralPath $CompileCtx.Log -Encoding UTF8 | Write-Host }
+    if (-not $finished) { throw "1C Designer compilation did not finish within 180 seconds" }
+    if (-not (Test-Path $CompileCtx.Result)) { throw "1C Designer did not write the compilation result (process exit=$($CompileCtx.Proc.ExitCode))" }
+    $batchResult = (Get-Content -LiteralPath $CompileCtx.Result -Raw).Trim()
+    "COMPILE_OVERLAPPED=true" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+    if ($CompileCtx.Proc.ExitCode -ne 0 -or $batchResult -ne '0') {
+      throw "1C Designer compilation failed (process exit=$($CompileCtx.Proc.ExitCode), batch result=$batchResult). See module diagnostics above and designer-check.log in the CI artifact."
+    }
+    if ($env:IB_CACHE -and (Test-Path $env:IB_CACHE)) {
+      "ok" | Out-File (Join-Path $env:IB_CACHE ".compile-ok") -Encoding ascii
+    }
+    Write-Host "Overlapped 1C Designer /CheckConfig passed"
+  } finally {
+    Remove-Item -LiteralPath $CompileCtx.Ib -Recurse -Force -ErrorAction SilentlyContinue
+  }
+}
+
 if ($shards -gt 1) {
   Write-Host "Test scope: $scope ($cfgFile) - running $shards parallel LPT-balanced shards"
   $shardDir = Join-Path $reports "shards"
@@ -117,28 +204,9 @@ if ($shards -gt 1) {
   }
   Write-Host ("Cloned $shards File IBs and launched all shards in {0:N1}s" -f $swTotal.Elapsed.TotalSeconds)
 
-  # Overlap read-only form screenshot capture with YAxUnit shards (shards use ib-shard-1..N, leaving $ib untouched)
-  $shotProc = $null
-  $shotOut = Join-Path $reports "screenshots"
-  $shotLog = Join-Path $reports "shot-bg.log"
-  $changedFile = Join-Path $reports "changed-files.txt"
-  $needShots = ($env:GITHUB_EVENT_NAME -ne 'pull_request')
-  if (-not $needShots -and (Test-Path $changedFile)) {
-    $changedList = @(Get-Content $changedFile -Encoding UTF8 | ForEach-Object { $_.TrimStart([char]0xFEFF) } | Where-Object { $_ })
-    $uiPattern = '(^edt/.*/Forms/|Form\.form$|capture-form-windows\.ps1$|^docs/images/)'
-    $needShots = ($changedList | Where-Object { $_ -cmatch $uiPattern }).Count -gt 0
-  }
-  if ($needShots -and (Test-Path (Join-Path $ib "1Cv8.1CD") -PathType Leaf)) {
-    $shotScript = Join-Path $PWD "tools\scripts\capture-form-windows.ps1"
-    $shotCmd = "& '$($shotScript -replace "'","''")' -V8Exe '$($env:V8_EXE -replace "'","''")' -IbPath '$($ib -replace "'","''")' -OutDir '$($shotOut -replace "'","''")' -Sizes @('1280x720','1440x900') -CaptureTabs"
-    $encodedShot = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($shotCmd))
-    $shotProc = Start-Process -FilePath "powershell.exe" `
-      -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-EncodedCommand", $encodedShot) `
-      -RedirectStandardOutput $shotLog -RedirectStandardError (Join-Path $reports "shot-bg.err.log") `
-      -PassThru -WindowStyle Hidden
-    $null = $shotProc.Handle
-    Write-Host "Started overlapped form screenshot capture (pid=$($shotProc.Id))"
-  }
+  # Overlap read-only form screenshot capture and /CheckConfig with YAxUnit shards (shards use ib-shard-1..N, leaving $ib untouched)
+  $compileCtx = Start-OverlappedCompile
+  $shotProc = Start-OverlappedScreenshots
 
   $shot = $false
   while ($true) {
@@ -187,18 +255,8 @@ if ($shards -gt 1) {
   }
   Write-Host ("All $shards YAxUnit shards finished in {0:N1}s wall-clock" -f $swTotal.Elapsed.TotalSeconds)
 
-  if ($shotProc) {
-    if (-not $shotProc.WaitForExit(60000)) {
-      Stop-Process -Id $shotProc.Id -Force -ErrorAction SilentlyContinue
-      Write-Host "WARNING: overlapped screenshot capture timed out after 60s"
-    } else {
-      Write-Host "Overlapped screenshot capture exited with code=$($shotProc.ExitCode)"
-      "SHOTS_OVERLAPPED=true" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-    }
-    if (Test-Path $shotLog) { Get-Content $shotLog -ErrorAction SilentlyContinue | Write-Host }
-    $shotErr = Join-Path $reports "shot-bg.err.log"
-    if (Test-Path $shotErr) { Get-Content $shotErr -ErrorAction SilentlyContinue | Write-Host }
-  }
+  Wait-OverlappedScreenshots $shotProc
+  Wait-OverlappedCompile $compileCtx
 
   $failedShard = $null
   foreach ($item in $procs) {
@@ -234,7 +292,19 @@ $cfg = $cfgObj | ConvertTo-Json -Depth 6
 $cfgPath = Join-Path $reports "yaxunit-ci.json"
 [System.IO.File]::WriteAllText($cfgPath, $cfg, [System.Text.UTF8Encoding]::new($false))
 
-$p = Start-Process -FilePath $env:V8_EXE -ArgumentList @("ENTERPRISE", "/F", "`"$ib`"", "/DisableStartupDialogs", "/DisableStartupMessages", "/CRunUnitTests=$cfgPath", "/Out", "`"$platformLog`"") -PassThru -NoNewWindow
+$compileCtx = Start-OverlappedCompile
+$shotProc = Start-OverlappedScreenshots
+$ibRun = $ib
+$ibSmoke = $null
+if ($shotProc) {
+  $ibSmoke = Join-Path $env:RUN_DIR "ib-smoke"
+  robocopy "$ib" "$ibSmoke" /E /NFL /NDL /NJH /NJS /NP | Out-Null
+  if ($LASTEXITCODE -ge 8) { throw "robocopy ib-smoke failed ($LASTEXITCODE)" }
+  $global:LASTEXITCODE = 0
+  $ibRun = $ibSmoke
+}
+
+$p = Start-Process -FilePath $env:V8_EXE -ArgumentList @("ENTERPRISE", "/F", "`"$ibRun`"", "/DisableStartupDialogs", "/DisableStartupMessages", "/CRunUnitTests=$cfgPath", "/Out", "`"$platformLog`"") -PassThru -NoNewWindow
 $null = $p.Handle
 $sw = [Diagnostics.Stopwatch]::StartNew()
 $shot = $false
@@ -265,6 +335,11 @@ while (-not $p.WaitForExit(1000)) {
   }
 }
 Write-Host ("1cv8 ENTERPRISE ran {0:N0}s" -f $sw.Elapsed.TotalSeconds)
+if ($ibSmoke) {
+  Remove-Item -LiteralPath $ibSmoke -Recurse -Force -ErrorAction SilentlyContinue
+}
+Wait-OverlappedScreenshots $shotProc
+Wait-OverlappedCompile $compileCtx
 $v8Exit = $p.ExitCode
 Write-Host "1cv8 ENTERPRISE exit code: $v8Exit"
 if (-not (Test-Path $exitFile)) {
