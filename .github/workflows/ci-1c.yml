@@ -257,42 +257,61 @@ jobs:
             }
           }
 
-      - name: Generate CI Dashboard, Charts & Annotations
+      - name: Generate Dashboard, Publish Previews & Finalize
         id: dash
         if: always()
         shell: powershell
         env:
           GH_TOKEN: ${{ github.token }}
+          PR_NUM: ${{ github.event.pull_request.number || '' }}
+          CAN_PUBLISH_PREVIEWS: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' }}
           TEST_SCOPE: ${{ github.event.inputs.test_scope || 'all' }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
           ENABLE_PAGES_DASHBOARD: ${{ vars.ENABLE_PAGES_DASHBOARD || 'false' }}
           PYTHONUTF8: '1'
           PYTHONIOENCODING: 'utf-8'
-        run: '& ".\tools\scripts\ci-generate-dashboard.ps1"'
-
-      - name: Publish Audit Boards & Screenshot Previews (ci-previews branch)
-        id: previews
-        if: always() && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch')
-        continue-on-error: true
-        shell: powershell
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUM: ${{ github.event.pull_request.number || '' }}
-        run: '& ".\tools\scripts\ci-publish-previews.ps1"'
-
-      - name: Finalize GitHub Summary & PR Comment (with Board & Form Previews)
-        if: always()
-        shell: powershell
-        env:
-          TEST_SCOPE: ${{ github.event.inputs.test_scope || 'all' }}
-          ENABLE_PAGES_DASHBOARD: ${{ vars.ENABLE_PAGES_DASHBOARD || 'false' }}
-          PYTHONUTF8: '1'
-          PYTHONIOENCODING: 'utf-8'
-        run: '& ".\tools\scripts\ci-finalize-summary.ps1"'
-
-      - name: Enforce EDT verdict
-        if: always()
         run: |
+          $prefetchProc = $null
+          if ($env:CAN_PUBLISH_PREVIEWS -eq 'true' -and $env:GH_TOKEN -and $env:GITHUB_REPOSITORY) {
+            $prevDir = "C:\ci-cache\ci-previews-1c"
+            $remote = "https://x-access-token:$($env:GH_TOKEN)@github.com/$($env:GITHUB_REPOSITORY).git"
+            if (-not (Test-Path (Join-Path $prevDir ".git"))) {
+              New-Item -ItemType Directory -Force -Path $prevDir | Out-Null
+              Push-Location $prevDir
+              try {
+                git init -q
+                git config user.name "github-actions[bot]"
+                git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                git remote add origin $remote
+              } finally { Pop-Location }
+            }
+            $prefetchErr = Join-Path $env:RUNNER_TEMP "ci-previews-1c-prefetch.err"
+            Push-Location $prevDir
+            try {
+              git remote set-url origin $remote
+              $prefetchProc = Start-Process -FilePath "git" -ArgumentList @("fetch", "--quiet", "--depth=1", "origin", "ci-previews-1c") -WorkingDirectory $prevDir -NoNewWindow -PassThru -RedirectStandardError $prefetchErr
+            } catch {
+              $prefetchProc = $null
+            } finally { Pop-Location }
+          }
+          try {
+            & ".\tools\scripts\ci-generate-dashboard.ps1"
+            if ($env:CAN_PUBLISH_PREVIEWS -eq 'true') {
+              try {
+                & ".\tools\scripts\ci-publish-previews.ps1" -PrefetchProc $prefetchProc
+              } catch {
+                Write-Host "::warning::Preview publish failed (non-fatal): $_"
+              } finally {
+                $prefetchProc = $null
+              }
+            }
+            & ".\tools\scripts\ci-finalize-summary.ps1"
+          } finally {
+            if ($prefetchProc -and -not $prefetchProc.HasExited) {
+              try { $prefetchProc.Kill() } catch {}
+            }
+          }
+
           $reports = Join-Path $env:RUN_DIR "reports"
           foreach ($proj in @("benchmark", "BenchmarkTests")) {
             if (-not (Test-Path (Join-Path $reports "edt-validate-$proj.tsv") -PathType Leaf)) {

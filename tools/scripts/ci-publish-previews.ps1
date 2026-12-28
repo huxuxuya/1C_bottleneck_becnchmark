@@ -1,3 +1,7 @@
+param(
+  [System.Diagnostics.Process]$PrefetchProc = $null
+)
+
 $ErrorActionPreference = 'Stop'
 
 $shotDir = Join-Path $env:RUN_DIR "reports\screenshots"
@@ -5,6 +9,9 @@ $dashDir = Join-Path $env:RUN_DIR "reports\dashboard"
 $pngs = @(Get-ChildItem $shotDir -Filter "form-*.png" -ErrorAction SilentlyContinue)
 $svgs = @(Get-ChildItem $dashDir -Filter "board-*.svg" -ErrorAction SilentlyContinue)
 if ($pngs.Count -eq 0 -and $svgs.Count -eq 0) {
+  if ($PrefetchProc -and -not $PrefetchProc.HasExited) {
+    try { $PrefetchProc.Kill() } catch {}
+  }
   Write-Host "No form-*.png or board-*.svg assets to publish."
   return
 }
@@ -27,8 +34,15 @@ if (-not (Test-Path (Join-Path $prevDir ".git"))) {
 Push-Location $prevDir
 try {
   git remote set-url origin $remote
-  git fetch --quiet --depth=1 origin ci-previews-1c *>$null
-  if ($LASTEXITCODE -eq 0) {
+  if ($PrefetchProc) {
+    $PrefetchProc.WaitForExit()
+    $fetchRc = $PrefetchProc.ExitCode
+  } else {
+    git fetch --quiet --depth=1 origin ci-previews-1c *>$null
+    $fetchRc = $LASTEXITCODE
+  }
+  $global:LASTEXITCODE = 0
+  if ($fetchRc -eq 0) {
     git checkout -q -f -B ci-previews-1c FETCH_HEAD
   } else {
     $global:LASTEXITCODE = 0
@@ -51,6 +65,7 @@ try {
   if ($LASTEXITCODE -eq 0) {
     $previewSha = (git rev-parse HEAD).Trim()
     $baseUrl = "https://raw.githubusercontent.com/$($env:GITHUB_REPOSITORY)/$previewSha/$subDir"
+    $env:PREVIEW_BASE_URL = $baseUrl
     "PREVIEW_BASE_URL=$baseUrl" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
     Write-Host "Published $($pngs.Count) PNGs + $($svgs.Count) SVG boards: $baseUrl"
   } else {

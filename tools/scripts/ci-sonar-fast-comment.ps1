@@ -4,6 +4,31 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+$prevDir = "C:\ci-cache\ci-previews-sonar"
+$subDir = "sonar-pr-$PrNumber"
+$remote = "https://x-access-token:$($env:GH_TOKEN)@github.com/$($env:GITHUB_REPOSITORY).git"
+$prefetchProc = $null
+$prefetchErr = Join-Path $env:RUNNER_TEMP "sonar-prefetch-$PrNumber.err"
+if ($env:GH_TOKEN -and $PrNumber) {
+  if (-not (Test-Path (Join-Path $prevDir ".git"))) {
+    New-Item -ItemType Directory -Force -Path $prevDir | Out-Null
+    Push-Location $prevDir
+    try {
+      git init -q
+      git config user.name "github-actions[bot]"
+      git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      git remote add origin $remote
+    } finally { Pop-Location }
+  }
+  Push-Location $prevDir
+  try {
+    git remote set-url origin $remote
+    $prefetchProc = Start-Process -FilePath "git" -ArgumentList @("fetch", "--quiet", "--depth=1", "origin", "ci-previews-sonar") -WorkingDirectory $prevDir -NoNewWindow -PassThru -RedirectStandardError $prefetchErr
+  } catch {
+    $prefetchProc = $null
+  } finally { Pop-Location }
+}
+
 $py = Get-Command python -ErrorAction SilentlyContinue
 if (-not $py) { $py = Get-Command python3 -ErrorAction SilentlyContinue }
 & $py.Source "tools/scripts/sonar_pr_fast_comment.py" `
@@ -18,26 +43,19 @@ if (-not $py) { $py = Get-Command python3 -ErrorAction SilentlyContinue }
 
 $svgs = @(Get-ChildItem "build\sonar\boards" -Filter "board-*.svg" -ErrorAction SilentlyContinue)
 if ($svgs.Count -gt 0 -and $env:GH_TOKEN -and $PrNumber) {
-  $prevDir = "C:\ci-cache\ci-previews-sonar"
-  $subDir = "sonar-pr-$PrNumber"
-  $remote = "https://x-access-token:$($env:GH_TOKEN)@github.com/$($env:GITHUB_REPOSITORY).git"
-  if (-not (Test-Path (Join-Path $prevDir ".git"))) {
-    New-Item -ItemType Directory -Force -Path $prevDir | Out-Null
-    Push-Location $prevDir
-    try {
-      git init -q
-      git config user.name "github-actions[bot]"
-      git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      git remote add origin $remote
-    } finally { Pop-Location }
-  }
   $prevEAP = $ErrorActionPreference
   Push-Location $prevDir
   try {
     $ErrorActionPreference = 'Continue'
-    git remote set-url origin $remote
-    git fetch --quiet --depth=1 origin ci-previews-sonar 2>$null
-    if ($LASTEXITCODE -eq 0) { git checkout -q -f -B ci-previews-sonar FETCH_HEAD } else { $global:LASTEXITCODE = 0; git checkout -q --orphan ci-previews-sonar }
+    if ($prefetchProc) {
+      $prefetchProc.WaitForExit()
+      $fetchRc = $prefetchProc.ExitCode
+    } else {
+      git fetch --quiet --depth=1 origin ci-previews-sonar 2>$null
+      $fetchRc = $LASTEXITCODE
+    }
+    $global:LASTEXITCODE = 0
+    if ($fetchRc -eq 0) { git checkout -q -f -B ci-previews-sonar FETCH_HEAD } else { $global:LASTEXITCODE = 0; git checkout -q --orphan ci-previews-sonar }
     $dst = Join-Path $prevDir $subDir
     New-Item -ItemType Directory -Force -Path $dst | Out-Null
     foreach ($f in $svgs) { Copy-Item $f.FullName (Join-Path $dst $f.Name) -Force }
@@ -90,4 +108,6 @@ if ($svgs.Count -gt 0 -and $env:GH_TOKEN -and $PrNumber) {
     Pop-Location
     $global:LASTEXITCODE = 0
   }
+} elseif ($prefetchProc -and -not $prefetchProc.HasExited) {
+  try { $prefetchProc.Kill() } catch {}
 }

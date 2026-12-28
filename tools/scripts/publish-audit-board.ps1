@@ -15,6 +15,26 @@ if ($WorkflowKey -eq "sonar" -and (Test-Path "build/sonar/boards/board-sonar-mod
 $outDir = Join-Path $env:RUNNER_TEMP "audit-boards-$WorkflowKey-$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 
+# 0. Prefetch ci-previews branch in background while fetching timings & rendering SVGs
+$prevDir = Join-Path $outDir "ci-previews-work"
+$prevBranch = "ci-previews-$WorkflowKey"
+$prefetchProc = $null
+if ($env:GH_TOKEN -and $env:GITHUB_REPOSITORY) {
+  New-Item -ItemType Directory -Force -Path $prevDir | Out-Null
+  $remote = "https://x-access-token:$($env:GH_TOKEN)@github.com/$($env:GITHUB_REPOSITORY).git"
+  $prefetchErr = Join-Path $outDir "prefetch.err"
+  Push-Location $prevDir
+  try {
+    git init -q
+    git config user.name "github-actions[bot]"
+    git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+    git remote add origin $remote
+    $prefetchProc = Start-Process -FilePath "git" -ArgumentList @("fetch", "--quiet", "--depth=1", "origin", $prevBranch) -WorkingDirectory $prevDir -NoNewWindow -PassThru -RedirectStandardError $prefetchErr
+  } catch {
+    $prefetchProc = $null
+  } finally { Pop-Location }
+}
+
 # 1. Fetch real step timings from GitHub API
 $timings = @()
 $failedSteps = @()
@@ -118,18 +138,17 @@ $subDir = if ($env:PR_NUM) { "$WorkflowKey-pr-$($env:PR_NUM)" } else { "$Workflo
 $svgs = @(Get-ChildItem $outDir -Filter "board-*.svg" -ErrorAction SilentlyContinue)
 $baseUrl = ""
 if ($svgs.Count -gt 0 -and $env:GH_TOKEN -and $env:GITHUB_REPOSITORY) {
-  $prevDir = Join-Path $outDir "ci-previews-work"
-  New-Item -ItemType Directory -Force -Path $prevDir | Out-Null
-  $remote = "https://x-access-token:$($env:GH_TOKEN)@github.com/$($env:GITHUB_REPOSITORY).git"
   Push-Location $prevDir
   try {
-    git init -q
-    git config user.name "github-actions[bot]"
-    git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-    git remote add origin $remote
-    $prevBranch = "ci-previews-$WorkflowKey"
-    git fetch --quiet --depth=1 origin $prevBranch *>$null
-    if ($LASTEXITCODE -eq 0) {
+    if ($prefetchProc) {
+      $prefetchProc.WaitForExit()
+      $fetchRc = $prefetchProc.ExitCode
+    } else {
+      git fetch --quiet --depth=1 origin $prevBranch *>$null
+      $fetchRc = $LASTEXITCODE
+    }
+    $global:LASTEXITCODE = 0
+    if ($fetchRc -eq 0) {
       git checkout -q -b $prevBranch FETCH_HEAD
     } else {
       $global:LASTEXITCODE = 0
