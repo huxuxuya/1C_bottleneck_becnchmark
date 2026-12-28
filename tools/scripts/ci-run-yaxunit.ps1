@@ -1,4 +1,4 @@
-param(
+﻿param(
   [string]$InputTestScope = "",
   [string]$EventName = $env:GITHUB_EVENT_NAME,
   [string]$BaseRef = $env:GITHUB_BASE_REF,
@@ -87,6 +87,14 @@ if ($EventName -eq "pull_request") {
         }
       }
     }
+    if ($scope -eq 'all') {
+      $heavyCorePattern = '(Configuration\.mdo$|БенчмаркРаннер|БенчмаркЯдро|БенчмаркХранилищеПрогонов|БенчмаркИсторияНагрузки|БенчмаркГенераторДанных|Проба078|Гость13|Тест_Раннер_ПолныйПрогонСЗаписьюВРегистр|tools/config/yaxunit\.json$)'
+      $needsAll = ($changed | Where-Object { $_ -match $heavyCorePattern }).Count -gt 0
+      if (-not $needsAll -and (Test-Path "tools\config\yaxunit-fast.json")) {
+        $scope = 'fast'
+        Write-Host "PR fast gate selected (47/50 modules; 3 heavy e2e modules deferred to main)"
+      }
+    }
   }
 }
 "EFFECTIVE_SCOPE=$scope" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
@@ -95,14 +103,14 @@ if ($scope -eq 'skip') {
   exit 0
 }
 
-$cfgFile = if ($scope -eq 'all') { "yaxunit.json" } else { "yaxunit-smoke.json" }
+$cfgFile = if ($scope -eq 'all') { "yaxunit.json" } elseif ($scope -eq 'fast') { "yaxunit-fast.json" } else { "yaxunit-smoke.json" }
 $cfgSourcePath = if ($scope -eq 'affected' -and (Test-Path (Join-Path $reports "yaxunit-affected.json"))) {
   Join-Path $reports "yaxunit-affected.json"
 } else {
   Join-Path $PWD "tools\config\$cfgFile"
 }
 $shards = [int]$env:YAXUNIT_SHARDS
-if ($scope -ne 'all' -or $shards -le 1) { $shards = 1 }
+if (($scope -ne 'all' -and $scope -ne 'fast') -or $shards -le 1) { $shards = 1 }
 $py = Get-Command python -ErrorAction SilentlyContinue
 if (-not $py) { $py = Get-Command python3 -ErrorAction SilentlyContinue }
 if (-not $py -or -not (Test-Path "tools\scripts\yaxunit_shards.py")) { $shards = 1 }
