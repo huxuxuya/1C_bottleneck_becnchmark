@@ -5701,6 +5701,182 @@
                 </extInfo>
               </items>
               <items xsi:type="form:Decoration">
+                <name>ЗаголовокЗамеровУзла</name>
+                <id>22600</id>
+                <title>
+                  <key>ru</key>
+                  <value>Замеры узла</value>
+                </title>
+                <visible>false</visible>
+                <enabled>true</enabled>
+                <userVisible>
+                  <common>true</common>
+                </userVisible>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <horizontalStretch>true</horizontalStretch>
+                <textColor xsi:type="core:ColorDef">
+                  <red>107</red>
+                  <green>114</green>
+                  <blue>128</blue>
+                </textColor>
+                <font xsi:type="core:FontDef">
+                  <height>9.0</height>
+                </font>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </items>
+              <items xsi:type="form:Table">
+                <name>ТаблицаЗамеровУзла</name>
+                <id>22601</id>
+                <visible>false</visible>
+                <enabled>true</enabled>
+                <userVisible>
+                  <common>true</common>
+                </userVisible>
+                <dataPath xsi:type="form:DataPath">
+                  <segments>ТаблицаЗамеровУзла</segments>
+                </dataPath>
+                <titleLocation>None</titleLocation>
+                <readOnly>true</readOnly>
+                <autoMaxRowsCount>true</autoMaxRowsCount>
+                <header>true</header>
+                <headerHeight>1</headerHeight>
+                <horizontalLines>true</horizontalLines>
+                <verticalLines>false</verticalLines>
+                <autoInsertNewRow>false</autoInsertNewRow>
+                <searchOnInput>Auto</searchOnInput>
+                <initialListView>Auto</initialListView>
+                <horizontalStretch>true</horizontalStretch>
+                <verticalStretch>false</verticalStretch>
+                <height>2</height>
+                <font xsi:type="core:FontDef">
+                  <height>9.0</height>
+                </font>
+                <commandBarLocation>None</commandBarLocation>
+                <autoCommandBar>
+                  <name>ТаблицаЗамеровУзлаКоманднаяПанель</name>
+                  <id>22602</id>
+                  <horizontalAlign>Left</horizontalAlign>
+                </autoCommandBar>
+                <contextMenu>
+                  <name>ТаблицаЗамеровУзлаКонтекстноеМеню</name>
+                  <id>22603</id>
+                </contextMenu>
+                <extendedTooltip>
+                  <name>ТаблицаЗамеровУзлаРасширеннаяПодсказка</name>
+                  <id>22604</id>
+                  <type>Label</type>
+                  <autoMaxWidth>true</autoMaxWidth>
+                  <autoMaxHeight>true</autoMaxHeight>
+                  <extInfo xsi:type="form:LabelDecorationExtInfo">
+                    <horizontalAlign>Left</horizontalAlign>
+                  </extInfo>
+                </extendedTooltip>
+                <items xsi:type="form:FormField">
+                  <name>ЗамерУзлаОперация</name>
+                  <id>22605</id>
+                  <title>
+                    <key>ru</key>
+                    <value>Операция</value>
+                  </title>
+                  <visible>true</visible>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <dataPath xsi:type="form:DataPath">
+                    <segments>ТаблицаЗамеровУзла.Операция</segments>
+                  </dataPath>
+                  <type>InputField</type>
+                  <horizontalAlign>Left</horizontalAlign>
+                  <editMode>EnterOnInput</editMode>
+                  <showInHeader>true</showInHeader>
+                  <headerHorizontalAlign>Left</headerHorizontalAlign>
+                  <extInfo xsi:type="form:InputFieldExtInfo">
+                    <width>18</width>
+                    <horizontalStretch>true</horizontalStretch>
+                  </extInfo>
+                </items>
+                <items xsi:type="form:FormField">
+                  <name>ЗамерУзлаФакт</name>
+                  <id>22606</id>
+                  <title>
+                    <key>ru</key>
+                    <value>Факт</value>
+                  </title>
+                  <visible>true</visible>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <dataPath xsi:type="form:DataPath">
+                    <segments>ТаблицаЗамеровУзла.Факт</segments>
+                  </dataPath>
+                  <type>InputField</type>
+                  <horizontalAlign>Right</horizontalAlign>
+                  <editMode>EnterOnInput</editMode>
+                  <showInHeader>true</showInHeader>
+                  <headerHorizontalAlign>Right</headerHorizontalAlign>
+                  <extInfo xsi:type="form:InputFieldExtInfo">
+                    <width>11</width>
+                    <horizontalStretch>false</horizontalStretch>
+                  </extInfo>
+                </items>
+                <items xsi:type="form:FormField">
+                  <name>ЗамерУзлаЭталон</name>
+                  <id>22607</id>
+                  <title>
+                    <key>ru</key>
+                    <value>★ Эталон</value>
+                  </title>
+                  <visible>true</visible>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <dataPath xsi:type="form:DataPath">
+                    <segments>ТаблицаЗамеровУзла.Эталон</segments>
+                  </dataPath>
+                  <type>InputField</type>
+                  <horizontalAlign>Right</horizontalAlign>
+                  <editMode>EnterOnInput</editMode>
+                  <showInHeader>true</showInHeader>
+                  <headerHorizontalAlign>Right</headerHorizontalAlign>
+                  <extInfo xsi:type="form:InputFieldExtInfo">
+                    <width>8</width>
+                    <horizontalStretch>false</horizontalStretch>
+                  </extInfo>
+                </items>
+                <items xsi:type="form:FormField">
+                  <name>ЗамерУзлаРазница</name>
+                  <id>22608</id>
+                  <title>
+                    <key>ru</key>
+                    <value>К эт.</value>
+                  </title>
+                  <visible>true</visible>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <dataPath xsi:type="form:DataPath">
+                    <segments>ТаблицаЗамеровУзла.Разница</segments>
+                  </dataPath>
+                  <type>InputField</type>
+                  <horizontalAlign>Right</horizontalAlign>
+                  <editMode>EnterOnInput</editMode>
+                  <showInHeader>true</showInHeader>
+                  <headerHorizontalAlign>Right</headerHorizontalAlign>
+                  <extInfo xsi:type="form:InputFieldExtInfo">
+                    <width>13</width>
+                    <horizontalStretch>false</horizontalStretch>
+                  </extInfo>
+                </items>
+              </items>
+              <items xsi:type="form:Decoration">
                 <name>ПолеМаршрутДетали</name>
                 <id>9193</id>
                 <title>
@@ -10444,7 +10620,7 @@
               <key>ru</key>
               <value>Сохранить прогон в файл…</value>
             </title>
-            <visible>true</visible>
+            <visible>false</visible>
             <enabled>true</enabled>
             <userVisible>
               <common>true</common>
@@ -10473,7 +10649,7 @@
               <key>ru</key>
               <value>Загрузить прогон из файла…</value>
             </title>
-            <visible>true</visible>
+            <visible>false</visible>
             <enabled>true</enabled>
             <userVisible>
               <common>true</common>
@@ -13043,6 +13219,63 @@
     <edit>
       <common>true</common>
     </edit>
+  </attributes>
+  <attributes>
+    <name>ТаблицаЗамеровУзла</name>
+    <title>
+      <key>ru</key>
+      <value>Замеры узла</value>
+    </title>
+    <id>22630</id>
+    <valueType>
+      <types>ValueTable</types>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+    <columns>
+      <name>Операция</name>
+      <id>22631</id>
+      <valueType>
+        <types>String</types>
+        <stringQualifiers>
+          <length>200</length>
+        </stringQualifiers>
+      </valueType>
+    </columns>
+    <columns>
+      <name>Факт</name>
+      <id>22632</id>
+      <valueType>
+        <types>String</types>
+        <stringQualifiers>
+          <length>80</length>
+        </stringQualifiers>
+      </valueType>
+    </columns>
+    <columns>
+      <name>Эталон</name>
+      <id>22633</id>
+      <valueType>
+        <types>String</types>
+        <stringQualifiers>
+          <length>80</length>
+        </stringQualifiers>
+      </valueType>
+    </columns>
+    <columns>
+      <name>Разница</name>
+      <id>22634</id>
+      <valueType>
+        <types>String</types>
+        <stringQualifiers>
+          <length>80</length>
+        </stringQualifiers>
+      </valueType>
+    </columns>
   </attributes>
   <attributes>
     <name>ТаблицаСравненияЭталона</name>
