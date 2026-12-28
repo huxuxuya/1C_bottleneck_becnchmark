@@ -64,7 +64,7 @@ jobs:
 
       - name: Checkout repository for audit board
         if: always()
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Publish Audit Board (Big4/Gartner)
         if: always()
