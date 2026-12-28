@@ -7,7 +7,7 @@
   <name>ЗапускБенчмарка</name>
   <synonym>
     <key>ru</key>
-    <value>Запуск бенчмарка</value>
+    <value>Проверка производительности 1С</value>
   </synonym>
   <comment>Точка запуска калиброванного прогона и оценки узких мест</comment>
   <useStandardCommands>true</useStandardCommands>

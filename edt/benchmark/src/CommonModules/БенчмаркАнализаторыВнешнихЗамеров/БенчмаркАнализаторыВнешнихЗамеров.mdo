@@ -3,7 +3,7 @@
   <name>БенчмаркАнализаторыВнешнихЗамеров</name>
   <synonym>
     <key>ru</key>
-    <value>Бенчмарк: анализаторы внешних замеров</value>
+    <value>Разбор внешних замеров</value>
   </synonym>
   <comment>Анализаторы внешних замеров для проб 012-025 (консолидация #132, Wave 6-B)</comment>
   <clientManagedApplication>false</clientManagedApplication>

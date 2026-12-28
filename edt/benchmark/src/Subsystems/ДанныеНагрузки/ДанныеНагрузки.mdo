@@ -3,7 +3,7 @@
   <name>ДанныеНагрузки</name>
   <synonym>
     <key>ru</key>
-    <value>Данные нагрузки</value>
+    <value>Тестовые данные нагрузки</value>
   </synonym>
   <comment>Синтетические справочники, документы и регистр накопления для нагрузочных сценариев</comment>
   <includeHelpInContents>false</includeHelpInContents>

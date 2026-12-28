@@ -14,8 +14,8 @@ EXECUTOR_MODULE = ROOT / "edt/benchmark/src/CommonModules/БенчмаркИсп
 CATALOG_MODULE = ROOT / "edt/benchmark/src/CommonModules/БенчмаркКаталогДиагностики/Module.bsl"
 ROUTE_SERVER_MODULE = ROOT / "edt/benchmark/src/CommonModules/БенчмаркФормаМаршрутСервер/Module.bsl"
 RUN_SERVER_MODULE = ROOT / "edt/benchmark/src/CommonModules/БенчмаркФормаПрогонСервер/Module.bsl"
-RUNNER_MODULE = ROOT / "edt/benchmark/src/CommonModules/БенчмаркРаннер/Module.bsl"
-BG_RUNNER_MODULE = ROOT / "edt/benchmark/src/CommonModules/БенчмаркРаннерФоновыеЗадания/Module.bsl"
+RUNNER_MODULE = ROOT / "edt/benchmark/src/CommonModules/БенчмаркЗапуск/Module.bsl"
+BG_RUNNER_MODULE = ROOT / "edt/benchmark/src/CommonModules/БенчмаркЗапускФоновыеЗадания/Module.bsl"
 PROFILES_CONFIG_DIR = ROOT / "tools/config/profiles"
 
 
@@ -135,7 +135,7 @@ class ProfileSelectionContractTests(unittest.TestCase):
 
         server_sync_body = _extract_proc(run_server_text, "Функция", "ВыполнитьПрогонНаСервере")
         self.assertIn('"guest-full-single"', server_sync_body)
-        self.assertIn("БенчмаркДиагностикиBSL.ВыполнитьПрогон(ИдентификаторПрогона)", server_sync_body)
+        self.assertIn("БенчмаркТестыПодсистем.ВыполнитьПрогон(ИдентификаторПрогона)", server_sync_body)
 
 
 if __name__ == "__main__":

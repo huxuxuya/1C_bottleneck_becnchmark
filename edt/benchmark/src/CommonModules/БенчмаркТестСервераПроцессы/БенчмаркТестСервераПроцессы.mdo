@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="4080804a-916a-46d4-b4f5-9dfe2ecde7b5">
+  <name>БенчмаркТестСервераПроцессы</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест сервера 1С: распределение процессов</value>
+  </synonym>
+  <comment>Ограниченный фоновой workload с идентификацией rphost через Native API</comment>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+</mdclass:CommonModule>

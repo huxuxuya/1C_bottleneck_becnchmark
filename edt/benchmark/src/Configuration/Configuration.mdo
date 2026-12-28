@@ -25,7 +25,7 @@
   </briefInformation>
   <detailedInformation>
     <key>ru</key>
-    <value>Воспроизводимый набор проб и диагностик производительности 1С:Предприятие (CPU, память, хранилище, сеть, клиент и СУБД) с сохранением результатов прогонов и сравнением с эталонами.</value>
+    <value>Воспроизводимый набор тестов производительности 1С:Предприятие (процессор, память, диск, сеть, клиент и СУБД) с сохранением истории замеров и сравнением с эталонами.</value>
   </detailedInformation>
   <dataLockControlMode>Managed</dataLockControlMode>
   <objectAutonumerationMode>NotAutoFree</objectAutonumerationMode>
@@ -41,9 +41,9 @@
   </languages>
   <subsystems>Subsystem.Бенчмарк</subsystems>
   <subsystems>Subsystem.ДанныеНагрузки</subsystems>
-  <subsystems>Subsystem.СлужебныеПробы</subsystems>
-  <roles>Role.Проба083ОграниченноеЧтение</roles>
-  <roles>Role.Проба083АдминистраторИБ</roles>
+  <subsystems>Subsystem.СлужебныеТесты</subsystems>
+  <roles>Role.ТестПраваДоступаОграниченноеЧтение</roles>
+  <roles>Role.ТестПраваДоступаАдминистратор</roles>
   <commonPictures>CommonPicture.БенчмаркСлойСерверПриложений</commonPictures>
   <commonPictures>CommonPicture.БенчмаркСлойСУБД</commonPictures>
   <commonPictures>CommonPicture.БенчмаркСлойКлиент</commonPictures>
@@ -83,35 +83,35 @@
   <commonModules>CommonModule.БенчмаркЯдро</commonModules>
   <commonModules>CommonModule.БенчмаркХранилищеПрогонов</commonModules>
   <commonModules>CommonModule.БенчмаркГенераторДанных</commonModules>
-  <commonModules>CommonModule.БенчмаркПробы</commonModules>
-  <commonModules>CommonModule.БенчмаркПробыВычисления</commonModules>
-  <commonModules>CommonModule.БенчмаркРаннер</commonModules>
-  <commonModules>CommonModule.БенчмаркРаннерТриажИTX</commonModules>
-  <commonModules>CommonModule.БенчмаркРаннерФоновыеЗадания</commonModules>
-  <commonModules>CommonModule.БенчмаркРаннерОбменJSON</commonModules>
-  <commonModules>CommonModule.БенчмаркРаннерАвтошагГостя</commonModules>
-  <commonModules>CommonModule.БенчмаркРаннерЛестницаПредела</commonModules>
+  <commonModules>CommonModule.БенчмаркТестыБазовые</commonModules>
+  <commonModules>CommonModule.БенчмаркТестыВычислений</commonModules>
+  <commonModules>CommonModule.БенчмаркЗапуск</commonModules>
+  <commonModules>CommonModule.БенчмаркЗапускЭкспрессИТранзакции</commonModules>
+  <commonModules>CommonModule.БенчмаркЗапускФоновыеЗадания</commonModules>
+  <commonModules>CommonModule.БенчмаркЗапускОбменФайлами</commonModules>
+  <commonModules>CommonModule.БенчмаркЗапускАвтодиагностика</commonModules>
+  <commonModules>CommonModule.БенчмаркЗапускПоискПредела</commonModules>
   <commonModules>CommonModule.БенчмаркСравнениеЭкспериментов</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба042Хранилище</commonModules>
+  <commonModules>CommonModule.БенчмаркТестДискаФайлы</commonModules>
   <commonModules>CommonModule.БенчмаркАнализаторыВнешнихЗамеров</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба027БазоваяЦенаВызовСервера</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба029РаспределениеРабочихПроцессов</commonModules>
-  <commonModules>CommonModule.БенчмаркФоновыеЗаданияПроб</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба078ВызовСервера</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба034ОчередьФоновыхЗаданий</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба062УправляемаяБлокировкаПоКлючу</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба063ШиринаУправляемойБлокировки</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба084СтоимостьОбработчикаРасширения</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба084ОбработчикРасширения</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба087ЗаполнениеМоделиФормыКлиент</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба083ОграниченияДоступаКДанным</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба081КонкуренцияЗаИтоги</commonModules>
-  <commonModules>CommonModule.БенчмаркДиагностикиBSL</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба035СменаРабочегоПроцесса</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба035СборСменыРабочегоПроцессаКлиентСервер</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба035ВызовСервера</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба089ПутьВебПубликацииКлиентСервер</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба089ВызовСервера</commonModules>
+  <commonModules>CommonModule.БенчмаркТестСетиВызовСервера</commonModules>
+  <commonModules>CommonModule.БенчмаркТестСервераПроцессы</commonModules>
+  <commonModules>CommonModule.БенчмаркФоновыеЗаданияТестов</commonModules>
+  <commonModules>CommonModule.БенчмаркТестСетиСерияВызововВызовСервера</commonModules>
+  <commonModules>CommonModule.БенчмаркТестСервераФоновыеЗадания</commonModules>
+  <commonModules>CommonModule.БенчмаркТестСУБДБлокировкаПоКлючу</commonModules>
+  <commonModules>CommonModule.БенчмаркТестСУБДШиринаБлокировок</commonModules>
+  <commonModules>CommonModule.БенчмаркТестПлатформыРасширения</commonModules>
+  <commonModules>CommonModule.БенчмаркТестПлатформыПодписка</commonModules>
+  <commonModules>CommonModule.БенчмаркТестКлиентаФормаКлиент</commonModules>
+  <commonModules>CommonModule.БенчмаркТестПлатформыПраваДоступа</commonModules>
+  <commonModules>CommonModule.БенчмаркТестСУБДКонкуренцияЗаИтоги</commonModules>
+  <commonModules>CommonModule.БенчмаркТестыПодсистем</commonModules>
+  <commonModules>CommonModule.БенчмаркТестСервераСменаПроцесса</commonModules>
+  <commonModules>CommonModule.БенчмаркТестСервераСменаПроцессаКлиентСервер</commonModules>
+  <commonModules>CommonModule.БенчмаркТестСервераСменаПроцессаВызовСервера</commonModules>
+  <commonModules>CommonModule.БенчмаркТестСетиВебПубликацияКлиентСервер</commonModules>
+  <commonModules>CommonModule.БенчмаркТестСетиВебПубликацияВызовСервера</commonModules>
   <commonModules>CommonModule.БенчмаркВозможностиСреды</commonModules>
   <commonModules>CommonModule.БенчмаркСтатистикаНагрузки</commonModules>
   <commonModules>CommonModule.БенчмаркПравилаДиагностики</commonModules>
@@ -128,32 +128,32 @@
   <commonModules>CommonModule.БенчмаркКаталогДиагностики</commonModules>
   <commonModules>CommonModule.БенчмаркРекомендацииДиагностики</commonModules>
   <commonModules>CommonModule.БенчмаркФормаПредставлениеКлиентСервер</commonModules>
-  <commonModules>CommonModule.БенчмаркРеестрПроб</commonModules>
-  <commonModules>CommonModule.БенчмаркДиспетчерПроб</commonModules>
-  <commonModules>CommonModule.БенчмаркДиспетчерПробВызовСервера</commonModules>
-  <commonModules>CommonModule.БенчмаркДиспетчерПробКлиент</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба026СкоростьBSL</commonModules>
-  <commonModules>CommonModule.БенчмаркПроба078КлиентСервер</commonModules>
+  <commonModules>CommonModule.БенчмаркРеестрТестов</commonModules>
+  <commonModules>CommonModule.БенчмаркДиспетчерТестов</commonModules>
+  <commonModules>CommonModule.БенчмаркДиспетчерТестовВызовСервера</commonModules>
+  <commonModules>CommonModule.БенчмаркДиспетчерТестовКлиент</commonModules>
+  <commonModules>CommonModule.БенчмаркТестПроцессораКод1С</commonModules>
+  <commonModules>CommonModule.БенчмаркТестСетиСерияВызововКлиентСервер</commonModules>
   <commonModules>CommonModule.БенчмаркФормаМаршрутСервер</commonModules>
-  <commonModules>CommonModule.БенчмаркФормаНативныеПробыСервер</commonModules>
+  <commonModules>CommonModule.БенчмаркФормаТестПроцессораСервер</commonModules>
   <commonModules>CommonModule.БенчмаркФормаСтартСервер</commonModules>
   <commonModules>CommonModule.БенчмаркФормаДиагностикиСервер</commonModules>
   <commonModules>CommonModule.БенчмаркФормаПрогонСервер</commonModules>
-  <commonModules>CommonModule.БенчмаркCLIВызовСервера</commonModules>
+  <commonModules>CommonModule.БенчмаркКонсольныйЗапускВызовСервера</commonModules>
   <commonModules>CommonModule.БенчмаркЭталоны</commonModules>
-  <eventSubscriptions>EventSubscription.БенчмаркПроба084ОбработчикРасширения</eventSubscriptions>
+  <eventSubscriptions>EventSubscription.ТестРасширенияПодписка</eventSubscriptions>
   <catalogs>Catalog.Товары</catalogs>
   <catalogs>Catalog.Склады</catalogs>
-  <catalogs>Catalog.Проба083ДанныеДоступа</catalogs>
+  <catalogs>Catalog.ТестПраваДоступаДанные</catalogs>
   <documents>Document.ДвижениеТоваров</documents>
   <documents>Document.ПрогонИспытаний</documents>
-  <documents>Document.Проба084ОбработчикРасширения</documents>
+  <documents>Document.ТестРасширенияДокумент</documents>
   <dataProcessors>DataProcessor.ЗапускБенчмарка</dataProcessors>
   <informationRegisters>InformationRegister.РезультатыПрогонов</informationRegisters>
-  <informationRegisters>InformationRegister.ПопыткиПроб</informationRegisters>
+  <informationRegisters>InformationRegister.ПопыткиТестов</informationRegisters>
   <informationRegisters>InformationRegister.РядыИзмерений</informationRegisters>
   <informationRegisters>InformationRegister.ПоказателиПопыток</informationRegisters>
-  <informationRegisters>InformationRegister.РезультатыФайловойПроб042</informationRegisters>
+  <informationRegisters>InformationRegister.РезультатыТестаДиска</informationRegisters>
   <informationRegisters>InformationRegister.ПаспортаСистем</informationRegisters>
   <informationRegisters>InformationRegister.ФлагиОстановкиПрогонов</informationRegisters>
   <accumulationRegisters>AccumulationRegister.ОстаткиТоваров</accumulationRegisters>

@@ -20,7 +20,7 @@ class WatchClient(unittest.TestCase):
 
     def test_hanging_syntax_error(self):
         result = self.run_client(
-            """Path('p.log').write_text("{ОбщийМодуль.БенчмаркРаннер.Модуль(4918,4)}: Ожидается ключевое слово 'КонецЕсли'"); time.sleep(20)""")
+            """Path('p.log').write_text("{ОбщийМодуль.БенчмаркЗапуск.Модуль(4918,4)}: Ожидается ключевое слово 'КонецЕсли'"); time.sleep(20)""")
         self.assertEqual(result.returncode, 65)
         self.assertIn("4918,4", result.stderr)
 

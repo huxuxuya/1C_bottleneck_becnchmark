@@ -3,7 +3,7 @@
   <name>Бенчмарк</name>
   <synonym>
     <key>ru</key>
-    <value>Бенчмарк</value>
+    <value>Проверка скорости 1С</value>
   </synonym>
   <comment>Основная пользовательская точка входа и документы прогонов испытаний</comment>
   <includeHelpInContents>true</includeHelpInContents>

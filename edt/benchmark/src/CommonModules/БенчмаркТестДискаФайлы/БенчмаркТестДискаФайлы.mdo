@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass"
+    uuid="20000000-0000-4000-8000-000000000204">
+  <name>БенчмаркТестДискаФайлы</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест диска: чтение и запись файлов</value>
+  </synonym>
+  <comment>Последовательная запись и чтение временного файла средствами BSL, хранение и сравнение результатов пробы 042</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+</mdclass:CommonModule>

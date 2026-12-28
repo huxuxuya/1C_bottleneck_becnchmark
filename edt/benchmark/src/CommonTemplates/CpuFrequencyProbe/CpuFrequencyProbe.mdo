@@ -5,7 +5,7 @@
   <name>CpuFrequencyProbe</name>
   <synonym>
     <key>ru</key>
-    <value>Нативные пробы CPU: клиент и сервер</value>
+    <value>Внешняя компонента измерения процессора</value>
   </synonym>
   <comment>Пакет Native API CPU-проб для клиентского приложения и сервера 1С</comment>
   <templateType>AddIn</templateType>

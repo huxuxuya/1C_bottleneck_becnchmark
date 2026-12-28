@@ -59,7 +59,7 @@ LEGACY_LAYER_LITERALS = (
 )
 EMPTY_BRANCH_STATUSES = ("Вне профиля", "Только клиент-сервер", "Недоступно из 1С")
 EMPTY_BRANCH_REMARKS = (
-    "пробу можно запустить из карточки",
+    "тест можно запустить из карточки",
     "в файловой ИБ недоступно",
     "нужен внешний агент ОС/СУБД/гипервизора",
 )
@@ -220,27 +220,27 @@ class ThreeTierUiContract(unittest.TestCase):
             self.assertIn("на клиенте", tip)
             self.assertIn("сервер", tip)
             self.assertIn("1С", tip)
-            self.assertIn("CPU хоста СУБД не измеряется", tip)
+            self.assertIn("Процессор сервера СУБД не измеряется", tip)
             self.assertNotIn("Результаты видит только сервер 1С", tip)
 
-        self.assertIn("rphost", probe_tip)
+        self.assertIn("рабочем процессе сервера 1С", probe_tip)
         self.assertIn("не входит в общий индекс", probe_tip)
 
-        self.assertIn("20 нативных замеров CPU на клиенте и 20 на сервере 1С", extended_tip)
+        self.assertIn("20 аппаратных тестов процессора на клиенте и 20 на сервере 1С", extended_tip)
         self.assertIn("до 40 строк", extended_tip)
         self.assertIn("В файловой ИБ", extended_tip)
 
         self.assertEqual(
             _title(find_form_element(self.form_root, "КнопкаНативнаяПробаCPU")),
-            "Частота CPU: клиент + сервер 1С",
+            "Частота процессора: клиент + сервер 1С",
         )
         self.assertEqual(
             _title(find_form_element(self.form_root, "КнопкаНативныеДиагностикиCPU")),
-            "20 замеров CPU: клиент + сервер 1С",
+            "20 тестов процессора: клиент + сервер 1С",
         )
         for command_name, expected_title in (
-            ("ВыполнитьНативнуюПробуCPU", "Частота CPU: клиент + сервер 1С"),
-            ("ВыполнитьНативныеДиагностикиCPU", "20 замеров CPU: клиент + сервер 1С"),
+            ("ВыполнитьНативнуюПробуCPU", "Частота процессора: клиент + сервер 1С"),
+            ("ВыполнитьНативныеДиагностикиCPU", "20 тестов процессора: клиент + сервер 1С"),
         ):
             command = find_form_element(self.form_root, command_name)
             self.assertIsNotNone(command, f"нет Form.Command.{command_name}")

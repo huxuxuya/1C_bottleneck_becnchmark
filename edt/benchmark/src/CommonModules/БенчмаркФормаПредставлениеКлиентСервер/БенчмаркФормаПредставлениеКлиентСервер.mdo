@@ -4,7 +4,7 @@
   <name>БенчмаркФормаПредставлениеКлиентСервер</name>
   <synonym>
     <key>ru</key>
-    <value>Бенчмарк форма представление</value>
+    <value>Форма: форматирование результатов</value>
   </synonym>
   <comment>Чистый разбор чисел из строки «Детали» для формы запуска бенчмарка (issue #18, шаг 1)</comment>
   <clientManagedApplication>true</clientManagedApplication>

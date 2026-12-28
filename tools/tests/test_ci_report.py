@@ -11,8 +11,8 @@ import ci_report  # noqa: E402
 
 
 SAMPLE_TSV = """\
-2026-12-18T07:33:21+0300\tТривиальная\tСтандарты кодирования\tbenchmark\tcom.e1c.v8codestyle.bsl:doc\tОбщийМодуль.БенчмаркРаннер.Модуль\tстрока 12\tВозможно параметр указан в описании
-2026-12-18T07:34:48+0300\tКритическая\tОшибки\tbenchmark\tbsl:syntax\tОбщийМодуль.БенчмаркРаннер.Модуль\tстрока 99\tНеопределенный метод <script>alert(1)</script>
+2026-12-18T07:33:21+0300\tТривиальная\tСтандарты кодирования\tbenchmark\tcom.e1c.v8codestyle.bsl:doc\tОбщийМодуль.БенчмаркЗапуск.Модуль\tстрока 12\tВозможно параметр указан в описании
+2026-12-18T07:34:48+0300\tКритическая\tОшибки\tbenchmark\tbsl:syntax\tОбщийМодуль.БенчмаркЗапуск.Модуль\tстрока 99\tНеопределенный метод <script>alert(1)</script>
 2026-12-18T07:35:00+0300\tЗначительная\tСтандарты\tBenchmarkTests\tbsl:warn\tОбщийМодуль.ТестМодуль.Модуль\tline 42\tWarning message
 """
 
@@ -41,7 +41,7 @@ class TestCiReport(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             p = Path(td) / "edt.tsv"
             p.write_text(SAMPLE_TSV, encoding="utf-8")
-            changed = {"edt/benchmark/src/CommonModules/БенчмаркРаннер/Module.bsl"}
+            changed = {"edt/benchmark/src/CommonModules/БенчмаркЗапуск/Module.bsl"}
             res = ci_report.parse_edt_tsv([p], changed_files=changed)
 
             self.assertEqual(res["total"], 3)
@@ -129,7 +129,7 @@ class TestCiReport(unittest.TestCase):
             self.assertEqual(metrics["junit"]["total"], 3)
 
             annotations = buf.getvalue()
-            self.assertIn("::error file=edt/benchmark/src/CommonModules/БенчмаркРаннер/Module.bsl,line=99", annotations)
+            self.assertIn("::error file=edt/benchmark/src/CommonModules/БенчмаркЗапуск/Module.bsl,line=99", annotations)
             self.assertIn("::error title=YAxUnit failed::", annotations)
 
     def test_before_after_screenshot_pairs(self):
@@ -366,7 +366,7 @@ class TestCiReport(unittest.TestCase):
                 "security_hotspots": 1,
                 "ncloc": "12.4k",
                 "top_files": [
-                    {"val": "edt/benchmark/src/CommonModules/БенчмаркРаннер/Module.bsl", "count": 18},
+                    {"val": "edt/benchmark/src/CommonModules/БенчмаркЗапуск/Module.bsl", "count": 18},
                     {"val": "edt/benchmark/src/CommonModules/Гость13/Module.bsl", "count": 11},
                 ],
                 "top_rules": [
@@ -401,7 +401,7 @@ class TestCiReport(unittest.TestCase):
                 txt = p.read_text(encoding="utf-8")
                 self.assertNotIn("<script", txt.lower())
                 self.assertNotIn("<foreignobject", txt.lower())
-            self.assertIn("БенчмаркРаннер", (out / "board-sonar-modules.svg").read_text(encoding="utf-8"))
+            self.assertIn("БенчмаркЗапуск", (out / "board-sonar-modules.svg").read_text(encoding="utf-8"))
             self.assertIn("bsl:CognitiveComplexity", (out / "board-sonar-rules.svg").read_text(encoding="utf-8"))
             delta_svg = (out / "board-sonar-delta.svg").read_text(encoding="utf-8")
             self.assertIn("-5 ▼ улучшение", delta_svg)

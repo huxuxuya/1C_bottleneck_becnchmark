@@ -11,12 +11,12 @@ from typing import Any
 
 ALWAYS_ALL_PATTERNS = (
     "Configuration.mdo",
-    "БенчмаркРаннер",
+    "БенчмаркЗапуск",
     "БенчмаркЯдро",
     "БенчмаркХранилищеПрогонов",
     "БенчмаркИсторияНагрузки",
     "БенчмаркГенераторДанных",
-    "БенчмаркДиагностикиBSL",
+    "БенчмаркТестыПодсистем",
     "tools/config/yaxunit",
     "tools/scripts/ci-run-yaxunit.ps1",
     "tools/scripts/yaxunit_shards.py",
@@ -26,8 +26,30 @@ IGNORED_NON_CODE = re.compile(
     r"(^docs/|\.md$|\.png$|\.svg$|^\.github/|Form\.form$|^tools/tests/test_ci_)"
 )
 PROBE_RE = re.compile(r"БенчмаркПроба(\d{3})")
+SUBSYSTEM_TEST_TO_PROBE_NUM = {
+    "БенчмаркТестПроцессораКод1С": "026",
+    "БенчмаркТестСетиВызовСервера": "027",
+    "БенчмаркТестСервераПроцессы": "029",
+    "БенчмаркТестСервераФоновыеЗадания": "034",
+    "БенчмаркТестСервераСменаПроцесса": "035",
+    "БенчмаркТестСервераСменаПроцессаКлиентСервер": "035",
+    "БенчмаркТестСервераСменаПроцессаВызовСервера": "035",
+    "БенчмаркТестДискаФайлы": "042",
+    "БенчмаркТестСУБДБлокировкаПоКлючу": "062",
+    "БенчмаркТестСУБДШиринаБлокировок": "063",
+    "БенчмаркТестСетиСерияВызововВызовСервера": "078",
+    "БенчмаркТестСетиСерияВызововКлиентСервер": "078",
+    "БенчмаркТестСУБДКонкуренцияЗаИтоги": "081",
+    "БенчмаркТестПлатформыПраваДоступа": "083",
+    "БенчмаркТестПлатформыРасширения": "084",
+    "БенчмаркТестПлатформыПодписка": "084",
+    "БенчмаркТестКлиентаФормаКлиент": "087",
+    "БенчмаркТестСетиВебПубликацияКлиентСервер": "089",
+    "БенчмаркТестСетиВебПубликацияВызовСервера": "089",
+}
 GUEST_RE = re.compile(r"Бенчмарк(Гость\d{2}|ОбменJSON)")
 TEST_MOD_RE = re.compile(r"^edt/BenchmarkTests/src/CommonModules/([^/]+)/Module\.bsl$")
+BM_MOD_RE = re.compile(r"^edt/benchmark/src/CommonModules/([^/]+)/Module\.bsl$")
 
 
 def select_affected(
@@ -60,9 +82,15 @@ def select_affected(
                 continue
             return {"scope": "all", "reason": f"unlisted-test-module:{mod_name}", "modules": all_modules}
 
+        probe_num = None
         m_probe = PROBE_RE.search(f)
         if m_probe and f.endswith(".bsl"):
             probe_num = m_probe.group(1)
+        else:
+            m_bm = BM_MOD_RE.match(f)
+            if m_bm and m_bm.group(1) in SUBSYSTEM_TEST_TO_PROBE_NUM:
+                probe_num = SUBSYSTEM_TEST_TO_PROBE_NUM[m_bm.group(1)]
+        if probe_num:
             hits = [m for m in all_modules if f"Проба{probe_num}" in m or probe_num in m]
             if hits:
                 selected.update(hits)

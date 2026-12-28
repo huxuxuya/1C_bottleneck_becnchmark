@@ -583,7 +583,7 @@
                   <id>9823</id>
                   <title>
                     <key>ru</key>
-                    <value>Сервер 1С · Native API</value>
+                    <value>Сервер 1С · компонента</value>
                   </title>
                   <visible>true</visible>
                   <enabled>true</enabled>
@@ -1628,7 +1628,7 @@
             <id>9855</id>
             <title>
               <key>ru</key>
-              <value>Прогонов ещё нет</value>
+              <value>Замеров ещё нет</value>
             </title>
             <visible>true</visible>
             <enabled>true</enabled>
@@ -1656,7 +1656,7 @@
             <id>9800</id>
             <title>
               <key>ru</key>
-              <value>Выберите профиль сверху и нажмите «Запустить диагностику».</value>
+              <value>Выберите режим проверки сверху и нажмите «Запустить проверку».</value>
             </title>
             <visible>true</visible>
             <enabled>true</enabled>
@@ -1789,7 +1789,7 @@
                 <id>20114</id>
                 <title>
                   <key>ru</key>
-                  <value>Проб</value>
+                  <value>Тестов</value>
                 </title>
                 <enabled>true</enabled>
                 <userVisible>
@@ -2425,7 +2425,7 @@
               </dataPath>
               <toolTip>
                 <key>ru</key>
-                <value>Изменение индекса относительно предыдущего прогона</value>
+                <value>Разница индекса с предыдущим совместимым замером</value>
               </toolTip>
               <type>InputField</type>
               <horizontalAlign>Right</horizontalAlign>
@@ -2454,7 +2454,7 @@
               </dataPath>
               <toolTip>
                 <key>ru</key>
-                <value>Пробы, вышедшие за целевой бюджет</value>
+                <value>Тесты, оказавшиеся медленнее нормы</value>
               </toolTip>
               <type>InputField</type>
               <horizontalAlign>Right</horizontalAlign>
@@ -2494,7 +2494,7 @@
               <id>9844</id>
               <title>
                 <key>ru</key>
-                <value>Проб</value>
+                <value>Тестов</value>
               </title>
               <enabled>true</enabled>
               <userVisible>
@@ -2643,7 +2643,7 @@
                 <id>22703</id>
                 <title>
                   <key>ru</key>
-                  <value>Заметка к прогону...</value>
+                  <value>Заметка к замеру…</value>
                 </title>
                 <visible>true</visible>
                 <enabled>true</enabled>
@@ -4097,7 +4097,7 @@
                   <id>9171</id>
                   <title>
                     <key>ru</key>
-                    <value>Код пробы (детали)</value>
+                    <value>Код теста</value>
                   </title>
                   <enabled>true</enabled>
                   <userVisible>
@@ -6807,7 +6807,7 @@
                 <id>9103</id>
                 <title>
                   <key>ru</key>
-                  <value>Краткий ответ гостевой модели появится после запуска.</value>
+                  <value>Краткий итог проверки появится после запуска.</value>
                 </title>
                 <visible>true</visible>
                 <userVisible>
@@ -7062,7 +7062,7 @@
                 <id>9118</id>
                 <title>
                   <key>ru</key>
-                  <value>Паспорт гостевой модели: нет данных.</value>
+                  <value>Сведения о проверке: нет данных.</value>
                 </title>
                 <visible>true</visible>
                 <userVisible>
@@ -7433,7 +7433,7 @@
                   <id>2317</id>
                   <title>
                     <key>ru</key>
-                    <value>Проба 042 измеряет запись и чтение 64 МиБ во временный каталог сервера 1С.</value>
+                    <value>Тест записывает и читает 64 МБ во временной папке сервера 1С.</value>
                   </title>
                   <visible>true</visible>
                   <userVisible>
@@ -8040,7 +8040,7 @@
                 </userVisible>
                 <title>
                   <key>ru</key>
-                  <value>Диск сервера (Проба 042)</value>
+                  <value>Скорость диска сервера (файлы)</value>
                 </title>
                 <extendedTooltip>
                   <name>ГруппаРазборПроба042ДискРасширеннаяПодсказка</name>
@@ -8116,7 +8116,7 @@
                   <id>9124</id>
                   <title>
                     <key>ru</key>
-                    <value>Предпросмотр после санитизации</value>
+                    <value>Предпросмотр отчёта (без секретов)</value>
                   </title>
                   <enabled>true</enabled>
                   <userVisible>
@@ -8261,7 +8261,7 @@
                 <id>2332</id>
                 <title>
                   <key>ru</key>
-                  <value>Паспорт не собран — выполните «20 замеров CPU: клиент + сервер 1С».</value>
+                  <value>Паспорт оборудования не собран — выполните «20 тестов процессора: клиент + сервер 1С».</value>
                 </title>
                 <visible>true</visible>
                 <userVisible>
@@ -8420,7 +8420,7 @@
                 <id>2341</id>
                 <title>
                   <key>ru</key>
-                  <value>Запускает отдельную сохранённую пару одиночной и пакетной фиксации, связанную с этим прогоном и отклонённой пробой 059/060. Не меняет индекс исходного прогона. Парная разница сама по себе не доказывает первопричину.</value>
+                  <value>Запускает отдельную проверку одиночной и пакетной записи транзакций для этого замера. Общий индекс не меняется.</value>
                 </title>
                 <type>Label</type>
                 <autoMaxWidth>true</autoMaxWidth>
@@ -8437,7 +8437,7 @@
               <id>2402</id>
               <title>
                 <key>ru</key>
-                <value>Открыть проверки узкого звена</value>
+                <value>Показать проблемный компонент</value>
               </title>
               <enabled>true</enabled>
               <userVisible>
@@ -9369,7 +9369,7 @@
           </userVisible>
           <title>
             <key>ru</key>
-            <value>Состав сохранённых строк по звеньям</value>
+            <value>Сводка измерений по компонентам</value>
           </title>
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
@@ -10427,7 +10427,7 @@
         </userVisible>
         <title>
           <key>ru</key>
-          <value>Сырые результаты и детали</value>
+          <value>Все результаты тестов</value>
         </title>
         <extendedTooltip>
           <name>ГруппаСырыеРезультатыРасширеннаяПодсказка</name>
@@ -10550,7 +10550,7 @@
             <id>2361</id>
             <title>
               <key>ru</key>
-              <value>Прервать прогон: раннер честно завершится на текущей пробе и сохранит частичные результаты.</value>
+              <value>Прервать проверку: текущий тест завершится аккуратно, а готовые результаты сохранятся.</value>
             </title>
             <type>Label</type>
             <autoMaxWidth>true</autoMaxWidth>
@@ -10576,7 +10576,7 @@
             <id>2421</id>
             <title>
               <key>ru</key>
-              <value>Заново проверить состояние только текущего ID прогона и UUID фонового задания. Новое задание не запускается.</value>
+              <value>Обновить статус текущей проверки. Новый тест при этом не запускается.</value>
             </title>
             <type>Label</type>
             <autoMaxWidth>true</autoMaxWidth>
@@ -10812,7 +10812,7 @@
               <id>143</id>
               <title>
                 <key>ru</key>
-                <value>Проверить звенья без сводного индекса</value>
+                <value>Проверить подсистемы отдельно</value>
               </title>
               <visible>true</visible>
               <enabled>true</enabled>
@@ -10824,7 +10824,7 @@
                 <id>144</id>
                 <title>
                   <key>ru</key>
-                  <value>Прогоняет диагностики 028–090 и показывает состав сохранённых строк по звеньям. Индекс стенда не пересчитывается.</value>
+                  <value>Запускает дополнительные тесты сервера 1С, СУБД, диска и сети. Общий индекс скорости при этом не пересчитывается.</value>
                 </title>
                 <type>Label</type>
                 <autoMaxWidth>true</autoMaxWidth>
@@ -10842,7 +10842,7 @@
               <id>145</id>
               <title>
                 <key>ru</key>
-                <value>Частота CPU: клиент + сервер 1С</value>
+                <value>Частота процессора: клиент + сервер 1С</value>
               </title>
               <visible>true</visible>
               <enabled>true</enabled>
@@ -10854,7 +10854,7 @@
                 <id>146</id>
                 <title>
                   <key>ru</key>
-                  <value>Однократный нативный замер эффективной частоты CPU: выполняется на клиенте и в процессе rphost (сервер 1С). CPU хоста СУБД не измеряется, результат не входит в общий индекс.</value>
+                  <value>Быстрый аппаратный замер частоты процессора: выполняется на клиенте и в рабочем процессе сервера 1С. Процессор сервера СУБД не измеряется, результат не входит в общий индекс.</value>
                 </title>
                 <type>Label</type>
                 <autoMaxWidth>true</autoMaxWidth>
@@ -10872,7 +10872,7 @@
               <id>147</id>
               <title>
                 <key>ru</key>
-                <value>20 замеров CPU: клиент + сервер 1С</value>
+                <value>20 тестов процессора: клиент + сервер 1С</value>
               </title>
               <visible>true</visible>
               <enabled>true</enabled>
@@ -10884,7 +10884,7 @@
                 <id>148</id>
                 <title>
                   <key>ru</key>
-                  <value>20 нативных замеров CPU на клиенте и 20 на сервере 1С (до 40 строк): пропускная способность, латентность, память. В файловой ИБ оба набора выполняются локально. CPU хоста СУБД не измеряется.</value>
+                  <value>20 аппаратных тестов процессора на клиенте и 20 на сервере 1С (до 40 строк): скорость расчётов, задержки и память. В файловой ИБ оба набора выполняются локально. Процессор сервера СУБД не измеряется.</value>
                 </title>
                 <type>Label</type>
                 <autoMaxWidth>true</autoMaxWidth>
@@ -10902,7 +10902,7 @@
               <id>9563</id>
               <title>
                 <key>ru</key>
-                <value>Загрузить эталон JSON…</value>
+                <value>Загрузить эталон из файла…</value>
               </title>
               <visible>true</visible>
               <enabled>true</enabled>
@@ -10918,7 +10918,7 @@
               <id>9564</id>
               <title>
                 <key>ru</key>
-                <value>Поделиться / Экспорт JSON…</value>
+                <value>Сохранить в файл…</value>
               </title>
               <visible>true</visible>
               <enabled>true</enabled>
@@ -10934,7 +10934,7 @@
               <id>22642</id>
               <title>
                 <key>ru</key>
-                <value>Пометить «Что меняли»…</value>
+                <value>Добавить заметку «Что меняли»…</value>
               </title>
               <visible>true</visible>
               <enabled>true</enabled>
@@ -11101,7 +11101,7 @@
     <name>ОбщийБалл</name>
     <title>
       <key>ru</key>
-      <value>Индекс к бюджету (цель = 100)</value>
+      <value>Оценка скорости (100 = норма)</value>
     </title>
     <id>3</id>
     <valueType>
@@ -11140,7 +11140,7 @@
     <name>ПутьВременногоФайла042</name>
     <title>
       <key>ru</key>
-      <value>Последний временный файл сервера 1С (удаляется после пробы)</value>
+      <value>Последний временный файл сервера 1С (удаляется после теста)</value>
     </title>
     <id>6</id>
     <valueType>
@@ -11236,7 +11236,7 @@
       <name>НаименованиеПробы</name>
       <title>
         <key>ru</key>
-        <value>Проба</value>
+        <value>Тест</value>
       </title>
       <id>2</id>
       <valueType>
@@ -11521,7 +11521,7 @@
     <name>ПокрытиеПоЗвеньям</name>
     <title>
       <key>ru</key>
-      <value>Состав сохранённых измерений по звеньям</value>
+      <value>Сводка измерений по компонентам</value>
     </title>
     <id>12</id>
     <valueType>
@@ -11698,7 +11698,7 @@
     <name>ТочкиПроб042</name>
     <title>
       <key>ru</key>
-      <value>Результаты файловой пробы 042</value>
+      <value>Результаты теста диска</value>
     </title>
     <id>8</id>
     <valueType>
@@ -11876,7 +11876,7 @@
     <name>ДеталиВыбраннойПробы</name>
     <title>
       <key>ru</key>
-      <value>Подробности выбранной пробы</value>
+      <value>Подробности выбранного теста</value>
     </title>
     <id>13</id>
     <valueType>
@@ -12051,7 +12051,7 @@
     <name>ГостьКодПрофиля</name>
     <title>
       <key>ru</key>
-      <value>Код профиля гостевой диагностики</value>
+      <value>Режим проверки</value>
     </title>
     <id>22</id>
     <valueType>
@@ -12144,7 +12144,7 @@
     <name>ГостьПредпросмотрЭкспорта</name>
     <title>
       <key>ru</key>
-      <value>Предпросмотр заявки после санитизации</value>
+      <value>Предпросмотр отчёта для специалиста</value>
     </title>
     <id>27</id>
     <valueType>
@@ -12288,7 +12288,7 @@
       <name>КодПробы</name>
       <title>
         <key>ru</key>
-        <value>Код пробы (детали)</value>
+        <value>Код теста</value>
       </title>
       <id>5</id>
       <valueType>
@@ -13001,7 +13001,7 @@
       <name>ПометкаПустойВетки</name>
       <title>
         <key>ru</key>
-        <value>Доступность пробы</value>
+        <value>Доступность теста</value>
       </title>
       <id>9662</id>
       <valueType>
@@ -13573,7 +13573,7 @@
       <name>Проб</name>
       <title>
         <key>ru</key>
-        <value>Проб</value>
+        <value>Тестов</value>
       </title>
       <id>4</id>
       <valueType>
@@ -13773,7 +13773,7 @@
       <name>ИндексЦП</name>
       <title>
         <key>ru</key>
-        <value>Индекс ЦП (BSL)</value>
+        <value>Индекс процессора (код 1С)</value>
       </title>
       <id>14</id>
       <valueType>
@@ -13994,7 +13994,7 @@
       <name>ЯдроПроб</name>
       <title>
         <key>ru</key>
-        <value>Проб ядра</value>
+        <value>Базовых тестов</value>
       </title>
       <id>22707</id>
       <valueType>
@@ -14644,7 +14644,7 @@
     <name>ВыполнитьПрогон</name>
     <title>
       <key>ru</key>
-      <value>Запустить диагностику</value>
+      <value>Запустить проверку</value>
     </title>
     <id>1</id>
     <use>
@@ -14722,7 +14722,7 @@
     <name>ПометитьИзменениеПрогона</name>
     <title>
       <key>ru</key>
-      <value>Пометить «Что меняли»…</value>
+      <value>Добавить заметку «Что меняли»…</value>
     </title>
     <id>22640</id>
     <use>
@@ -14796,12 +14796,12 @@
     <name>ВыполнитьВсеДиагностикиBSL</name>
     <title>
       <key>ru</key>
-      <value>Проверить звенья без сводного индекса</value>
+      <value>Проверить подсистемы отдельно</value>
     </title>
     <id>3</id>
     <toolTip>
       <key>ru</key>
-      <value>Проверяет звенья без сводного индекса и показывает состав сохранённых строк по звеньям. Индекс стенда не пересчитывается.</value>
+      <value>Запускает дополнительные тесты сервера 1С, СУБД, диска и сети. Общий индекс скорости при этом не пересчитывается.</value>
     </toolTip>
     <use>
       <common>true</common>
@@ -14817,7 +14817,7 @@
     <name>ПроверитьГипотезуФиксации</name>
     <title>
       <key>ru</key>
-      <value>Проверить гипотезу фиксации</value>
+      <value>Проверить запись транзакций</value>
     </title>
     <id>8</id>
     <use>
@@ -14851,7 +14851,7 @@
     <name>ВыполнитьПробу042</name>
     <title>
       <key>ru</key>
-      <value>Проверить файловый ввод-вывод (042)</value>
+      <value>Проверить скорость диска (файлы)</value>
     </title>
     <id>2</id>
     <use>
@@ -14868,7 +14868,7 @@
     <name>ВыполнитьНативнуюПробуCPU</name>
     <title>
       <key>ru</key>
-      <value>Частота CPU: клиент + сервер 1С</value>
+      <value>Частота процессора: клиент + сервер 1С</value>
     </title>
     <id>4</id>
     <use>
@@ -14885,7 +14885,7 @@
     <name>ВыполнитьНативныеДиагностикиCPU</name>
     <title>
       <key>ru</key>
-      <value>20 замеров CPU: клиент + сервер 1С</value>
+      <value>20 тестов процессора: клиент + сервер 1С</value>
     </title>
     <id>5</id>
     <use>
@@ -14902,7 +14902,7 @@
     <name>ОткрытьУзкоеЗвено</name>
     <title>
       <key>ru</key>
-      <value>Открыть проверки узкого звена</value>
+      <value>Показать проблемный компонент</value>
     </title>
     <id>2368</id>
     <use>
@@ -14936,7 +14936,7 @@
     <name>ПоказатьПредпросмотрЭкспортаГостя</name>
     <title>
       <key>ru</key>
-      <value>Предпросмотр заявки после санитизации</value>
+      <value>Предпросмотр отчёта для специалиста</value>
     </title>
     <id>9151</id>
     <use>
@@ -14987,7 +14987,7 @@
     <name>ПодтвердитьГостевойТяжёлыйПрофиль</name>
     <title>
       <key>ru</key>
-      <value>Подтвердить тяжёлый профиль</value>
+      <value>Подтвердить нагрузочный тест</value>
     </title>
     <id>9153</id>
     <use>
@@ -15149,7 +15149,7 @@
     <name>УстановитьЗаметкуПрогона</name>
     <title>
       <key>ru</key>
-      <value>Заметка к прогону...</value>
+      <value>Заметка к замеру…</value>
     </title>
     <id>22711</id>
     <use>

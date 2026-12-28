@@ -88,7 +88,7 @@ if ($EventName -eq "pull_request") {
       }
     }
     if ($scope -eq 'all') {
-      $heavyCorePattern = '(Configuration\.mdo$|БенчмаркРаннер|БенчмаркЯдро|БенчмаркХранилищеПрогонов|БенчмаркИсторияНагрузки|БенчмаркГенераторДанных|Проба078|Гость13|Тест_Раннер_ПолныйПрогонСЗаписьюВРегистр|tools/config/yaxunit\.json$)'
+      $heavyCorePattern = '(Configuration\.mdo$|БенчмаркЗапуск|БенчмаркЯдро|БенчмаркХранилищеПрогонов|БенчмаркИсторияНагрузки|БенчмаркГенераторДанных|Проба078|Гость13|Тест_Раннер_ПолныйПрогонСЗаписьюВРегистр|tools/config/yaxunit\.json$)'
       $needsAll = ($changed | Where-Object { $_ -match $heavyCorePattern }).Count -gt 0
       if (-not $needsAll -and (Test-Path "tools\config\yaxunit-fast.json")) {
         $scope = 'fast'

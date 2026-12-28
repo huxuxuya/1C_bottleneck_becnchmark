@@ -19,14 +19,14 @@ from form_helpers import find_form_element
 
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG = ROOT / "edt/benchmark/src/CommonModules/БенчмаркКаталогДиагностики/Module.bsl"
-DIAGNOSTICS = ROOT / "edt/benchmark/src/CommonModules/БенчмаркДиагностикиBSL/Module.bsl"
+DIAGNOSTICS = ROOT / "edt/benchmark/src/CommonModules/БенчмаркТестыПодсистем/Module.bsl"
 ROUTE = ROOT / "edt/benchmark/src/CommonModules/БенчмаркМаршрутДиагностики/Module.bsl"
 LINKS = ROOT / "edt/benchmark/src/CommonModules/БенчмаркСвязиМаршрута/Module.bsl"
 MENU = ROOT / "edt/benchmark/src/CommonModules/БенчмаркФормаМаршрутСервер/Module.bsl"
 VIEW = ROOT / "edt/benchmark/src/CommonModules/БенчмаркФормаПредставлениеКлиентСервер/Module.bsl"
 START = ROOT / "edt/benchmark/src/CommonModules/БенчмаркФормаСтартСервер/Module.bsl"
-NATIVE = ROOT / "edt/benchmark/src/CommonModules/БенчмаркФормаНативныеПробыСервер/Module.bsl"
-RUNNER = ROOT / "edt/benchmark/src/CommonModules/БенчмаркРаннер/Module.bsl"
+NATIVE = ROOT / "edt/benchmark/src/CommonModules/БенчмаркФормаТестПроцессораСервер/Module.bsl"
+RUNNER = ROOT / "edt/benchmark/src/CommonModules/БенчмаркЗапуск/Module.bsl"
 CAPABILITIES = ROOT / "edt/benchmark/src/CommonModules/БенчмаркВозможностиСреды/Module.bsl"
 STORAGE = ROOT / "edt/benchmark/src/CommonModules/БенчмаркХранилищеПрогонов/Module.bsl"
 FORM = ROOT / "edt/benchmark/src/DataProcessors/ЗапускБенчмарка/Forms/Форма/Module.bsl"
@@ -74,13 +74,13 @@ class NativeCpuRouteContract(unittest.TestCase):
             skeleton,
             r'НовыйУзелКаталога\("node-section-client\.processor-native",\s*'
             r'"node-section-client",\s*"",\s*"Группа",\s*"СправочнаяГруппа",\s*'
-            r'"Процессор \(Native API\)"\)',
+            r'"Процессор \(компонента\)"\)',
         )
         self.assertRegex(
             skeleton,
             r'НовыйУзелКаталога\("node-section-server-1c\.processor\.native",\s*'
             r'"node-section-server-1c\.processor",\s*"",\s*"Группа",\s*'
-            r'"СправочнаяГруппа",\s*"Native API"\)',
+            r'"СправочнаяГруппа",\s*"Аппаратный тест"\)',
         )
 
     def test_catalog_leaves_place_all_native_codes(self):
@@ -89,7 +89,7 @@ class NativeCpuRouteContract(unittest.TestCase):
         self.assertIn('"node-section-server-1c.processor.native", "CPU_NATIVE_SERVER"', leaves)
         self.assertIn('"NCPU" + Проба.Номер + "C"', leaves)
         self.assertIn('"NCPU" + Проба.Номер + "S"', leaves)
-        self.assertIn("БенчмаркДиагностикиBSL.СписокНативныхCPUДиагностик()", leaves)
+        self.assertIn("БенчмаркТестыПодсистем.СписокНативныхCPUДиагностик()", leaves)
 
         leaf_builder = _callable_body(self.catalog, "Процедура", "ДобавитьНативныйЛистCPU")
         self.assertIn('Узел.КатегорияУзла = "NativeAPI"', leaf_builder)
@@ -105,7 +105,7 @@ class NativeCpuRouteContract(unittest.TestCase):
         self.assertIn("общий индекс не меняется", marks)
 
         classify = _callable_body(self.catalog, "Функция", "КлассификацияДоступностиПоКоду")
-        self.assertIn("БенчмаркДиагностикиBSL.ЭтоНативныйCPUКод(Искомый)", classify)
+        self.assertIn("БенчмаркТестыПодсистем.ЭтоНативныйCPUКод(Искомый)", classify)
         self.assertIn('Результат.Вставить("Вид", "ДополнительныйЗамер")', classify)
 
     def test_native_probe_list_has_exactly_twenty_codes(self):
@@ -125,24 +125,24 @@ class NativeCpuRouteContract(unittest.TestCase):
         self.assertRegex(
             nodes,
             r'(?s)НовыйУзел\("node-section-client\.processor-native",\s*'
-            r'"node-section-client",.*?"Процессор \(Native API\)"\)',
+            r'"node-section-client",.*?"Процессор \(компонента\)"\)',
         )
         self.assertRegex(
             nodes,
             r'(?s)НовыйУзел\("node-section-server-1c\.processor\.native",\s*'
-            r'"node-section-server-1c\.processor".*?"Native API"\)',
+            r'"node-section-server-1c\.processor".*?"Аппаратный тест"\)',
         )
         self.assertIn('ДополнительныйЗамерВнеОбщегоБалла', nodes)
 
     def test_route_sends_native_measurements_to_native_branches(self):
         operation = _callable_body(self.route, "Функция", "ПостроитьУзелОперацииИзмерения")
-        native_check = operation.index("БенчмаркДиагностикиBSL.ЭтоНативныйCPUКод")
+        native_check = operation.index("БенчмаркТестыПодсистем.ЭтоНативныйCPUКод")
         generic_input = operation.index("КодВходаДляИзмерения(Измерение)")
         self.assertLess(native_check, generic_input)
         self.assertIn("Возврат ПостроитьУзелНативногоЗамераCPU(Измерение, Узлы)", operation)
 
         native_node = _callable_body(self.route, "Функция", "ПостроитьУзелНативногоЗамераCPU")
-        self.assertIn("БенчмаркДиагностикиBSL.НативноеЗвеноКодаCPU(КодТочки)", native_node)
+        self.assertIn("БенчмаркТестыПодсистем.НативноеЗвеноКодаCPU(КодТочки)", native_node)
         self.assertIn('ИдентификаторРодителя = "node-section-client.processor-native"', native_node)
         self.assertIn(
             'ИдентификаторРодителя = "node-section-server-1c.processor.native"', native_node
@@ -163,11 +163,11 @@ class NativeCpuRouteContract(unittest.TestCase):
     def test_links_classify_and_merge_paired_native_measurements(self):
         merge = _callable_body(self.links, "Функция", "ПолучитьИзмеренияПрогонаСНативными")
         self.assertIn("ПолучитьИзмеренияПрогона(ИдентификаторПрогона)", merge)
-        self.assertIn("БенчмаркДиагностикиBSL.ЭтоНативныйCPUКод", merge)
+        self.assertIn("БенчмаркТестыПодсистем.ЭтоНативныйCPUКод", merge)
         self.assertIn("Результат.Добавить(ИзмерениеПарное)", merge)
 
         builder = _callable_body(self.links, "Функция", "СформироватьИзмерениеИзСтроки")
-        self.assertIn("БенчмаркДиагностикиBSL.КлассифицироватьКод(КодТочки)", builder)
+        self.assertIn("БенчмаркТестыПодсистем.КлассифицироватьКод(КодТочки)", builder)
         self.assertIn('Измерение.Вставить("ДополнительныйЗамерВнеОбщегоБалла", ЭтоНативныйCPU)', builder)
 
     # ------------------------------------------------------------------
@@ -231,8 +231,8 @@ class NativeCpuRouteContract(unittest.TestCase):
 
     def test_results_loader_merges_linked_native_rows_without_reindexing(self):
         loader = _callable_body(self.form, "Процедура", "ЗагрузитьРезультатыПрогонаНаСервере")
-        self.assertIn("БенчмаркРаннер.ПолучитьПарныеНативныеПрогоны(ИдБазового)", loader)
-        self.assertIn("БенчмаркДиагностикиBSL.ЭтоНативныйCPUКод(КодПарной)", loader)
+        self.assertIn("БенчмаркЗапуск.ПолучитьПарныеНативныеПрогоны(ИдБазового)", loader)
+        self.assertIn("БенчмаркТестыПодсистем.ЭтоНативныйCPUКод(КодПарной)", loader)
         self.assertIn("СтрокиДляЗагрузки.Добавить(СтрокаПарная)", loader)
         self.assertNotIn("ОбщийБалл =", loader)
         self.assertNotIn("ОбновитьОценкиСлоевИОбщийИндексНаСервере", loader)
@@ -246,7 +246,7 @@ class NativeCpuRouteContract(unittest.TestCase):
             build_route,
         )
         fill = _callable_body(self.form, "Процедура", "ЗаполнитьМаршрутНаСервере")
-        self.assertIn("БенчмаркРаннер.ПолучитьПарныеНативныеПрогоны(", fill)
+        self.assertIn("БенчмаркЗапуск.ПолучитьПарныеНативныеПрогоны(", fill)
         self.assertIn("ПарныеНативныеПрогоны);", fill)
 
     # ------------------------------------------------------------------
@@ -257,7 +257,7 @@ class NativeCpuRouteContract(unittest.TestCase):
         self.assertIn('"Клиент (" + ХостКлиента + "): "', formatter)
         self.assertIn('" экв. МГц"', formatter)
         self.assertIn('" · " + ТекстСервера', formatter)
-        self.assertIn('"Сервер 1С (rphost): "', formatter)
+        self.assertIn('"Сервер 1С: "', formatter)
         self.assertIn('"Сервер 1С: недоступно ("', formatter)
         self.assertIn('РежимИБ = "Файловый"', formatter)
         self.assertIn('" · одна машина"', formatter)
@@ -288,7 +288,7 @@ class NativeCpuRouteContract(unittest.TestCase):
         self.assertIn("СформироватьПарнуюСводкуCPU(ТаблицаРезультатов, ХостКлиента)", route_map)
 
         node_data = _callable_body(self.menu, "Функция", "ПостроитьДанныеУзлаМаршрута")
-        self.assertIn("БенчмаркДиагностикиBSL.ЭтоНативныйCPUКод(КодПробыУзла)", node_data)
+        self.assertIn("БенчмаркТестыПодсистем.ЭтоНативныйCPUКод(КодПробыУзла)", node_data)
         self.assertIn('Данные.Вставить("ПарнаяСводкаCPU", ПарнаяСводкаCPUУзла)', node_data)
         self.assertIn('Данные.Вставить("ДополнительныйЗамерВнеОбщегоБалла", ЭтоНативныйCPUУзел)', node_data)
 
@@ -340,8 +340,8 @@ class NativeCpuRouteContract(unittest.TestCase):
         self.assertIn("Знач КодПробы = \"\"", names)
         self.assertIn('Код = "CPU_NATIVE_7ZIP"', names)
         self.assertIn('Код = "CPU_NATIVE_SERVER"', names)
-        self.assertIn("Нативный CPU клиента (7-Zip)", names)
-        self.assertIn("Нативный CPU сервера 1С (rphost)", names)
+        self.assertIn("Процессор клиента (компонента)", names)
+        self.assertIn("Процессор сервера 1С (компонента)", names)
         self.assertIn('Лев(Код, 4) = "NCPU"', names)
         self.assertIn("НативноеЗвеноСтартаПоКоду(Код, Низ)", names)
         self.assertIn('" · " + Контекст', names)
@@ -375,7 +375,7 @@ class NativeCpuRouteContract(unittest.TestCase):
         context = _callable_body(self.view, "Функция", "ОпределитьКонтекстУзлаМаршрута")
         for token in (
             "Проверим, воспроизводится ли замедление на клиенте и на сервере 1С",
-            "запуск на этом клиенте и в rphost без нагрузки на СУБД",
+            "запуск на этом клиенте и сервере 1С без нагрузки на СУБД",
             "Только сервер 1С → проверить загрузку CPU и ограничения vCPU",
             "обе стороны → сравнить железо и среду",
             "мало данных → вопрос стороны остаётся открытым",
@@ -385,7 +385,7 @@ class NativeCpuRouteContract(unittest.TestCase):
         dialog = _callable_body(self.form, "Процедура", "ВыполнитьКонтекстноеДействиеУзла")
         for token in (
             "Проверим, воспроизводится ли замедление на клиенте и на сервере 1С",
-            "Замер запустится на этом клиенте и в rphost",
+            "Замер запустится на этом клиенте и на сервере 1С",
             "Медленно только на сервере 1С → проверить загрузку CPU и ограничения vCPU",
             "на обеих сторонах → сравнить железо и среду",
             "мало данных → вопрос стороны остаётся открытым",

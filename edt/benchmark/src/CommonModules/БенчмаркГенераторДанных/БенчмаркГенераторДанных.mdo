@@ -4,7 +4,7 @@
   <name>БенчмаркГенераторДанных</name>
   <synonym>
     <key>ru</key>
-    <value>Бенчмарк генератор данных</value>
+    <value>Генератор тестовых данных</value>
   </synonym>
   <comment>Генерация справочников и документов с управляемым распределением ключей</comment>
   <clientManagedApplication>false</clientManagedApplication>

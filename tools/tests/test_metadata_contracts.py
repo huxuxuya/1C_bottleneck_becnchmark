@@ -95,11 +95,7 @@ STRING_LITERAL_RE = re.compile(r'"((?:""|[^"])*)"')
 # Tech-debt baselines (ratchets: only shrinking is allowed).
 # ---------------------------------------------------------------------------
 
-BASELINE_SYNONYM_DEBT_BENCHMARK = frozenset({
-    "Catalogs/Склады",
-    "Catalogs/Товары",
-    "Subsystems/Бенчмарк",
-})
+BASELINE_SYNONYM_DEBT_BENCHMARK = frozenset()
 
 BASELINE_SYNONYM_DEBT_BENCHMARK_TESTS = frozenset()
 
@@ -290,7 +286,7 @@ def _collect_service_standard_commands(project: str) -> set[str]:
             continue
         root = ET.parse(mdo).getroot()
         name = _nfc((root.findtext("{*}name") or "").strip())
-        is_service = name.startswith("Проба") or rel.parts[0] == "InformationRegisters"
+        is_service = name.startswith(("Проба", "Тест")) or rel.parts[0] == "InformationRegisters"
         if is_service and _read_bool(root, "useStandardCommands"):
             flagged.add(f"{rel.parts[0]}/{name}")
     return flagged

@@ -15,7 +15,7 @@ from form_helpers import (
 
 ROOT = Path(__file__).resolve().parents[2]
 ENV_MODULE = ROOT / "edt/benchmark/src/CommonModules/БенчмаркВозможностиСреды/Module.bsl"
-CLI_MODULE = ROOT / "edt/benchmark/src/CommonModules/БенчмаркCLIВызовСервера/Module.bsl"
+CLI_MODULE = ROOT / "edt/benchmark/src/CommonModules/БенчмаркКонсольныйЗапускВызовСервера/Module.bsl"
 APP_MODULE = ROOT / "edt/benchmark/src/Configuration/ManagedApplicationModule.bsl"
 FORM_XML = ROOT / "edt/benchmark/src/DataProcessors/ЗапускБенчмарка/Forms/Форма/Form.form"
 FORM_BSL = ROOT / "edt/benchmark/src/DataProcessors/ЗапускБенчмарка/Forms/Форма/Module.bsl"

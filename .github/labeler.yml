@@ -8,7 +8,7 @@
 
 "area:probes":
   - changed-files:
-      - any-glob-to-any-file: ["edt/benchmark/src/CommonModules/БенчмаркПроба*/**", "docs/probes/**"]
+      - any-glob-to-any-file: ["edt/benchmark/src/CommonModules/БенчмаркТест*/**", "docs/probes/**"]
 
 "area:native":
   - changed-files:

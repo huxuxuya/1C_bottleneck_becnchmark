@@ -5,7 +5,7 @@
     <key>ru</key>
     <value>Тест базовых проб бенчмарка</value>
   </synonym>
-  <comment>Серверные YAxUnit-тесты базовых проб БенчмаркПробы (CPU BSL, коллекция, транзакция, запросы БД)</comment>
+  <comment>Серверные YAxUnit-тесты базовых проб БенчмаркТестыБазовые (CPU BSL, коллекция, транзакция, запросы БД)</comment>
   <server>true</server>
   <externalConnection>true</externalConnection>
   <clientOrdinaryApplication>true</clientOrdinaryApplication>

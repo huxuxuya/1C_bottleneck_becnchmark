@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:Subsystem xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="dd19c710-ed1b-41e9-b244-3c74fadc69f2">
+  <name>СлужебныеТесты</name>
+  <synonym>
+    <key>ru</key>
+    <value>Служебные объекты тестов</value>
+  </synonym>
+  <comment>Тестовые объекты, технические регистры, роли и макеты эталонов</comment>
+  <includeHelpInContents>false</includeHelpInContents>
+  <includeInCommandInterface>false</includeInCommandInterface>
+  <useOneCommand>false</useOneCommand>
+  <content>Catalog.ТестПраваДоступаДанные</content>
+  <content>Document.ТестРасширенияДокумент</content>
+  <content>EventSubscription.ТестРасширенияПодписка</content>
+  <content>InformationRegister.РезультатыПрогонов</content>
+  <content>InformationRegister.ПопыткиТестов</content>
+  <content>InformationRegister.РядыИзмерений</content>
+  <content>InformationRegister.ПоказателиПопыток</content>
+  <content>InformationRegister.РезультатыТестаДиска</content>
+  <content>InformationRegister.ПаспортаСистем</content>
+  <content>InformationRegister.ФлагиОстановкиПрогонов</content>
+  <content>Role.ТестПраваДоступаАдминистратор</content>
+  <content>Role.ТестПраваДоступаОграниченноеЧтение</content>
+  <content>CommonTemplate.CpuFrequencyProbe</content>
+  <content>CommonTemplate.ЭталонMacDockerPG</content>
+  <content>CommonTemplate.ЭталонMacFile</content>
+  <content>CommonTemplate.ЭталонMacHostDockerPG</content>
+  <content>CommonTemplate.ЭталонCIFile</content>
+</mdclass:Subsystem>

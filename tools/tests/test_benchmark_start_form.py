@@ -152,8 +152,8 @@ class BenchmarkStartForm(unittest.TestCase):
         module = (FORM_DIR / "Module.bsl").read_text(encoding="utf-8-sig")
         self.assertIn("Процедура СнятьБлокировкуПрогона(Команда) Экспорт", module)
         self.assertIn("Элементы.КнопкаСнятьБлокировкуПрогона.Видимость = Истина;", module)
-        self.assertIn("БенчмаркРаннерФоновыеЗадания.СнятьБлокировкуНеподтвержденныхПрогонов(", module)
-        bg = (ROOT / "edt/benchmark/src/CommonModules/БенчмаркРаннерФоновыеЗадания/Module.bsl").read_text(
+        self.assertIn("БенчмаркЗапускФоновыеЗадания.СнятьБлокировкуНеподтвержденныхПрогонов(", module)
+        bg = (ROOT / "edt/benchmark/src/CommonModules/БенчмаркЗапускФоновыеЗадания/Module.bsl").read_text(
             encoding="utf-8-sig")
         self.assertIn("Функция СнятьБлокировкуНеподтвержденныхПрогонов(", bg)
 

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="802841cf-29b6-4522-8825-cd269f77b7fa">
+  <name>БенчмаркТестСетиСерияВызововКлиентСервер</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест сети: расчёт серии вызовов</value>
+  </synonym>
+  <comment>Агрегация наблюдений и контракт пробы 078 (probe-contract/1)</comment>
+  <clientManagedApplication>true</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+</mdclass:CommonModule>

@@ -27,11 +27,11 @@ PAUSE_IDIOM_RE = re.compile(
 )
 
 WAVE2_MODULES = {
-    "БенчмаркПроба026СкоростьBSL": "Server",
-    "БенчмаркПроба078КлиентСервер": "ClientServer",
-    "БенчмаркДиспетчерПроб": "Server",
-    "БенчмаркДиспетчерПробВызовСервера": "ServerCall",
-    "БенчмаркДиспетчерПробКлиент": "Client",
+    "БенчмаркТестПроцессораКод1С": "Server",
+    "БенчмаркТестСетиСерияВызововКлиентСервер": "ClientServer",
+    "БенчмаркДиспетчерТестов": "Server",
+    "БенчмаркДиспетчерТестовВызовСервера": "ServerCall",
+    "БенчмаркДиспетчерТестовКлиент": "Client",
 }
 
 # Tuple order: (server, externalConnection, clientOrdinaryApplication,
@@ -44,21 +44,21 @@ PRESETS = {
 }
 
 PROHIBITED_FORM_DIRECT_CALLS = (
-    "БенчмаркПроба027БазоваяЦенаВызовСервера",
-    "БенчмаркПроба042Хранилище",
-    "БенчмаркПроба078ВызовСервера",
+    "БенчмаркТестСетиВызовСервера",
+    "БенчмаркТестДискаФайлы",
+    "БенчмаркТестСетиСерияВызововВызовСервера",
 )
 
 ISSUE_60_COMMON_MODULES = (
-    "БенчмаркРеестрПроб",
+    "БенчмаркРеестрТестов",
     "БенчмаркХранилищеПрогонов",
-    "БенчмаркДиагностикиBSL",
-    "БенчмаркДиспетчерПроб",
-    "БенчмаркДиспетчерПробВызовСервера",
-    "БенчмаркДиспетчерПробКлиент",
-    "БенчмаркПроба026СкоростьBSL",
-    "БенчмаркПроба078КлиентСервер",
-    "БенчмаркПроба029РаспределениеРабочихПроцессов",
+    "БенчмаркТестыПодсистем",
+    "БенчмаркДиспетчерТестов",
+    "БенчмаркДиспетчерТестовВызовСервера",
+    "БенчмаркДиспетчерТестовКлиент",
+    "БенчмаркТестПроцессораКод1С",
+    "БенчмаркТестСетиСерияВызововКлиентСервер",
+    "БенчмаркТестСервераПроцессы",
     "БенчмаркФормаПредставлениеКлиентСервер",
 )
 
@@ -281,8 +281,8 @@ class ProbeRegistryContractTests(unittest.TestCase):
             )
 
     def test_cfe_hook_signatures_are_stable(self) -> None:
-        registry_dir = _find_child(BENCHMARK_COMMON, "БенчмаркРеестрПроб")
-        dispatcher_dir = _find_child(BENCHMARK_COMMON, "БенчмаркДиспетчерПроб")
+        registry_dir = _find_child(BENCHMARK_COMMON, "БенчмаркРеестрТестов")
+        dispatcher_dir = _find_child(BENCHMARK_COMMON, "БенчмаркДиспетчерТестов")
         self.assertIsNotNone(registry_dir)
         self.assertIsNotNone(dispatcher_dir)
 
@@ -328,7 +328,7 @@ class ProbeRegistryContractTests(unittest.TestCase):
                 )
 
     def test_client_dispatcher_has_no_server_side_calls(self) -> None:
-        module_dir = _find_child(BENCHMARK_COMMON, "БенчмаркДиспетчерПробКлиент")
+        module_dir = _find_child(BENCHMARK_COMMON, "БенчмаркДиспетчерТестовКлиент")
         self.assertIsNotNone(module_dir)
         commented, masked = _strip_comments_and_mask_strings(
             _read_bsl(module_dir / "Module.bsl")
@@ -338,9 +338,9 @@ class ProbeRegistryContractTests(unittest.TestCase):
             "Клиентский диспетчер не должен вызывать ТекущаяУниверсальнаяДата()",
         )
         self.assertNotIn(
-            "БенчмаркРеестрПроб",
+            "БенчмаркРеестрТестов",
             commented,
-            "Клиентский диспетчер не должен обращаться к БенчмаркРеестрПроб",
+            "Клиентский диспетчер не должен обращаться к БенчмаркРеестрТестов",
         )
 
 

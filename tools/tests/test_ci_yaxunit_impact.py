@@ -33,7 +33,7 @@ class TestCiYaxunitImpact(unittest.TestCase):
 
     def test_isolated_probe_selects_matching_test(self):
         res = mod.select_affected(
-            ["edt/benchmark/src/CommonModules/БенчмаркПроба062УправляемаяБлокировкаПоКлючу/Module.bsl"],
+            ["edt/benchmark/src/CommonModules/БенчмаркТестСУБДБлокировкаПоКлючу/Module.bsl"],
             ALL_MODS,
             SMOKE_MODS,
         )
@@ -43,7 +43,7 @@ class TestCiYaxunitImpact(unittest.TestCase):
 
     def test_core_module_forces_all(self):
         res = mod.select_affected(
-            ["edt/benchmark/src/CommonModules/БенчмаркРаннер/Module.bsl"],
+            ["edt/benchmark/src/CommonModules/БенчмаркЗапуск/Module.bsl"],
             ALL_MODS,
             SMOKE_MODS,
         )

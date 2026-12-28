@@ -37,9 +37,9 @@ if [[ ! -f "${XML_DIR}/cf/Configuration.xml" || ! -f "${XML_DIR}/cfe/BenchmarkTe
   WORKSPACE="${WORKSPACE}" XML_OUT="${XML_DIR}" "${WORKSPACE}/tools/scripts/export-edt-to-xml.sh"
 fi
 
-if ! rg -q 'Проба083ДанныеДоступа' "${XML_DIR}/cf/Configuration.xml" \
-  || ! rg -q 'Проба083ОграниченноеЧтение' "${XML_DIR}/cf/Configuration.xml"; then
-  echo "Ошибка: сначала зарегистрируйте Catalog.Проба083ДанныеДоступа и Role.Проба083ОграниченноеЧтение" >&2
+if ! rg -q 'ТестПраваДоступаДанные' "${XML_DIR}/cf/Configuration.xml" \
+  || ! rg -q 'ТестПраваДоступаОграниченноеЧтение' "${XML_DIR}/cf/Configuration.xml"; then
+  echo "Ошибка: сначала зарегистрируйте Catalog.ТестПраваДоступаДанные и Role.ТестПраваДоступаОграниченноеЧтение" >&2
   echo "в edt/benchmark/src/Configuration/Configuration.mdo, затем повторите экспорт EDT." >&2
   exit 1
 fi
