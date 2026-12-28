@@ -361,7 +361,7 @@ jobs:
 
       - name: Upload Interactive HTML Report
         if: always() && vars.ENABLE_PAGES_DASHBOARD == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ci-html-report
           path: |
@@ -373,7 +373,7 @@ jobs:
 
       - name: Upload 1C CI Reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: 1c-windows-reports
           path: |
