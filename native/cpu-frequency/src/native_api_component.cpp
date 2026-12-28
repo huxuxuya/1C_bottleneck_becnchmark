@@ -19,8 +19,11 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <vector>
 
-#if defined(_WIN32)
+#if defined(_MSC_VER)
+#define CPU_API_EXPORT
+#elif defined(_WIN32)
 #define CPU_API_EXPORT __declspec(dllexport)
 #elif defined(__GNUC__) || defined(__clang__)
 #define CPU_API_EXPORT __attribute__((visibility("default")))
@@ -99,25 +102,103 @@ bool CopyWideText(IMemoryManager* manager,
     return true;
 }
 
-bool CopyAsciiText(IMemoryManager* manager,
-                   const std::string& source,
-                   tVariant* destination) noexcept {
-    if (manager == nullptr || destination == nullptr ||
-        source.size() > (std::numeric_limits<unsigned long>::max() - 1UL)) {
+std::vector<char16_t> Utf8ToUtf16(const std::string& source) {
+    std::vector<char16_t> result;
+    result.reserve(source.size());
+    std::size_t index = 0;
+    while (index < source.size()) {
+        const auto lead = static_cast<unsigned char>(source[index]);
+        std::uint32_t code_point = 0xFFFD;
+        if (lead < 0x80U) {
+            code_point = lead;
+            ++index;
+        } else if ((lead & 0xE0U) == 0xC0U && index + 1 < source.size()) {
+            const auto b1 = static_cast<unsigned char>(source[index + 1]);
+            if ((b1 & 0xC0U) == 0x80U) {
+                const auto candidate = ((lead & 0x1FU) << 6U) | (b1 & 0x3FU);
+                if (candidate >= 0x80U) {
+                    code_point = candidate;
+                    index += 2;
+                } else {
+                    ++index;
+                }
+            } else {
+                ++index;
+            }
+        } else if ((lead & 0xF0U) == 0xE0U && index + 2 < source.size()) {
+            const auto b1 = static_cast<unsigned char>(source[index + 1]);
+            const auto b2 = static_cast<unsigned char>(source[index + 2]);
+            if ((b1 & 0xC0U) == 0x80U && (b2 & 0xC0U) == 0x80U) {
+                const auto candidate = ((lead & 0x0FU) << 12U) | ((b1 & 0x3FU) << 6U) | (b2 & 0x3FU);
+                if (candidate >= 0x800U && (candidate < 0xD800U || candidate > 0xDFFFU)) {
+                    code_point = candidate;
+                    index += 3;
+                } else {
+                    ++index;
+                }
+            } else {
+                ++index;
+            }
+        } else if ((lead & 0xF8U) == 0xF0U && index + 3 < source.size()) {
+            const auto b1 = static_cast<unsigned char>(source[index + 1]);
+            const auto b2 = static_cast<unsigned char>(source[index + 2]);
+            const auto b3 = static_cast<unsigned char>(source[index + 3]);
+            if ((b1 & 0xC0U) == 0x80U && (b2 & 0xC0U) == 0x80U && (b3 & 0xC0U) == 0x80U) {
+                const auto candidate = ((lead & 0x07U) << 18U) | ((b1 & 0x3FU) << 12U) |
+                                       ((b2 & 0x3FU) << 6U) | (b3 & 0x3FU);
+                if (candidate >= 0x10000U && candidate <= 0x10FFFFU) {
+                    code_point = candidate;
+                    index += 4;
+                } else {
+                    ++index;
+                }
+            } else {
+                ++index;
+            }
+        } else {
+            ++index;
+        }
+
+        if (code_point <= 0xFFFFU) {
+            result.push_back(static_cast<char16_t>(code_point));
+        } else {
+            const auto adjusted = code_point - 0x10000U;
+            result.push_back(static_cast<char16_t>(0xD800U + (adjusted >> 10U)));
+            result.push_back(static_cast<char16_t>(0xDC00U + (adjusted & 0x3FFU)));
+        }
+    }
+    return result;
+}
+
+bool CopyUtf8Text(IMemoryManager* manager,
+                  const std::string& source,
+                  tVariant* destination) noexcept {
+    if (manager == nullptr || destination == nullptr) {
         return false;
     }
-    void* memory = nullptr;
-    const auto bytes = static_cast<unsigned long>(source.size() + 1U);
-    if (!manager->AllocMemory(&memory, bytes) || memory == nullptr) {
+    try {
+        const auto wide = Utf8ToUtf16(source);
+        if (wide.size() > (std::numeric_limits<unsigned long>::max() / sizeof(WCHAR_T)) - 1UL ||
+            wide.size() > std::numeric_limits<std::uint32_t>::max()) {
+            return false;
+        }
+        void* memory = nullptr;
+        const auto bytes = static_cast<unsigned long>((wide.size() + 1U) * sizeof(WCHAR_T));
+        if (!manager->AllocMemory(&memory, bytes) || memory == nullptr) {
+            return false;
+        }
+        if (!wide.empty()) {
+            std::memcpy(memory, wide.data(), wide.size() * sizeof(WCHAR_T));
+        }
+        static_cast<WCHAR_T*>(memory)[wide.size()] = 0;
+        std::memset(destination, 0, sizeof(*destination));
+        destination->pwstrVal = static_cast<WCHAR_T*>(memory);
+        destination->wstrLen = static_cast<std::uint32_t>(wide.size());
+        destination->vt = VTYPE_PWSTR;
+        return true;
+    } catch (...) {
         return false;
     }
-    std::memcpy(memory, source.data(), source.size());
-    static_cast<char*>(memory)[source.size()] = '\0';
-    std::memset(destination, 0, sizeof(*destination));
-    destination->pstrVal = static_cast<char*>(memory);
-    destination->strLen = static_cast<std::uint32_t>(source.size());
-    destination->vt = VTYPE_PSTR;
-    return true;
 }
 
 bool ToUnsignedInteger(const tVariant& value, std::uint64_t& destination) noexcept {
@@ -513,7 +594,7 @@ public:
                 return false;
             }
             try {
-                if (!CopyAsciiText(memory_manager_, cpu_frequency::GetSystemInfoJson(), return_value)) {
+                if (!CopyUtf8Text(memory_manager_, cpu_frequency::GetSystemInfoJson(), return_value)) {
                     ReportError(kMemoryError);
                     return false;
                 }
@@ -538,7 +619,7 @@ public:
                     return false;
                 }
                 const auto json = cpu_frequency::GetProcessInfoJson(ComponentVersion(), include_memory);
-                if (!CopyAsciiText(memory_manager_, json, return_value)) {
+                if (!CopyUtf8Text(memory_manager_, json, return_value)) {
                     ReportError(kMemoryError);
                     return false;
                 }
@@ -575,7 +656,7 @@ public:
                 config.bytes_per_stream = bytes_per_stream;
                 config.streams = static_cast<std::uint32_t>(streams);
                 const auto json = cpu_frequency::ToJson(cpu_frequency::MeasureTcpThroughput(config));
-                if (!CopyAsciiText(memory_manager_, json, return_value)) {
+                if (!CopyUtf8Text(memory_manager_, json, return_value)) {
                     ReportError(kMemoryError);
                     return false;
                 }
@@ -636,7 +717,7 @@ public:
                 config.max_loaded_samples = static_cast<std::uint32_t>(max_loaded_samples);
                 config.timeout_ms = static_cast<std::uint32_t>(timeout_ms);
                 const auto json = cpu_frequency::ToJson(cpu_frequency::MeasureLoadedRtt(config));
-                if (!CopyAsciiText(memory_manager_, json, return_value)) {
+                if (!CopyUtf8Text(memory_manager_, json, return_value)) {
                     ReportError(kMemoryError);
                     return false;
                 }
@@ -713,7 +794,7 @@ public:
                 config.second_path = second_path;
                 config.arg1 = a1; config.arg2 = a2; config.arg3 = a3; config.arg4 = a4;
                 const auto json = cpu_frequency::ToJson(cpu_frequency::RunStorageProbe(config));
-                if (!CopyAsciiText(memory_manager_, json, return_value)) {
+                if (!CopyUtf8Text(memory_manager_, json, return_value)) {
                     ReportError(kMemoryError);
                     return false;
                 }
@@ -751,7 +832,7 @@ public:
                 }
                 const auto json = cpu_frequency::ToJson(cpu_frequency::ResolveHost(
                     hostname, static_cast<std::uint32_t>(repeats)));
-                if (!CopyAsciiText(memory_manager_, json, return_value)) {
+                if (!CopyUtf8Text(memory_manager_, json, return_value)) {
                     ReportError(kMemoryError);
                     return false;
                 }
@@ -803,7 +884,7 @@ public:
                     json = cpu_frequency::ToJson(
                         cpu_frequency::RunDiagnostic(probe_code, diagnostic_config));
                 }
-                if (!CopyAsciiText(memory_manager_, json, return_value)) {
+                if (!CopyUtf8Text(memory_manager_, json, return_value)) {
                     ReportError(kMemoryError);
                     return false;
                 }
@@ -833,7 +914,7 @@ public:
                 config.samples = static_cast<std::uint32_t>(parsed);
             }
 
-            if (!CopyAsciiText(memory_manager_, cpu_frequency::ToJson(cpu_frequency::Measure(config)), return_value)) {
+            if (!CopyUtf8Text(memory_manager_, cpu_frequency::ToJson(cpu_frequency::Measure(config)), return_value)) {
                 ReportError(kMemoryError);
                 return false;
             }
