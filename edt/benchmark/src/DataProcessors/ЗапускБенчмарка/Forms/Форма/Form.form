@@ -10822,6 +10822,38 @@
               <commandName>Form.Command.ЭкспортироватьПрогонВJSON</commandName>
               <locationInCommandBar>InCommandBar</locationInCommandBar>
             </items>
+            <items xsi:type="form:Button">
+              <name>КнопкаПометитьИзменениеПрогона</name>
+              <id>22642</id>
+              <title>
+                <key>ru</key>
+                <value>Пометить «Что меняли»…</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <type>UsualButton</type>
+              <commandName>Form.Command.ПометитьИзменениеПрогона</commandName>
+              <locationInCommandBar>InCommandBar</locationInCommandBar>
+            </items>
+            <items xsi:type="form:Button">
+              <name>КнопкаУдалитьВыбранныйПрогон</name>
+              <id>22643</id>
+              <title>
+                <key>ru</key>
+                <value>Удалить выбранный прогон…</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <type>UsualButton</type>
+              <commandName>Form.Command.УдалитьВыбранныйПрогон</commandName>
+              <locationInCommandBar>InCommandBar</locationInCommandBar>
+            </items>
           <visible>true</visible>
           <enabled>true</enabled>
           <userVisible>
@@ -14454,6 +14486,40 @@
     <action xsi:type="form:FormCommandHandlerContainer">
       <handler>
         <name>ПовторитьОтсутствующиеКлиентскиеПроверки</name>
+      </handler>
+    </action>
+    <currentRowUse>Auto</currentRowUse>
+  </formCommands>
+  <formCommands>
+    <name>ПометитьИзменениеПрогона</name>
+    <title>
+      <key>ru</key>
+      <value>Пометить «Что меняли»…</value>
+    </title>
+    <id>22640</id>
+    <use>
+      <common>true</common>
+    </use>
+    <action xsi:type="form:FormCommandHandlerContainer">
+      <handler>
+        <name>ПометитьИзменениеПрогона</name>
+      </handler>
+    </action>
+    <currentRowUse>Auto</currentRowUse>
+  </formCommands>
+  <formCommands>
+    <name>УдалитьВыбранныйПрогон</name>
+    <title>
+      <key>ru</key>
+      <value>Удалить выбранный прогон…</value>
+    </title>
+    <id>22641</id>
+    <use>
+      <common>true</common>
+    </use>
+    <action xsi:type="form:FormCommandHandlerContainer">
+      <handler>
+        <name>УдалитьВыбранныйПрогон</name>
       </handler>
     </action>
     <currentRowUse>Auto</currentRowUse>
