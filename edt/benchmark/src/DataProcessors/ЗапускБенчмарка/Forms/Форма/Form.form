@@ -2127,7 +2127,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:LabelFieldExtInfo">
-                <width>6</width>
+                <width>8</width>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
@@ -2152,7 +2152,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>8</width>
+                <width>11</width>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
@@ -2202,7 +2202,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>14</width>
+                <width>11</width>
                 <horizontalStretch>true</horizontalStretch>
               </extInfo>
             </items>
@@ -2465,9 +2465,9 @@
             </contextMenu>
             <readOnly>true</readOnly>
             <autoMaxWidth>true</autoMaxWidth>
-            <height>4</height>
+            <height>3</height>
             <autoMaxHeight>true</autoMaxHeight>
-            <heightInTableRows>4</heightInTableRows>
+            <heightInTableRows>3</heightInTableRows>
             <heightControlVariant>InTableRows</heightControlVariant>
             <autoMaxRowsCount>true</autoMaxRowsCount>
             <header>true</header>
@@ -2941,9 +2941,9 @@
                   <autoFill>true</autoFill>
                 </contextMenu>
                 <readOnly>true</readOnly>
-                <height>4</height>
+                <height>3</height>
                 <autoMaxHeight>true</autoMaxHeight>
-                <heightInTableRows>4</heightInTableRows>
+                <heightInTableRows>3</heightInTableRows>
                 <heightControlVariant>InTableRows</heightControlVariant>
                 <autoMaxRowsCount>true</autoMaxRowsCount>
                 <header>true</header>
@@ -4883,9 +4883,9 @@
                 <representation>Tree</representation>
                 <readOnly>true</readOnly>
                 <autoMaxWidth>true</autoMaxWidth>
-                <height>10</height>
+                <height>8</height>
                 <autoMaxHeight>true</autoMaxHeight>
-                <heightInTableRows>10</heightInTableRows>
+                <heightInTableRows>8</heightInTableRows>
                 <heightControlVariant>InTableRows</heightControlVariant>
                 <autoMaxRowsCount>true</autoMaxRowsCount>
                 <header>true</header>
