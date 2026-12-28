@@ -1,5 +1,15 @@
 ![1C Bottleneck Benchmark — диагностический отчёт](docs/images/readme-hero.svg)
 
+<p align="center">
+  <a href="https://github.com/huxuxuya/1C_bottleneck_becnchmark/releases/latest"><img alt="Latest Release" src="https://img.shields.io/github/v/release/huxuxuya/1C_bottleneck_becnchmark?style=flat-square&label=release&color=0055A4"></a>
+  <a href="https://github.com/huxuxuya/1C_bottleneck_becnchmark/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/huxuxuya/1C_bottleneck_becnchmark/total?style=flat-square&color=0F766E"></a>
+  <a href="https://github.com/huxuxuya/1C_bottleneck_becnchmark/actions/workflows/ci-1c.yml"><img alt="1C CI" src="https://img.shields.io/github/actions/workflow/status/huxuxuya/1C_bottleneck_becnchmark/ci-1c.yml?branch=main&style=flat-square&label=1C%20CI"></a>
+  <a href="https://github.com/huxuxuya/1C_bottleneck_becnchmark/actions/workflows/sonar.yml"><img alt="Sonar BSL" src="https://img.shields.io/github/actions/workflow/status/huxuxuya/1C_bottleneck_becnchmark/sonar.yml?branch=main&style=flat-square&label=Sonar%20BSL"></a>
+  <img alt="1C:Enterprise 8.3/8.5" src="https://img.shields.io/badge/1C%3AEnterprise-8.3%20%2F%208.5-F59E0B?style=flat-square">
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/huxuxuya/1C_bottleneck_becnchmark?style=flat-square"></a>
+  <img alt="Last Commit" src="https://img.shields.io/github/last-commit/huxuxuya/1C_bottleneck_becnchmark?style=flat-square&color=475569">
+</p>
+
 > [!WARNING]
 > **Статус проекта: `alpha` (активная разработка).** Интерфейс, структура отчётов, состав проб и форматы данных могут меняться без обратной совместимости.
 
@@ -12,7 +22,7 @@
 | **Для кого** | Администраторы 1С и СУБД, специалисты по производительности, инфраструктурные команды |
 | **Что проверяет** | Весь путь работы 1С: от клика и кода BSL до запросов SQL, фиксации транзакций и диска |
 | **Что нужно для старта** | Одна тестовая база 1С — без прав администратора гипервизора и без установки агентов на хост |
-| **Последняя сборка** | конфигурация `0.6.0` ([GitHub Releases](https://github.com/huxuxuya/1C_bottleneck_becnchmark/releases/latest)) · Native API `0.9.1` ([CMakeLists.txt](native/cpu-frequency/CMakeLists.txt)) · архив хешей до `0.0.12-alpha` ([sha256](releases/1C-Bottleneck-Benchmark-0.0.12-alpha.cf.sha256), [манифест](releases/0.0.12-alpha.json)) и `0.9.0` ([sha256](releases/CpuFrequencyProbe-0.9.0.zip.sha256)) |
+| **Последняя сборка** | актуальный `.cf` в [GitHub Releases](https://github.com/huxuxuya/1C_bottleneck_becnchmark/releases/latest) · Native API `0.9.1` ([CMakeLists.txt](native/cpu-frequency/CMakeLists.txt)) |
 
 ---
 
@@ -48,6 +58,16 @@
 | **Вкладка «Стенд»** | ![Вкладка «Стенд»](docs/images/ui-diagnosis.png) |
 | **Вкладка «Общие замеры»** | ![Вкладка «Общие замеры»](docs/images/ui-after-run.png) |
 <!-- SCREENSHOTS:END -->
+
+<details>
+<summary>Ещё экраны интерфейса…</summary>
+
+| Экран | Снимок |
+|---|---|
+| **Детали замера** | ![Детали замера](docs/images/ui-details.png) |
+| **Файлы и Native API** | ![Файлы и Native API](docs/images/ui-files-native.png) |
+
+</details>
 
 ---
 
