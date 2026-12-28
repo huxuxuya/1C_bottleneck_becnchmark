@@ -282,7 +282,7 @@ jobs:
 
       - name: Upload BSL LS JSON report
         if: always() && steps.diff.outputs.skip != 'true' && steps.diff.outputs.mode != 'diff' && steps.diff.outputs.run_bsl_ls == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sonar-bsl-report
           path: build/sonar/bsl-json.json
