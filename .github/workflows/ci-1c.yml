@@ -54,11 +54,44 @@ jobs:
         shell: powershell
 
     steps:
-      - name: Enable Git longpaths on Windows
-        run: git config --global core.longpaths true
-
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Checkout repository (fast)
+        env:
+          GH_FETCH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          GH_SERVER: ${{ github.server_url }}
+          GH_EVENT: ${{ github.event_name }}
+          GH_REF: ${{ github.ref }}
+          GH_SHA: ${{ github.sha }}
+          GH_PR_NUM: ${{ github.event.pull_request.number }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git config --global core.longpaths true
+          $remoteUrl = "$env:GH_SERVER/$env:GH_REPO.git"
+          if (-not (Test-Path ".git")) {
+            git init -q .
+            git remote add origin $remoteUrl
+          } else {
+            git remote set-url origin $remoteUrl
+          }
+          $fetchRef = if ($env:GH_EVENT -eq 'pull_request' -and $env:GH_PR_NUM) {
+            "refs/pull/$env:GH_PR_NUM/merge"
+          } elseif ($env:GH_SHA) {
+            $env:GH_SHA
+          } else {
+            $env:GH_REF
+          }
+          $extraArgs = @()
+          if ($env:GH_FETCH_TOKEN) {
+            $b64 = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("x-access-token:$env:GH_FETCH_TOKEN"))
+            $extraArgs += @("-c", "http.extraheader=AUTHORIZATION: basic $b64")
+          }
+          Write-Host "Fetching $fetchRef (depth=1, no-tags)..."
+          & git @extraArgs fetch --no-tags --depth=1 --force origin $fetchRef
+          if ($LASTEXITCODE -ne 0) { throw "git fetch failed with exit code $LASTEXITCODE" }
+          git checkout --force --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { throw "git checkout failed with exit code $LASTEXITCODE" }
+          git clean -ffdx -q
+          Write-Host ("Checked out " + (git rev-parse --short HEAD))
 
       - name: Locate 1C, EDT CLI and prepare workspace
         id: env
@@ -273,16 +306,6 @@ jobs:
           if ($metrics.edt.errors -gt 0) {
             throw "EDT reports $($metrics.edt.errors) errors. See the EDT diagnostics in the CI dashboard and TSV artifacts."
           }
-
-      - name: Publish YAxUnit Test Report (Checks UI)
-        if: always() && steps.dash.outputs.has_junit == 'true'
-        continue-on-error: true
-        uses: dorny/test-reporter@v1
-        with:
-          name: YAxUnit Tests (Windows File IB)
-          path: ${{ env.RUN_DIR }}/reports/junit-windows.xml
-          reporter: java-junit
-          fail-on-error: false
 
       - name: Upload Interactive HTML Report
         if: always() && vars.ENABLE_PAGES_DASHBOARD == 'true'
