@@ -2127,7 +2127,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:LabelFieldExtInfo">
-                <width>7</width>
+                <width>6</width>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
@@ -2152,7 +2152,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>9</width>
+                <width>8</width>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
@@ -2202,7 +2202,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>9</width>
+                <width>14</width>
                 <horizontalStretch>true</horizontalStretch>
               </extInfo>
             </items>
@@ -2465,9 +2465,9 @@
             </contextMenu>
             <readOnly>true</readOnly>
             <autoMaxWidth>true</autoMaxWidth>
-            <height>6</height>
+            <height>4</height>
             <autoMaxHeight>true</autoMaxHeight>
-            <heightInTableRows>6</heightInTableRows>
+            <heightInTableRows>4</heightInTableRows>
             <heightControlVariant>InTableRows</heightControlVariant>
             <autoMaxRowsCount>true</autoMaxRowsCount>
             <header>true</header>
@@ -2941,9 +2941,9 @@
                   <autoFill>true</autoFill>
                 </contextMenu>
                 <readOnly>true</readOnly>
-                <height>6</height>
+                <height>4</height>
                 <autoMaxHeight>true</autoMaxHeight>
-                <heightInTableRows>6</heightInTableRows>
+                <heightInTableRows>4</heightInTableRows>
                 <heightControlVariant>InTableRows</heightControlVariant>
                 <autoMaxRowsCount>true</autoMaxRowsCount>
                 <header>true</header>
@@ -3495,7 +3495,7 @@
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
-            <verticalSpacing>Single</verticalSpacing>
+            <verticalSpacing>Half</verticalSpacing>
             <behavior>Auto</behavior>
             <throughAlign>DontUse</throughAlign>
             <currentRowUse>Auto</currentRowUse>
@@ -3539,7 +3539,7 @@
       <type>Page</type>
       <extInfo xsi:type="form:PageGroupExtInfo">
         <group>Vertical</group>
-        <verticalSpacing>Half</verticalSpacing>
+        <verticalSpacing>None</verticalSpacing>
         <showTitle>true</showTitle>
       </extInfo>
     </items>
@@ -3893,7 +3893,7 @@
                   <id>20602</id>
                   <title>
                     <key>ru</key>
-                    <value>К ★</value>
+                    <value>К эт.</value>
                   </title>
                   <visible>true</visible>
                   <enabled>true</enabled>
@@ -4883,6 +4883,10 @@
                 <representation>Tree</representation>
                 <readOnly>true</readOnly>
                 <autoMaxWidth>true</autoMaxWidth>
+                <height>10</height>
+                <autoMaxHeight>true</autoMaxHeight>
+                <heightInTableRows>10</heightInTableRows>
+                <heightControlVariant>InTableRows</heightControlVariant>
                 <autoMaxRowsCount>true</autoMaxRowsCount>
                 <header>true</header>
                 <headerHeight>1</headerHeight>
@@ -4911,8 +4915,8 @@
                 <value>Дерево диагностики</value>
               </title>
               <width>68</width>
-              <height>13</height>
               <horizontalStretch>true</horizontalStretch>
+              <verticalStretch>true</verticalStretch>
               <type>UsualGroup</type>
               <extInfo xsi:type="form:UsualGroupExtInfo">
                 <group>Vertical</group>
@@ -5576,7 +5580,7 @@
                   <id>20495</id>
                   <title>
                     <key>ru</key>
-                    <value>Скопировать вывод по компоненту</value>
+                    <value>Скопировать вывод</value>
                   </title>
                   <visible>false</visible>
                   <enabled>true</enabled>
@@ -5599,6 +5603,8 @@
                   </extendedTooltip>
                   <type>Hyperlink</type>
                   <commandName>Form.Command.СкопироватьВыводПоКомпоненту</commandName>
+                  <autoMaxWidth>true</autoMaxWidth>
+                  <horizontalStretch>false</horizontalStretch>
                   <buttonImportance>Normal</buttonImportance>
                 </items>
                 <items xsi:type="form:Button">
@@ -5628,8 +5634,7 @@
                   </extendedTooltip>
                   <type>Hyperlink</type>
                   <commandName>Form.Command.ОткрытьГостевыеДетали</commandName>
-                  <width>18</width>
-                  <autoMaxWidth>false</autoMaxWidth>
+                  <autoMaxWidth>true</autoMaxWidth>
                   <horizontalStretch>false</horizontalStretch>
                   <buttonImportance>Normal</buttonImportance>
                 </items>
@@ -5667,9 +5672,10 @@
                 <extInfo xsi:type="form:UsualGroupExtInfo">
                   <group>AlwaysHorizontal</group>
                   <horizontalSpacing>Single</horizontalSpacing>
+                  <verticalAlign>Center</verticalAlign>
                   <behavior>Auto</behavior>
                   <united>true</united>
-                  <throughAlign>Auto</throughAlign>
+                  <throughAlign>DontUse</throughAlign>
                   <currentRowUse>Auto</currentRowUse>
                 </extInfo>
               </items>
@@ -5725,8 +5731,9 @@
             <extInfo xsi:type="form:UsualGroupExtInfo">
               <group>AlwaysHorizontal</group>
               <horizontalSpacing>Single</horizontalSpacing>
+              <verticalAlign>Top</verticalAlign>
               <united>true</united>
-              <throughAlign>Auto</throughAlign>
+              <throughAlign>DontUse</throughAlign>
               <currentRowUse>Auto</currentRowUse>
             </extInfo>
           </items>
@@ -10663,6 +10670,7 @@
         <key>ru</key>
         <value>Статус диагностики</value>
       </title>
+      <visible>false</visible>
       <userVisible>
         <common>true</common>
       </userVisible>
