@@ -202,6 +202,7 @@ jobs:
       - name: Run YAxUnit Tests
         env:
           YAXUNIT_SHARDS: ${{ vars.YAXUNIT_SHARDS || '4' }}
+          ENABLE_YAXUNIT_AFFECTED: ${{ vars.ENABLE_YAXUNIT_AFFECTED || 'false' }}
           PYTHONUTF8: '1'
           INPUT_TEST_SCOPE: ${{ github.event.inputs.test_scope || '' }}
           GH_TOKEN: ${{ github.token }}
