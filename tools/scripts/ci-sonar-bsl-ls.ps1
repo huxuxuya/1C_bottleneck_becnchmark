@@ -29,6 +29,7 @@ if (Test-Path $bslCacheFile) {
 }
 
 if ($isDiffMode -and (Test-Path "build\sonar\changed-bsl.txt")) {
+  $diffFiles = @()
   $diffSrc = Join-Path $PWD "build\sonar\bsl-diff-src"
   if (Test-Path $diffSrc) { Remove-Item $diffSrc -Recurse -Force }
   New-Item -ItemType Directory -Force -Path $diffSrc | Out-Null
@@ -36,11 +37,37 @@ if ($isDiffMode -and (Test-Path "build\sonar\changed-bsl.txt")) {
   foreach ($rel in (Get-Content "build\sonar\changed-bsl.txt" -Encoding UTF8)) {
     $relTrim = $rel.Trim()
     if ($relTrim -like "edt/benchmark/src/*" -and (Test-Path -LiteralPath $relTrim)) {
+      $fullSrc = (Resolve-Path -LiteralPath $relTrim).Path
+      $diffFiles += $fullSrc
       $sub = $relTrim.Substring("edt/benchmark/src/".Length)
       $dst = Join-Path $diffSrc ($sub -replace '/', '\')
       New-Item -ItemType Directory -Force -Path (Split-Path $dst) | Out-Null
       Copy-Item -LiteralPath $relTrim -Destination $dst -Force
       $copied++
+    }
+  }
+  if ($copied -gt 0 -and $env:CI_BSL_LS_DAEMON_URL) {
+    try {
+      $daemonBase = $env:CI_BSL_LS_DAEMON_URL.TrimEnd('/')
+      $health = Invoke-RestMethod -Uri "$daemonBase/health" -TimeoutSec 1 -ErrorAction Stop
+      if ($health.ready) {
+        $payload = @{
+          files     = $diffFiles
+          cfg_path  = (Join-Path $PWD ".bsl-language-server.json")
+          timeout_s = 30
+        } | ConvertTo-Json -Depth 3
+        $headers = @{ "Content-Type" = "application/json; charset=utf-8" }
+        if ($env:CI_BSL_LS_DAEMON_TOKEN) { $headers["X-CI-Token"] = $env:CI_BSL_LS_DAEMON_TOKEN }
+        $resp = Invoke-RestMethod -Method Post -Uri "$daemonBase/analyze" -Headers $headers -Body ([Text.Encoding]::UTF8.GetBytes($payload)) -TimeoutSec 90 -ErrorAction Stop
+        if ($resp.ok -and $resp.report) {
+          $jsonText = $resp.report | ConvertTo-Json -Depth 12
+          [System.IO.File]::WriteAllText((Join-Path $PWD "build\sonar\bsl-json.json"), $jsonText, [System.Text.UTF8Encoding]::new($false))
+          Write-Host "[daemon] Warm BSL LS analyzed $($resp.files) file(s) in $($resp.elapsed_s)s"
+          return
+        }
+      }
+    } catch {
+      Write-Host "[daemon] Warm BSL LS unavailable or failed ($_); falling back to CLI JAR."
     }
   }
   if ($copied -gt 0) {
