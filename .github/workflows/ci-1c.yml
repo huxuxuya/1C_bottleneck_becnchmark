@@ -176,8 +176,21 @@ jobs:
           }
           & ".\tools\scripts\ci-build-file-ib.ps1"
 
+      - name: Run YAxUnit Tests
+        env:
+          YAXUNIT_SHARDS: ${{ vars.YAXUNIT_SHARDS || '4' }}
+          PYTHONUTF8: '1'
+          INPUT_TEST_SCOPE: ${{ github.event.inputs.test_scope || '' }}
+          GH_TOKEN: ${{ github.token }}
+          PR_NUM: ${{ github.event.pull_request.number || '' }}
+        run: '& ".\tools\scripts\ci-run-yaxunit.ps1" -InputTestScope $env:INPUT_TEST_SCOPE'
+
       - name: Compile BSL in 1C Designer
         run: |
+          if ($env:COMPILE_OVERLAPPED -eq 'true') {
+            Write-Host "Skipping 1C Designer compilation (already verified during YAxUnit overlap)"
+            return
+          }
           if ($env:IB_CACHE_HIT -eq 'true' -and (Test-Path (Join-Path $env:IB_CACHE ".compile-ok"))) {
             Write-Host "Skipping 1C Designer compilation (warm IB cache has .compile-ok marker)"
             New-Item -ItemType Directory -Force -Path (Join-Path $env:RUN_DIR "reports") | Out-Null
@@ -204,15 +217,6 @@ jobs:
           if ($env:IB_CACHE -and (Test-Path $env:IB_CACHE)) {
             "ok" | Out-File (Join-Path $env:IB_CACHE ".compile-ok") -Encoding ascii
           }
-
-      - name: Run YAxUnit Tests
-        env:
-          YAXUNIT_SHARDS: ${{ vars.YAXUNIT_SHARDS || '4' }}
-          PYTHONUTF8: '1'
-          INPUT_TEST_SCOPE: ${{ github.event.inputs.test_scope || '' }}
-          GH_TOKEN: ${{ github.token }}
-          PR_NUM: ${{ github.event.pull_request.number || '' }}
-        run: '& ".\tools\scripts\ci-run-yaxunit.ps1" -InputTestScope $env:INPUT_TEST_SCOPE'
 
       - name: Capture Form Screenshots (Windows)
         if: always()
