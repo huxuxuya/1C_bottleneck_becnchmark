@@ -173,6 +173,17 @@ function Get-TempIbRoot([int]$NeededCopies = 1) {
 
 $tempIbRoot = Get-TempIbRoot -NeededCopies ([math]::Max(1, $shards + 1))
 
+$yaxClientExe = $env:V8_EXE
+if ($env:YAXUNIT_CLIENT -eq '1cv8c') {
+  $cand = if ($env:V8C_EXE) { $env:V8C_EXE } else { Join-Path (Split-Path $env:V8_EXE) "1cv8c.exe" }
+  if (Test-Path $cand -PathType Leaf) {
+    $yaxClientExe = $cand
+    Write-Host "YAxUnit client: 1cv8c.exe ($yaxClientExe)"
+  } else {
+    Write-Host "YAxUnit client: 1cv8c.exe requested but not found; falling back to 1cv8.exe"
+  }
+}
+
 function Start-OverlappedCompile {
   if ($env:IB_CACHE_HIT -eq 'true' -and (Test-Path (Join-Path $env:IB_CACHE ".compile-ok"))) {
     "0" | Out-File (Join-Path $reports "designer-check-exit.txt") -Encoding ascii -NoNewline
@@ -244,7 +255,7 @@ if ($shards -gt 1) {
       $global:LASTEXITCODE = 0
       $shardIbs += $ibShard
       $platLog = Join-Path $shardDir "platform-shard-$n.log"
-      $p = Start-Process -FilePath $env:V8_EXE -ArgumentList @("ENTERPRISE", "/F", "`"$ibShard`"", "/DisableStartupDialogs", "/DisableStartupMessages", "/CRunUnitTests=$($s.config)", "/Out", "`"$platLog`"") -PassThru -NoNewWindow
+      $p = Start-Process -FilePath $yaxClientExe -ArgumentList @("ENTERPRISE", "/F", "`"$ibShard`"", "/DisableStartupDialogs", "/DisableStartupMessages", "/CRunUnitTests=$($s.config)", "/Out", "`"$platLog`"") -PassThru -NoNewWindow
       $null = $p.Handle
       $procs += [PSCustomObject]@{ Index = $n; Proc = $p; Log = $s.log; ExitFile = $s.exitFile; Junit = $s.junit; PlatLog = $platLog; Done = $false; Elapsed = 0 }
     }
@@ -355,7 +366,7 @@ if ($shotProc) {
 }
 
 try {
-  $p = Start-Process -FilePath $env:V8_EXE -ArgumentList @("ENTERPRISE", "/F", "`"$ibRun`"", "/DisableStartupDialogs", "/DisableStartupMessages", "/CRunUnitTests=$cfgPath", "/Out", "`"$platformLog`"") -PassThru -NoNewWindow
+  $p = Start-Process -FilePath $yaxClientExe -ArgumentList @("ENTERPRISE", "/F", "`"$ibRun`"", "/DisableStartupDialogs", "/DisableStartupMessages", "/CRunUnitTests=$cfgPath", "/Out", "`"$platformLog`"") -PassThru -NoNewWindow
   $null = $p.Handle
   $sw = [Diagnostics.Stopwatch]::StartNew()
   $shot = $false
