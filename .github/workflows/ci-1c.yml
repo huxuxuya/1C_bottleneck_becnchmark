@@ -425,7 +425,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Download HTML report artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: ci-html-report
           path: public-dashboard
@@ -455,7 +455,7 @@ jobs:
         with:
           ref: main
       - name: Download 1C CI reports artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: 1c-windows-reports
           path: ci-reports
