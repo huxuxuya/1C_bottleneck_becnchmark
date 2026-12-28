@@ -60,15 +60,21 @@ if ($javaCmd) {
 $sw = [Diagnostics.Stopwatch]::StartNew()
 if ($javaExe) {
   $jsaPath = "C:\ci-cache\deps\bsl-ls-$ver-full.jsa"
+  $jsaTmp = "$jsaPath.tmp"
   $javaArgs = @()
+  $buildingCds = $false
   if (Test-Path $jsaPath) {
     $javaArgs += "-XX:SharedArchiveFile=$jsaPath"
     Write-Host "Using native BSL LS with CDS archive: $jsaPath"
   } else {
-    Write-Host "Using native BSL LS (no CDS archive): $javaExe"
+    if (Test-Path $jsaTmp) { Remove-Item $jsaTmp -Force -ErrorAction SilentlyContinue }
+    $javaArgs += "-XX:ArchiveClassesAtExit=$jsaTmp"
+    $buildingCds = $true
+    Write-Host "Using native BSL LS (generating CDS archive -> $jsaPath): $javaExe"
   }
   $javaArgs += @(
     "-XX:+UseParallelGC",
+    "-XX:TieredStopAtLevel=1",
     "-Dfile.encoding=UTF-8",
     "-Dsun.jnu.encoding=UTF-8",
     "--enable-native-access=ALL-UNNAMED",
@@ -80,7 +86,12 @@ if ($javaExe) {
   )
   & $javaExe @javaArgs
   if ($LASTEXITCODE -ne 0) {
+    if ($buildingCds -and (Test-Path $jsaTmp)) { Remove-Item $jsaTmp -Force -ErrorAction SilentlyContinue }
     throw "Native BSL Language Server failed with exit code $LASTEXITCODE"
+  }
+  if ($buildingCds -and (Test-Path $jsaTmp)) {
+    Move-Item $jsaTmp $jsaPath -Force
+    Write-Host "Generated CDS archive: $jsaPath"
   }
 } else {
   Write-Host "Native java not found - falling back to Docker"
