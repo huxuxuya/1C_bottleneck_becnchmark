@@ -28,7 +28,9 @@ find_package(Threads REQUIRED)
 target_link_libraries(cpu_frequency_core PUBLIC Threads::Threads)
 
 if(MSVC)
-    target_compile_options(cpu_frequency_core PRIVATE /W4 /permissive- /EHsc)
+    target_compile_options(cpu_frequency_core PRIVATE /W4 /permissive- /EHsc /utf-8)
+    set_property(TARGET cpu_frequency_core PROPERTY MSVC_RUNTIME_LIBRARY
+        "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 else()
     target_compile_options(cpu_frequency_core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion)
 endif()
@@ -74,9 +76,10 @@ if(BUILD_NATIVEAPI_COMPONENT)
 
     if(WIN32)
         target_sources(cpu_frequency_addin PRIVATE src/native_api.def)
-        target_compile_definitions(cpu_frequency_addin PRIVATE _WINDOWS)
+        target_compile_definitions(cpu_frequency_addin PRIVATE _WINDOWS NOMINMAX)
         set_target_properties(cpu_frequency_addin PROPERTIES PREFIX "" SUFFIX ".dll")
         if(MSVC)
+            target_compile_options(cpu_frequency_addin PRIVATE /utf-8)
             set_property(TARGET cpu_frequency_addin PROPERTY MSVC_RUNTIME_LIBRARY
                 "MultiThreaded$<$<CONFIG:Debug>:Debug>")
         elseif(MINGW)
