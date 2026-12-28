@@ -1,0 +1,23 @@
+"area:edt":
+  - changed-files:
+      - any-glob-to-any-file: ["edt/**"]
+
+"area:ui":
+  - changed-files:
+      - any-glob-to-any-file: ["edt/**/Forms/**"]
+
+"area:probes":
+  - changed-files:
+      - any-glob-to-any-file: ["edt/benchmark/src/CommonModules/БенчмаркПроба*/**", "docs/probes/**"]
+
+"area:native":
+  - changed-files:
+      - any-glob-to-any-file: ["native/**"]
+
+"area:ci":
+  - changed-files:
+      - any-glob-to-any-file: [".github/**", "tools/**"]
+
+"area:docs":
+  - changed-files:
+      - any-glob-to-any-file: ["docs/**", "*.md"]

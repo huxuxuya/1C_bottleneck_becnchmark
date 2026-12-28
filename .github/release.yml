@@ -1,0 +1,29 @@
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release
+    authors:
+      - dependabot[bot]
+      - github-actions[bot]
+  categories:
+    - title: "Новые пробы"
+      labels:
+        - area:probes
+        - enhancement
+    - title: "Интерфейс"
+      labels:
+        - area:ui
+    - title: "Исправления"
+      labels:
+        - bug
+    - title: "CI / Инфраструктура"
+      labels:
+        - area:ci
+        - tooling
+    - title: "Документация"
+      labels:
+        - area:docs
+        - documentation
+    - title: "Прочие изменения"
+      labels:
+        - "*"
