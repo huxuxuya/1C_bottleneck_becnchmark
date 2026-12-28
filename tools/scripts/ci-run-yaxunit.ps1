@@ -128,6 +128,30 @@ function Wait-OverlappedScreenshots($ShotProc) {
   if (Test-Path $shotErr) { Get-Content $shotErr -ErrorAction SilentlyContinue | Write-Host }
 }
 
+function Get-TempIbRoot([int]$NeededCopies = 1) {
+  if ($env:CI_RAMDISK -and (Test-Path $env:CI_RAMDISK)) {
+    try {
+      $cdPath = Join-Path $ib "1Cv8.1CD"
+      $ibBytes = if (Test-Path $cdPath -PathType Leaf) { (Get-Item $cdPath).Length } else { 150MB }
+      $needBytes = [math]::Max(512MB, [int64]($ibBytes * $NeededCopies * 2))
+      $driveLetter = (Split-Path $env:CI_RAMDISK -Qualifier).TrimEnd(':')
+      $drv = Get-PSDrive -Name $driveLetter -ErrorAction Stop
+      if ($drv.Free -ge $needBytes) {
+        $ramRun = Join-Path $env:CI_RAMDISK "ci-ib-$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
+        New-Item -ItemType Directory -Force -Path $ramRun | Out-Null
+        Write-Host ("[ramdisk] Using {0} (free={1:N0} MB, need~{2:N0} MB)" -f $ramRun, ($drv.Free / 1MB), ($needBytes / 1MB))
+        return $ramRun
+      }
+      Write-Host ("[ramdisk] Insufficient free space on {0} ({1:N0} MB < {2:N0} MB); falling back to RUN_DIR" -f $env:CI_RAMDISK, ($drv.Free / 1MB), ($needBytes / 1MB))
+    } catch {
+      Write-Host "[ramdisk] Unavailable ($_), falling back to RUN_DIR"
+    }
+  }
+  return $env:RUN_DIR
+}
+
+$tempIbRoot = Get-TempIbRoot -NeededCopies ([math]::Max(1, $shards + 1))
+
 function Start-OverlappedCompile {
   if ($env:IB_CACHE_HIT -eq 'true' -and (Test-Path (Join-Path $env:IB_CACHE ".compile-ok"))) {
     "0" | Out-File (Join-Path $reports "designer-check-exit.txt") -Encoding ascii -NoNewline
@@ -136,7 +160,7 @@ function Start-OverlappedCompile {
     return $null
   }
   if (-not (Test-Path (Join-Path $ib "1Cv8.1CD") -PathType Leaf)) { return $null }
-  $ibCompile = Join-Path $env:RUN_DIR "ib-compile"
+  $ibCompile = Join-Path $tempIbRoot "ib-compile"
   robocopy "$ib" "$ibCompile" /E /NFL /NDL /NJH /NJS /NP | Out-Null
   if ($LASTEXITCODE -ge 8) { throw "robocopy ib-compile failed ($LASTEXITCODE)" }
   $global:LASTEXITCODE = 0
@@ -190,68 +214,73 @@ if ($shards -gt 1) {
   $swTotal = [Diagnostics.Stopwatch]::StartNew()
   $procs = @()
   $shardIbs = @()
-  foreach ($s in $manifest) {
-    $n = $s.index
-    $ibShard = Join-Path $env:RUN_DIR "ib-shard-$n"
-    robocopy "$ib" "$ibShard" /E /NFL /NDL /NJH /NJS /NP | Out-Null
-    if ($LASTEXITCODE -ge 8) { throw "robocopy ib-shard-$n failed ($LASTEXITCODE)" }
-    $global:LASTEXITCODE = 0
-    $shardIbs += $ibShard
-    $platLog = Join-Path $shardDir "platform-shard-$n.log"
-    $p = Start-Process -FilePath $env:V8_EXE -ArgumentList @("ENTERPRISE", "/F", "`"$ibShard`"", "/DisableStartupDialogs", "/DisableStartupMessages", "/CRunUnitTests=$($s.config)", "/Out", "`"$platLog`"") -PassThru -NoNewWindow
-    $null = $p.Handle
-    $procs += [PSCustomObject]@{ Index = $n; Proc = $p; Log = $s.log; ExitFile = $s.exitFile; Junit = $s.junit; PlatLog = $platLog; Done = $false; Elapsed = 0 }
-  }
-  Write-Host ("Cloned $shards File IBs and launched all shards in {0:N1}s" -f $swTotal.Elapsed.TotalSeconds)
+  try {
+    foreach ($s in $manifest) {
+      $n = $s.index
+      $ibShard = Join-Path $tempIbRoot "ib-shard-$n"
+      robocopy "$ib" "$ibShard" /E /NFL /NDL /NJH /NJS /NP | Out-Null
+      if ($LASTEXITCODE -ge 8) { throw "robocopy ib-shard-$n failed ($LASTEXITCODE)" }
+      $global:LASTEXITCODE = 0
+      $shardIbs += $ibShard
+      $platLog = Join-Path $shardDir "platform-shard-$n.log"
+      $p = Start-Process -FilePath $env:V8_EXE -ArgumentList @("ENTERPRISE", "/F", "`"$ibShard`"", "/DisableStartupDialogs", "/DisableStartupMessages", "/CRunUnitTests=$($s.config)", "/Out", "`"$platLog`"") -PassThru -NoNewWindow
+      $null = $p.Handle
+      $procs += [PSCustomObject]@{ Index = $n; Proc = $p; Log = $s.log; ExitFile = $s.exitFile; Junit = $s.junit; PlatLog = $platLog; Done = $false; Elapsed = 0 }
+    }
+    Write-Host ("Cloned $shards File IBs and launched all shards in {0:N1}s" -f $swTotal.Elapsed.TotalSeconds)
 
-  # Overlap read-only form screenshot capture and /CheckConfig with YAxUnit shards (shards use ib-shard-1..N, leaving $ib untouched)
-  $compileCtx = Start-OverlappedCompile
-  $shotProc = Start-OverlappedScreenshots
+    # Overlap read-only form screenshot capture and /CheckConfig with YAxUnit shards (shards use ib-shard-1..N, leaving $ib untouched)
+    $compileCtx = Start-OverlappedCompile
+    $shotProc = Start-OverlappedScreenshots
 
-  $shot = $false
-  while ($true) {
-    $running = 0
-    $anyStarted = $false
-    foreach ($item in $procs) {
-      if (Test-Path $item.Log) { $anyStarted = $true }
-      if (-not $item.Done) {
-        if ($item.Proc.HasExited) {
-          $item.Done = $true
-          $item.Elapsed = [math]::Round($swTotal.Elapsed.TotalSeconds, 1)
-          Write-Host "Shard $($item.Index)/$shards exited (code=$($item.Proc.ExitCode)) at $($item.Elapsed)s"
-        } else {
-          $running++
+    $shot = $false
+    while ($true) {
+      $running = 0
+      $anyStarted = $false
+      foreach ($item in $procs) {
+        if (Test-Path $item.Log) { $anyStarted = $true }
+        if (-not $item.Done) {
+          if ($item.Proc.HasExited) {
+            $item.Done = $true
+            $item.Elapsed = [math]::Round($swTotal.Elapsed.TotalSeconds, 1)
+            Write-Host "Shard $($item.Index)/$shards exited (code=$($item.Proc.ExitCode)) at $($item.Elapsed)s"
+          } else {
+            $running++
+          }
         }
       }
+      if ($running -eq 0) { break }
+      if (-not $anyStarted -and -not $shot -and $swTotal.Elapsed.TotalSeconds -ge 45) {
+        $shot = $true
+        Write-Host "No YAxUnit shard started after 45s - capturing diagnostics"
+        Get-Process | Where-Object { $_.Name -like "1cv8*" } | ForEach-Object { Write-Host ("proc {0} pid={1} window='{2}'" -f $_.Name, $_.Id, $_.MainWindowTitle) }
+        try {
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $vs = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          $bmp = New-Object System.Drawing.Bitmap $vs.Width, $vs.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($vs.Left, $vs.Top, 0, 0, $bmp.Size)
+          $bmp.Save((Join-Path $reports "screen-1c-hang.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+          $g.Dispose(); $bmp.Dispose()
+        } catch { Write-Host "screenshot failed: $_" }
+      }
+      if (-not $anyStarted -and $swTotal.Elapsed.TotalSeconds -ge 180) {
+        foreach ($item in $procs) { if (-not $item.Done) { Stop-Process -Id $item.Proc.Id -Force -ErrorAction SilentlyContinue } }
+        throw "No YAxUnit shard started within 180s; killed all shards"
+      }
+      if ($swTotal.Elapsed.TotalSeconds -ge 900) {
+        foreach ($item in $procs) { if (-not $item.Done) { Stop-Process -Id $item.Proc.Id -Force -ErrorAction SilentlyContinue } }
+        throw "YAxUnit shards did not finish within 15 min; killed all shards"
+      }
+      Start-Sleep -Milliseconds 500
     }
-    if ($running -eq 0) { break }
-    if (-not $anyStarted -and -not $shot -and $swTotal.Elapsed.TotalSeconds -ge 45) {
-      $shot = $true
-      Write-Host "No YAxUnit shard started after 45s - capturing diagnostics"
-      Get-Process | Where-Object { $_.Name -like "1cv8*" } | ForEach-Object { Write-Host ("proc {0} pid={1} window='{2}'" -f $_.Name, $_.Id, $_.MainWindowTitle) }
-      try {
-        Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-        $vs = [System.Windows.Forms.SystemInformation]::VirtualScreen
-        $bmp = New-Object System.Drawing.Bitmap $vs.Width, $vs.Height
-        $g = [System.Drawing.Graphics]::FromImage($bmp)
-        $g.CopyFromScreen($vs.Left, $vs.Top, 0, 0, $bmp.Size)
-        $bmp.Save((Join-Path $reports "screen-1c-hang.png"), [System.Drawing.Imaging.ImageFormat]::Png)
-        $g.Dispose(); $bmp.Dispose()
-      } catch { Write-Host "screenshot failed: $_" }
+  } finally {
+    foreach ($ibShard in $shardIbs) {
+      Remove-Item -LiteralPath $ibShard -Recurse -Force -ErrorAction SilentlyContinue
     }
-    if (-not $anyStarted -and $swTotal.Elapsed.TotalSeconds -ge 180) {
-      foreach ($item in $procs) { if (-not $item.Done) { Stop-Process -Id $item.Proc.Id -Force -ErrorAction SilentlyContinue } }
-      throw "No YAxUnit shard started within 180s; killed all shards"
+    if ($tempIbRoot -ne $env:RUN_DIR -and (Test-Path $tempIbRoot) -and -not (Get-ChildItem $tempIbRoot -Force -ErrorAction SilentlyContinue)) {
+      Remove-Item -LiteralPath $tempIbRoot -Force -ErrorAction SilentlyContinue
     }
-    if ($swTotal.Elapsed.TotalSeconds -ge 900) {
-      foreach ($item in $procs) { if (-not $item.Done) { Stop-Process -Id $item.Proc.Id -Force -ErrorAction SilentlyContinue } }
-      throw "YAxUnit shards did not finish within 15 min; killed all shards"
-    }
-    Start-Sleep -Milliseconds 500
-  }
-
-  foreach ($ibShard in $shardIbs) {
-    Remove-Item -LiteralPath $ibShard -Recurse -Force -ErrorAction SilentlyContinue
   }
   Write-Host ("All $shards YAxUnit shards finished in {0:N1}s wall-clock" -f $swTotal.Elapsed.TotalSeconds)
 
@@ -297,46 +326,52 @@ $shotProc = Start-OverlappedScreenshots
 $ibRun = $ib
 $ibSmoke = $null
 if ($shotProc) {
-  $ibSmoke = Join-Path $env:RUN_DIR "ib-smoke"
+  $ibSmoke = Join-Path $tempIbRoot "ib-smoke"
   robocopy "$ib" "$ibSmoke" /E /NFL /NDL /NJH /NJS /NP | Out-Null
   if ($LASTEXITCODE -ge 8) { throw "robocopy ib-smoke failed ($LASTEXITCODE)" }
   $global:LASTEXITCODE = 0
   $ibRun = $ibSmoke
 }
 
-$p = Start-Process -FilePath $env:V8_EXE -ArgumentList @("ENTERPRISE", "/F", "`"$ibRun`"", "/DisableStartupDialogs", "/DisableStartupMessages", "/CRunUnitTests=$cfgPath", "/Out", "`"$platformLog`"") -PassThru -NoNewWindow
-$null = $p.Handle
-$sw = [Diagnostics.Stopwatch]::StartNew()
-$shot = $false
-while (-not $p.WaitForExit(1000)) {
-  $started = Test-Path $yaxLog
-  if (-not $started -and -not $shot -and $sw.Elapsed.TotalSeconds -ge 45) {
-    $shot = $true
-    Write-Host "YAxUnit has not started after 45s - capturing diagnostics"
-    Get-Process | Where-Object { $_.Name -like "1cv8*" } | ForEach-Object { Write-Host ("proc {0} pid={1} window='{2}'" -f $_.Name, $_.Id, $_.MainWindowTitle) }
-    try {
-      Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-      $vs = [System.Windows.Forms.SystemInformation]::VirtualScreen
-      $bmp = New-Object System.Drawing.Bitmap $vs.Width, $vs.Height
-      $g = [System.Drawing.Graphics]::FromImage($bmp)
-      $g.CopyFromScreen($vs.Left, $vs.Top, 0, 0, $bmp.Size)
-      $bmp.Save((Join-Path $reports "screen-1c-hang.png"), [System.Drawing.Imaging.ImageFormat]::Png)
-      $g.Dispose(); $bmp.Dispose()
-    } catch { Write-Host "screenshot failed: $_" }
+try {
+  $p = Start-Process -FilePath $env:V8_EXE -ArgumentList @("ENTERPRISE", "/F", "`"$ibRun`"", "/DisableStartupDialogs", "/DisableStartupMessages", "/CRunUnitTests=$cfgPath", "/Out", "`"$platformLog`"") -PassThru -NoNewWindow
+  $null = $p.Handle
+  $sw = [Diagnostics.Stopwatch]::StartNew()
+  $shot = $false
+  while (-not $p.WaitForExit(1000)) {
+    $started = Test-Path $yaxLog
+    if (-not $started -and -not $shot -and $sw.Elapsed.TotalSeconds -ge 45) {
+      $shot = $true
+      Write-Host "YAxUnit has not started after 45s - capturing diagnostics"
+      Get-Process | Where-Object { $_.Name -like "1cv8*" } | ForEach-Object { Write-Host ("proc {0} pid={1} window='{2}'" -f $_.Name, $_.Id, $_.MainWindowTitle) }
+      try {
+        Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+        $vs = [System.Windows.Forms.SystemInformation]::VirtualScreen
+        $bmp = New-Object System.Drawing.Bitmap $vs.Width, $vs.Height
+        $g = [System.Drawing.Graphics]::FromImage($bmp)
+        $g.CopyFromScreen($vs.Left, $vs.Top, 0, 0, $bmp.Size)
+        $bmp.Save((Join-Path $reports "screen-1c-hang.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+        $g.Dispose(); $bmp.Dispose()
+      } catch { Write-Host "screenshot failed: $_" }
+    }
+    if (-not $started -and $sw.Elapsed.TotalSeconds -ge 180) {
+      Stop-Process -Id $p.Id -Force
+      throw "YAxUnit did not start within 180s (no yaxunit.log); 1cv8 killed. See screen-1c-hang.png in artifact"
+    }
+    if ($sw.Elapsed.TotalSeconds -ge 900) {
+      Stop-Process -Id $p.Id -Force
+      Get-Content $yaxLog -ErrorAction SilentlyContinue | Select-Object -Last 30 | Write-Host
+      throw "1cv8 ENTERPRISE did not finish in 15 min (killed)"
+    }
   }
-  if (-not $started -and $sw.Elapsed.TotalSeconds -ge 180) {
-    Stop-Process -Id $p.Id -Force
-    throw "YAxUnit did not start within 180s (no yaxunit.log); 1cv8 killed. See screen-1c-hang.png in artifact"
+  Write-Host ("1cv8 ENTERPRISE ran {0:N0}s" -f $sw.Elapsed.TotalSeconds)
+} finally {
+  if ($ibSmoke) {
+    Remove-Item -LiteralPath $ibSmoke -Recurse -Force -ErrorAction SilentlyContinue
   }
-  if ($sw.Elapsed.TotalSeconds -ge 900) {
-    Stop-Process -Id $p.Id -Force
-    Get-Content $yaxLog -ErrorAction SilentlyContinue | Select-Object -Last 30 | Write-Host
-    throw "1cv8 ENTERPRISE did not finish in 15 min (killed)"
+  if ($tempIbRoot -ne $env:RUN_DIR -and (Test-Path $tempIbRoot) -and -not (Get-ChildItem $tempIbRoot -Force -ErrorAction SilentlyContinue)) {
+    Remove-Item -LiteralPath $tempIbRoot -Force -ErrorAction SilentlyContinue
   }
-}
-Write-Host ("1cv8 ENTERPRISE ran {0:N0}s" -f $sw.Elapsed.TotalSeconds)
-if ($ibSmoke) {
-  Remove-Item -LiteralPath $ibSmoke -Recurse -Force -ErrorAction SilentlyContinue
 }
 Wait-OverlappedScreenshots $shotProc
 Wait-OverlappedCompile $compileCtx
