@@ -35,7 +35,7 @@
   <attributes uuid="30000000-0000-4000-8000-000000000123">
     <name>ДанныеJSON</name>
     <synonym><key>ru</key><value>Системная информация JSON</value></synonym>
-    <type><types>String</types><stringQualifiers><length>8192</length></stringQualifiers></type>
+    <type><types>String</types><stringQualifiers/></type>
     <minValue xsi:type="core:UndefinedValue"/><maxValue xsi:type="core:UndefinedValue"/>
     <fullTextSearch>DontUse</fullTextSearch><dataHistory>DontUse</dataHistory><fillValue xsi:type="core:StringValue"><value></value></fillValue>
   </attributes>
