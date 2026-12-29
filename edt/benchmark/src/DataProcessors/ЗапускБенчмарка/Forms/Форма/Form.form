@@ -4158,7 +4158,7 @@
                     <key>ru</key>
                     <value>Статус:</value>
                   </title>
-                  <visible>true</visible>
+                  <visible>false</visible>
                   <enabled>true</enabled>
                   <userVisible>
                     <common>true</common>
@@ -4186,7 +4186,7 @@
                     <key>ru</key>
                     <value>Состояние</value>
                   </title>
-                  <visible>true</visible>
+                  <visible>false</visible>
                   <enabled>true</enabled>
                   <userVisible>
                     <common>true</common>
