@@ -5,7 +5,7 @@
     <key>ru</key>
     <value>Комплексный тест TPC-1C</value>
   </synonym>
-  <comment>Комплексный однопоточный транзакционный тест TPC-1C с расчётом баллов и безопасной очисткой серии</comment>
+  <comment>Комплексный однопоточный транзакционный тест TPC-1C с расчетом баллов и безопасной очисткой серии</comment>
   <clientManagedApplication>false</clientManagedApplication>
   <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>

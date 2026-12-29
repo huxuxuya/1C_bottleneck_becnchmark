@@ -5,7 +5,7 @@
     <key>ru</key>
     <value>Форма: стартовая страница и сравнение</value>
   </synonym>
-  <comment>Серверные чистые расчёты вкладки Старт, паспорта стенда, эталонов и оценок слоёв формы ЗапускБенчмарка (#98)</comment>
+  <comment>Серверные чистые расчеты вкладки Старт, паспорта стенда, эталонов и оценок слоев формы ЗапускБенчмарка (#98)</comment>
   <server>true</server>
   <externalConnection>true</externalConnection>
   <clientOrdinaryApplication>true</clientOrdinaryApplication>

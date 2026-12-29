@@ -12,6 +12,10 @@
     <key>ru</key>
     <value>Тпц: банковские счета</value>
   </synonym>
+  <objectPresentation>
+    <key>ru</key>
+    <value>Банковский счет TPC-1C</value>
+  </objectPresentation>
   <useStandardCommands>false</useStandardCommands>
   <inputByString>Catalog.ТпцБанковскиеСчета.StandardAttribute.Description</inputByString>
   <inputByString>Catalog.ТпцБанковскиеСчета.StandardAttribute.Code</inputByString>

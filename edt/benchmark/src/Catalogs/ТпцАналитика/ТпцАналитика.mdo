@@ -12,6 +12,10 @@
     <key>ru</key>
     <value>Тпц: аналитика (служебный)</value>
   </synonym>
+  <objectPresentation>
+    <key>ru</key>
+    <value>Аналитика TPC-1C</value>
+  </objectPresentation>
   <useStandardCommands>false</useStandardCommands>
   <inputByString>Catalog.ТпцАналитика.StandardAttribute.Description</inputByString>
   <inputByString>Catalog.ТпцАналитика.StandardAttribute.Code</inputByString>
