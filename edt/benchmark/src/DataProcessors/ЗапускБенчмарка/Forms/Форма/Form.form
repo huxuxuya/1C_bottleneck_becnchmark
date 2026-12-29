@@ -156,102 +156,6 @@
         <throughAlign>DontUse</throughAlign>
       </extInfo>
     </items>
-    <items xsi:type="form:FormGroup">
-      <name>ГруппаГлобальныйФильтрКомпонентов</name>
-      <id>9730</id>
-      <items xsi:type="form:Decoration">
-        <name>ПодписьФильтраКомпонента</name>
-        <id>9713</id>
-        <title>
-          <key>ru</key>
-          <value>Участок:</value>
-        </title>
-        <visible>true</visible>
-        <enabled>true</enabled>
-        <userVisible>
-          <common>true</common>
-        </userVisible>
-        <type>Label</type>
-        <autoMaxWidth>true</autoMaxWidth>
-        <autoMaxHeight>true</autoMaxHeight>
-        <horizontalStretch>false</horizontalStretch>
-        <textColor xsi:type="core:ColorDef">
-          <red>107</red>
-          <green>114</green>
-          <blue>128</blue>
-        </textColor>
-        <font xsi:type="core:FontDef">
-          <height>9.0</height>
-        </font>
-        <extInfo xsi:type="form:LabelDecorationExtInfo">
-          <horizontalAlign>Right</horizontalAlign>
-        </extInfo>
-      </items>
-      <items xsi:type="form:FormField">
-        <name>ПолеФильтрКомпонента</name>
-        <id>9710</id>
-        <title>
-          <key>ru</key>
-          <value>Компонент</value>
-        </title>
-        <visible>true</visible>
-        <enabled>true</enabled>
-        <userVisible>
-          <common>true</common>
-        </userVisible>
-        <dataPath xsi:type="form:DataPath">
-          <segments>АктивныйФильтрКомпонента</segments>
-        </dataPath>
-        <titleLocation>None</titleLocation>
-        <handlers>
-          <event>OnChange</event>
-          <name>ПолеФильтрКомпонентаПриИзменении</name>
-        </handlers>
-        <extendedTooltip>
-          <name>ПолеФильтрКомпонентаРасширеннаяПодсказка</name>
-          <id>9711</id>
-          <type>Label</type>
-          <autoMaxWidth>true</autoMaxWidth>
-          <autoMaxHeight>true</autoMaxHeight>
-          <extInfo xsi:type="form:LabelDecorationExtInfo">
-            <horizontalAlign>Left</horizontalAlign>
-          </extInfo>
-        </extendedTooltip>
-        <contextMenu>
-          <name>ПолеФильтрКомпонентаКонтекстноеМеню</name>
-          <id>9712</id>
-          <autoFill>true</autoFill>
-        </contextMenu>
-        <type>RadioButtonField</type>
-        <editMode>Enter</editMode>
-        <showInHeader>true</showInHeader>
-        <headerHorizontalAlign>Left</headerHorizontalAlign>
-        <showInFooter>true</showInFooter>
-        <font xsi:type="core:FontDef">
-          <height>9.0</height>
-        </font>
-        <extInfo xsi:type="form:RadioButtonsFieldExtInfo">
-          <radioButtonsType>Tumbler</radioButtonsType>
-          <columnsCount>6</columnsCount>
-          <equalElementsWidth>false</equalElementsWidth>
-        </extInfo>
-      </items>
-      <visible>true</visible>
-      <enabled>true</enabled>
-      <userVisible>
-        <common>true</common>
-      </userVisible>
-      <horizontalStretch>false</horizontalStretch>
-      <verticalStretch>false</verticalStretch>
-      <type>UsualGroup</type>
-      <extInfo xsi:type="form:UsualGroupExtInfo">
-        <group>AlwaysHorizontal</group>
-        <horizontalSpacing>Half</horizontalSpacing>
-        <verticalAlign>Center</verticalAlign>
-        <united>true</united>
-        <throughAlign>DontUse</throughAlign>
-      </extInfo>
-    </items>
     <visible>true</visible>
     <enabled>true</enabled>
     <userVisible>
@@ -4149,6 +4053,102 @@
                   <united>true</united>
                   <throughAlign>Auto</throughAlign>
                   <currentRowUse>Auto</currentRowUse>
+                </extInfo>
+              </items>
+              <items xsi:type="form:FormGroup">
+                <name>ГруппаГлобальныйФильтрКомпонентов</name>
+                <id>9730</id>
+                <items xsi:type="form:Decoration">
+                  <name>ПодписьФильтраКомпонента</name>
+                  <id>9713</id>
+                  <title>
+                    <key>ru</key>
+                    <value>Участок:</value>
+                  </title>
+                  <visible>true</visible>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <type>Label</type>
+                  <autoMaxWidth>true</autoMaxWidth>
+                  <autoMaxHeight>true</autoMaxHeight>
+                  <horizontalStretch>false</horizontalStretch>
+                  <textColor xsi:type="core:ColorDef">
+                    <red>107</red>
+                    <green>114</green>
+                    <blue>128</blue>
+                  </textColor>
+                  <font xsi:type="core:FontDef">
+                    <height>9.0</height>
+                  </font>
+                  <extInfo xsi:type="form:LabelDecorationExtInfo">
+                    <horizontalAlign>Left</horizontalAlign>
+                  </extInfo>
+                </items>
+                <items xsi:type="form:FormField">
+                  <name>ПолеФильтрКомпонента</name>
+                  <id>9710</id>
+                  <title>
+                    <key>ru</key>
+                    <value>Компонент</value>
+                  </title>
+                  <visible>true</visible>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <dataPath xsi:type="form:DataPath">
+                    <segments>АктивныйФильтрКомпонента</segments>
+                  </dataPath>
+                  <titleLocation>None</titleLocation>
+                  <handlers>
+                    <event>OnChange</event>
+                    <name>ПолеФильтрКомпонентаПриИзменении</name>
+                  </handlers>
+                  <extendedTooltip>
+                    <name>ПолеФильтрКомпонентаРасширеннаяПодсказка</name>
+                    <id>9711</id>
+                    <type>Label</type>
+                    <autoMaxWidth>true</autoMaxWidth>
+                    <autoMaxHeight>true</autoMaxHeight>
+                    <extInfo xsi:type="form:LabelDecorationExtInfo">
+                      <horizontalAlign>Left</horizontalAlign>
+                    </extInfo>
+                  </extendedTooltip>
+                  <contextMenu>
+                    <name>ПолеФильтрКомпонентаКонтекстноеМеню</name>
+                    <id>9712</id>
+                    <autoFill>true</autoFill>
+                  </contextMenu>
+                  <type>RadioButtonField</type>
+                  <editMode>Enter</editMode>
+                  <showInHeader>true</showInHeader>
+                  <headerHorizontalAlign>Left</headerHorizontalAlign>
+                  <showInFooter>true</showInFooter>
+                  <font xsi:type="core:FontDef">
+                    <height>9.0</height>
+                  </font>
+                  <extInfo xsi:type="form:RadioButtonsFieldExtInfo">
+                    <radioButtonsType>Tumbler</radioButtonsType>
+                    <columnsCount>6</columnsCount>
+                    <equalElementsWidth>false</equalElementsWidth>
+                  </extInfo>
+                </items>
+                <visible>true</visible>
+                <enabled>true</enabled>
+                <userVisible>
+                  <common>true</common>
+                </userVisible>
+                <horizontalStretch>false</horizontalStretch>
+                <verticalStretch>false</verticalStretch>
+                <type>UsualGroup</type>
+                <extInfo xsi:type="form:UsualGroupExtInfo">
+                  <group>AlwaysHorizontal</group>
+                  <horizontalSpacing>Half</horizontalSpacing>
+                  <verticalAlign>Center</verticalAlign>
+                  <united>true</united>
+                  <throughAlign>DontUse</throughAlign>
                 </extInfo>
               </items>
               <items xsi:type="form:FormGroup">
