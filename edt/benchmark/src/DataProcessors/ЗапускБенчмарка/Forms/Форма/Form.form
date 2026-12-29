@@ -112,6 +112,61 @@
           <currentRowUse>Auto</currentRowUse>
         </extInfo>
       </items>
+      <items xsi:type="form:FormField">
+        <name>ПолеШапкаЗаметкаПрогона</name>
+        <id>22927</id>
+        <title>
+          <key>ru</key>
+          <value>Заметка</value>
+        </title>
+        <visible>true</visible>
+        <enabled>true</enabled>
+        <userVisible>
+          <common>true</common>
+        </userVisible>
+        <dataPath xsi:type="form:DataPath">
+          <segments>НамеренноеИзменение</segments>
+        </dataPath>
+        <titleLocation>None</titleLocation>
+        <extendedTooltip>
+          <name>ПолеШапкаЗаметкаПрогонаРасширеннаяПодсказка</name>
+          <id>22928</id>
+          <title>
+            <key>ru</key>
+            <value>Запишите, что изменили перед запуском — заметка сохранится в истории прогонов.</value>
+          </title>
+          <type>Label</type>
+          <autoMaxWidth>true</autoMaxWidth>
+          <autoMaxHeight>true</autoMaxHeight>
+          <extInfo xsi:type="form:LabelDecorationExtInfo">
+            <horizontalAlign>Left</horizontalAlign>
+          </extInfo>
+        </extendedTooltip>
+        <contextMenu>
+          <name>ПолеШапкаЗаметкаПрогонаКонтекстноеМеню</name>
+          <id>22929</id>
+          <autoFill>true</autoFill>
+        </contextMenu>
+        <type>InputField</type>
+        <editMode>Enter</editMode>
+        <showInHeader>true</showInHeader>
+        <headerHorizontalAlign>Left</headerHorizontalAlign>
+        <showInFooter>true</showInFooter>
+        <autoMaxWidth>false</autoMaxWidth>
+        <horizontalStretch>true</horizontalStretch>
+        <font xsi:type="core:FontDef">
+          <height>9.0</height>
+        </font>
+        <extInfo xsi:type="form:InputFieldExtInfo">
+          <width>24</width>
+          <autoMaxWidth>false</autoMaxWidth>
+          <autoMaxHeight>true</autoMaxHeight>
+          <inputHint>
+            <key>ru</key>
+            <value>Заметка: что изменили перед запуском…</value>
+          </inputHint>
+        </extInfo>
+      </items>
       <items xsi:type="form:Decoration">
         <name>ПолеСтартПредполёт</name>
         <id>20321</id>
@@ -125,7 +180,7 @@
           <common>true</common>
         </userVisible>
         <type>Label</type>
-        <autoMaxWidth>true</autoMaxWidth>
+        <autoMaxWidth>false</autoMaxWidth>
         <autoMaxHeight>true</autoMaxHeight>
         <horizontalStretch>true</horizontalStretch>
         <textColor xsi:type="core:ColorDef">
@@ -650,149 +705,6 @@
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo"><group>AlwaysHorizontal</group><horizontalSpacing>Single</horizontalSpacing><united>true</united><throughAlign>DontUse</throughAlign></extInfo>
           </items>
-          <items xsi:type="form:FormGroup">
-            <name>ГруппаДействияИсторииСтарта</name>
-            <id>22900</id>
-            <items xsi:type="form:Button">
-              <name>КнопкаИсторияОткрытьРазбор</name>
-              <id>22901</id>
-              <title>
-                <key>ru</key>
-                <value>Открыть разбор →</value>
-              </title>
-              <visible>true</visible>
-              <enabled>true</enabled>
-              <userVisible>
-                <common>true</common>
-              </userVisible>
-              <extendedTooltip>
-                <name>КнопкаИсторияОткрытьРазборРасширеннаяПодсказка</name>
-                <id>22902</id>
-                <title>
-                  <key>ru</key>
-                  <value>Открывает выбранный в истории прогон на вкладке «Общие замеры» с деревом тестов и карточками узлов.</value>
-                </title>
-                <type>Label</type>
-                <autoMaxWidth>true</autoMaxWidth>
-                <autoMaxHeight>true</autoMaxHeight>
-                <extInfo xsi:type="form:LabelDecorationExtInfo">
-                  <horizontalAlign>Left</horizontalAlign>
-                </extInfo>
-              </extendedTooltip>
-              <type>UsualButton</type>
-              <commandName>Form.Command.ОткрытьВыбранныйПрогонВРазборе</commandName>
-              <representation>Auto</representation>
-              <buttonImportance>Main</buttonImportance>
-            </items>
-            <items xsi:type="form:Button">
-              <name>КнопкаИсторияСделатьЭталоном</name>
-              <id>22903</id>
-              <title>
-                <key>ru</key>
-                <value>★ Эталон</value>
-              </title>
-              <visible>true</visible>
-              <enabled>true</enabled>
-              <userVisible>
-                <common>true</common>
-              </userVisible>
-              <extendedTooltip>
-                <name>КнопкаИсторияСделатьЭталономРасширеннаяПодсказка</name>
-                <id>22904</id>
-                <title>
-                  <key>ru</key>
-                  <value>Назначить выбранную строку базой сравнения (эталоном).</value>
-                </title>
-                <type>Label</type>
-                <autoMaxWidth>true</autoMaxWidth>
-                <autoMaxHeight>true</autoMaxHeight>
-                <extInfo xsi:type="form:LabelDecorationExtInfo">
-                  <horizontalAlign>Left</horizontalAlign>
-                </extInfo>
-              </extendedTooltip>
-              <type>UsualButton</type>
-              <commandName>Form.Command.ВыбратьЭталонИзИстории</commandName>
-              <representation>Auto</representation>
-              <buttonImportance>Usual</buttonImportance>
-            </items>
-            <items xsi:type="form:Button">
-              <name>КнопкаИсторияЗаметка</name>
-              <id>22905</id>
-              <title>
-                <key>ru</key>
-                <value>Заметка…</value>
-              </title>
-              <visible>true</visible>
-              <enabled>true</enabled>
-              <userVisible>
-                <common>true</common>
-              </userVisible>
-              <extendedTooltip>
-                <name>КнопкаИсторияЗаметкаРасширеннаяПодсказка</name>
-                <id>22906</id>
-                <title>
-                  <key>ru</key>
-                  <value>Добавить или изменить пометку «Что меняли» для выбранного прогона.</value>
-                </title>
-                <type>Label</type>
-                <autoMaxWidth>true</autoMaxWidth>
-                <autoMaxHeight>true</autoMaxHeight>
-                <extInfo xsi:type="form:LabelDecorationExtInfo">
-                  <horizontalAlign>Left</horizontalAlign>
-                </extInfo>
-              </extendedTooltip>
-              <type>UsualButton</type>
-              <commandName>Form.Command.УстановитьЗаметкуПрогона</commandName>
-              <representation>Auto</representation>
-              <buttonImportance>Usual</buttonImportance>
-            </items>
-            <items xsi:type="form:Button">
-              <name>КнопкаИсторияУдалить</name>
-              <id>22907</id>
-              <title>
-                <key>ru</key>
-                <value>Удалить</value>
-              </title>
-              <visible>true</visible>
-              <enabled>true</enabled>
-              <userVisible>
-                <common>true</common>
-              </userVisible>
-              <extendedTooltip>
-                <name>КнопкаИсторияУдалитьРасширеннаяПодсказка</name>
-                <id>22908</id>
-                <title>
-                  <key>ru</key>
-                  <value>Удалить выбранный пользовательский прогон из истории (встроенные эталоны защищены).</value>
-                </title>
-                <type>Label</type>
-                <autoMaxWidth>true</autoMaxWidth>
-                <autoMaxHeight>true</autoMaxHeight>
-                <extInfo xsi:type="form:LabelDecorationExtInfo">
-                  <horizontalAlign>Left</horizontalAlign>
-                </extInfo>
-              </extendedTooltip>
-              <type>UsualButton</type>
-              <commandName>Form.Command.УдалитьВыбранныйПрогон</commandName>
-              <representation>Auto</representation>
-              <buttonImportance>Usual</buttonImportance>
-            </items>
-            <visible>true</visible>
-            <enabled>true</enabled>
-            <userVisible>
-              <common>true</common>
-            </userVisible>
-            <horizontalStretch>true</horizontalStretch>
-            <verticalStretch>false</verticalStretch>
-            <type>UsualGroup</type>
-            <extInfo xsi:type="form:UsualGroupExtInfo">
-              <group>AlwaysHorizontal</group>
-              <horizontalSpacing>Half</horizontalSpacing>
-              <verticalAlign>Center</verticalAlign>
-              <united>true</united>
-              <throughAlign>DontUse</throughAlign>
-            </extInfo>
-          </items>
           <items xsi:type="form:Table">
             <name>ТаблицаСтартИстория</name>
             <id>9841</id>
@@ -1243,6 +1155,149 @@
             <searchStringLocation>None</searchStringLocation>
             <viewStatusLocation>None</viewStatusLocation>
             <searchControlLocation>None</searchControlLocation>
+          </items>
+          <items xsi:type="form:FormGroup">
+            <name>ГруппаДействияИсторииСтарта</name>
+            <id>22900</id>
+            <items xsi:type="form:Button">
+              <name>КнопкаИсторияОткрытьРазбор</name>
+              <id>22901</id>
+              <title>
+                <key>ru</key>
+                <value>Показать замеры →</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <extendedTooltip>
+                <name>КнопкаИсторияОткрытьРазборРасширеннаяПодсказка</name>
+                <id>22902</id>
+                <title>
+                  <key>ru</key>
+                  <value>Открывает выбранный в истории прогон на вкладке «Общие замеры» с деревом тестов и карточками узлов.</value>
+                </title>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <type>UsualButton</type>
+              <commandName>Form.Command.ОткрытьВыбранныйПрогонВРазборе</commandName>
+              <representation>Auto</representation>
+              <buttonImportance>Main</buttonImportance>
+            </items>
+            <items xsi:type="form:Button">
+              <name>КнопкаИсторияСделатьЭталоном</name>
+              <id>22903</id>
+              <title>
+                <key>ru</key>
+                <value>★ Эталон</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <extendedTooltip>
+                <name>КнопкаИсторияСделатьЭталономРасширеннаяПодсказка</name>
+                <id>22904</id>
+                <title>
+                  <key>ru</key>
+                  <value>Назначить выбранную строку базой сравнения (эталоном).</value>
+                </title>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <type>UsualButton</type>
+              <commandName>Form.Command.ВыбратьЭталонИзИстории</commandName>
+              <representation>Auto</representation>
+              <buttonImportance>Usual</buttonImportance>
+            </items>
+            <items xsi:type="form:Button">
+              <name>КнопкаИсторияЗаметка</name>
+              <id>22905</id>
+              <title>
+                <key>ru</key>
+                <value>Заметка…</value>
+              </title>
+              <visible>false</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <extendedTooltip>
+                <name>КнопкаИсторияЗаметкаРасширеннаяПодсказка</name>
+                <id>22906</id>
+                <title>
+                  <key>ru</key>
+                  <value>Добавить или изменить пометку «Что меняли» для выбранного прогона.</value>
+                </title>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <type>UsualButton</type>
+              <commandName>Form.Command.УстановитьЗаметкуПрогона</commandName>
+              <representation>Auto</representation>
+              <buttonImportance>Usual</buttonImportance>
+            </items>
+            <items xsi:type="form:Button">
+              <name>КнопкаИсторияУдалить</name>
+              <id>22907</id>
+              <title>
+                <key>ru</key>
+                <value>Удалить</value>
+              </title>
+              <visible>false</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <extendedTooltip>
+                <name>КнопкаИсторияУдалитьРасширеннаяПодсказка</name>
+                <id>22908</id>
+                <title>
+                  <key>ru</key>
+                  <value>Удалить выбранный пользовательский прогон из истории (встроенные эталоны защищены).</value>
+                </title>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <type>UsualButton</type>
+              <commandName>Form.Command.УдалитьВыбранныйПрогон</commandName>
+              <representation>Auto</representation>
+              <buttonImportance>Usual</buttonImportance>
+            </items>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <horizontalStretch>true</horizontalStretch>
+            <verticalStretch>false</verticalStretch>
+            <type>UsualGroup</type>
+            <extInfo xsi:type="form:UsualGroupExtInfo">
+              <group>AlwaysHorizontal</group>
+              <horizontalSpacing>Half</horizontalSpacing>
+              <verticalAlign>Center</verticalAlign>
+              <united>true</united>
+              <throughAlign>DontUse</throughAlign>
+            </extInfo>
           </items>
           <items xsi:type="form:FormGroup">
             <name>ГруппаФильтрыИсторииСтарта</name>
