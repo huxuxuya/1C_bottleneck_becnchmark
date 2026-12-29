@@ -3946,7 +3946,7 @@
               <key>ru</key>
               <value>Замеров ещё не было — нажмите «Запустить» вверху или выберите прогон на вкладке «Стенд»</value>
             </title>
-            <visible>true</visible>
+            <visible>false</visible>
             <enabled>true</enabled>
             <userVisible>
               <common>true</common>
@@ -3974,7 +3974,7 @@
               <key>ru</key>
               <value>Итог по прогону появится после выполнения замеров.</value>
             </title>
-            <visible>true</visible>
+            <visible>false</visible>
             <enabled>true</enabled>
             <userVisible>
               <common>true</common>
@@ -5685,7 +5685,7 @@
                   <key>ru</key>
                   <value>Уровень проверки:</value>
                 </title>
-                <visible>true</visible>
+                <visible>false</visible>
                 <enabled>true</enabled>
                 <userVisible>
                   <common>true</common>
@@ -5708,7 +5708,7 @@
                   <key>ru</key>
                   <value>В профиле:</value>
                 </title>
-                <visible>true</visible>
+                <visible>false</visible>
                 <enabled>true</enabled>
                 <userVisible>
                   <common>true</common>
@@ -5990,7 +5990,7 @@
                   <key>ru</key>
                   <value>Вопрос по выбранной операции появится здесь.</value>
                 </title>
-                <visible>true</visible>
+                <visible>false</visible>
                 <enabled>true</enabled>
                 <userVisible>
                   <common>true</common>
@@ -7305,7 +7305,7 @@
                   <currentRowUse>Auto</currentRowUse>
                 </extInfo>
               </items>
-              <visible>true</visible>
+              <visible>false</visible>
               <enabled>true</enabled>
               <userVisible>
                 <common>true</common>
@@ -7593,7 +7593,7 @@
                   <horizontalAlign>Left</horizontalAlign>
                 </extInfo>
               </items>
-              <visible>true</visible>
+              <visible>false</visible>
               <enabled>true</enabled>
               <userVisible>
                 <common>true</common>
@@ -8551,7 +8551,7 @@
                   <searchControlLocation>None</searchControlLocation>
                   <rowFilter xsi:type="core:UndefinedValue"/>
                 </items>
-                <visible>true</visible>
+                <visible>false</visible>
                 <enabled>true</enabled>
                 <userVisible>
                   <common>true</common>
@@ -8811,7 +8811,7 @@
                 <currentRowUse>Auto</currentRowUse>
               </extInfo>
             </items>
-            <visible>true</visible>
+            <visible>false</visible>
             <enabled>true</enabled>
             <userVisible>
               <common>true</common>
