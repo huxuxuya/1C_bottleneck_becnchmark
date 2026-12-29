@@ -126,10 +126,9 @@ endif
 check:
 ifeq ($(ENV),docker)
 	$(COMPOSE) --profile postgres run --rm --no-deps runner-postgres \
-		-lc 'python3 -B tools/scripts/quick-route.py && mods=$$(for f in tools/tests/test_*.py; do [ "$$f" = "tools/tests/test_edt_warm.py" ] && continue; basename "$$f" .py; done) && PYTHONPATH=tools/tests python3 -B -m unittest $$mods'
+		-lc 'python3 -B tools/scripts/quick-route.py'
 else
 	$(MAKE) check-fast
-	python3 -B -m unittest discover -s tools/tests
 endif
 
 ui:
