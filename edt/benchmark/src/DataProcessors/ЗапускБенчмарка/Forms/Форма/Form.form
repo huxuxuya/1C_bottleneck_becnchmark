@@ -97,6 +97,43 @@
             </inputHint>
           </extInfo>
         </items>
+        <items xsi:type="form:Button">
+          <name>КнопкаСправкаОПрофиле</name>
+          <id>22939</id>
+          <title>
+            <key>ru</key>
+            <value>?</value>
+          </title>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <extendedTooltip>
+            <name>КнопкаСправкаОПрофилеРасширеннаяПодсказка</name>
+            <id>22940</id>
+            <title>
+              <key>ru</key>
+              <value>Показать состав и условия запуска выбранной проверки</value>
+            </title>
+            <type>Label</type>
+            <autoMaxWidth>true</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </extendedTooltip>
+          <type>UsualButton</type>
+          <commandName>Form.Command.ПоказатьСправкуОПрофиле</commandName>
+          <representation>Picture</representation>
+          <autoMaxWidth>true</autoMaxWidth>
+          <autoMaxHeight>true</autoMaxHeight>
+          <horizontalStretch>false</horizontalStretch>
+          <picture xsi:type="core:PictureRef">
+            <picture>StdPicture.Help</picture>
+          </picture>
+          <buttonImportance>Normal</buttonImportance>
+        </items>
         <visible>true</visible>
         <enabled>true</enabled>
         <userVisible>
@@ -174,7 +211,7 @@
           <key>ru</key>
           <value>Запись в ИБ · 1 поток</value>
         </title>
-        <visible>true</visible>
+        <visible>false</visible>
         <enabled>true</enabled>
         <userVisible>
           <common>true</common>
@@ -11104,7 +11141,7 @@
       <id>22930</id>
       <title>
         <key>ru</key>
-        <value>Прогон</value>
+        <value>Замер</value>
       </title>
       <visible>true</visible>
       <enabled>true</enabled>
@@ -11123,7 +11160,7 @@
         <id>22931</id>
         <title>
           <key>ru</key>
-          <value>Выберите прогон для сравнения с эталоном (применяется на «Стенде» и на «Общих замерах»).</value>
+          <value>Выберите замер для сравнения с эталоном (применяется на «Стенде» и на «Общих замерах»).</value>
         </title>
         <type>Label</type>
         <autoMaxWidth>true</autoMaxWidth>
@@ -11382,7 +11419,7 @@
           <key>ru</key>
           <value>○ Не запускалась</value>
         </title>
-        <visible>true</visible>
+        <visible>false</visible>
         <enabled>true</enabled>
         <userVisible>
           <common>true</common>
@@ -16126,6 +16163,23 @@
     <action xsi:type="form:FormCommandHandlerContainer">
       <handler>
         <name>ОткрытьВыбранныйПрогонВРазборе</name>
+      </handler>
+    </action>
+    <currentRowUse>Auto</currentRowUse>
+  </formCommands>
+  <formCommands>
+    <name>ПоказатьСправкуОПрофиле</name>
+    <title>
+      <key>ru</key>
+      <value>О выбранной проверке</value>
+    </title>
+    <id>22941</id>
+    <use>
+      <common>true</common>
+    </use>
+    <action xsi:type="form:FormCommandHandlerContainer">
+      <handler>
+        <name>ПоказатьСправкуОПрофиле</name>
       </handler>
     </action>
     <currentRowUse>Auto</currentRowUse>
