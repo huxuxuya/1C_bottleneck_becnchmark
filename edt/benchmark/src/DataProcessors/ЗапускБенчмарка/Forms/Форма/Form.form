@@ -1221,35 +1221,35 @@
             <viewStatusLocation>None</viewStatusLocation>
             <searchControlLocation>None</searchControlLocation>
           </items>
-          <items xsi:type="form:Decoration">
-            <name>ПолеСтартПоследниеПрогоны</name>
-            <id>9517</id>
-            <title>
-              <key>ru</key>
-              <value>● текущий · ★ эталон · ◆ готовый · двойной клик — замеры</value>
-            </title>
-            <enabled>true</enabled>
-            <userVisible>
-              <common>true</common>
-            </userVisible>
-            <type>Label</type>
-            <autoMaxHeight>true</autoMaxHeight>
-            <horizontalStretch>true</horizontalStretch>
-            <textColor xsi:type="core:ColorDef">
-              <red>107</red>
-              <green>114</green>
-              <blue>128</blue>
-            </textColor>
-            <font xsi:type="core:FontDef">
-              <height>8.0</height>
-            </font>
-            <extInfo xsi:type="form:LabelDecorationExtInfo">
-              <horizontalAlign>Left</horizontalAlign>
-            </extInfo>
-          </items>
           <items xsi:type="form:FormGroup">
             <name>ГруппаФильтрыИсторииСтарта</name>
             <id>22700</id>
+            <items xsi:type="form:Decoration">
+              <name>ПолеСтартПоследниеПрогоны</name>
+              <id>9517</id>
+              <title>
+                <key>ru</key>
+                <value>● текущий · ★ эталон · ◆ готовый</value>
+              </title>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <type>Label</type>
+              <autoMaxHeight>true</autoMaxHeight>
+              <horizontalStretch>true</horizontalStretch>
+              <textColor xsi:type="core:ColorDef">
+                <red>107</red>
+                <green>114</green>
+                <blue>128</blue>
+              </textColor>
+              <font xsi:type="core:FontDef">
+                <height>8.0</height>
+              </font>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </items>
             <items xsi:type="form:FormField">
               <name>ПолеСтартФильтрСреда</name>
               <id>22701</id>
@@ -1257,7 +1257,7 @@
                 <key>ru</key>
                 <value>Среда</value>
               </title>
-              <visible>true</visible>
+              <visible>false</visible>
               <enabled>true</enabled>
               <userVisible>
                 <common>true</common>
@@ -1281,11 +1281,93 @@
               </extInfo>
             </items>
             <items xsi:type="form:FormField">
+              <name>ПолеСтартФильтрФайловые</name>
+              <id>22942</id>
+              <title>
+                <key>ru</key>
+                <value>Файловые</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <dataPath xsi:type="form:DataPath">
+                <segments>СтартФильтрФайловые</segments>
+              </dataPath>
+              <titleLocation>Right</titleLocation>
+              <handlers>
+                <event>OnChange</event>
+                <name>СтартФильтрыИсторииПриИзменении</name>
+              </handlers>
+              <extendedTooltip>
+                <name>ПолеСтартФильтрФайловыеРасширеннаяПодсказка</name>
+                <id>22943</id>
+                <title>
+                  <key>ru</key>
+                  <value>Показывать замеры файловых баз</value>
+                </title>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <type>CheckBoxField</type>
+              <horizontalStretch>false</horizontalStretch>
+              <font xsi:type="core:FontDef">
+                <height>8.5</height>
+              </font>
+              <extInfo xsi:type="form:CheckBoxFieldExtInfo"/>
+            </items>
+            <items xsi:type="form:FormField">
+              <name>ПолеСтартФильтрКлиентСерверные</name>
+              <id>22944</id>
+              <title>
+                <key>ru</key>
+                <value>Клиент-серверные</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <dataPath xsi:type="form:DataPath">
+                <segments>СтартФильтрКлиентСерверные</segments>
+              </dataPath>
+              <titleLocation>Right</titleLocation>
+              <handlers>
+                <event>OnChange</event>
+                <name>СтартФильтрыИсторииПриИзменении</name>
+              </handlers>
+              <extendedTooltip>
+                <name>ПолеСтартФильтрКлиентСерверныеРасширеннаяПодсказка</name>
+                <id>22945</id>
+                <title>
+                  <key>ru</key>
+                  <value>Показывать замеры клиент-серверных баз</value>
+                </title>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <type>CheckBoxField</type>
+              <horizontalStretch>false</horizontalStretch>
+              <font xsi:type="core:FontDef">
+                <height>8.5</height>
+              </font>
+              <extInfo xsi:type="form:CheckBoxFieldExtInfo"/>
+            </items>
+            <items xsi:type="form:FormField">
               <name>ПолеСтартФильтрТипаПрогонов</name>
               <id>22702</id>
               <title>
                 <key>ru</key>
-                <value>Частичные (&lt;7/7)</value>
+                <value>Частичные</value>
               </title>
               <visible>true</visible>
               <enabled>true</enabled>
@@ -14910,6 +14992,40 @@
       <value>Показывать частичные (&lt;7/7)</value>
     </title>
     <id>22710</id>
+    <valueType>
+      <types>Boolean</types>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартФильтрФайловые</name>
+    <title>
+      <key>ru</key>
+      <value>Файловые</value>
+    </title>
+    <id>22946</id>
+    <valueType>
+      <types>Boolean</types>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартФильтрКлиентСерверные</name>
+    <title>
+      <key>ru</key>
+      <value>Клиент-серверные</value>
+    </title>
+    <id>22947</id>
     <valueType>
       <types>Boolean</types>
     </valueType>
