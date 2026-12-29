@@ -12012,6 +12012,23 @@
         <common>true</common>
       </edit>
     </columns>
+    <columns>
+      <name>ДоступноВПрофиле</name>
+      <title>
+        <key>ru</key>
+        <value>Доступно в профиле</value>
+      </title>
+      <id>22922</id>
+      <valueType>
+        <types>Boolean</types>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
   </attributes>
   <attributes>
     <name>ФильтрЗвена</name>
