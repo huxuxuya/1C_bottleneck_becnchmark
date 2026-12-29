@@ -17,7 +17,7 @@
   <defaultRunMode>ManagedApplication</defaultRunMode>
   <usePurposes>PersonalComputer</usePurposes>
   <scriptVariant>Russian</scriptVariant>
-  <version>0.31.1</version>
+  <version>0.33.0</version>
   <defaultLanguage>Language.Русский</defaultLanguage>
   <briefInformation>
     <key>ru</key>
@@ -117,13 +117,18 @@
   <commonModules>CommonModule.БенчмаркФормаСтартСервер</commonModules>
   <commonModules>CommonModule.БенчмаркФормаДиагностикиСервер</commonModules>
   <commonModules>CommonModule.БенчмаркКонсольныйЗапускВызовСервера</commonModules>
+  <commonModules>CommonModule.БенчмаркТестTPC1C</commonModules>
   <eventSubscriptions>EventSubscription.ТестРасширенияПодписка</eventSubscriptions>
   <catalogs>Catalog.Товары</catalogs>
   <catalogs>Catalog.Склады</catalogs>
   <catalogs>Catalog.ТестПраваДоступаДанные</catalogs>
+  <catalogs>Catalog.ТпцАналитика</catalogs>
+  <catalogs>Catalog.ТпцБанковскиеСчета</catalogs>
+  <catalogs>Catalog.ТпцКлиенты</catalogs>
   <documents>Document.ДвижениеТоваров</documents>
   <documents>Document.ПрогонИспытаний</documents>
   <documents>Document.ТестРасширенияДокумент</documents>
+  <documents>Document.ТпцОбновлениеСчета</documents>
   <dataProcessors>DataProcessor.ЗапускБенчмарка</dataProcessors>
   <informationRegisters>InformationRegister.РезультатыПрогонов</informationRegisters>
   <informationRegisters>InformationRegister.ПопыткиТестов</informationRegisters>
@@ -132,5 +137,11 @@
   <informationRegisters>InformationRegister.РезультатыТестаДиска</informationRegisters>
   <informationRegisters>InformationRegister.ПаспортаСистем</informationRegisters>
   <informationRegisters>InformationRegister.ФлагиОстановкиПрогонов</informationRegisters>
+  <informationRegisters>InformationRegister.ТпцКурсыВалют</informationRegisters>
+  <informationRegisters>InformationRegister.ТпцДопИнфо</informationRegisters>
   <accumulationRegisters>AccumulationRegister.ОстаткиТоваров</accumulationRegisters>
+  <accumulationRegisters>AccumulationRegister.ТпцИсторияСчета</accumulationRegisters>
+  <chartsOfCharacteristicTypes>ChartOfCharacteristicTypes.ТпцВидыСубконто</chartsOfCharacteristicTypes>
+  <chartsOfAccounts>ChartOfAccounts.ТпцПланСчетов</chartsOfAccounts>
+  <accountingRegisters>AccountingRegister.ТпцОсновной</accountingRegisters>
 </mdclass:Configuration>
