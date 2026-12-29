@@ -56,15 +56,11 @@
   <commonModules>CommonModule.Тест_Проба026_СкоростьBSL</commonModules>
   <commonModules>CommonModule.Тест_Проба029_РаспределениеРабочихПроцессов</commonModules>
   <commonModules>CommonModule.Тест_Проба034_ОчередьФоновыхЗаданий</commonModules>
-  <commonModules>CommonModule.Тест_Проба035_КонтрактСбораСмены</commonModules>
-  <commonModules>CommonModule.Тест_Проба035_СменаРабочегоПроцесса</commonModules>
-  <commonModules>CommonModule.Тест_Проба036046_НативноеХранилищеКлиент</commonModules>
   <commonModules>CommonModule.Тест_Проба042_ФайловыйВводВывод</commonModules>
   <commonModules>CommonModule.Тест_Проба062_УправляемаяБлокировкаПоКлючу</commonModules>
   <commonModules>CommonModule.Тест_Проба063_ШиринаУправляемойБлокировки</commonModules>
   <commonModules>CommonModule.Тест_Проба070_ПолосаОдногоСоединенияКлиент</commonModules>
   <commonModules>CommonModule.Тест_Проба070ПолосаОдногоСоединенияКлиентСервер</commonModules>
-  <commonModules>CommonModule.Тест_Проба071072_НативнаяСетьКлиент</commonModules>
   <commonModules>CommonModule.Тест_Проба078_КлиентскоеИзмерениеКлиент</commonModules>
   <commonModules>CommonModule.Тест_Проба078_ПакетнаяИОдиночнаяОбработка</commonModules>
   <commonModules>CommonModule.Тест_Проба081_КонкуренцияЗаИтоги</commonModules>
@@ -73,16 +69,12 @@
   <commonModules>CommonModule.Тест_Проба083_ПодготовкаRLS</commonModules>
   <commonModules>CommonModule.Тест_Проба084_СтоимостьОбработчикаРасширения</commonModules>
   <commonModules>CommonModule.Тест_Проба088ГотовностьИнтерфейсаКлиент</commonModules>
-  <commonModules>CommonModule.Тест_Проба089_ПутьВебПубликацииКлиент</commonModules>
   <commonModules>CommonModule.Тест_Пробы001_011_CPU</commonModules>
-  <commonModules>CommonModule.Тест_Пробы012_017_ВиртуализацияИNUMA</commonModules>
-  <commonModules>CommonModule.Тест_Пробы018_025_Память</commonModules>
   <commonModules>CommonModule.Тест_Пробы027_077_ВызовыИКонтекстКлиент</commonModules>
   <commonModules>CommonModule.Тест_Пробы047_057_БДЗапросы</commonModules>
   <commonModules>CommonModule.Тест_Пробы059_068_ТранзакцииИБлокировки</commonModules>
   <commonModules>CommonModule.Тест_Пробы086_088_КлиентскиеИзмеренияКлиент</commonModules>
   <commonModules>CommonModule.Тест_Пробы_Базовые</commonModules>
-  <commonModules>CommonModule.Тест_ТестTPC1C</commonModules>
   <commonModules>CommonModule.Тест_Раннер_TXПараПовторыИМедиана</commonModules>
   <commonModules>CommonModule.Тест_Раннер_ОценкаПоказателяИБаллы</commonModules>
   <commonModules>CommonModule.Тест_Раннер_ПолныйПрогонСЗаписьюВРегистр</commonModules>

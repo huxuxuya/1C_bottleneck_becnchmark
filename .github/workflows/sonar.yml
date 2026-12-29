@@ -175,7 +175,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PYTHONUTF8: '1'
           PR_NUM: ${{ github.event.pull_request.number || '' }}
-        run: '& ".\tools\scripts\ci-sonar-fast-comment.ps1" -PrNumber $env:PR_NUM'
+        run: '& ".\tools\scripts\ci-sonar-boards.ps1" -Mode FastComment -PrNumber $env:PR_NUM'
 
       - name: Run sonar-scanner (native)
         if: steps.diff.outputs.skip != 'true' && steps.diff.outputs.mode != 'diff'
@@ -306,4 +306,4 @@ jobs:
           PR_NUM: ${{ github.event.pull_request.number || '' }}
           BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
           PYTHONUTF8: '1'
-        run: '& ".\tools\scripts\ci-sonar-skip-board.ps1" -Branch $env:BRANCH_NAME'
+        run: '& ".\tools\scripts\ci-sonar-boards.ps1" -Mode SkipBoard -Branch $env:BRANCH_NAME'

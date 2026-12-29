@@ -11,5 +11,5 @@
     <types>DocumentObject.ТестРасширенияДокумент</types>
   </source>
   <event>BeforeWrite</event>
-  <handler>CommonModule.БенчмаркТестПлатформыПодписка.ОбработатьПередЗаписью</handler>
+  <handler>CommonModule.БенчмаркТестПлатформыПраваДоступа.ОбработатьПередЗаписью</handler>
 </mdclass:EventSubscription>

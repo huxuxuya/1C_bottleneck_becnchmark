@@ -1,97 +1,89 @@
 # Практический runbook разработки
 
-[Главная](../README.md) · [Подробная инструкция](development.md) · [Docker: рабочая схема и текущее состояние](docker-working-smoke.md)
+> Единый runbook (объединяет `development.md`, `docker-working-smoke.md` и `docs/runbook/*`). Лицензирование: локальная лицензия разработчика — только для файловой ИБ; серверная ИБ в Docker — только через Rust LicenseService в проектном кластере.
 
-Эта памятка фиксирует команды, расположение исходников и решения проблем, уже встречавшихся при разработке. Она дополняет [инструкцию по сборке и запуску](development.md). Для лицензирования действует одна схема: локальная лицензия разработчика только для файловой ИБ на ноутбуке; серверная ИБ — только через Rust LicenseService, зарегистрированный в целевом кластере.
+## 1. Матрица основных команд (`ENV=local` или `ENV=docker`)
 
-## Тематические разделы (`docs/runbook/`)
-
-| Раздел | Файл | Содержание |
+| Задача | Команда | Примечание |
 |---|---|---|
-| **Локальная файловая база и YAxUnit** | [runbook/local-and-yaxunit.md](runbook/local-and-yaxunit.md) | Рецепт YAxUnit, очистка `build/`, окружение 1С, формат `/F`, постоянная ИБ, отчёты, оптимизация 086 |
-| **UI-проверка, скриншоты и формы** | [runbook/ui-verification.md](runbook/ui-verification.md) | Кадры из PR/CI и Docker (`#ui-first`), 4-командный маршрут, macOS GUI, Xvfb `--ui-plan`, скрытие разделов/поиска, вердикт-баннер |
-| **Docker, PostgreSQL-ИБ и лицензирование** | [runbook/docker-and-postgres.md](runbook/docker-and-postgres.md) | Тесты в Docker, Compose/egress, создание PostgreSQL-ИБ через 1С, схема лицензирования, быстрые операции стенда |
-| **Native API и подготовка релиза `.cf`** | [runbook/native-and-release.md](runbook/native-and-release.md) | Сборка C++ ядра и библиотек, focused Native API-тесты из 1С, выпуск `.cf` и манифеста |
-| **Уже встречавшиеся проблемы** | [runbook/troubleshooting.md](runbook/troubleshooting.md) | Сводная таблица симптомов, доказанных причин и проверенных обходов |
-| **CS-прогоны и гостевая диагностика** | [runbook/cs-guest.md](runbook/cs-guest.md) | Проводка `guest/1` этап-1, грабли стенда, `run-cs-guest.sh`, инцидент Гость06 DBPoint |
-| **Проверки EDT и тёплая сессия BSL** | [runbook/edt.md](runbook/edt.md) | `bsl-check`, `check-fast`, `edt-main`, `edt-both`, `validate-edt`, `edt-watch`/`edt-warm` |
+| Быстрая статика BSL + XML + эталоны | `make check-fast` | `bsl_syntax.py` + `quick-route.py` (`sync_baselines.py --check`) |
+| Только XML формы + эталоны | `make quick-route` | Без запуска EDT и 1С |
+| Семантика EDT (кэш) | `make edt-main` / `make edt-both` | `edt-watch` + `edt-warm` для серии правок BSL |
+| Финальная проверка EDT | `make validate-edt` | Свежий workspace без кэша |
+| Экспорт EDT → XML | `make export [ENV=local\|docker]` | Только `cf` для UI: `make ui-export` |
+| Полный YAxUnit | `make test [ENV=local\|docker]` | Порог `MIN_YAXUNIT_TESTS` в `tools/scripts/build-and-test.sh` (сейчас `188`) |
+| Быстрый адресный YAxUnit | `make test-fast [ENV=...] UPDATE=none\|tests\|all MODULE=Тест_...` | Отчёты в `build/runs/reports-fast/` |
+| Гостевые сценарии (CS) | `make guest [ENV=docker] PROFILE=safe\|check\|guest06\|guest13` | `tools/scripts/run-cs-guest.sh` |
+| UI-скриншоты | `make ui [ENV=local\|docker]` / `make ui-screenshot-cluster` | Снимки в `build/ui/route-ui/` |
+| Нативные тесты C++ | `make native-test` / `make native-core` | CMake + CTest + валидаторы JSON |
+| Очистка | `make clean-runs` / `make clean-run RUN_DIR=... [APPLY=1]` | Не трогает `build/data` и `build/cache` |
 
-## Короткий маршрут и матрица всех запусков
+## 2. Расположение ключевых путей
 
-### Универсальная матрица запуска (`ENV=local` или `ENV=docker`)
-
-Любой сценарий теперь вызывается единой командой — переключается только `ENV=local` (по умолчанию) или `ENV=docker`:
-
-| Сценарий | Универсальная команда | Локально (`ENV=local`) | В Docker (`ENV=docker`) | Когда использовать |
-|---|---|---|---|---|
-| **Экспорт EDT → XML** | `make export [ENV=...]` | ~1 мин 36 с | Docker EDT | После правок в `edt/` |
-| **Статика + Python-тесты** | `make check [ENV=...]` | **20.6 с** (`check-fast` + `pytest`) | **~8 с** (`quick-route` + `unittest`) | После правок скриптов, формы, `.bsl` |
-| **Нативные C++ тесты** | `make native-test` | **28.2 с** (macOS CMake + CTest) | `make native-core` (Linux Docker) | После правок `native/cpu-frequency/` |
-| **YAxUnit: 1 модуль без импорта** | `make test-fast [ENV=...] UPDATE=none MODULE=Тест_...` | **~8 с** | **7.8 с** | Быстрая отладка теста без пересборки |
-| **YAxUnit: обновить тесты + 1 модуль** | `make test-fast [ENV=...] UPDATE=tests MODULE=Тест_...` | **24.5 с** | **24.0 с** | После правки тестов в `BenchmarkTests` |
-| **YAxUnit: обновить `cf` + тесты (202)** | `make test-fast [ENV=...] UPDATE=all` | ~3–4 мин | ~4 мин | После правки `cf` без пересоздания БД |
-| **YAxUnit: полный прогон с нуля (202)** | `make test [ENV=...]` | **6 мин 14 с** (с `export`) | **8 мин 26 с** (с `export`) | Финальная проверка перед коммитом / релизом |
-| **Проверка формы / UI** | [Кадры CI или Docker](#ui-first) | `screenshots/form-*.png` или `$UI_RUN/01-initial.png` | Зависит от стенда | Сверить сборку и активную вкладку |
-| **UI со снятием кадра после теста** | `make ui-run [ENV=...]` | `01-initial.png` + `02-after-run.png` | ~25 с | Проверка вердикта и таблиц после прогона |
-| **Гостевые сценарии** | `make guest [ENV=...] [PROFILE=safe\|guest06\|guest13]` | Контракты локально | `run-cs-guest.sh` на кластере | Проверка гостевых сценариев и CS-нагрузки |
-
-> В таблице приведены фактические замеры на dev-хосте (19.12.2026). Время `make export-xml` составляет ~1 мин 36 с и нужно только при изменении файлов в `edt/`.
-
-`make export-xml` переносит проекты EDT в XML (`build/exports/xml/`). `make test-local` пересоздаёт файловую ИБ в `build/runs/ib-local-test`, устанавливает расширения и запускает YAxUnit пакетно. Сейчас `tools/config/yaxunit.json` выбирает **202 теста** и пропускает восемь `Тест_CPU_*` и один тест формы (эти девять сценариев вызывают установку Native API-компоненты и могут показывать диалог подтверждения). Отдельные focused-профили (`083`, `071/072`) запускаются своими скриптами. Отчёты сохраняются в `build/runs/reports/` (для `test-fast` локально — в `build/runs/reports-fast/`).
-
-Порог `MIN_YAXUNIT_TESTS` в `tools/scripts/build-and-test.sh` равен числу зарегистрированных тестов в безопасном пакетном профиле (`202`). При добавлении или удалении тестов обновляйте конфигурацию фильтра, порог и проверку `tools/tests/test_yaxunit_safe_filter.py` вместе.
-
-## Где что находится
-
-| Путь | Назначение |
-|---|---|
-| `edt/benchmark/` | Основная конфигурация 1С: метаданные, BSL, формы и общий макет Native API |
-| `edt/BenchmarkTests/` | Расширение с тестами YAxUnit |
-| `build/exports/xml/cf/` | Сгенерированный XML основной конфигурации; вручную не редактировать |
-| `build/exports/xml/cfe/BenchmarkTests/` | Сгенерированный XML тестового расширения; вручную не редактировать |
-| `build/cache/deps/YAxUnit.cfe` | Скачиваемое расширение YAxUnit |
-| `build/runs/ib*` | Временные файловые ИБ для сборки/тестов; это scratch-каталоги |
-| `build/runs/reports/` | JUnit, журналы YAxUnit и сообщения платформы |
-| `native/cpu-frequency/` | C++ код CPU-компоненты Native API и общего измерительного ядра |
-| `build/native/` | Сгенерированные библиотеки, CLI и ZIP компоненты; не исходники |
-| `docker/dist/` | Локальные дистрибутивы платформы 1С (`.deb`); файлы лицензий и дистрибутивы не коммитить |
-| `docker/dist/edt/` | Локальный дистрибутив EDT для Docker-экспорта |
-| `releases/` | Выпущенные `.cf`, манифесты и Native API ZIP |
-
-## Быстрые переходы (сохранённые якоря)
-
-Раздел сохраняет внешние якоря, на которые ссылаются `AGENTS.md`, `.agents/skills/`, `.opencode/` и документация проекта.
+- `edt/benchmark/` — основная конфигурация 1С; `edt/BenchmarkTests/` — расширение YAxUnit.
+- `build/exports/xml/{cf,cfe}` — сгенерированный XML (вручную не редактировать).
+- `build/cache/deps/YAxUnit.cfe` — скачивается через `make download-yaxunit`.
+- `build/runs/` — одноразовые ИБ и отчёты (`junit.xml`, `yaxunit.log`).
+- `native/cpu-frequency/` — C++ ядро и Native API компонента; `releases/` — артефакты релизов.
 
 <a id="ui-first"></a>
-### Как посмотреть форму из PR (`#ui-first`)
+## 3. Проверка формы и скриншоты (`#ui-first`)
 
-Сначала открой готовые кадры CI (`ci-1c.yml`, артефакт `1c-windows-reports`) или выполни 4-командный маршрут на `benchmark_ib` (`make check-fast` → `make ui-export` → `docker cp` + `ibcmd import/apply --force` → `make ui-screenshot-cluster` на 1440×900 и 1280×720). Полная инструкция: [runbook/ui-verification.md#ui-first](runbook/ui-verification.md#ui-first).
-
-<a id="гость06-завис-при-записи-dbpoint"></a>
-### Гость06 завис при записи DBPoint
-
-Блокировка снята 15.12.2026 (МСК). Разбор инцидента 14.12.2026, диагностика `stall.txt` / `launcher.status` и порядок действий при повторении: [runbook/cs-guest.md#гость06-завис-при-записи-dbpoint](runbook/cs-guest.md#гость06-завис-при-записи-dbpoint).
+1. Для PR сначала открой готовые кадры из `ci-1c.yml` (`1c-windows-reports` → `screenshots/`).
+2. Для локальной проверки правки UI на подготовленной `benchmark_ib` в Docker (4 команды):
+   ```bash
+   make check-fast
+   make ui-export                                          # выведет UI_RUN=...
+   docker cp "$UI_RUN/xml/cf" 1c-server:/tmp/ui-cf && \
+     docker exec 1c-server ibcmd infobase config import /tmp/ui-cf ... && \
+     docker exec 1c-server ibcmd infobase config apply --force ...
+   SCREEN_RES=1440x900x24 make ui-screenshot-cluster
+   SCREEN_RES=1280x720x24 make ui-screenshot-cluster
+   ```
+3. Интерактивная пошаговая навигация: `python3 tools/scripts/ui_step.py КОНТЕЙНЕР [N click X Y | N wheel 5 3 X Y]`. Повторяемые маршруты — `--ui-plan` (`capture-ui-screenshots.sh`). Скриншоты README обновляются через `make docs-screenshots`.
 
 <a id="запуск-клиента-вручную-правильный-формат-f"></a>
-### Запуск клиента вручную: правильный формат `/F`
+## 4. Локальная файловая ИБ и YAxUnit
 
-Для файловой ИБ строка подключения `/F` должна заканчиваться обратным слэшем (`CLIENT_CONN="/F${IB_DIR}\\"`). Подробности и примеры: [runbook/local-and-yaxunit.md#запуск-клиента-вручную-правильный-формат-f](runbook/local-and-yaxunit.md#запуск-клиента-вручную-правильный-формат-f).
+- Строка `/F` при ручном запуске клиента должна заканчиваться обратным слэшем: `CLIENT_CONN="/F${IB_DIR}\\"` (без него клиент молча падает до аутентификации).
+- Быстрый стенд разработчика: `tools/scripts/run-local-workbench.sh`. Проверка RLS (083): `tools/scripts/run-rls083-test.sh`.
+- При добавлении/удалении тестов YAxUnit синхронизируй `tools/config/yaxunit*.json` и `MIN_YAXUNIT_TESTS` в `tools/scripts/build-and-test.sh`.
 
 <a id="postgresql-иб-создание-только-через-1с"></a>
-### PostgreSQL-ИБ: создание только через 1С
+## 5. Docker, PostgreSQL-ИБ и egress
 
-Используй PostgreSQL for 1C с `mchar` и локалью `ru_RU.UTF-8`; создавай БД только через `ibcmd` / `rac` (`--create-database`). Подробности и обход object-lock race: [runbook/docker-and-postgres.md#postgresql-иб-создание-только-через-1с](runbook/docker-and-postgres.md#postgresql-иб-создание-только-через-1с).
+- Используй только образ PostgreSQL for 1C (`mchar`, локаль `ru_RU.UTF-8`); создавай ИБ исключительно средствами 1С (`ibcmd` / `rac --create-database`), не через `createdb`.
+- Единый Compose-стек: `make build-postgres && make up-postgres`. Проверка сетевой политики Docker: `tools/scripts/check-docker-egress-policy.sh`.
 
-<a id="уже-встречавшиеся-проблемы"></a>
-### Уже встречавшиеся проблемы
+<a id="гость06-завис-при-записи-dbpoint"></a>
+## 6. CS-прогоны гостевой диагностики
 
-Сводная таблица симптомов, доказанных причин и проверенных обходов: [runbook/troubleshooting.md#уже-встречавшиеся-проблемы](runbook/troubleshooting.md#уже-встречавшиеся-проблемы).
+- Запуск с хоста: `bash tools/scripts/run-cs-guest.sh {check|safe|guest06|guest13} benchmark_ib`.
+- При тишине YAxUnit > 45 с `cs_stall.py` проверяет журнал лицензий/RPC (`stall.txt`, `launcher.status`). Для `guest13` обязательна сверка `python3 tools/scripts/check_guest13_junit.py build/reports/junit-cs.xml`.
+- Если живой прогон `Гость06` прерван по тишине (допустима ступень до 120 с), проверь фоновые задания, журнал клиента и техлог `EXCP` до повторного запуска.
+
+## 7. EDT и тёплая сессия BSL
+
+- `make bsl-check` требует `BSL_JAVA_HOME` (JDK 21+).
+- Для серии правок BSL основной конфигурации: запусти `make edt-watch` в одном терминале, затем вызывай `make edt-warm` и завершай `make edt-warm-stop`. Никогда не экспортируй из `build/edt-warm`.
+- Повторный `validate` в открытом workspace EDT без копии снимка не гарантирует свежесть — используй `make edt-main` / `make edt-both` / `make validate-edt`.
 
 <a id="focused-запуск-native-api-тестов-из-1с"></a>
-### Focused запуск Native API-тестов из 1С
+## 8. Native API и релиз `.cf`
 
-Отдельные раннеры для `AddIn.CpuFrequencyProbe.CpuProbe` (`run-native-all-integration.sh`, `run-native-storage-integration.sh`, `run-native-network-integration.sh`): [runbook/native-and-release.md#focused-запуск-native-api-тестов-из-1с](runbook/native-and-release.md#focused-запуск-native-api-тестов-из-1с).
+- Сборка ядра/библиотек: `make native-core`, `make native-test`, целевые `make native-{linux,windows,macos}-*`, упаковка `make native-package NATIVE_TARGETS=...`.
+- Focused-интеграция из 1С: `tools/scripts/run-native-integration.sh`.
+- Выпуск релиза: `tools/scripts/bump_version.py` + workflow `.github/workflows/release.yml`.
 
-## Как пополнять runbook
+<a id="уже-встречавшиеся-проблемы"></a>
+## 9. Частые проблемы и обходы
 
-Когда находится решение повторяемой проблемы, добавить строку в таблицу в [runbook/troubleshooting.md](runbook/troubleshooting.md): наблюдаемый текст ошибки, доказанная причина, минимальная рабочая команда/изменение, способ проверки и ограничения. Если причина не установлена, пометить её как неизвестную, как для `Ошибка формата потока`; не записывать догадку как исправление. Не сохранять в Git лицензии, пароли, приватные `.env` и пользовательские дампы.
+| Симптом | Причина | Решение |
+|---|---|---|
+| Клиент 1С падает до входа на файловой ИБ | Нет завершающего `\` в `/F` | Передавать `/F${IB_DIR}\\` |
+| Ложный `diff` при `make ui-export` на macOS | Finder обновляет `.DS_Store` | Сверять с `--exclude=.DS_Store` |
+| В Linux 8.5.1.1529 не рисуются иконки | Сырой SVG в `Картинка` | Использовать только PNG в `CommonPictures` |
+| Ошибка `Запрос` на `SELECT version()` | 1С `Запрос` не исполняет сырой SQL | Брать СУБД из `DBMS=` строки соединения |
+| `xdotool mousemove --sync` зависает | Курсор уже в целевой точке | Использовать `lib-ui-fast.sh` (`ui_move`/`ui_click`) |
+| `CommandBar`-кнопки стали жёлтыми | Поведение Такси для `CommandBar` | Использовать `UsualButton` с `buttonImportance=Normal` |
+| На Windows 8.5.4 при старте не видно вкладок | Автопрокрутка к `ДеревоМаршрута` | `capture-form-windows.ps1` прокручивает вверх через `WM_MOUSEWHEEL` |

@@ -217,19 +217,15 @@ RESOLVE_CACHE=""
 # Режимы запроса к таблице регистра: "count" — число строк (по умолчанию),
 # "latest-id" — ИдентификаторПрогона (_fld113) самой свежей записи по
 # _fld115. Резолвер гарантирует наличие обеих колонок в найденной таблице.
-run_result_count() {
+_pg_wire_py() {
   [[ -n "${PG_DB_NAME}" ]] || return 1
   command -v python3 >/dev/null 2>&1 || return 1
-  # Явный аргумент (например _inforg207 для паспортов) имеет приоритет над
-  # кэшем таблицы результатов; пустая таблица — ошибка, а не тихий ноль.
-  local table="${1:-${RESOLVE_CACHE}}"
-  local mode="${2:-count}"
-  [[ -n "${table}" ]] || return 1
-  python3 - "${PG_HOST}" "${PG_PORT}" "${PG_USER}" "${PG_PASSWORD}" "${PG_DB_NAME}" "${table}" "${mode}" <<'PYEOF' 2>/dev/null
+  local mode="$1" table="${2:-}"
+  python3 - "${PG_HOST}" "${PG_PORT}" "${PG_USER}" "${PG_PASSWORD}" "${PG_DB_NAME}" "${mode}" "${table}" <<'PYEOF' 2>/dev/null
 import base64, hashlib, hmac, os, socket, struct, sys
 
-host, port, user, password, dbname, table = sys.argv[1:7]
-mode = sys.argv[7] if len(sys.argv) > 7 else "count"
+host, port, user, password, dbname, mode = sys.argv[1:7]
+table = sys.argv[7] if len(sys.argv) > 7 else ""
 port = int(port)
 
 def send_msg(sock, typ, body):
@@ -253,157 +249,7 @@ def read_msg(sock):
     return typ, data
 
 def auth_code(data):
-    code, = struct.unpack("!I", data[:4])
-    return code
-
-def do_scram(sock, mech):
-    # SCRAM-SHA-256 по RFC 5802; mech уже получен внешним циклом.
-    if mech != b"SCRAM-SHA-256":
-        return False
-    c_nonce = base64.b64encode(os.urandom(16)).decode()
-    # client-first-message = gs2-header ("n,,") + client-first-message-bare
-    client_first_bare = "n=,r=" + c_nonce
-    client_first_message = "n,," + client_first_bare
-    body = mech + b"\x00" + struct.pack("!I", len(client_first_message)) + client_first_message.encode()
-    send_msg(sock, b"p", body)  # SASLInitialResponse
-    typ, data = read_msg(sock)
-    if typ != b"R" or auth_code(data) != 11:  # SASLContinue
-        return False
-    server_first = data[4:].rstrip(b"\x00").decode()
-    parts = dict(p.split("=", 1) for p in server_first.split(",") if "=" in p)
-    s_nonce = parts.get("r", "")
-    if not s_nonce.startswith(c_nonce):
-        return False
-    salt = base64.b64decode(parts.get("s", ""))
-    iterations = int(parts.get("i", "4096"))
-    salted = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, iterations)
-    client_key = hmac.new(salted, b"Client Key", hashlib.sha256).digest()
-    stored_key = hashlib.sha256(client_key).digest()
-    client_final_no_proof = "c=biws,r=" + s_nonce
-    auth_message = ",".join((client_first_bare, server_first, client_final_no_proof))
-    client_sig = hmac.new(stored_key, auth_message.encode(), hashlib.sha256).digest()
-    client_proof = base64.b64encode(bytes(a ^ b for a, b in zip(client_key, client_sig))).decode()
-    client_final = client_final_no_proof + ",p=" + client_proof
-    send_msg(sock, b"p", client_final.encode())  # SASLResponse
-    typ, data = read_msg(sock)
-    if typ != b"R":
-        return False
-    return auth_code(data) == 12  # SASLFinal
-
-def handle_auth(sock, data):
-    """Обрабатывает уже прочитанное сообщение Authentication. True — OK."""
-    code = auth_code(data)
-    if code == 0:  # AuthenticationOk
-        return True
-    if code == 3:  # cleartext password
-        send_msg(sock, b"p", password.encode() + b"\x00")
-        return True
-    if code == 5:  # md5
-        salt = data[4:8]
-        inner = hashlib.md5((password + user).encode()).hexdigest()
-        outer = hashlib.md5(salt + inner.encode()).hexdigest()
-        send_msg(sock, b"p", b"md5" + outer.encode() + b"\x00")
-        return True
-    if code == 10:  # AuthenticationSASL: механизмы в data[4:], завершены \0
-        mech = data[4:].split(b"\x00", 1)[0]
-        return do_scram(sock, mech)
-    return False  # Error/неожиданный шаг
-
-try:
-    sock = socket.create_connection((host, port), timeout=5)
-    params = b"".join(
-        k.encode() + b"\x00" + v.encode() + b"\x00"
-        for k, v in (("user", user), ("database", dbname))
-    ) + b"\x00"
-    body = struct.pack("!I", 196608) + params  # protocol 3.0
-    send_msg(sock, b"", body)  # StartupMessage: только длина + тело
-    # Читаем до ReadyForQuery; каждый R — шаг аутентификации.
-    ready = False
-    while not ready:
-        typ, data = read_msg(sock)
-        if typ is None:
-            break
-        if typ == b"R":
-            if not handle_auth(sock, data):
-                break
-        elif typ == b"Z":
-            ready = True
-        # прочие сообщения (ParameterStatus и т.п.) просто пропускаем
-    if not ready:
-        sys.exit(1)
-    if mode == "latest-id":
-        sql = 'SELECT "_fld113" FROM ' + table + ' ORDER BY "_fld115" DESC LIMIT 1;'
-    else:
-        sql = "SELECT count(*) FROM " + table + ";"
-    send_msg(sock, b"Q", sql.encode() + b"\x00")
-    active = None
-    while True:
-        typ, data = read_msg(sock)
-        if typ is None:
-            break
-        if typ == b"E":  # ErrorResponse: текст ошибки для диагностики
-            fields = data.split(b"\x00")
-            msg = next((f.decode("utf-8", "replace") for f in fields if len(f) > 2 and f[1:2] == b"M"), "?")
-            sys.stderr.write("PG ERROR: " + msg + "\n")
-            sys.exit(1)
-        if typ == b"D":  # DataRow: int16 число полей + int4 длина + текст
-            ln, = struct.unpack("!I", data[2:6])
-            raw = data[6:6 + ln].decode().strip()
-            if mode == "latest-id":
-                active = raw or None  # UUID-текст; NULL — прогон не найден
-            else:
-                active = int(raw or 0)
-        elif typ == b"Z":
-            break
-    sock.close()
-    if active is None:
-        sys.exit(1)
-    print(active)
-    sys.exit(0)
-except Exception as e:
-    sys.stderr.write("EXC: %r\n" % (e,))
-    sys.exit(1)
-PYEOF
-  return $?
-}
-
-# Определение таблицы регистра «РезультатыПрогонов» (РезультатыПрогонов)
-# по сигнатуре колонок в PostgreSQL: колонка-измерение «ИдентификаторПрогона»
-# + ресурс «ДлительностьМс». Имена _inforgNNN зависят от порядка создания
-# объектов конфигурации и не могут быть захардкожены (дефект #32: старый
-# _inforg105 в свежей базе отсутствовал, счётчик всегда падал в ноль).
-resolve_result_table() {
-  [[ -n "${PG_DB_NAME}" ]] || return 1
-  command -v python3 >/dev/null 2>&1 || return 1
-  python3 - "${PG_HOST}" "${PG_PORT}" "${PG_USER}" "${PG_PASSWORD}" "${PG_DB_NAME}" <<'PYEOF' 2>/dev/null
-import base64, hashlib, hmac, os, socket, struct, sys
-
-host, port, user, password, dbname = sys.argv[1:6]
-port = int(port)
-
-def send_msg(sock, typ, body):
-    sock.sendall(typ + struct.pack("!I", len(body) + 4) + body)
-
-def read_msg(sock):
-    hdr = b""
-    while len(hdr) < 5:
-        chunk = sock.recv(5 - len(hdr))
-        if not chunk:
-            return None, None
-        hdr += chunk
-    typ = hdr[:1]
-    ln, = struct.unpack("!I", hdr[1:5])
-    data = b""
-    while len(data) < ln - 4:
-        chunk = sock.recv(ln - 4 - len(data))
-        if not chunk:
-            break
-        data += chunk
-    return typ, data
-
-def auth_code(data):
-    code, = struct.unpack("!I", data[:4])
-    return code
+    return struct.unpack("!I", data[:4])[0]
 
 def do_scram(sock, mech):
     if mech != b"SCRAM-SHA-256":
@@ -430,12 +276,9 @@ def do_scram(sock, mech):
     auth_message = ",".join((client_first_bare, server_first, client_final_no_proof))
     client_sig = hmac.new(stored_key, auth_message.encode(), hashlib.sha256).digest()
     client_proof = base64.b64encode(bytes(a ^ b for a, b in zip(client_key, client_sig))).decode()
-    client_final = client_final_no_proof + ",p=" + client_proof
-    send_msg(sock, b"p", client_final.encode())
+    send_msg(sock, b"p", (client_final_no_proof + ",p=" + client_proof).encode())
     typ, data = read_msg(sock)
-    if typ != b"R":
-        return False
-    return auth_code(data) == 12
+    return typ == b"R" and auth_code(data) == 12
 
 def handle_auth(sock, data):
     code = auth_code(data)
@@ -451,14 +294,12 @@ def handle_auth(sock, data):
         send_msg(sock, b"p", b"md5" + outer.encode() + b"\x00")
         return True
     if code == 10:
-        mech = data[4:].split(b"\x00", 1)[0]
-        return do_scram(sock, mech)
+        return do_scram(sock, data[4:].split(b"\x00", 1)[0])
     return False
 
 def query(sock, sql):
     send_msg(sock, b"Q", sql.encode() + b"\x00")
-    rows = []
-    err = None
+    rows, err = [], None
     while True:
         typ, data = read_msg(sock)
         if typ is None:
@@ -474,8 +315,7 @@ def query(sock, sql):
 
 def data_row_text(row):
     n, = struct.unpack("!H", row[:2])
-    off = 2
-    vals = []
+    off, vals = 2, []
     for _ in range(n):
         ln, = struct.unpack("!i", row[off:off + 4])
         off += 4
@@ -488,12 +328,8 @@ def data_row_text(row):
 
 try:
     sock = socket.create_connection((host, port), timeout=5)
-    params = b"".join(
-        k.encode() + b"\x00" + v.encode() + b"\x00"
-        for k, v in (("user", user), ("database", dbname))
-    ) + b"\x00"
-    body = struct.pack("!I", 196608) + params
-    send_msg(sock, b"", body)
+    params = b"".join(k.encode() + b"\x00" + v.encode() + b"\x00" for k, v in (("user", user), ("database", dbname))) + b"\x00"
+    send_msg(sock, b"", struct.pack("!I", 196608) + params)
     ready = False
     while not ready:
         typ, data = read_msg(sock)
@@ -506,40 +342,60 @@ try:
             ready = True
     if not ready:
         sys.exit(1)
-    # 1. Все таблицы _inforgNNN и их колонки.
-    rows, err = query(sock, "SELECT table_name, column_name FROM information_schema.columns WHERE table_name LIKE '_inforg%' ORDER BY table_name, ordinal_position;")
-    if err:
-        sys.stderr.write("PG ERROR: " + err + "\n")
-        sys.exit(1)
-    cols = {}
-    for row in rows:
-        t, c = data_row_text(row)
-        cols.setdefault(t, []).append(c)
-    # 2. Сигнатура регистра результатов прогонов: _fld113=ИдентификаторПрогона
-    # (первое измерение), _fld115=ДлительностьМс (первый ресурс). Имена колонок
-    # фиксированы схемой 1С: _fldNNN, где NN — сквозной номер объекта.
-    candidates = []
-    for t, cs in sorted(cols.items()):
-        if "_fld113" in cs and "_fld115" in cs:
-            candidates.append(t)
-    if not candidates:
-        sys.stderr.write("Регистр результатов не найден: нет таблицы с _fld113+_fld115. Таблицы: %s\n" % ", ".join(sorted(cols)))
-        sys.exit(1)
-    # 3. При нескольких кандидатах выбираем таблицу с максимумом строк
-    # (основной регистр результатов; служебные регистры обычно пусты).
-    best = None
-    best_cnt = -1
-    for t in candidates:
-        rows2, err2 = query(sock, "SELECT count(*) FROM " + t + ";")
-        cnt = int(data_row_text(rows2[0])[0]) if rows2 and not err2 else 0
-        if cnt > best_cnt:
-            best, best_cnt = t, cnt
-    print(best)
+
+    if mode == "resolve":
+        rows, err = query(sock, "SELECT table_name, column_name FROM information_schema.columns WHERE table_name LIKE '_inforg%' ORDER BY table_name, ordinal_position;")
+        if err:
+            sys.stderr.write("PG ERROR: " + err + "\n")
+            sys.exit(1)
+        cols = {}
+        for row in rows:
+            t, c = data_row_text(row)
+            cols.setdefault(t, []).append(c)
+        candidates = [t for t, cs in sorted(cols.items()) if "_fld113" in cs and "_fld115" in cs]
+        if not candidates:
+            sys.stderr.write("Регистр результатов не найден: нет таблицы с _fld113+_fld115. Таблицы: %s\n" % ", ".join(sorted(cols)))
+            sys.exit(1)
+        best, best_cnt = None, -1
+        for t in candidates:
+            rows2, err2 = query(sock, "SELECT count(*) FROM " + t + ";")
+            cnt = int(data_row_text(rows2[0])[0]) if rows2 and not err2 else 0
+            if cnt > best_cnt:
+                best, best_cnt = t, cnt
+        print(best)
+    else:
+        sql = ('SELECT "_fld113" FROM ' + table + ' ORDER BY "_fld115" DESC LIMIT 1;'
+               if mode == "latest-id" else "SELECT count(*) FROM " + table + ";")
+        rows, err = query(sock, sql)
+        if err:
+            sys.stderr.write("PG ERROR: " + err + "\n")
+            sys.exit(1)
+        active = None
+        if rows:
+            raw = (data_row_text(rows[-1])[0] or "").strip()
+            active = (raw or None) if mode == "latest-id" else int(raw or 0)
+        if active is None:
+            sys.exit(1)
+        print(active)
+    sock.close()
     sys.exit(0)
 except Exception as e:
     sys.stderr.write("EXC: %r\n" % (e,))
     sys.exit(1)
 PYEOF
+  return $?
+}
+
+run_result_count() {
+  local table="${1:-${RESOLVE_CACHE}}"
+  local mode="${2:-count}"
+  [[ -n "${table}" ]] || return 1
+  _pg_wire_py "${mode}" "${table}"
+}
+
+# Определение таблицы регистра «РезультатыПрогонов» по сигнатуре колонок (_fld113 + _fld115).
+resolve_result_table() {
+  _pg_wire_py "resolve"
 }
 
 # Гейт свежести по файлу выгрузки прогона (задача #32, упрощение).

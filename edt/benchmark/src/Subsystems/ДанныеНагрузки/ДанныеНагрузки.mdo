@@ -13,14 +13,4 @@
   <content>Catalog.Склады</content>
   <content>Document.ДвижениеТоваров</content>
   <content>AccumulationRegister.ОстаткиТоваров</content>
-  <content>Catalog.ТпцАналитика</content>
-  <content>Catalog.ТпцБанковскиеСчета</content>
-  <content>Catalog.ТпцКлиенты</content>
-  <content>Document.ТпцОбновлениеСчета</content>
-  <content>InformationRegister.ТпцКурсыВалют</content>
-  <content>InformationRegister.ТпцДопИнфо</content>
-  <content>AccumulationRegister.ТпцИсторияСчета</content>
-  <content>ChartOfCharacteristicTypes.ТпцВидыСубконто</content>
-  <content>ChartOfAccounts.ТпцПланСчетов</content>
-  <content>AccountingRegister.ТпцОсновной</content>
 </mdclass:Subsystem>

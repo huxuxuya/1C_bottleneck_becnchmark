@@ -17,7 +17,7 @@
   <defaultRunMode>ManagedApplication</defaultRunMode>
   <usePurposes>PersonalComputer</usePurposes>
   <scriptVariant>Russian</scriptVariant>
-  <version>0.33.0</version>
+  <version>0.31.1</version>
   <defaultLanguage>Language.Русский</defaultLanguage>
   <briefInformation>
     <key>ru</key>
@@ -84,75 +84,46 @@
   <commonModules>CommonModule.БенчмаркХранилищеПрогонов</commonModules>
   <commonModules>CommonModule.БенчмаркГенераторДанных</commonModules>
   <commonModules>CommonModule.БенчмаркТестыБазовые</commonModules>
-  <commonModules>CommonModule.БенчмаркТестыВычислений</commonModules>
   <commonModules>CommonModule.БенчмаркЗапуск</commonModules>
   <commonModules>CommonModule.БенчмаркЗапускЭкспрессИТранзакции</commonModules>
   <commonModules>CommonModule.БенчмаркЗапускФоновыеЗадания</commonModules>
   <commonModules>CommonModule.БенчмаркЗапускОбменФайлами</commonModules>
   <commonModules>CommonModule.БенчмаркЗапускАвтодиагностика</commonModules>
-  <commonModules>CommonModule.БенчмаркЗапускПоискПредела</commonModules>
   <commonModules>CommonModule.БенчмаркСравнениеЭкспериментов</commonModules>
   <commonModules>CommonModule.БенчмаркТестДискаФайлы</commonModules>
-  <commonModules>CommonModule.БенчмаркАнализаторыВнешнихЗамеров</commonModules>
   <commonModules>CommonModule.БенчмаркТестСетиВызовСервера</commonModules>
   <commonModules>CommonModule.БенчмаркТестСервераПроцессы</commonModules>
   <commonModules>CommonModule.БенчмаркФоновыеЗаданияТестов</commonModules>
-  <commonModules>CommonModule.БенчмаркТестСетиСерияВызововВызовСервера</commonModules>
-  <commonModules>CommonModule.БенчмаркТестСервераФоновыеЗадания</commonModules>
-  <commonModules>CommonModule.БенчмаркТестСУБДБлокировкаПоКлючу</commonModules>
-  <commonModules>CommonModule.БенчмаркТестСУБДШиринаБлокировок</commonModules>
-  <commonModules>CommonModule.БенчмаркТестПлатформыРасширения</commonModules>
-  <commonModules>CommonModule.БенчмаркТестПлатформыПодписка</commonModules>
-  <commonModules>CommonModule.БенчмаркТестКлиентаФормаКлиент</commonModules>
   <commonModules>CommonModule.БенчмаркТестПлатформыПраваДоступа</commonModules>
   <commonModules>CommonModule.БенчмаркТестСУБДКонкуренцияЗаИтоги</commonModules>
   <commonModules>CommonModule.БенчмаркТестыПодсистем</commonModules>
-  <commonModules>CommonModule.БенчмаркТестСервераСменаПроцесса</commonModules>
-  <commonModules>CommonModule.БенчмаркТестСервераСменаПроцессаКлиентСервер</commonModules>
-  <commonModules>CommonModule.БенчмаркТестСервераСменаПроцессаВызовСервера</commonModules>
-  <commonModules>CommonModule.БенчмаркТестСетиВебПубликацияКлиентСервер</commonModules>
-  <commonModules>CommonModule.БенчмаркТестСетиВебПубликацияВызовСервера</commonModules>
   <commonModules>CommonModule.БенчмаркВозможностиСреды</commonModules>
   <commonModules>CommonModule.БенчмаркСтатистикаНагрузки</commonModules>
   <commonModules>CommonModule.БенчмаркПравилаДиагностики</commonModules>
   <commonModules>CommonModule.БенчмаркПрофилиНагрузки</commonModules>
   <commonModules>CommonModule.БенчмаркИсполнительНагрузки</commonModules>
   <commonModules>CommonModule.БенчмаркРаботникНагрузки</commonModules>
-  <commonModules>CommonModule.БенчмаркИсторияНагрузки</commonModules>
   <commonModules>CommonModule.БенчмаркПределНагрузки</commonModules>
   <commonModules>CommonModule.БенчмаркВлияниеНагрузки</commonModules>
   <commonModules>CommonModule.БенчмаркПланДиагностики</commonModules>
   <commonModules>CommonModule.БенчмаркЗаключение</commonModules>
   <commonModules>CommonModule.БенчмаркМаршрутДиагностики</commonModules>
   <commonModules>CommonModule.БенчмаркСвязиМаршрута</commonModules>
-  <commonModules>CommonModule.БенчмаркКаталогДиагностики</commonModules>
-  <commonModules>CommonModule.БенчмаркРекомендацииДиагностики</commonModules>
   <commonModules>CommonModule.БенчмаркФормаПредставлениеКлиентСервер</commonModules>
   <commonModules>CommonModule.БенчмаркРеестрТестов</commonModules>
   <commonModules>CommonModule.БенчмаркДиспетчерТестов</commonModules>
-  <commonModules>CommonModule.БенчмаркДиспетчерТестовВызовСервера</commonModules>
   <commonModules>CommonModule.БенчмаркДиспетчерТестовКлиент</commonModules>
-  <commonModules>CommonModule.БенчмаркТестПроцессораКод1С</commonModules>
-  <commonModules>CommonModule.БенчмаркТестСетиСерияВызововКлиентСервер</commonModules>
   <commonModules>CommonModule.БенчмаркФормаМаршрутСервер</commonModules>
-  <commonModules>CommonModule.БенчмаркФормаТестПроцессораСервер</commonModules>
   <commonModules>CommonModule.БенчмаркФормаСтартСервер</commonModules>
   <commonModules>CommonModule.БенчмаркФормаДиагностикиСервер</commonModules>
-  <commonModules>CommonModule.БенчмаркФормаПрогонСервер</commonModules>
   <commonModules>CommonModule.БенчмаркКонсольныйЗапускВызовСервера</commonModules>
-  <commonModules>CommonModule.БенчмаркЭталоны</commonModules>
-  <commonModules>CommonModule.БенчмаркТестTPC1C</commonModules>
   <eventSubscriptions>EventSubscription.ТестРасширенияПодписка</eventSubscriptions>
   <catalogs>Catalog.Товары</catalogs>
   <catalogs>Catalog.Склады</catalogs>
   <catalogs>Catalog.ТестПраваДоступаДанные</catalogs>
-  <catalogs>Catalog.ТпцАналитика</catalogs>
-  <catalogs>Catalog.ТпцБанковскиеСчета</catalogs>
-  <catalogs>Catalog.ТпцКлиенты</catalogs>
   <documents>Document.ДвижениеТоваров</documents>
   <documents>Document.ПрогонИспытаний</documents>
   <documents>Document.ТестРасширенияДокумент</documents>
-  <documents>Document.ТпцОбновлениеСчета</documents>
   <dataProcessors>DataProcessor.ЗапускБенчмарка</dataProcessors>
   <informationRegisters>InformationRegister.РезультатыПрогонов</informationRegisters>
   <informationRegisters>InformationRegister.ПопыткиТестов</informationRegisters>
@@ -161,11 +132,5 @@
   <informationRegisters>InformationRegister.РезультатыТестаДиска</informationRegisters>
   <informationRegisters>InformationRegister.ПаспортаСистем</informationRegisters>
   <informationRegisters>InformationRegister.ФлагиОстановкиПрогонов</informationRegisters>
-  <informationRegisters>InformationRegister.ТпцКурсыВалют</informationRegisters>
-  <informationRegisters>InformationRegister.ТпцДопИнфо</informationRegisters>
   <accumulationRegisters>AccumulationRegister.ОстаткиТоваров</accumulationRegisters>
-  <accumulationRegisters>AccumulationRegister.ТпцИсторияСчета</accumulationRegisters>
-  <chartsOfCharacteristicTypes>ChartOfCharacteristicTypes.ТпцВидыСубконто</chartsOfCharacteristicTypes>
-  <chartsOfAccounts>ChartOfAccounts.ТпцПланСчетов</chartsOfAccounts>
-  <accountingRegisters>AccountingRegister.ТпцОсновной</accountingRegisters>
 </mdclass:Configuration>

@@ -5,7 +5,7 @@
     <key>ru</key>
     <value>Тест Native API: системные методы</value>
   </synonym>
-  <comment>Runtime-проверки GetSystemInfo/GetProcessInfo/ResolveHost/Measure-all через Native API</comment>
+  <comment>Runtime-проверки GetSystemInfo/GetProcessInfo/Measure-all через Native API</comment>
   <clientManagedApplication>true</clientManagedApplication>
   <clientOrdinaryApplication>true</clientOrdinaryApplication>
 </mdclass:CommonModule>

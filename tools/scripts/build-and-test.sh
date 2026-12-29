@@ -65,7 +65,7 @@ fi
 # Проверяет свежесть конфигурации и тестового расширения отдельно: EDT экспортирует
 # cf и cfe по очереди, поэтому у них независимые отметки времени.
 WORKSPACE="${WORKSPACE}" XML_DIR="${XML_DIR}" \
-  "${WORKSPACE}/tools/scripts/check-edt-export-freshness.sh"
+  python3 -B "${WORKSPACE}/tools/scripts/edt.py" check-freshness
 
 mkdir -p "${REPORTS_DIR}"
 # Прежние артефакты не стираются, а сохраняются как *.prev: неудачный прогон
@@ -434,7 +434,7 @@ if [[ -f "${REPORTS_DIR}/exitcode.txt" ]]; then
     exit "${TEST_CODE:-1}"
   fi
 
-python3 - "${REPORTS_DIR}/junit.xml" "${REPORTS_DIR}/yaxunit.log" "${MIN_YAXUNIT_TESTS:-213}" <<'PY'
+python3 - "${REPORTS_DIR}/junit.xml" "${REPORTS_DIR}/yaxunit.log" "${MIN_YAXUNIT_TESTS:-188}" <<'PY'
 import sys
 import re
 import xml.etree.ElementTree as ET

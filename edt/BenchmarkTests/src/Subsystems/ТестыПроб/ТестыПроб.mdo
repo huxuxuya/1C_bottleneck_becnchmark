@@ -17,15 +17,11 @@
   <content>CommonModule.Тест_Проба026_СкоростьBSL</content>
   <content>CommonModule.Тест_Проба029_РаспределениеРабочихПроцессов</content>
   <content>CommonModule.Тест_Проба034_ОчередьФоновыхЗаданий</content>
-  <content>CommonModule.Тест_Проба035_КонтрактСбораСмены</content>
-  <content>CommonModule.Тест_Проба035_СменаРабочегоПроцесса</content>
-  <content>CommonModule.Тест_Проба036046_НативноеХранилищеКлиент</content>
   <content>CommonModule.Тест_Проба042_ФайловыйВводВывод</content>
   <content>CommonModule.Тест_Проба062_УправляемаяБлокировкаПоКлючу</content>
   <content>CommonModule.Тест_Проба063_ШиринаУправляемойБлокировки</content>
   <content>CommonModule.Тест_Проба070_ПолосаОдногоСоединенияКлиент</content>
   <content>CommonModule.Тест_Проба070ПолосаОдногоСоединенияКлиентСервер</content>
-  <content>CommonModule.Тест_Проба071072_НативнаяСетьКлиент</content>
   <content>CommonModule.Тест_Проба078_КлиентскоеИзмерениеКлиент</content>
   <content>CommonModule.Тест_Проба078_ПакетнаяИОдиночнаяОбработка</content>
   <content>CommonModule.Тест_Проба081_КонкуренцияЗаИтоги</content>
@@ -34,16 +30,12 @@
   <content>CommonModule.Тест_Проба083_ПодготовкаRLS</content>
   <content>CommonModule.Тест_Проба084_СтоимостьОбработчикаРасширения</content>
   <content>CommonModule.Тест_Проба088ГотовностьИнтерфейсаКлиент</content>
-  <content>CommonModule.Тест_Проба089_ПутьВебПубликацииКлиент</content>
   <content>CommonModule.Тест_Пробы001_011_CPU</content>
-  <content>CommonModule.Тест_Пробы012_017_ВиртуализацияИNUMA</content>
-  <content>CommonModule.Тест_Пробы018_025_Память</content>
   <content>CommonModule.Тест_Пробы027_077_ВызовыИКонтекстКлиент</content>
   <content>CommonModule.Тест_Пробы047_057_БДЗапросы</content>
   <content>CommonModule.Тест_Пробы059_068_ТранзакцииИБлокировки</content>
   <content>CommonModule.Тест_Пробы086_088_КлиентскиеИзмеренияКлиент</content>
   <content>CommonModule.Тест_Пробы_Базовые</content>
-  <content>CommonModule.Тест_ТестTPC1C</content>
   <content>DataProcessor.Тест_Проба070ПолосаОдногоСоединения</content>
   <content>DataProcessor.Тест_Проба074ЧувствительностьРазмеруСообщения</content>
   <content>DataProcessor.Тест_Проба077КонтекстФормы</content>

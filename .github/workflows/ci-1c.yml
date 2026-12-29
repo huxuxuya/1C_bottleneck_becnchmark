@@ -338,7 +338,7 @@ jobs:
                 $prefetchProc = $null
               }
             }
-            & ".\tools\scripts\ci-finalize-summary.ps1"
+            & ".\tools\scripts\ci-generate-dashboard.ps1" -Finalize
           } finally {
             if ($prefetchProc -and -not $prefetchProc.HasExited) {
               try { $prefetchProc.Kill() } catch {}

@@ -15,6 +15,10 @@ def main():
     form = Path("edt/benchmark/src/DataProcessors/ЗапускБенчмарка/Forms/Форма/Form.form")
     ET.parse(form)
     print(f"XML читается: {form}", flush=True)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import sync_baselines
+    if sync_baselines.check_baselines() != 0:
+        raise SystemExit(1)
     print(f"Статика пройдена за {time.monotonic()-start:.2f} с. Компиляция и клиент не запускались.", flush=True)
     reports = [p for pattern in ("*/result*.tsv", "*/*/result*.tsv")
                for p in Path("build").glob(pattern)
