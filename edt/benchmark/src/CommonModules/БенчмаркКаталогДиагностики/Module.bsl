@@ -419,6 +419,7 @@
 	Для Каждого Пара Из СтрРазделить(
 			"client|Клиент;network|Сеть;server-1c|Сервер 1С;database|СУБД;"
 			+ "storage|Диск (файлы);app-operations|Операции;"
+			+ "gilev-tpc|Тест Гилёва (TPC-1C);"
 			+ "load-tests|Нагрузочные испытания", ";") Цикл
 		Части = СтрРазделить(Пара, "|");
 		Участок = Новый Структура;
@@ -614,20 +615,22 @@
 // классические ACID-транзакции TPC-B и клиент-серверный TPC-A).
 Процедура СоздатьДополнительныеБазовыеОперации(Знач Узлы, Знач Карта, Знач Ограничения)
 	Таблица =
-		"node-mem-collection.disk-temp-io|node-section-server-1c|MEM_COLLECTION|DISK_TEMP_IO|Диск сервера 1С (временный файл)" + Символы.ПС
-		+ "node-doc-posting.report-balance|node-section-app-operations|DOC_POSTING|REPORT_BALANCE|Отчёт по остаткам и оборотам" + Символы.ПС
-		+ "node-doc-posting.tpc-b-tx|node-section-app-operations|DOC_POSTING|TPC_B_TX|TPC-B: серверные ACID-транзакции" + Символы.ПС
-		+ "node-doc-posting.tpc-a-tx|node-section-app-operations|DOC_POSTING|TPC_A_TX|TPC-A: клиент → сервер → СУБД";
+		"node-mem-collection.disk-temp-io|node-section-server-1c|MEM_COLLECTION|DISK_TEMP_IO|Диск сервера 1С (временный файл)|Базовая" + Символы.ПС
+		+ "node-doc-posting.report-balance|node-section-app-operations|DOC_POSTING|REPORT_BALANCE|Отчёт по остаткам и оборотам|Базовая" + Символы.ПС
+		+ "node-doc-posting.tpc-b-tx|node-section-app-operations|DOC_POSTING|TPC_B_TX|TPC-B: серверные ACID-транзакции|Базовая" + Символы.ПС
+		+ "node-doc-posting.tpc-a-tx|node-section-app-operations|DOC_POSTING|TPC_A_TX|TPC-A: клиент → сервер → СУБД|Базовая" + Символы.ПС
+		+ "node-gilev-tpc.express|node-section-gilev-tpc|GILEV_TPC|GILEV_TPC|Тест Гилёва (TPC-1C): экспресс (300 циклов)|Базовая" + Символы.ПС
+		+ "node-gilev-tpc.classic|node-section-gilev-tpc|GILEV_TPC|GILEV_TPC_CLASSIC|Тест Гилёва (TPC-1C): классический (5 000 циклов)|Углубление";
 	Для Каждого СтрокаТаблицы Из СтрРазделить(Таблица, Символы.ПС) Цикл
 		Части = СтрРазделить(СтрокаТаблицы, "|");
-		Если Части.Количество() <> 5 Тогда
+		Если Части.Количество() <> 6 Тогда
 			Продолжить;
 		КонецЕсли;
 		Узел = НовыйУзелКаталога(Части[0], Части[1], Части[2], "Операция", "СоставнаяОперация", Части[4]);
 		Узел.КодОперации = Части[3];
 		Узел.КодТочки = Части[3];
 		Узел.КодМетодики = "";
-		Узел.Этап = "Базовая";
+		Узел.Этап = Части[5];
 		Узел.КатегорияУзла = "ОсновнаяОперация";
 		ДобавитьУзел(Узлы, Карта, Узел, Ограничения);
 	КонецЦикла;
@@ -1213,6 +1216,12 @@
 	КонецЕсли;
 
 	Если ЭтоБазоваяПробаПрофиля(КодВерх) Тогда
+		Возврат Истина;
+	КонецЕсли;
+
+	// Отдельный компонент «Тест Гилёва (TPC-1C)» доступен в обоих режимах и во всех одиночных профилях.
+	Если (КодВерх = "GILEV_TPC" Или КодВерх = "GILEV_TPC_CLASSIC")
+		И (ПрофильНорм = "guest-fast-single" Или ПрофильНорм = "guest-full-single") Тогда
 		Возврат Истина;
 	КонецЕсли;
 

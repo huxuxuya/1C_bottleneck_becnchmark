@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:Catalog xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:core="http://g5.1c.ru/v8/dt/mcore" xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="97480bd9-3c67-40f0-8e9b-f5601acf833a">
+  <producedTypes>
+    <objectType typeId="d03ade42-cb25-43e9-bb7e-9add21078ca8" valueTypeId="8240fab5-6dff-4030-9185-e3f6ded6aa60"/>
+    <refType typeId="b406a727-194b-4337-960f-1eb273335090" valueTypeId="0464af1e-fcc0-4baf-969d-a6ff3adab99c"/>
+    <selectionType typeId="77f6ba67-31ef-4946-8905-d98955773937" valueTypeId="c3865f11-d896-4d9f-9608-09539c19fbdc"/>
+    <listType typeId="ef552154-60b1-4201-b179-1c77f449f7e2" valueTypeId="d60d9c56-44ec-426b-b440-702c066987a5"/>
+    <managerType typeId="4709ef95-29dc-4852-8744-6c55c812513e" valueTypeId="b42abe59-6728-4f5e-81f4-43f818e78734"/>
+  </producedTypes>
+  <name>ГилевБанковскиеСчета</name>
+  <synonym>
+    <key>ru</key>
+    <value>Гилёв: банковские счета</value>
+  </synonym>
+  <useStandardCommands>false</useStandardCommands>
+  <inputByString>Catalog.ГилевБанковскиеСчета.StandardAttribute.Description</inputByString>
+  <inputByString>Catalog.ГилевБанковскиеСчета.StandardAttribute.Code</inputByString>
+  <fullTextSearchOnInputByString>DontUse</fullTextSearchOnInputByString>
+  <createOnInput>Use</createOnInput>
+  <dataLockControlMode>Managed</dataLockControlMode>
+  <fullTextSearch>DontUse</fullTextSearch>
+  <levelCount>2</levelCount>
+  <foldersOnTop>true</foldersOnTop>
+  <codeLength>11</codeLength>
+  <descriptionLength>100</descriptionLength>
+  <codeType>String</codeType>
+  <codeAllowedLength>Variable</codeAllowedLength>
+  <checkUnique>true</checkUnique>
+  <autonumbering>true</autonumbering>
+  <defaultPresentation>AsDescription</defaultPresentation>
+  <editType>InDialog</editType>
+  <choiceMode>BothWays</choiceMode>
+  <attributes uuid="1e680877-7681-4d15-848d-6ba9fbdcbe9f">
+    <name>ИдентификаторСерии</name>
+    <synonym>
+      <key>ru</key>
+      <value>Идентификатор серии</value>
+    </synonym>
+    <type>
+      <types>String</types>
+      <stringQualifiers>
+        <length>36</length>
+      </stringQualifiers>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fillValue xsi:type="core:StringValue">
+      <value></value>
+    </fillValue>
+    <indexing>Index</indexing>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
+  </attributes>
+</mdclass:Catalog>

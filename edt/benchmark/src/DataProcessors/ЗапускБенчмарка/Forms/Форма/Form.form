@@ -11671,6 +11671,66 @@
             <commandName>Form.Command.ВыполнитьНативныеДиагностикиCPU</commandName>
             <locationInCommandBar>InCommandBar</locationInCommandBar>
           </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаТестГилеваЭкспресс</name>
+            <id>22950</id>
+            <title>
+              <key>ru</key>
+              <value>Тест Гилёва (TPC-1C): экспресс (300 циклов)</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <extendedTooltip>
+              <name>КнопкаТестГилеваЭкспрессРасширеннаяПодсказка</name>
+              <id>22951</id>
+              <title>
+                <key>ru</key>
+                <value>Эмуляция теста Гилёва (TPC-1C): 300 полных циклов (СрезПоследних, запись 2 справочников, проведение документа в 3 регистра). Результат считается в баллах Гилёва (циклов/с) отдельным компонентом и не меняет общий индекс 4 компонентов.</value>
+              </title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <type>UsualButton</type>
+            <commandName>Form.Command.ВыполнитьТестГилеваЭкспресс</commandName>
+            <locationInCommandBar>InCommandBar</locationInCommandBar>
+          </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаТестГилеваКлассический</name>
+            <id>22952</id>
+            <title>
+              <key>ru</key>
+              <value>Тест Гилёва (TPC-1C): классический (5 000 циклов)</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <extendedTooltip>
+              <name>КнопкаТестГилеваКлассическийРасширеннаяПодсказка</name>
+              <id>22953</id>
+              <title>
+                <key>ru</key>
+                <value>Полная эмуляция классического теста Гилёва (TPC-1C): 5 000 полных циклов с защитным лимитом 10 минут. Созданные записи безопасно удаляются после замера.</value>
+              </title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <type>UsualButton</type>
+            <commandName>Form.Command.ВыполнитьТестГилеваКлассический</commandName>
+            <locationInCommandBar>InCommandBar</locationInCommandBar>
+          </items>
           <visible>true</visible>
           <enabled>true</enabled>
           <userVisible>
@@ -15932,6 +15992,40 @@
     <action xsi:type="form:FormCommandHandlerContainer">
       <handler>
         <name>ВыполнитьНативныеДиагностикиCPU</name>
+      </handler>
+    </action>
+    <currentRowUse>Auto</currentRowUse>
+  </formCommands>
+  <formCommands>
+    <name>ВыполнитьТестГилеваЭкспресс</name>
+    <title>
+      <key>ru</key>
+      <value>Тест Гилёва (TPC-1C): экспресс (300 циклов)</value>
+    </title>
+    <id>22954</id>
+    <use>
+      <common>true</common>
+    </use>
+    <action xsi:type="form:FormCommandHandlerContainer">
+      <handler>
+        <name>ВыполнитьТестГилеваЭкспресс</name>
+      </handler>
+    </action>
+    <currentRowUse>Auto</currentRowUse>
+  </formCommands>
+  <formCommands>
+    <name>ВыполнитьТестГилеваКлассический</name>
+    <title>
+      <key>ru</key>
+      <value>Тест Гилёва (TPC-1C): классический (5 000 циклов)</value>
+    </title>
+    <id>22955</id>
+    <use>
+      <common>true</common>
+    </use>
+    <action xsi:type="form:FormCommandHandlerContainer">
+      <handler>
+        <name>ВыполнитьТестГилеваКлассический</name>
       </handler>
     </action>
     <currentRowUse>Auto</currentRowUse>

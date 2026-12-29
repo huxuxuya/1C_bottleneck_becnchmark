@@ -13,4 +13,14 @@
   <content>Catalog.Склады</content>
   <content>Document.ДвижениеТоваров</content>
   <content>AccumulationRegister.ОстаткиТоваров</content>
+  <content>Catalog.ГилевАналитика</content>
+  <content>Catalog.ГилевБанковскиеСчета</content>
+  <content>Catalog.ГилевКлиенты</content>
+  <content>Document.ГилевОбновлениеСчета</content>
+  <content>InformationRegister.ГилевКурсыВалют</content>
+  <content>InformationRegister.ГилевДопИнфо</content>
+  <content>AccumulationRegister.ГилевИсторияСчета</content>
+  <content>ChartOfCharacteristicTypes.ГилевВидыСубконто</content>
+  <content>ChartOfAccounts.ГилевПланСчетов</content>
+  <content>AccountingRegister.ГилевОсновной</content>
 </mdclass:Subsystem>

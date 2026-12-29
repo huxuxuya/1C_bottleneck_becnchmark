@@ -141,13 +141,18 @@
   <commonModules>CommonModule.БенчмаркФормаПрогонСервер</commonModules>
   <commonModules>CommonModule.БенчмаркКонсольныйЗапускВызовСервера</commonModules>
   <commonModules>CommonModule.БенчмаркЭталоны</commonModules>
+  <commonModules>CommonModule.БенчмаркТестГилева</commonModules>
   <eventSubscriptions>EventSubscription.ТестРасширенияПодписка</eventSubscriptions>
   <catalogs>Catalog.Товары</catalogs>
   <catalogs>Catalog.Склады</catalogs>
   <catalogs>Catalog.ТестПраваДоступаДанные</catalogs>
+  <catalogs>Catalog.ГилевАналитика</catalogs>
+  <catalogs>Catalog.ГилевБанковскиеСчета</catalogs>
+  <catalogs>Catalog.ГилевКлиенты</catalogs>
   <documents>Document.ДвижениеТоваров</documents>
   <documents>Document.ПрогонИспытаний</documents>
   <documents>Document.ТестРасширенияДокумент</documents>
+  <documents>Document.ГилевОбновлениеСчета</documents>
   <dataProcessors>DataProcessor.ЗапускБенчмарка</dataProcessors>
   <informationRegisters>InformationRegister.РезультатыПрогонов</informationRegisters>
   <informationRegisters>InformationRegister.ПопыткиТестов</informationRegisters>
@@ -156,5 +161,11 @@
   <informationRegisters>InformationRegister.РезультатыТестаДиска</informationRegisters>
   <informationRegisters>InformationRegister.ПаспортаСистем</informationRegisters>
   <informationRegisters>InformationRegister.ФлагиОстановкиПрогонов</informationRegisters>
+  <informationRegisters>InformationRegister.ГилевКурсыВалют</informationRegisters>
+  <informationRegisters>InformationRegister.ГилевДопИнфо</informationRegisters>
   <accumulationRegisters>AccumulationRegister.ОстаткиТоваров</accumulationRegisters>
+  <accumulationRegisters>AccumulationRegister.ГилевИсторияСчета</accumulationRegisters>
+  <chartsOfCharacteristicTypes>ChartOfCharacteristicTypes.ГилевВидыСубконто</chartsOfCharacteristicTypes>
+  <chartsOfAccounts>ChartOfAccounts.ГилевПланСчетов</chartsOfAccounts>
+  <accountingRegisters>AccountingRegister.ГилевОсновной</accountingRegisters>
 </mdclass:Configuration>

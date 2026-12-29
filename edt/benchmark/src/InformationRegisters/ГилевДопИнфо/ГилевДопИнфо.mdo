@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:InformationRegister xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:core="http://g5.1c.ru/v8/dt/mcore" xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="045993bb-156d-403c-9808-7ee7c821ca67">
+  <producedTypes>
+    <selectionType typeId="8c112be7-2122-47d8-9c57-0e5fe6ee25a1" valueTypeId="1fa34eb5-d005-49b8-b822-237ae4ce1dc9"/>
+    <listType typeId="0f8c84d6-be5a-40bd-84da-a5bb7d5e928e" valueTypeId="32b2978f-816a-46d0-9bfc-265ab67d0098"/>
+    <managerType typeId="cb23bf66-8dc6-49bc-a083-6abf9a16cc68" valueTypeId="6e2f5483-cc0a-49e1-9b1d-79a9d6c69391"/>
+    <recordSetType typeId="8497853f-5f81-4f5d-87ab-580a1f621813" valueTypeId="d0e64142-007e-4009-bbf0-3dbfa39df984"/>
+    <recordKeyType typeId="9b5fbbb3-6d84-4970-89b6-5a57c09c35cf" valueTypeId="ff94405a-1c9e-4fdd-878f-be930605dfb1"/>
+    <recordType typeId="0374b6ad-32ef-44be-9b6a-34d8c45a60a5" valueTypeId="4ed4f662-b87e-44c7-a292-4d4325132aa4"/>
+    <recordManagerType typeId="38ee4a17-1d83-4897-877d-68792b6642d7" valueTypeId="ce3e1e3b-f3bc-4aea-a4f7-8172278657cc"/>
+  </producedTypes>
+  <name>ГилевДопИнфо</name>
+  <synonym>
+    <key>ru</key>
+    <value>Гилёв: дополнительная информация</value>
+  </synonym>
+  <useStandardCommands>false</useStandardCommands>
+  <dataLockControlMode>Managed</dataLockControlMode>
+  <informationRegisterPeriodicity>RecorderPosition</informationRegisterPeriodicity>
+  <writeMode>RecorderSubordinate</writeMode>
+  <resources uuid="5f26d9b6-39d3-4c38-83af-318c2cd3c604">
+    <name>Инфо</name>
+    <synonym>
+      <key>ru</key>
+      <value>Инфо</value>
+    </synonym>
+    <type>
+      <types>String</types>
+      <stringQualifiers>
+        <length>150</length>
+      </stringQualifiers>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
+    <fillValue xsi:type="core:UndefinedValue"/>
+  </resources>
+  <dimensions uuid="afb4a867-3b69-4a18-b4e4-95b6a0455d0a">
+    <name>Организация</name>
+    <synonym>
+      <key>ru</key>
+      <value>Организация</value>
+    </synonym>
+    <type>
+      <types>CatalogRef.ГилевАналитика</types>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <denyIncompleteValues>true</denyIncompleteValues>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
+    <fillValue xsi:type="core:UndefinedValue"/>
+    <master>true</master>
+    <mainFilter>true</mainFilter>
+  </dimensions>
+  <dimensions uuid="747f7bba-4448-4e64-b337-c6ef3c31ec11">
+    <name>Подразделение</name>
+    <synonym>
+      <key>ru</key>
+      <value>Подразделение</value>
+    </synonym>
+    <type>
+      <types>CatalogRef.ГилевАналитика</types>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <denyIncompleteValues>true</denyIncompleteValues>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
+    <fillValue xsi:type="core:UndefinedValue"/>
+    <master>true</master>
+    <mainFilter>true</mainFilter>
+  </dimensions>
+</mdclass:InformationRegister>

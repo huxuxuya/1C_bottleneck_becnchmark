@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:AccumulationRegister xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:core="http://g5.1c.ru/v8/dt/mcore" xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="d383f893-974f-4b1f-80ff-faee51441019">
+  <producedTypes>
+    <selectionType typeId="5e4fbb7e-f813-4098-9d5d-43ed011b9585" valueTypeId="f198b0be-2285-444e-9c2c-a9d222a1faf1"/>
+    <listType typeId="ec8e7135-7395-4821-b0ea-a3c3aeb5e6dd" valueTypeId="35c8f97d-646a-4dec-b966-b91e4ebd63f2"/>
+    <managerType typeId="657b6449-3f80-462d-8fef-a6d2867d081b" valueTypeId="d4b08a7f-2441-4aea-9d39-3416c560cac7"/>
+    <recordSetType typeId="18711f76-8c7a-4a3b-9807-73dec68f7ea9" valueTypeId="99c63c8c-7351-44da-ac87-ac20be72d8e8"/>
+    <recordKeyType typeId="d5d6d188-7f64-4acd-9037-06bc21fe3502" valueTypeId="e5bbb55c-8d6e-466a-ba2b-9d108bfa6dd9"/>
+    <recordType typeId="69d95972-b1b7-4557-bf82-33806ddd4de3" valueTypeId="d3378538-a39d-4f5c-9af7-91a94e06c35e"/>
+  </producedTypes>
+  <name>ГилевИсторияСчета</name>
+  <synonym>
+    <key>ru</key>
+    <value>Гилёв: история счёта</value>
+  </synonym>
+  <useStandardCommands>false</useStandardCommands>
+  <dataLockControlMode>Managed</dataLockControlMode>
+  <resources uuid="1d9caf55-8922-40ff-b915-2be94694df06">
+    <name>Сумма</name>
+    <synonym>
+      <key>ru</key>
+      <value>Сумма</value>
+    </synonym>
+    <type>
+      <types>Number</types>
+      <numberQualifiers>
+        <precision>15</precision>
+        <scale>2</scale>
+      </numberQualifiers>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch>
+  </resources>
+  <attributes uuid="dbde8160-edc9-4139-9f41-6e5a24578a05">
+    <name>СодержимоеОперации</name>
+    <synonym>
+      <key>ru</key>
+      <value>Содержимое операции</value>
+    </synonym>
+    <type>
+      <types>String</types>
+      <stringQualifiers>
+        <length>150</length>
+      </stringQualifiers>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch>
+  </attributes>
+  <dimensions uuid="bf79a506-c0bb-406f-8b0f-9cb7e90895ab">
+    <name>Организация</name>
+    <synonym>
+      <key>ru</key>
+      <value>Организация</value>
+    </synonym>
+    <type>
+      <types>CatalogRef.ГилевАналитика</types>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <useInTotals>true</useInTotals>
+  </dimensions>
+  <dimensions uuid="6bc9b6b6-694f-4c99-bf73-a750a0a33452">
+    <name>Клиент</name>
+    <synonym>
+      <key>ru</key>
+      <value>Клиент</value>
+    </synonym>
+    <type>
+      <types>CatalogRef.ГилевКлиенты</types>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <denyIncompleteValues>true</denyIncompleteValues>
+    <indexing>Index</indexing>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <useInTotals>true</useInTotals>
+  </dimensions>
+  <dimensions uuid="0b85830d-eee4-433f-a144-a111f9cf4fe1">
+    <name>Счет</name>
+    <synonym>
+      <key>ru</key>
+      <value>Счёт</value>
+    </synonym>
+    <type>
+      <types>CatalogRef.ГилевБанковскиеСчета</types>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <denyIncompleteValues>true</denyIncompleteValues>
+    <indexing>Index</indexing>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <useInTotals>true</useInTotals>
+  </dimensions>
+  <dimensions uuid="75fbc41f-aeba-479a-8c21-1695e07315e7">
+    <name>Подразделение</name>
+    <synonym>
+      <key>ru</key>
+      <value>Подразделение</value>
+    </synonym>
+    <type>
+      <types>CatalogRef.ГилевАналитика</types>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <denyIncompleteValues>true</denyIncompleteValues>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <useInTotals>true</useInTotals>
+  </dimensions>
+</mdclass:AccumulationRegister>
