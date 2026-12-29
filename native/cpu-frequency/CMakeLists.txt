@@ -101,4 +101,8 @@ if(BUILD_TESTING)
     add_executable(cpu_frequency_process_info_json tests/process_info_json.cpp)
     target_link_libraries(cpu_frequency_process_info_json PRIVATE cpu_frequency_core)
     add_test(NAME cpu_frequency_process_info_json COMMAND cpu_frequency_process_info_json)
+
+    add_executable(cpu_frequency_system_info_test tests/system_info_test.cpp)
+    target_link_libraries(cpu_frequency_system_info_test PRIVATE cpu_frequency_core)
+    add_test(NAME cpu_frequency_system_info COMMAND cpu_frequency_system_info_test)
 endif()
