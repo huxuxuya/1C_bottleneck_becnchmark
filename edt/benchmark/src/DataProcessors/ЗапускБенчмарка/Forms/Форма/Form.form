@@ -2016,32 +2016,6 @@
               <horizontalAlign>Left</horizontalAlign>
             </extInfo>
           </items>
-          <items xsi:type="form:Decoration">
-            <name>ПолеСтартПоследниеПрогоны</name>
-            <id>9517</id>
-            <title>
-              <key>ru</key>
-              <value>● текущий · ★ эталон · ◆ готовый · клик по роли — эталон</value>
-            </title>
-            <enabled>true</enabled>
-            <userVisible>
-              <common>true</common>
-            </userVisible>
-            <type>Label</type>
-            <autoMaxHeight>true</autoMaxHeight>
-            <horizontalStretch>true</horizontalStretch>
-            <textColor xsi:type="core:ColorDef">
-              <red>107</red>
-              <green>114</green>
-              <blue>128</blue>
-            </textColor>
-            <font xsi:type="core:FontDef">
-              <height>8.0</height>
-            </font>
-            <extInfo xsi:type="form:LabelDecorationExtInfo">
-              <horizontalAlign>Right</horizontalAlign>
-            </extInfo>
-          </items>
           <visible>true</visible>
           <enabled>true</enabled>
           <userVisible>
@@ -2951,6 +2925,32 @@
             <searchStringLocation>None</searchStringLocation>
             <viewStatusLocation>None</viewStatusLocation>
             <searchControlLocation>None</searchControlLocation>
+          </items>
+          <items xsi:type="form:Decoration">
+            <name>ПолеСтартПоследниеПрогоны</name>
+            <id>9517</id>
+            <title>
+              <key>ru</key>
+              <value>● текущий · ★ эталон · ◆ готовый · клик по роли — эталон</value>
+            </title>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <type>Label</type>
+            <autoMaxHeight>true</autoMaxHeight>
+            <horizontalStretch>true</horizontalStretch>
+            <textColor xsi:type="core:ColorDef">
+              <red>107</red>
+              <green>114</green>
+              <blue>128</blue>
+            </textColor>
+            <font xsi:type="core:FontDef">
+              <height>8.0</height>
+            </font>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
           </items>
           <visible>true</visible>
           <enabled>true</enabled>
