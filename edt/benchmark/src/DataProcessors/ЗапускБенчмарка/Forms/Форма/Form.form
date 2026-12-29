@@ -310,7 +310,7 @@
         <id>20321</id>
         <title>
           <key>ru</key>
-          <value>Запись в ИБ · 1 поток</value>
+          <value>Тестовые записи (очищаются) · 1 поток</value>
         </title>
         <visible>false</visible>
         <enabled>true</enabled>
