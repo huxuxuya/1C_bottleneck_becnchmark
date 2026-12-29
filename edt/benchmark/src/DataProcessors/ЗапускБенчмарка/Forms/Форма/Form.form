@@ -1223,6 +1223,34 @@
                 <autoMaxWidth>true</autoMaxWidth>
                 <autoMaxHeight>true</autoMaxHeight>
               </items>
+              <items xsi:type="form:Button">
+                <name>ТаблицаСтартИсторияКонтекстноеМенюОтправитьВОблако</name>
+                <id>23109</id>
+                <title>
+                  <key>ru</key>
+                  <value>☁ Отправить в облако…</value>
+                </title>
+                <visible>true</visible>
+                <enabled>true</enabled>
+                <userVisible>
+                  <common>true</common>
+                </userVisible>
+                <extendedTooltip>
+                  <name>ТаблицаСтартИсторияКонтекстноеМенюОтправитьВОблакоРасширеннаяПодсказка</name>
+                  <id>23110</id>
+                  <type>Label</type>
+                  <autoMaxWidth>true</autoMaxWidth>
+                  <autoMaxHeight>true</autoMaxHeight>
+                  <extInfo xsi:type="form:LabelDecorationExtInfo">
+                    <horizontalAlign>Left</horizontalAlign>
+                  </extInfo>
+                </extendedTooltip>
+                <commandName>Form.Command.ОтправитьПрогонВОблако</commandName>
+                <type>CommandBarButton</type>
+                <representation>Auto</representation>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+              </items>
               <autoFill>true</autoFill>
             </contextMenu>
             <readOnly>true</readOnly>
