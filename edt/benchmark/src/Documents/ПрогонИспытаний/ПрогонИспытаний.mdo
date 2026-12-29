@@ -15,6 +15,7 @@
   <objectPresentation><key>ru</key><value>Прогон испытаний</value></objectPresentation>
   <listPresentation><key>ru</key><value>Прогоны испытаний</value></listPresentation>
   <useStandardCommands>true</useStandardCommands>
+  <defaultObjectForm>Document.ПрогонИспытаний.Form.ФормаДокумента</defaultObjectForm>
   <inputByString>Document.ПрогонИспытаний.StandardAttribute.Number</inputByString>
   <fullTextSearchOnInputByString>DontUse</fullTextSearchOnInputByString>
   <createOnInput>DontUse</createOnInput><dataLockControlMode>Managed</dataLockControlMode>
@@ -187,4 +188,13 @@
     <fullTextSearch>Use</fullTextSearch><dataHistory>Use</dataHistory><fillValue xsi:type="core:UndefinedValue"/>
   </attributes>
   </tabularSections>
+  <forms uuid="30000000-0000-4000-8000-000000000050">
+    <name>ФормаДокумента</name>
+    <synonym>
+      <key>ru</key>
+      <value>Форма документа</value>
+    </synonym>
+    <usePurposes>PersonalComputer</usePurposes>
+    <usePurposes>MobileDevice</usePurposes>
+  </forms>
 </mdclass:Document>
