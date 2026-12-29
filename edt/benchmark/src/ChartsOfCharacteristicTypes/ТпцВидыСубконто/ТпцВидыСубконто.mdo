@@ -13,6 +13,10 @@
     <key>ru</key>
     <value>Тпц: виды субконто</value>
   </synonym>
+  <objectPresentation>
+    <key>ru</key>
+    <value>Вид субконто TPC-1C</value>
+  </objectPresentation>
   <useStandardCommands>false</useStandardCommands>
   <inputByString>ChartOfCharacteristicTypes.ТпцВидыСубконто.StandardAttribute.Description</inputByString>
   <inputByString>ChartOfCharacteristicTypes.ТпцВидыСубконто.StandardAttribute.Code</inputByString>

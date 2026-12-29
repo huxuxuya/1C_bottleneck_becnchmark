@@ -12,6 +12,10 @@
     <key>ru</key>
     <value>Тпц: клиенты</value>
   </synonym>
+  <objectPresentation>
+    <key>ru</key>
+    <value>Клиент TPC-1C</value>
+  </objectPresentation>
   <useStandardCommands>false</useStandardCommands>
   <inputByString>Catalog.ТпцКлиенты.StandardAttribute.Description</inputByString>
   <inputByString>Catalog.ТпцКлиенты.StandardAttribute.Code</inputByString>

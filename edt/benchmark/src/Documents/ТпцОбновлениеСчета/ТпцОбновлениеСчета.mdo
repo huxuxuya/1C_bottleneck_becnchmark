@@ -12,6 +12,10 @@
     <key>ru</key>
     <value>Тпц: обновление счета клиента</value>
   </synonym>
+  <objectPresentation>
+    <key>ru</key>
+    <value>Обновление счета TPC-1C</value>
+  </objectPresentation>
   <useStandardCommands>false</useStandardCommands>
   <inputByString>Document.ТпцОбновлениеСчета.StandardAttribute.Number</inputByString>
   <fullTextSearchOnInputByString>DontUse</fullTextSearchOnInputByString>

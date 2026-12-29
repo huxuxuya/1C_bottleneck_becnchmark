@@ -3,7 +3,7 @@
     uuid="c2b8129a-86f1-4f4e-9f62-99d7b6482ee1">
   <name>БенчмаркСравнениеЭкспериментов</name>
   <synonym><key>ru</key><value>Сравнение выбранных прогонов</value></synonym>
-  <comment>Проверяет явную связь до/после и возвращает сравнение по сохранённой операции без автоматического выбора базы</comment>
+  <comment>Проверяет явную связь до/после и возвращает сравнение по сохраненной операции без автоматического выбора базы</comment>
   <clientManagedApplication>false</clientManagedApplication>
   <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>

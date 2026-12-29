@@ -14,6 +14,10 @@
     <key>ru</key>
     <value>Тпц: курсы валют</value>
   </synonym>
+  <objectPresentation>
+    <key>ru</key>
+    <value>Курс валюты TPC-1C</value>
+  </objectPresentation>
   <useStandardCommands>false</useStandardCommands>
   <dataLockControlMode>Managed</dataLockControlMode>
   <informationRegisterPeriodicity>Day</informationRegisterPeriodicity>
