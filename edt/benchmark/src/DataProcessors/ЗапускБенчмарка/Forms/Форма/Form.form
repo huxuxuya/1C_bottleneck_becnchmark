@@ -1620,7 +1620,7 @@
               <representation>Auto</representation>
               <buttonImportance>Usual</buttonImportance>
             </items>
-            <visible>false</visible>
+            <visible>true</visible>
             <enabled>true</enabled>
             <userVisible>
               <common>true</common>
