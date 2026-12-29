@@ -1156,6 +1156,162 @@
             <viewStatusLocation>None</viewStatusLocation>
             <searchControlLocation>None</searchControlLocation>
           </items>
+          <items xsi:type="form:Decoration">
+            <name>ПолеСтартПоследниеПрогоны</name>
+            <id>9517</id>
+            <title>
+              <key>ru</key>
+              <value>● текущий · ★ эталон · ◆ готовый · двойной клик — замеры</value>
+            </title>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <type>Label</type>
+            <autoMaxHeight>true</autoMaxHeight>
+            <horizontalStretch>true</horizontalStretch>
+            <textColor xsi:type="core:ColorDef">
+              <red>107</red>
+              <green>114</green>
+              <blue>128</blue>
+            </textColor>
+            <font xsi:type="core:FontDef">
+              <height>8.0</height>
+            </font>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </items>
+          <items xsi:type="form:FormField">
+            <name>ПолеСтартПросматриваемыйПрогон</name>
+            <id>22930</id>
+            <title>
+              <key>ru</key>
+              <value>Прогон</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <dataPath xsi:type="form:DataPath">
+              <segments>СтартПросматриваемыйИД</segments>
+            </dataPath>
+            <handlers>
+              <event>OnChange</event>
+              <name>ПолеСтартПросматриваемыйПрогонПриИзменении</name>
+            </handlers>
+            <extendedTooltip>
+              <name>ПолеСтартПросматриваемыйПрогонРасширеннаяПодсказка</name>
+              <id>22931</id>
+              <title>
+                <key>ru</key>
+                <value>Выберите прогон для сравнения с эталоном (применяется на «Стенде» и на «Общих замерах»).</value>
+              </title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <contextMenu>
+              <name>ПолеСтартПросматриваемыйПрогонКонтекстноеМеню</name>
+              <id>22932</id>
+              <autoFill>true</autoFill>
+            </contextMenu>
+            <type>InputField</type>
+            <editMode>Enter</editMode>
+            <showInHeader>true</showInHeader>
+            <headerHorizontalAlign>Left</headerHorizontalAlign>
+            <showInFooter>true</showInFooter>
+            <horizontalStretch>true</horizontalStretch>
+            <font xsi:type="core:FontDef">
+              <height>8.5</height>
+            </font>
+            <extInfo xsi:type="form:InputFieldExtInfo">
+              <width>24</width>
+              <autoMaxHeight>true</autoMaxHeight>
+              <dropListButton>true</dropListButton>
+              <listChoiceMode>true</listChoiceMode>
+            </extInfo>
+          </items>
+          <items xsi:type="form:FormGroup">
+            <name>ГруппаФильтрыИсторииСтарта</name>
+            <id>22700</id>
+            <items xsi:type="form:FormField">
+              <name>ПолеСтартФильтрСреда</name>
+              <id>22701</id>
+              <title>
+                <key>ru</key>
+                <value>Среда</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <dataPath xsi:type="form:DataPath">
+                <segments>СтартФильтрСреда</segments>
+              </dataPath>
+              <handlers>
+                <event>OnChange</event>
+                <name>СтартФильтрыИсторииПриИзменении</name>
+              </handlers>
+              <type>InputField</type>
+              <horizontalStretch>false</horizontalStretch>
+              <font xsi:type="core:FontDef">
+                <height>8.5</height>
+              </font>
+              <extInfo xsi:type="form:InputFieldExtInfo">
+                <width>18</width>
+                <dropListButton>true</dropListButton>
+                <listChoiceMode>true</listChoiceMode>
+              </extInfo>
+            </items>
+            <items xsi:type="form:FormField">
+              <name>ПолеСтартФильтрТипаПрогонов</name>
+              <id>22702</id>
+              <title>
+                <key>ru</key>
+                <value>Частичные (&lt;7/7)</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <dataPath xsi:type="form:DataPath">
+                <segments>СтартФильтрТипаПрогонов</segments>
+              </dataPath>
+              <titleLocation>Right</titleLocation>
+              <handlers>
+                <event>OnChange</event>
+                <name>СтартФильтрыИсторииПриИзменении</name>
+              </handlers>
+              <type>CheckBoxField</type>
+              <horizontalStretch>false</horizontalStretch>
+              <font xsi:type="core:FontDef">
+                <height>8.5</height>
+              </font>
+              <extInfo xsi:type="form:CheckBoxFieldExtInfo"/>
+            </items>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <horizontalStretch>true</horizontalStretch>
+            <verticalStretch>false</verticalStretch>
+            <type>UsualGroup</type>
+            <extInfo xsi:type="form:UsualGroupExtInfo">
+              <group>AlwaysHorizontal</group>
+              <horizontalSpacing>Single</horizontalSpacing>
+              <verticalAlign>Center</verticalAlign>
+              <united>true</united>
+              <throughAlign>DontUse</throughAlign>
+            </extInfo>
+          </items>
           <items xsi:type="form:FormGroup">
             <name>ГруппаДействияИсторииСтарта</name>
             <id>22900</id>
@@ -1283,7 +1439,7 @@
               <representation>Auto</representation>
               <buttonImportance>Usual</buttonImportance>
             </items>
-            <visible>true</visible>
+            <visible>false</visible>
             <enabled>true</enabled>
             <userVisible>
               <common>true</common>
@@ -1297,108 +1453,6 @@
               <verticalAlign>Center</verticalAlign>
               <united>true</united>
               <throughAlign>DontUse</throughAlign>
-            </extInfo>
-          </items>
-          <items xsi:type="form:FormGroup">
-            <name>ГруппаФильтрыИсторииСтарта</name>
-            <id>22700</id>
-            <items xsi:type="form:FormField">
-              <name>ПолеСтартФильтрСреда</name>
-              <id>22701</id>
-              <title>
-                <key>ru</key>
-                <value>Среда</value>
-              </title>
-              <visible>true</visible>
-              <enabled>true</enabled>
-              <userVisible>
-                <common>true</common>
-              </userVisible>
-              <dataPath xsi:type="form:DataPath">
-                <segments>СтартФильтрСреда</segments>
-              </dataPath>
-              <handlers>
-                <event>OnChange</event>
-                <name>СтартФильтрыИсторииПриИзменении</name>
-              </handlers>
-              <type>InputField</type>
-              <horizontalStretch>false</horizontalStretch>
-              <font xsi:type="core:FontDef">
-                <height>8.5</height>
-              </font>
-              <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>18</width>
-                <dropListButton>true</dropListButton>
-                <listChoiceMode>true</listChoiceMode>
-              </extInfo>
-            </items>
-            <items xsi:type="form:FormField">
-              <name>ПолеСтартФильтрТипаПрогонов</name>
-              <id>22702</id>
-              <title>
-                <key>ru</key>
-                <value>Частичные (&lt;7/7)</value>
-              </title>
-              <visible>true</visible>
-              <enabled>true</enabled>
-              <userVisible>
-                <common>true</common>
-              </userVisible>
-              <dataPath xsi:type="form:DataPath">
-                <segments>СтартФильтрТипаПрогонов</segments>
-              </dataPath>
-              <titleLocation>Right</titleLocation>
-              <handlers>
-                <event>OnChange</event>
-                <name>СтартФильтрыИсторииПриИзменении</name>
-              </handlers>
-              <type>CheckBoxField</type>
-              <horizontalStretch>false</horizontalStretch>
-              <font xsi:type="core:FontDef">
-                <height>8.5</height>
-              </font>
-              <extInfo xsi:type="form:CheckBoxFieldExtInfo"/>
-            </items>
-            <visible>true</visible>
-            <enabled>true</enabled>
-            <userVisible>
-              <common>true</common>
-            </userVisible>
-            <horizontalStretch>true</horizontalStretch>
-            <verticalStretch>false</verticalStretch>
-            <type>UsualGroup</type>
-            <extInfo xsi:type="form:UsualGroupExtInfo">
-              <group>AlwaysHorizontal</group>
-              <horizontalSpacing>Single</horizontalSpacing>
-              <verticalAlign>Center</verticalAlign>
-              <united>true</united>
-              <throughAlign>DontUse</throughAlign>
-            </extInfo>
-          </items>
-          <items xsi:type="form:Decoration">
-            <name>ПолеСтартПоследниеПрогоны</name>
-            <id>9517</id>
-            <title>
-              <key>ru</key>
-              <value>● текущий · ★ эталон · ◆ готовый · клик по роли — эталон</value>
-            </title>
-            <enabled>true</enabled>
-            <userVisible>
-              <common>true</common>
-            </userVisible>
-            <type>Label</type>
-            <autoMaxHeight>true</autoMaxHeight>
-            <horizontalStretch>true</horizontalStretch>
-            <textColor xsi:type="core:ColorDef">
-              <red>107</red>
-              <green>114</green>
-              <blue>128</blue>
-            </textColor>
-            <font xsi:type="core:FontDef">
-              <height>8.0</height>
-            </font>
-            <extInfo xsi:type="form:LabelDecorationExtInfo">
-              <horizontalAlign>Left</horizontalAlign>
             </extInfo>
           </items>
           <visible>true</visible>
