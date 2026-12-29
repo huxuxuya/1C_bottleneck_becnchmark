@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:ChartOfCharacteristicTypes xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="8952f51e-78ef-4dc0-88fc-e3ce3b8759f4">
+  <producedTypes>
+    <objectType typeId="9c24e684-2ae4-4c62-95be-ba1efaa22ff5" valueTypeId="0a5c7ea8-12db-4c7e-a1b6-bd0c1eed1f9c"/>
+    <refType typeId="8cb275a3-f5a8-4ed2-81ce-233518bfb10f" valueTypeId="a45db9b6-288d-48fc-a25c-39e13a74dfdc"/>
+    <selectionType typeId="e9500feb-bbc3-405f-854d-aa87cc1a88e3" valueTypeId="7e208a2f-4ac8-4c34-8b48-a14b4c135d3c"/>
+    <listType typeId="5c804cbb-a324-4a71-9583-44b791cd3964" valueTypeId="a5d191b9-4b9c-4748-ade1-32aed53032b5"/>
+    <managerType typeId="ef91d788-51da-4d5a-8ab7-628844ffbcaf" valueTypeId="8d2a8794-ed11-4fe0-9c72-1ede21d74613"/>
+    <containerType typeId="67d5a1c1-d54f-4646-b0ab-fd00e8514240" valueTypeId="f2c63794-dc38-4194-82b8-e3fed953a5f2"/>
+  </producedTypes>
+  <name>ТпцВидыСубконто</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тпц: виды субконто</value>
+  </synonym>
+  <useStandardCommands>false</useStandardCommands>
+  <inputByString>ChartOfCharacteristicTypes.ТпцВидыСубконто.StandardAttribute.Description</inputByString>
+  <inputByString>ChartOfCharacteristicTypes.ТпцВидыСубконто.StandardAttribute.Code</inputByString>
+  <fullTextSearchOnInputByString>DontUse</fullTextSearchOnInputByString>
+  <createOnInput>DontUse</createOnInput>
+  <dataLockControlMode>Managed</dataLockControlMode>
+  <fullTextSearch>DontUse</fullTextSearch>
+  <type>
+    <types>CatalogRef.ТпцБанковскиеСчета</types>
+    <types>CatalogRef.ТпцАналитика</types>
+    <types>String</types>
+    <stringQualifiers>
+      <length>10</length>
+    </stringQualifiers>
+  </type>
+  <foldersOnTop>true</foldersOnTop>
+  <codeLength>11</codeLength>
+  <descriptionLength>50</descriptionLength>
+  <checkUnique>true</checkUnique>
+  <autonumbering>true</autonumbering>
+  <defaultPresentation>AsDescription</defaultPresentation>
+  <predefined>
+    <items id="15e09b61-7d40-4f28-b7a0-dcfaefeae551">
+      <name>БанковскиеСчета</name>
+      <description>Банковские счета</description>
+      <code>00000000001</code>
+      <type>
+        <types>CatalogRef.ТпцБанковскиеСчета</types>
+      </type>
+    </items>
+    <items id="d3d02d43-6189-4919-8356-3a112ae994e4">
+      <name>СтатьиДДС</name>
+      <description>Статьи движения денежных средств</description>
+      <code>00000000002</code>
+      <type>
+        <types>CatalogRef.ТпцАналитика</types>
+      </type>
+    </items>
+  </predefined>
+  <editType>InDialog</editType>
+  <choiceMode>BothWays</choiceMode>
+</mdclass:ChartOfCharacteristicTypes>
