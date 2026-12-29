@@ -4236,6 +4236,7 @@
                 <items xsi:type="form:Button">
                   <name>КнопкаМаршрутКГлавномуОтклонению</name>
                   <id>9184</id>
+                  <visible>false</visible>
                   <enabled>true</enabled>
                   <userVisible>
                     <common>true</common>
@@ -4251,7 +4252,7 @@
                     <key>ru</key>
                     <value>▶ Запустить выбранный тест</value>
                   </title>
-                  <visible>true</visible>
+                  <visible>false</visible>
                   <enabled>true</enabled>
                   <userVisible>
                     <common>true</common>
@@ -4492,6 +4493,34 @@
                   <showInHeader>true</showInHeader>
                   <extInfo xsi:type="form:InputFieldExtInfo">
                     <width>19</width>
+                    <horizontalStretch>false</horizontalStretch>
+                    <chooseType>true</chooseType>
+                    <typeDomainEnabled>true</typeDomainEnabled>
+                    <textEdit>true</textEdit>
+                  </extInfo>
+                </items>
+                <items xsi:type="form:FormField">
+                  <name>МаршрутИндексПоле</name>
+                  <id>22938</id>
+                  <title>
+                    <key>ru</key>
+                    <value>Индекс</value>
+                  </title>
+                  <visible>true</visible>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <dataPath xsi:type="form:DataPath">
+                    <segments>МаршрутДерево.ИндексТекстом</segments>
+                  </dataPath>
+                  <type>InputField</type>
+                  <horizontalAlign>Right</horizontalAlign>
+                  <editMode>EnterOnInput</editMode>
+                  <showInHeader>true</showInHeader>
+                  <headerHorizontalAlign>Right</headerHorizontalAlign>
+                  <extInfo xsi:type="form:InputFieldExtInfo">
+                    <width>7</width>
                     <horizontalStretch>false</horizontalStretch>
                     <chooseType>true</chooseType>
                     <typeDomainEnabled>true</typeDomainEnabled>
@@ -6344,7 +6373,7 @@
                   <commandName>Form.Command.ПовторитьЗагрузкуКаталога</commandName>
                   <buttonImportance>Normal</buttonImportance>
                 </items>
-                <visible>true</visible>
+                <visible>false</visible>
                 <enabled>true</enabled>
                 <userVisible>
                   <common>true</common>
@@ -13826,6 +13855,26 @@
       <id>9665</id>
       <valueType>
         <types>Boolean</types>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+    <columns>
+      <name>ИндексТекстом</name>
+      <title>
+        <key>ru</key>
+        <value>Индекс</value>
+      </title>
+      <id>22937</id>
+      <valueType>
+        <types>String</types>
+        <stringQualifiers>
+          <length>24</length>
+        </stringQualifiers>
       </valueType>
       <view>
         <common>true</common>
