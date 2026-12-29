@@ -48,8 +48,15 @@
       <autoMaxWidth>true</autoMaxWidth>
       <autoMaxHeight>true</autoMaxHeight>
       <horizontalStretch>true</horizontalStretch>
-      <textColor xsi:type="core:ColorDef" red="24" green="24" blue="27"/>
-      <font xsi:type="core:FontRef" ref="sys:DefaultGUIFont" height="13" bold="true" kind="WindowsFont"/>
+      <textColor xsi:type="core:ColorDef">
+        <red>24</red>
+        <green>24</green>
+        <blue>27</blue>
+      </textColor>
+      <font xsi:type="core:FontDef">
+        <height>13.0</height>
+        <bold>true</bold>
+      </font>
       <extInfo xsi:type="form:LabelDecorationExtInfo">
         <horizontalAlign>Left</horizontalAlign>
       </extInfo>
@@ -133,8 +140,15 @@
       <autoMaxWidth>true</autoMaxWidth>
       <autoMaxHeight>true</autoMaxHeight>
       <horizontalStretch>true</horizontalStretch>
-      <textColor xsi:type="core:ColorDef" red="24" green="24" blue="27"/>
-      <font xsi:type="core:FontRef" ref="sys:DefaultGUIFont" height="11" bold="true" kind="WindowsFont"/>
+      <textColor xsi:type="core:ColorDef">
+        <red>24</red>
+        <green>24</green>
+        <blue>27</blue>
+      </textColor>
+      <font xsi:type="core:FontDef">
+        <height>11.0</height>
+        <bold>true</bold>
+      </font>
       <extInfo xsi:type="form:LabelDecorationExtInfo">
         <horizontalAlign>Left</horizontalAlign>
       </extInfo>
@@ -169,8 +183,14 @@
       <autoMaxWidth>true</autoMaxWidth>
       <autoMaxHeight>true</autoMaxHeight>
       <horizontalStretch>true</horizontalStretch>
-      <textColor xsi:type="core:ColorDef" red="107" green="114" blue="128"/>
-      <font xsi:type="core:FontRef" ref="sys:DefaultGUIFont" height="9" bold="false" kind="WindowsFont"/>
+      <textColor xsi:type="core:ColorDef">
+        <red>107</red>
+        <green>114</green>
+        <blue>128</blue>
+      </textColor>
+      <font xsi:type="core:FontDef">
+        <height>9.0</height>
+      </font>
       <extInfo xsi:type="form:LabelDecorationExtInfo">
         <horizontalAlign>Left</horizontalAlign>
       </extInfo>
@@ -729,8 +749,14 @@
       <autoMaxWidth>true</autoMaxWidth>
       <autoMaxHeight>true</autoMaxHeight>
       <horizontalStretch>true</horizontalStretch>
-      <textColor xsi:type="core:ColorDef" red="107" green="114" blue="128"/>
-      <font xsi:type="core:FontRef" ref="sys:DefaultGUIFont" height="9" bold="false" kind="WindowsFont"/>
+      <textColor xsi:type="core:ColorDef">
+        <red>107</red>
+        <green>114</green>
+        <blue>128</blue>
+      </textColor>
+      <font xsi:type="core:FontDef">
+        <height>9.0</height>
+      </font>
       <extInfo xsi:type="form:LabelDecorationExtInfo">
         <horizontalAlign>Left</horizontalAlign>
       </extInfo>
@@ -793,8 +819,14 @@
       <autoMaxWidth>true</autoMaxWidth>
       <autoMaxHeight>true</autoMaxHeight>
       <horizontalStretch>false</horizontalStretch>
-      <textColor xsi:type="core:ColorDef" red="107" green="114" blue="128"/>
-      <font xsi:type="core:FontRef" ref="sys:DefaultGUIFont" height="9" bold="false" kind="WindowsFont"/>
+      <textColor xsi:type="core:ColorDef">
+        <red>107</red>
+        <green>114</green>
+        <blue>128</blue>
+      </textColor>
+      <font xsi:type="core:FontDef">
+        <height>9.0</height>
+      </font>
       <extInfo xsi:type="form:LabelDecorationExtInfo">
         <horizontalAlign>Left</horizontalAlign>
       </extInfo>
@@ -1229,8 +1261,14 @@
       <autoMaxWidth>true</autoMaxWidth>
       <autoMaxHeight>true</autoMaxHeight>
       <horizontalStretch>false</horizontalStretch>
-      <textColor xsi:type="core:ColorDef" red="107" green="114" blue="128"/>
-      <font xsi:type="core:FontRef" ref="sys:DefaultGUIFont" height="9" bold="false" kind="WindowsFont"/>
+      <textColor xsi:type="core:ColorDef">
+        <red>107</red>
+        <green>114</green>
+        <blue>128</blue>
+      </textColor>
+      <font xsi:type="core:FontDef">
+        <height>9.0</height>
+      </font>
       <extInfo xsi:type="form:LabelDecorationExtInfo">
         <horizontalAlign>Left</horizontalAlign>
       </extInfo>
@@ -1754,8 +1792,14 @@
       <autoMaxWidth>true</autoMaxWidth>
       <autoMaxHeight>true</autoMaxHeight>
       <horizontalStretch>false</horizontalStretch>
-      <textColor xsi:type="core:ColorDef" red="107" green="114" blue="128"/>
-      <font xsi:type="core:FontRef" ref="sys:DefaultGUIFont" height="9" bold="false" kind="WindowsFont"/>
+      <textColor xsi:type="core:ColorDef">
+        <red>107</red>
+        <green>114</green>
+        <blue>128</blue>
+      </textColor>
+      <font xsi:type="core:FontDef">
+        <height>9.0</height>
+      </font>
       <extInfo xsi:type="form:LabelDecorationExtInfo">
         <horizontalAlign>Left</horizontalAlign>
       </extInfo>
@@ -2124,8 +2168,14 @@
       <autoMaxWidth>true</autoMaxWidth>
       <autoMaxHeight>true</autoMaxHeight>
       <horizontalStretch>false</horizontalStretch>
-      <textColor xsi:type="core:ColorDef" red="107" green="114" blue="128"/>
-      <font xsi:type="core:FontRef" ref="sys:DefaultGUIFont" height="9" bold="false" kind="WindowsFont"/>
+      <textColor xsi:type="core:ColorDef">
+        <red>107</red>
+        <green>114</green>
+        <blue>128</blue>
+      </textColor>
+      <font xsi:type="core:FontDef">
+        <height>9.0</height>
+      </font>
       <extInfo xsi:type="form:LabelDecorationExtInfo">
         <horizontalAlign>Left</horizontalAlign>
       </extInfo>
@@ -2584,8 +2634,14 @@
       <autoMaxWidth>true</autoMaxWidth>
       <autoMaxHeight>true</autoMaxHeight>
       <horizontalStretch>false</horizontalStretch>
-      <textColor xsi:type="core:ColorDef" red="107" green="114" blue="128"/>
-      <font xsi:type="core:FontRef" ref="sys:DefaultGUIFont" height="9" bold="false" kind="WindowsFont"/>
+      <textColor xsi:type="core:ColorDef">
+        <red>107</red>
+        <green>114</green>
+        <blue>128</blue>
+      </textColor>
+      <font xsi:type="core:FontDef">
+        <height>9.0</height>
+      </font>
       <extInfo xsi:type="form:LabelDecorationExtInfo">
         <horizontalAlign>Left</horizontalAlign>
       </extInfo>
