@@ -2291,7 +2291,7 @@
               <id>22702</id>
               <title>
                 <key>ru</key>
-                <value>Тип</value>
+                <value>Частичные (&lt;7/7)</value>
               </title>
               <visible>true</visible>
               <enabled>true</enabled>
@@ -2301,20 +2301,17 @@
               <dataPath xsi:type="form:DataPath">
                 <segments>СтартФильтрТипаПрогонов</segments>
               </dataPath>
+              <titleLocation>Right</titleLocation>
               <handlers>
                 <event>OnChange</event>
                 <name>СтартФильтрыИсторииПриИзменении</name>
               </handlers>
-              <type>InputField</type>
+              <type>CheckBoxField</type>
               <horizontalStretch>false</horizontalStretch>
               <font xsi:type="core:FontDef">
                 <height>8.5</height>
               </font>
-              <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>18</width>
-                <dropListButton>true</dropListButton>
-                <listChoiceMode>true</listChoiceMode>
-              </extInfo>
+              <extInfo xsi:type="form:CheckBoxFieldExtInfo"/>
             </items>
             <visible>true</visible>
             <enabled>true</enabled>
@@ -14626,14 +14623,11 @@
     <name>СтартФильтрТипаПрогонов</name>
     <title>
       <key>ru</key>
-      <value>Фильтр типа прогонов</value>
+      <value>Показывать частичные (&lt;7/7)</value>
     </title>
     <id>22710</id>
     <valueType>
-      <types>String</types>
-      <stringQualifiers>
-        <length>24</length>
-      </stringQualifiers>
+      <types>Boolean</types>
     </valueType>
     <view>
       <common>true</common>
