@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:Catalog xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:core="http://g5.1c.ru/v8/dt/mcore" xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="71284451-de0b-4feb-b3d3-e13b96370544">
+  <producedTypes>
+    <objectType typeId="c52648e3-d280-41d6-947e-09213c796657" valueTypeId="a1d6dee8-752a-4124-84ba-1fd2a36a082f"/>
+    <refType typeId="6e4b3d95-e9eb-4434-9ceb-3bb630ea7667" valueTypeId="bf7497fc-7e6b-452c-977b-38c245315a20"/>
+    <selectionType typeId="9f4af666-be02-4f75-b75e-b7e227b5e37c" valueTypeId="a98a3de4-8bd8-4041-a9de-9b19505d264d"/>
+    <listType typeId="1485c3cf-0111-4684-a0a9-211da4fa1c41" valueTypeId="7d04dc93-081c-48bf-b1f2-59b9ade4416d"/>
+    <managerType typeId="c964d3b8-d211-4c88-bd6d-599dbe3beb58" valueTypeId="be1e5f95-eeb8-452c-b935-485e6ce4b144"/>
+  </producedTypes>
+  <name>ТпцКлиенты</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тпц: клиенты</value>
+  </synonym>
+  <useStandardCommands>false</useStandardCommands>
+  <inputByString>Catalog.ТпцКлиенты.StandardAttribute.Description</inputByString>
+  <inputByString>Catalog.ТпцКлиенты.StandardAttribute.Code</inputByString>
+  <fullTextSearchOnInputByString>DontUse</fullTextSearchOnInputByString>
+  <createOnInput>Use</createOnInput>
+  <dataLockControlMode>Managed</dataLockControlMode>
+  <fullTextSearch>DontUse</fullTextSearch>
+  <levelCount>2</levelCount>
+  <foldersOnTop>true</foldersOnTop>
+  <codeLength>11</codeLength>
+  <descriptionLength>100</descriptionLength>
+  <codeType>String</codeType>
+  <codeAllowedLength>Variable</codeAllowedLength>
+  <checkUnique>true</checkUnique>
+  <autonumbering>true</autonumbering>
+  <defaultPresentation>AsDescription</defaultPresentation>
+  <editType>InDialog</editType>
+  <choiceMode>BothWays</choiceMode>
+  <attributes uuid="09861e34-5a6e-489c-be71-9c3bafadc8f9">
+    <name>ОсновнойБанковскийСчет</name>
+    <synonym>
+      <key>ru</key>
+      <value>Основной банковский счёт</value>
+    </synonym>
+    <type>
+      <types>CatalogRef.ТпцБанковскиеСчета</types>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fillValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
+  </attributes>
+  <attributes uuid="f746b353-7909-4e4e-86d6-6f7f81da26ad">
+    <name>ИдентификаторСерии</name>
+    <synonym>
+      <key>ru</key>
+      <value>Идентификатор серии</value>
+    </synonym>
+    <type>
+      <types>String</types>
+      <stringQualifiers>
+        <length>36</length>
+      </stringQualifiers>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fillValue xsi:type="core:StringValue">
+      <value></value>
+    </fillValue>
+    <indexing>Index</indexing>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
+  </attributes>
+</mdclass:Catalog>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:InformationRegister xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:core="http://g5.1c.ru/v8/dt/mcore" xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="febd2774-68fa-4cb3-9408-8aa42140aa90">
+  <producedTypes>
+    <selectionType typeId="5a5cf44a-8cea-49c2-90d4-8b8283d2e49c" valueTypeId="1b0ec70c-8549-415e-b73f-631b4b140e6c"/>
+    <listType typeId="7aafeab6-864e-4496-aa05-4d9e722d01c4" valueTypeId="eae165a0-62f1-4d1b-9eb1-75c961a3b698"/>
+    <managerType typeId="45429de5-1bcc-46b9-9c88-cbda40d50d47" valueTypeId="ddb9e08b-ac53-4f10-81ac-081fda43c448"/>
+    <recordSetType typeId="ea48d765-a2dd-4da6-a14d-f40b9722a132" valueTypeId="be284844-6a90-4918-a936-6bae17985da2"/>
+    <recordKeyType typeId="e3c6411c-6a73-45bd-81ca-bd91b6e1dfef" valueTypeId="3be246e2-953a-46b5-a4b9-2801b03e5c02"/>
+    <recordType typeId="8d0be125-06cb-4b22-9185-41366d1021aa" valueTypeId="2f4e290d-7686-4c3b-9029-eff29df5c5c3"/>
+    <recordManagerType typeId="5bae00ab-d246-4006-b93d-cc3c65025b65" valueTypeId="8354e0e4-1979-4aeb-8568-9cf69b9c82f4"/>
+  </producedTypes>
+  <name>ТпцКурсыВалют</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тпц: курсы валют</value>
+  </synonym>
+  <useStandardCommands>false</useStandardCommands>
+  <dataLockControlMode>Managed</dataLockControlMode>
+  <informationRegisterPeriodicity>Day</informationRegisterPeriodicity>
+  <mainFilterOnPeriod>true</mainFilterOnPeriod>
+  <resources uuid="5aded0a2-c715-441c-a863-255c20c8648b">
+    <name>Курс</name>
+    <synonym>
+      <key>ru</key>
+      <value>Курс</value>
+    </synonym>
+    <type>
+      <types>Number</types>
+      <numberQualifiers>
+        <precision>10</precision>
+        <scale>3</scale>
+      </numberQualifiers>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
+    <fillValue xsi:type="core:UndefinedValue"/>
+  </resources>
+  <dimensions uuid="dc370a2e-3409-40ad-be51-50644540e5ce">
+    <name>Валюта</name>
+    <synonym>
+      <key>ru</key>
+      <value>Валюта</value>
+    </synonym>
+    <type>
+      <types>CatalogRef.ТпцАналитика</types>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <denyIncompleteValues>true</denyIncompleteValues>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
+    <fillValue xsi:type="core:UndefinedValue"/>
+    <master>true</master>
+    <mainFilter>true</mainFilter>
+  </dimensions>
+</mdclass:InformationRegister>

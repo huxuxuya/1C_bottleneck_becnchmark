@@ -43,6 +43,7 @@
   <content>CommonModule.Тест_Пробы059_068_ТранзакцииИБлокировки</content>
   <content>CommonModule.Тест_Пробы086_088_КлиентскиеИзмеренияКлиент</content>
   <content>CommonModule.Тест_Пробы_Базовые</content>
+  <content>CommonModule.Тест_ТестTPC1C</content>
   <content>DataProcessor.Тест_Проба070ПолосаОдногоСоединения</content>
   <content>DataProcessor.Тест_Проба074ЧувствительностьРазмеруСообщения</content>
   <content>DataProcessor.Тест_Проба077КонтекстФормы</content>

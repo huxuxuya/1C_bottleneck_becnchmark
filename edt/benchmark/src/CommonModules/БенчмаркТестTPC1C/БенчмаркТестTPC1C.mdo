@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="555f07b3-573c-4ba6-9f7c-ccef3c142179">
+  <name>БенчмаркТестTPC1C</name>
+  <synonym>
+    <key>ru</key>
+    <value>Комплексный тест TPC-1C</value>
+  </synonym>
+  <comment>Комплексный однопоточный транзакционный тест TPC-1C с расчётом баллов и безопасной очисткой серии</comment>
+  <clientManagedApplication>false</clientManagedApplication>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+</mdclass:CommonModule>

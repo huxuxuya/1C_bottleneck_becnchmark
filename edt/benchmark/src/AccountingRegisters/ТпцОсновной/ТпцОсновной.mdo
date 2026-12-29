@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:AccountingRegister xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:core="http://g5.1c.ru/v8/dt/mcore" xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="688cacc2-4e46-4732-ae30-2ab818acc5a6">
+  <producedTypes>
+    <selectionType typeId="3b2692ea-a0c7-472a-bbf1-8a12895a0538" valueTypeId="ac1d7718-6430-4ad5-9c78-a7d8075c9ef1"/>
+    <listType typeId="ede61b04-2f04-4c4e-a6cf-dccac8fb4764" valueTypeId="d8d1429d-0702-4d8c-a501-2ebe50f8e859"/>
+    <managerType typeId="543b490a-20ba-4157-829f-70feeae69360" valueTypeId="e395be26-01f5-4c71-8518-3ff6249d96fc"/>
+    <recordSetType typeId="cbebd83c-4366-426a-a91e-aa30461a1922" valueTypeId="895f5d0c-97c2-49b2-9b9f-a350576fe865"/>
+    <recordKeyType typeId="74cbd72a-17bb-4bc6-b0c8-3fe8ad96cd26" valueTypeId="150f0d1a-5ce7-4f3b-a764-95df318b533b"/>
+    <recordType typeId="94e041b3-50c1-4b67-9d9f-e5b5326b194d" valueTypeId="761e8b0d-126e-4f25-ac18-19b9071590f2"/>
+    <extDimensionsType typeId="a8943aff-916c-4f41-9e25-83647305af42" valueTypeId="674b19c3-dcd1-4d7d-896b-a5c3e87c1bb5"/>
+  </producedTypes>
+  <name>ТпцОсновной</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тпц: основной регистр бухгалтерии</value>
+  </synonym>
+  <useStandardCommands>false</useStandardCommands>
+  <dataLockControlMode>Managed</dataLockControlMode>
+  <chartOfAccounts>ChartOfAccounts.ТпцПланСчетов</chartOfAccounts>
+  <enableTotalsSplitting>true</enableTotalsSplitting>
+  <dimensions uuid="daccbb1b-6517-4a0d-921f-34d39aa41f37">
+    <name>Организация</name>
+    <synonym>
+      <key>ru</key>
+      <value>Организация</value>
+    </synonym>
+    <type>
+      <types>CatalogRef.ТпцАналитика</types>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <denyIncompleteValues>true</denyIncompleteValues>
+    <indexing>Index</indexing>
+    <fullTextSearch>DontUse</fullTextSearch>
+  </dimensions>
+  <dimensions uuid="b0a4ed9d-653b-4683-a28b-55d5a035e9ab">
+    <name>Валюта</name>
+    <synonym>
+      <key>ru</key>
+      <value>Валюта</value>
+    </synonym>
+    <type>
+      <types>CatalogRef.ТпцАналитика</types>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch>
+  </dimensions>
+  <resources uuid="3a07f7e3-e73e-4ac7-9117-dea02282bf91">
+    <name>Сумма</name>
+    <synonym>
+      <key>ru</key>
+      <value>Сумма</value>
+    </synonym>
+    <type>
+      <types>Number</types>
+      <numberQualifiers>
+        <precision>15</precision>
+        <scale>2</scale>
+      </numberQualifiers>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <extDimensionAccountingFlag>ChartOfAccounts.ТпцПланСчетов.ExtDimensionAccountingFlag.Суммовой</extDimensionAccountingFlag>
+  </resources>
+  <resources uuid="a7638bb3-fa5f-40f5-b5ef-b9e529ca6756">
+    <name>ВалютнаяСумма</name>
+    <synonym>
+      <key>ru</key>
+      <value>Валютная сумма</value>
+    </synonym>
+    <type>
+      <types>Number</types>
+      <numberQualifiers>
+        <precision>15</precision>
+        <scale>2</scale>
+      </numberQualifiers>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <accountingFlag>ChartOfAccounts.ТпцПланСчетов.AccountingFlag.Валютный</accountingFlag>
+    <extDimensionAccountingFlag>ChartOfAccounts.ТпцПланСчетов.ExtDimensionAccountingFlag.Валютный</extDimensionAccountingFlag>
+  </resources>
+  <resources uuid="0f905079-caeb-4078-ab38-13f74acea263">
+    <name>Количество</name>
+    <synonym>
+      <key>ru</key>
+      <value>Количество</value>
+    </synonym>
+    <type>
+      <types>Number</types>
+      <numberQualifiers>
+        <precision>15</precision>
+        <scale>3</scale>
+      </numberQualifiers>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch>
+  </resources>
+</mdclass:AccountingRegister>

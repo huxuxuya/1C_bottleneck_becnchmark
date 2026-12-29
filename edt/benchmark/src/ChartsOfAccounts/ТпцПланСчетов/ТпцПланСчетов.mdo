@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:ChartOfAccounts xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:core="http://g5.1c.ru/v8/dt/mcore" xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="56b09a74-866e-45bc-bc04-eab36996724f">
+  <producedTypes>
+    <objectType typeId="9552e043-5414-4b98-81a5-8491dc955118" valueTypeId="2c7c3bc8-1462-444d-9c10-2b2147d8cb3b"/>
+    <refType typeId="dd4ded89-e3e9-4132-8d78-a0a8e2a9000e" valueTypeId="30e315cb-fc31-477f-bb18-b7386f4c2d66"/>
+    <selectionType typeId="d6e60aea-b49d-4c63-8283-62f3d4a5131a" valueTypeId="4a80d290-2f3c-43d1-8b37-12faa4bbf610"/>
+    <listType typeId="f259f4fb-5065-4448-89e1-ae4c2c20ed01" valueTypeId="64a481d3-b5c5-426b-8ec9-c43d0e3ca713"/>
+    <managerType typeId="643430e2-342a-4dd8-81ff-d7f72ec6c2bf" valueTypeId="c78cee67-7b52-433f-8f94-0d96fa3407eb"/>
+    <extDimensionTypes typeId="d649b007-c8c5-4ddb-8934-05d498c23593" valueTypeId="a0049b3d-20cf-4499-871c-108056103f8b"/>
+    <extDimensionTypesRow typeId="ac8e45f7-214c-4420-a92c-d5d80ca60ee0" valueTypeId="db74fd0e-b04e-4058-88fd-ba0541cc8986"/>
+  </producedTypes>
+  <name>ТпцПланСчетов</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тпц: план счетов</value>
+  </synonym>
+  <useStandardCommands>false</useStandardCommands>
+  <inputByString>ChartOfAccounts.ТпцПланСчетов.StandardAttribute.Description</inputByString>
+  <inputByString>ChartOfAccounts.ТпцПланСчетов.StandardAttribute.Code</inputByString>
+  <fullTextSearchOnInputByString>DontUse</fullTextSearchOnInputByString>
+  <createOnInput>DontUse</createOnInput>
+  <dataLockControlMode>Managed</dataLockControlMode>
+  <fullTextSearch>DontUse</fullTextSearch>
+  <extDimensionTypes>ChartOfCharacteristicTypes.ТпцВидыСубконто</extDimensionTypes>
+  <maxExtDimensionCount>2</maxExtDimensionCount>
+  <codeMask>@@@@@@</codeMask>
+  <codeLength>9</codeLength>
+  <descriptionLength>120</descriptionLength>
+  <checkUnique>true</checkUnique>
+  <predefined>
+    <items id="775cf7ff-d485-41cf-b797-8fb799728b16">
+      <name>СчетаВБанках</name>
+      <description>Счета в банках</description>
+      <code>2082</code>
+      <order>  2082</order>
+      <accountingFlags>ChartOfAccounts.ТпцПланСчетов.AccountingFlag.Валютный</accountingFlags>
+      <extDimensionTypes>
+        <characteristicType>ChartOfCharacteristicTypes.ТпцВидыСубконто.БанковскиеСчета</characteristicType>
+        <extDimensionAccountingFlags>ChartOfAccounts.ТпцПланСчетов.ExtDimensionAccountingFlag.Суммовой</extDimensionAccountingFlags>
+        <extDimensionAccountingFlags>ChartOfAccounts.ТпцПланСчетов.ExtDimensionAccountingFlag.Валютный</extDimensionAccountingFlags>
+      </extDimensionTypes>
+      <extDimensionTypes>
+        <characteristicType>ChartOfCharacteristicTypes.ТпцВидыСубконто.СтатьиДДС</characteristicType>
+        <turnover>true</turnover>
+        <extDimensionAccountingFlags>ChartOfAccounts.ТпцПланСчетов.ExtDimensionAccountingFlag.Суммовой</extDimensionAccountingFlags>
+        <extDimensionAccountingFlags>ChartOfAccounts.ТпцПланСчетов.ExtDimensionAccountingFlag.Валютный</extDimensionAccountingFlags>
+      </extDimensionTypes>
+    </items>
+  </predefined>
+  <editType>InDialog</editType>
+  <choiceMode>BothWays</choiceMode>
+  <autoOrderByCode>true</autoOrderByCode>
+  <orderLength>9</orderLength>
+  <accountingFlags uuid="db20caa1-1459-4e04-beb5-c711fbf04381">
+    <name>Валютный</name>
+    <synonym>
+      <key>ru</key>
+      <value>Валютный</value>
+    </synonym>
+    <type>
+      <types>Boolean</types>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <dataHistory>DontUse</dataHistory>
+    <fillValue xsi:type="core:UndefinedValue"/>
+  </accountingFlags>
+  <extDimensionAccountingFlags uuid="50f63c4b-ec35-484e-b99e-7c95dc52934d">
+    <name>Суммовой</name>
+    <synonym>
+      <key>ru</key>
+      <value>Суммовой</value>
+    </synonym>
+    <type>
+      <types>Boolean</types>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <dataHistory>DontUse</dataHistory>
+    <fillValue xsi:type="core:UndefinedValue"/>
+  </extDimensionAccountingFlags>
+  <extDimensionAccountingFlags uuid="ca0515a0-8303-4881-ad98-cca7aa0aa271">
+    <name>Валютный</name>
+    <synonym>
+      <key>ru</key>
+      <value>Валютный</value>
+    </synonym>
+    <type>
+      <types>Boolean</types>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <dataHistory>DontUse</dataHistory>
+    <fillValue xsi:type="core:UndefinedValue"/>
+  </extDimensionAccountingFlags>
+</mdclass:ChartOfAccounts>

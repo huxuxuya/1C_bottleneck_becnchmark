@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="1d190a40-3814-4a7c-87c0-7f1ece461940">
+  <name>Тест_ТестTPC1C</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест комплексного теста TPC-1C</value>
+  </synonym>
+  <comment>Серверные YAxUnit-тесты комплексного теста TPC-1C (шкала, цикл, очистка, раздел и компонент)</comment>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+</mdclass:CommonModule>

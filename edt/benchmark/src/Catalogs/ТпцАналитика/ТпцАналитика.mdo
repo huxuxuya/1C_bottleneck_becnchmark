@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:Catalog xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="914db935-b2da-4b56-8c88-51180777510e">
+  <producedTypes>
+    <objectType typeId="e811d817-9afa-4b8f-a438-47001eda5435" valueTypeId="4d9ae148-ad83-4f4b-b30e-de6756e1eb0e"/>
+    <refType typeId="3e4ddce3-e194-4984-9935-3bf0159f9723" valueTypeId="93f022b1-ca21-46ad-8778-1a5238429022"/>
+    <selectionType typeId="fc3ac24c-cdc7-44d8-a1ec-3f6df66eaf58" valueTypeId="4be84e55-59de-4d4a-a99e-6c90d861ef86"/>
+    <listType typeId="0657f2ef-e9b3-41a6-bc44-a269539e60d1" valueTypeId="4e8e62b2-69f4-4298-a88b-6a07a4198421"/>
+    <managerType typeId="02a8944e-a63b-475e-9826-f33994d95372" valueTypeId="cb1ae6ec-5623-4cb4-b73a-5102ec2f5861"/>
+  </producedTypes>
+  <name>ТпцАналитика</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тпц: аналитика (служебный)</value>
+  </synonym>
+  <useStandardCommands>false</useStandardCommands>
+  <inputByString>Catalog.ТпцАналитика.StandardAttribute.Description</inputByString>
+  <inputByString>Catalog.ТпцАналитика.StandardAttribute.Code</inputByString>
+  <fullTextSearchOnInputByString>DontUse</fullTextSearchOnInputByString>
+  <createOnInput>Use</createOnInput>
+  <dataLockControlMode>Managed</dataLockControlMode>
+  <fullTextSearch>DontUse</fullTextSearch>
+  <levelCount>2</levelCount>
+  <foldersOnTop>true</foldersOnTop>
+  <codeLength>20</codeLength>
+  <descriptionLength>100</descriptionLength>
+  <codeType>String</codeType>
+  <codeAllowedLength>Variable</codeAllowedLength>
+  <checkUnique>true</checkUnique>
+  <autonumbering>false</autonumbering>
+  <defaultPresentation>AsDescription</defaultPresentation>
+  <editType>InDialog</editType>
+  <choiceMode>BothWays</choiceMode>
+</mdclass:Catalog>

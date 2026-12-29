@@ -82,6 +82,7 @@
   <commonModules>CommonModule.Тест_Пробы059_068_ТранзакцииИБлокировки</commonModules>
   <commonModules>CommonModule.Тест_Пробы086_088_КлиентскиеИзмеренияКлиент</commonModules>
   <commonModules>CommonModule.Тест_Пробы_Базовые</commonModules>
+  <commonModules>CommonModule.Тест_ТестTPC1C</commonModules>
   <commonModules>CommonModule.Тест_Раннер_TXПараПовторыИМедиана</commonModules>
   <commonModules>CommonModule.Тест_Раннер_ОценкаПоказателяИБаллы</commonModules>
   <commonModules>CommonModule.Тест_Раннер_ПолныйПрогонСЗаписьюВРегистр</commonModules>
