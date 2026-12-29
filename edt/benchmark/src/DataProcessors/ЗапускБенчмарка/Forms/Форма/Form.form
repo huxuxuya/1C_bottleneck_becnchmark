@@ -4391,48 +4391,6 @@
                   <representation>Auto</representation>
                   <buttonImportance>Usual</buttonImportance>
                 </items>
-                <items xsi:type="form:FormField">
-                  <name>ПолеПоказыватьНедоступныеДерева</name>
-                  <id>22923</id>
-                  <title>
-                    <key>ru</key>
-                    <value>Показать недоступные</value>
-                  </title>
-                  <visible>true</visible>
-                  <enabled>true</enabled>
-                  <userVisible>
-                    <common>true</common>
-                  </userVisible>
-                  <dataPath xsi:type="form:DataPath">
-                    <segments>ПоказыватьНедоступныеВПрофиле</segments>
-                  </dataPath>
-                  <titleLocation>Right</titleLocation>
-                  <handlers>
-                    <event>OnChange</event>
-                    <name>ПолеПоказыватьНедоступныеДереваПриИзменении</name>
-                  </handlers>
-                  <extendedTooltip>
-                    <name>ПолеПоказыватьНедоступныеДереваРасширеннаяПодсказка</name>
-                    <id>22924</id>
-                    <type>Label</type>
-                    <autoMaxWidth>true</autoMaxWidth>
-                    <autoMaxHeight>true</autoMaxHeight>
-                    <extInfo xsi:type="form:LabelDecorationExtInfo">
-                      <horizontalAlign>Left</horizontalAlign>
-                    </extInfo>
-                  </extendedTooltip>
-                  <contextMenu>
-                    <name>ПолеПоказыватьНедоступныеДереваКонтекстноеМеню</name>
-                    <id>22925</id>
-                    <autoFill>true</autoFill>
-                  </contextMenu>
-                  <type>CheckBoxField</type>
-                  <horizontalStretch>false</horizontalStretch>
-                  <font xsi:type="core:FontDef">
-                    <height>9.0</height>
-                  </font>
-                  <extInfo xsi:type="form:CheckBoxFieldExtInfo"/>
-                </items>
                 <visible>true</visible>
                 <enabled>true</enabled>
                 <userVisible>
@@ -6777,6 +6735,48 @@
           <items xsi:type="form:FormGroup">
             <name>ГруппаПодробностиПрогона</name>
             <id>9345</id>
+            <items xsi:type="form:FormField">
+              <name>ПолеПоказыватьНедоступныеДерева</name>
+              <id>22923</id>
+              <title>
+                <key>ru</key>
+                <value>Показать недоступные</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <dataPath xsi:type="form:DataPath">
+                <segments>ПоказыватьНедоступныеВПрофиле</segments>
+              </dataPath>
+              <titleLocation>Right</titleLocation>
+              <handlers>
+                <event>OnChange</event>
+                <name>ПолеПоказыватьНедоступныеДереваПриИзменении</name>
+              </handlers>
+              <extendedTooltip>
+                <name>ПолеПоказыватьНедоступныеДереваРасширеннаяПодсказка</name>
+                <id>22924</id>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <contextMenu>
+                <name>ПолеПоказыватьНедоступныеДереваКонтекстноеМеню</name>
+                <id>22925</id>
+                <autoFill>true</autoFill>
+              </contextMenu>
+              <type>CheckBoxField</type>
+              <horizontalStretch>false</horizontalStretch>
+              <font xsi:type="core:FontDef">
+                <height>9.0</height>
+              </font>
+              <extInfo xsi:type="form:CheckBoxFieldExtInfo"/>
+            </items>
             <items xsi:type="form:FormGroup">
               <name>ГруппаМаршрутКарточкиНиз</name>
               <id>9690</id>
@@ -11218,58 +11218,77 @@
   <items xsi:type="form:FormGroup">
     <name>ГруппаНижняяПанельСравнения</name>
     <id>22936</id>
-    <items xsi:type="form:FormField">
-      <name>ПолеСтартПросматриваемыйПрогон</name>
-      <id>22930</id>
-      <title>
-        <key>ru</key>
-        <value>Замер</value>
-      </title>
+    <items xsi:type="form:FormGroup">
+      <name>ГруппаНижнийЗамер</name>
+      <id>22948</id>
+      <items xsi:type="form:FormField">
+        <name>ПолеСтартПросматриваемыйПрогон</name>
+        <id>22930</id>
+        <title>
+          <key>ru</key>
+          <value>Замер</value>
+        </title>
+        <visible>true</visible>
+        <enabled>true</enabled>
+        <userVisible>
+          <common>true</common>
+        </userVisible>
+        <dataPath xsi:type="form:DataPath">
+          <segments>СтартПросматриваемыйИД</segments>
+        </dataPath>
+        <handlers>
+          <event>OnChange</event>
+          <name>ПолеСтартПросматриваемыйПрогонПриИзменении</name>
+        </handlers>
+        <extendedTooltip>
+          <name>ПолеСтартПросматриваемыйПрогонРасширеннаяПодсказка</name>
+          <id>22931</id>
+          <title>
+            <key>ru</key>
+            <value>Выберите замер для сравнения с эталоном (применяется на «Стенде» и на «Общих замерах»).</value>
+          </title>
+          <type>Label</type>
+          <autoMaxWidth>true</autoMaxWidth>
+          <autoMaxHeight>true</autoMaxHeight>
+          <extInfo xsi:type="form:LabelDecorationExtInfo">
+            <horizontalAlign>Left</horizontalAlign>
+          </extInfo>
+        </extendedTooltip>
+        <contextMenu>
+          <name>ПолеСтартПросматриваемыйПрогонКонтекстноеМеню</name>
+          <id>22932</id>
+          <autoFill>true</autoFill>
+        </contextMenu>
+        <type>InputField</type>
+        <editMode>Enter</editMode>
+        <showInHeader>true</showInHeader>
+        <headerHorizontalAlign>Left</headerHorizontalAlign>
+        <showInFooter>true</showInFooter>
+        <horizontalStretch>true</horizontalStretch>
+        <font xsi:type="core:FontDef">
+          <height>8.5</height>
+        </font>
+        <extInfo xsi:type="form:InputFieldExtInfo">
+          <width>24</width>
+          <autoMaxHeight>true</autoMaxHeight>
+          <dropListButton>true</dropListButton>
+          <listChoiceMode>true</listChoiceMode>
+        </extInfo>
+      </items>
       <visible>true</visible>
       <enabled>true</enabled>
       <userVisible>
         <common>true</common>
       </userVisible>
-      <dataPath xsi:type="form:DataPath">
-        <segments>СтартПросматриваемыйИД</segments>
-      </dataPath>
-      <handlers>
-        <event>OnChange</event>
-        <name>ПолеСтартПросматриваемыйПрогонПриИзменении</name>
-      </handlers>
-      <extendedTooltip>
-        <name>ПолеСтартПросматриваемыйПрогонРасширеннаяПодсказка</name>
-        <id>22931</id>
-        <title>
-          <key>ru</key>
-          <value>Выберите замер для сравнения с эталоном (применяется на «Стенде» и на «Общих замерах»).</value>
-        </title>
-        <type>Label</type>
-        <autoMaxWidth>true</autoMaxWidth>
-        <autoMaxHeight>true</autoMaxHeight>
-        <extInfo xsi:type="form:LabelDecorationExtInfo">
-          <horizontalAlign>Left</horizontalAlign>
-        </extInfo>
-      </extendedTooltip>
-      <contextMenu>
-        <name>ПолеСтартПросматриваемыйПрогонКонтекстноеМеню</name>
-        <id>22932</id>
-        <autoFill>true</autoFill>
-      </contextMenu>
-      <type>InputField</type>
-      <editMode>Enter</editMode>
-      <showInHeader>true</showInHeader>
-      <headerHorizontalAlign>Left</headerHorizontalAlign>
-      <showInFooter>true</showInFooter>
       <horizontalStretch>true</horizontalStretch>
-      <font xsi:type="core:FontDef">
-        <height>8.5</height>
-      </font>
-      <extInfo xsi:type="form:InputFieldExtInfo">
-        <width>24</width>
-        <autoMaxHeight>true</autoMaxHeight>
-        <dropListButton>true</dropListButton>
-        <listChoiceMode>true</listChoiceMode>
+      <verticalStretch>false</verticalStretch>
+      <type>UsualGroup</type>
+      <extInfo xsi:type="form:UsualGroupExtInfo">
+        <group>AlwaysHorizontal</group>
+        <horizontalSpacing>Single</horizontalSpacing>
+        <verticalAlign>Center</verticalAlign>
+        <united>true</united>
+        <throughAlign>DontUse</throughAlign>
       </extInfo>
     </items>
     <items xsi:type="form:FormGroup">
@@ -11325,194 +11344,6 @@
           <red>107</red>
           <green>114</green>
           <blue>128</blue>
-        </textColor>
-        <font xsi:type="core:FontDef">
-          <height>9.0</height>
-        </font>
-        <extInfo xsi:type="form:LabelDecorationExtInfo">
-          <horizontalAlign>Left</horizontalAlign>
-        </extInfo>
-      </items>
-      <visible>true</visible>
-      <enabled>true</enabled>
-      <userVisible>
-        <common>true</common>
-      </userVisible>
-      <width>44</width>
-      <horizontalStretch>true</horizontalStretch>
-      <verticalStretch>false</verticalStretch>
-      <type>UsualGroup</type>
-      <extInfo xsi:type="form:UsualGroupExtInfo">
-        <group>AlwaysHorizontal</group>
-        <horizontalSpacing>Single</horizontalSpacing>
-        <verticalAlign>Center</verticalAlign>
-        <united>true</united>
-        <throughAlign>DontUse</throughAlign>
-      </extInfo>
-    </items>
-    <visible>true</visible>
-    <enabled>true</enabled>
-    <userVisible>
-      <common>true</common>
-    </userVisible>
-    <horizontalStretch>true</horizontalStretch>
-    <verticalStretch>false</verticalStretch>
-    <type>UsualGroup</type>
-    <extInfo xsi:type="form:UsualGroupExtInfo">
-      <group>AlwaysHorizontal</group>
-      <horizontalSpacing>Single</horizontalSpacing>
-      <verticalAlign>Center</verticalAlign>
-      <united>true</united>
-      <throughAlign>DontUse</throughAlign>
-    </extInfo>
-  </items>
-  <items xsi:type="form:FormGroup">
-    <name>ГруппаШапка</name>
-    <id>2300</id>
-    <items xsi:type="form:FormGroup">
-      <name>ГруппаШапкаСтрока</name>
-      <id>9400</id>
-      <items xsi:type="form:Decoration">
-        <name>ПолеМаршрутЗаголовокЭкрана</name>
-        <id>9401</id>
-        <title>
-          <key>ru</key>
-          <value>Диагностика производительности</value>
-        </title>
-        <enabled>true</enabled>
-        <userVisible>
-          <common>true</common>
-        </userVisible>
-        <type>Label</type>
-        <autoMaxWidth>true</autoMaxWidth>
-        <autoMaxHeight>true</autoMaxHeight>
-        <textColor xsi:type="core:ColorDef"/>
-        <font xsi:type="core:FontDef">
-          <height>14.0</height>
-          <bold>true</bold>
-        </font>
-        <extInfo xsi:type="form:LabelDecorationExtInfo">
-          <horizontalAlign>Left</horizontalAlign>
-        </extInfo>
-      </items>
-      <items xsi:type="form:FormGroup">
-        <name>ПанельКомандПрогресса</name>
-        <id>20319</id>
-        <items xsi:type="form:Button">
-          <name>КнопкаОстановитьПрогон</name>
-          <id>2360</id>
-          <title>
-            <key>ru</key>
-            <value>Остановить прогон</value>
-          </title>
-          <enabled>false</enabled>
-          <userVisible>
-            <common>true</common>
-          </userVisible>
-          <extendedTooltip>
-            <name>КнопкаОстановитьПрогонРасширеннаяПодсказка</name>
-            <id>2361</id>
-            <title>
-              <key>ru</key>
-              <value>Прервать проверку: текущий тест завершится аккуратно, а готовые результаты сохранятся.</value>
-            </title>
-            <type>Label</type>
-            <autoMaxWidth>true</autoMaxWidth>
-            <autoMaxHeight>true</autoMaxHeight>
-            <extInfo xsi:type="form:LabelDecorationExtInfo">
-              <horizontalAlign>Left</horizontalAlign>
-            </extInfo>
-          </extendedTooltip>
-          <commandName>Form.Command.ОстановитьПрогон</commandName>
-          <buttonImportance>Normal</buttonImportance>
-          <autoMaxWidth>true</autoMaxWidth>
-          <locationInCommandBar>InCommandBar</locationInCommandBar>
-        </items>
-        <items xsi:type="form:Button">
-          <name>КнопкаПроверитьСостояниеПрогона</name>
-          <id>2420</id>
-          <enabled>true</enabled>
-          <userVisible>
-            <common>true</common>
-          </userVisible>
-          <extendedTooltip>
-            <name>КнопкаПроверитьСостояниеПрогонаРасширеннаяПодсказка</name>
-            <id>2421</id>
-            <title>
-              <key>ru</key>
-              <value>Обновить статус текущей проверки. Новый тест при этом не запускается.</value>
-            </title>
-            <type>Label</type>
-            <autoMaxWidth>true</autoMaxWidth>
-            <autoMaxHeight>true</autoMaxHeight>
-            <extInfo xsi:type="form:LabelDecorationExtInfo">
-              <horizontalAlign>Left</horizontalAlign>
-            </extInfo>
-          </extendedTooltip>
-          <commandName>Form.Command.ПроверитьСостояниеПрогона</commandName>
-          <buttonImportance>Normal</buttonImportance>
-          <locationInCommandBar>InCommandBar</locationInCommandBar>
-        </items>
-        <items xsi:type="form:Button">
-          <name>КнопкаСнятьБлокировкуПрогона</name>
-          <id>22520</id>
-          <title>
-            <key>ru</key>
-            <value>Снять блокировку</value>
-          </title>
-          <visible>false</visible>
-          <enabled>true</enabled>
-          <userVisible>
-            <common>true</common>
-          </userVisible>
-          <extendedTooltip>
-            <name>КнопкаСнятьБлокировкуПрогонаРасширеннаяПодсказка</name>
-            <id>22521</id>
-            <title>
-              <key>ru</key>
-              <value>Пометить зависший или неподтверждённый прогон как прерванный и разрешить новый запуск.</value>
-            </title>
-            <type>Label</type>
-            <autoMaxWidth>true</autoMaxWidth>
-            <autoMaxHeight>true</autoMaxHeight>
-            <extInfo xsi:type="form:LabelDecorationExtInfo">
-              <horizontalAlign>Left</horizontalAlign>
-            </extInfo>
-          </extendedTooltip>
-          <commandName>Form.Command.СнятьБлокировкуПрогона</commandName>
-          <buttonImportance>Normal</buttonImportance>
-          <locationInCommandBar>InCommandBar</locationInCommandBar>
-        </items>
-        <visible>true</visible>
-        <enabled>true</enabled>
-        <userVisible>
-          <common>true</common>
-        </userVisible>
-        <horizontalStretch>false</horizontalStretch>
-        <type>CommandBar</type>
-        <extInfo xsi:type="form:CommandBarExtInfo">
-          <horizontalAlign>Left</horizontalAlign>
-        </extInfo>
-      </items>
-      <items xsi:type="form:Decoration">
-        <name>ПолеГостьОбщийСтатус</name>
-        <id>9102</id>
-        <title>
-          <key>ru</key>
-          <value>○ Не запускалась</value>
-        </title>
-        <visible>false</visible>
-        <enabled>true</enabled>
-        <userVisible>
-          <common>true</common>
-        </userVisible>
-        <type>Label</type>
-        <autoMaxHeight>true</autoMaxHeight>
-        <horizontalStretch>true</horizontalStretch>
-        <textColor xsi:type="core:ColorDef">
-          <red>102</red>
-          <green>112</green>
-          <blue>133</blue>
         </textColor>
         <font xsi:type="core:FontDef">
           <height>9.0</height>
@@ -11861,6 +11692,194 @@
         <type>CommandBar</type>
         <extInfo xsi:type="form:CommandBarExtInfo">
           <horizontalAlign>Right</horizontalAlign>
+        </extInfo>
+      </items>
+      <visible>true</visible>
+      <enabled>true</enabled>
+      <userVisible>
+        <common>true</common>
+      </userVisible>
+      <width>44</width>
+      <horizontalStretch>true</horizontalStretch>
+      <verticalStretch>false</verticalStretch>
+      <type>UsualGroup</type>
+      <extInfo xsi:type="form:UsualGroupExtInfo">
+        <group>AlwaysHorizontal</group>
+        <horizontalSpacing>Single</horizontalSpacing>
+        <verticalAlign>Center</verticalAlign>
+        <united>true</united>
+        <throughAlign>DontUse</throughAlign>
+      </extInfo>
+    </items>
+    <visible>true</visible>
+    <enabled>true</enabled>
+    <userVisible>
+      <common>true</common>
+    </userVisible>
+    <horizontalStretch>true</horizontalStretch>
+    <verticalStretch>false</verticalStretch>
+    <type>UsualGroup</type>
+    <extInfo xsi:type="form:UsualGroupExtInfo">
+      <group>AlwaysHorizontal</group>
+      <horizontalSpacing>Double</horizontalSpacing>
+      <verticalAlign>Center</verticalAlign>
+      <united>true</united>
+      <throughAlign>DontUse</throughAlign>
+    </extInfo>
+  </items>
+  <items xsi:type="form:FormGroup">
+    <name>ГруппаШапка</name>
+    <id>2300</id>
+    <items xsi:type="form:FormGroup">
+      <name>ГруппаШапкаСтрока</name>
+      <id>9400</id>
+      <items xsi:type="form:Decoration">
+        <name>ПолеМаршрутЗаголовокЭкрана</name>
+        <id>9401</id>
+        <title>
+          <key>ru</key>
+          <value>Диагностика производительности</value>
+        </title>
+        <enabled>true</enabled>
+        <userVisible>
+          <common>true</common>
+        </userVisible>
+        <type>Label</type>
+        <autoMaxWidth>true</autoMaxWidth>
+        <autoMaxHeight>true</autoMaxHeight>
+        <textColor xsi:type="core:ColorDef"/>
+        <font xsi:type="core:FontDef">
+          <height>14.0</height>
+          <bold>true</bold>
+        </font>
+        <extInfo xsi:type="form:LabelDecorationExtInfo">
+          <horizontalAlign>Left</horizontalAlign>
+        </extInfo>
+      </items>
+      <items xsi:type="form:FormGroup">
+        <name>ПанельКомандПрогресса</name>
+        <id>20319</id>
+        <items xsi:type="form:Button">
+          <name>КнопкаОстановитьПрогон</name>
+          <id>2360</id>
+          <title>
+            <key>ru</key>
+            <value>Остановить прогон</value>
+          </title>
+          <enabled>false</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <extendedTooltip>
+            <name>КнопкаОстановитьПрогонРасширеннаяПодсказка</name>
+            <id>2361</id>
+            <title>
+              <key>ru</key>
+              <value>Прервать проверку: текущий тест завершится аккуратно, а готовые результаты сохранятся.</value>
+            </title>
+            <type>Label</type>
+            <autoMaxWidth>true</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </extendedTooltip>
+          <commandName>Form.Command.ОстановитьПрогон</commandName>
+          <buttonImportance>Normal</buttonImportance>
+          <autoMaxWidth>true</autoMaxWidth>
+          <locationInCommandBar>InCommandBar</locationInCommandBar>
+        </items>
+        <items xsi:type="form:Button">
+          <name>КнопкаПроверитьСостояниеПрогона</name>
+          <id>2420</id>
+          <enabled>true</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <extendedTooltip>
+            <name>КнопкаПроверитьСостояниеПрогонаРасширеннаяПодсказка</name>
+            <id>2421</id>
+            <title>
+              <key>ru</key>
+              <value>Обновить статус текущей проверки. Новый тест при этом не запускается.</value>
+            </title>
+            <type>Label</type>
+            <autoMaxWidth>true</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </extendedTooltip>
+          <commandName>Form.Command.ПроверитьСостояниеПрогона</commandName>
+          <buttonImportance>Normal</buttonImportance>
+          <locationInCommandBar>InCommandBar</locationInCommandBar>
+        </items>
+        <items xsi:type="form:Button">
+          <name>КнопкаСнятьБлокировкуПрогона</name>
+          <id>22520</id>
+          <title>
+            <key>ru</key>
+            <value>Снять блокировку</value>
+          </title>
+          <visible>false</visible>
+          <enabled>true</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <extendedTooltip>
+            <name>КнопкаСнятьБлокировкуПрогонаРасширеннаяПодсказка</name>
+            <id>22521</id>
+            <title>
+              <key>ru</key>
+              <value>Пометить зависший или неподтверждённый прогон как прерванный и разрешить новый запуск.</value>
+            </title>
+            <type>Label</type>
+            <autoMaxWidth>true</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </extendedTooltip>
+          <commandName>Form.Command.СнятьБлокировкуПрогона</commandName>
+          <buttonImportance>Normal</buttonImportance>
+          <locationInCommandBar>InCommandBar</locationInCommandBar>
+        </items>
+        <visible>true</visible>
+        <enabled>true</enabled>
+        <userVisible>
+          <common>true</common>
+        </userVisible>
+        <horizontalStretch>false</horizontalStretch>
+        <type>CommandBar</type>
+        <extInfo xsi:type="form:CommandBarExtInfo">
+          <horizontalAlign>Left</horizontalAlign>
+        </extInfo>
+      </items>
+      <items xsi:type="form:Decoration">
+        <name>ПолеГостьОбщийСтатус</name>
+        <id>9102</id>
+        <title>
+          <key>ru</key>
+          <value>○ Не запускалась</value>
+        </title>
+        <visible>false</visible>
+        <enabled>true</enabled>
+        <userVisible>
+          <common>true</common>
+        </userVisible>
+        <type>Label</type>
+        <autoMaxHeight>true</autoMaxHeight>
+        <horizontalStretch>true</horizontalStretch>
+        <textColor xsi:type="core:ColorDef">
+          <red>102</red>
+          <green>112</green>
+          <blue>133</blue>
+        </textColor>
+        <font xsi:type="core:FontDef">
+          <height>9.0</height>
+        </font>
+        <extInfo xsi:type="form:LabelDecorationExtInfo">
+          <horizontalAlign>Left</horizontalAlign>
         </extInfo>
       </items>
       <visible>true</visible>
