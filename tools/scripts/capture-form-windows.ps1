@@ -235,7 +235,7 @@ function Get-TabStripGeometry([string]$path) {
               $divs += $dx
             }
           }
-          if ($divs.Count -ge 3) {
+          if ($divs.Count -ge 3 -and $divs[0] -le 60) {
             $centers = @()
             for ($i = 0; $i -lt [Math]::Min(3, $divs.Count - 1); $i++) {
               $centers += [int](($divs[$i] + $divs[$i + 1]) / 2)
