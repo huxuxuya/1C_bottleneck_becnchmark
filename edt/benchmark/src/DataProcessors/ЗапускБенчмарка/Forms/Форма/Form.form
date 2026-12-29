@@ -4639,7 +4639,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>7</width>
+                    <width>9</width>
                     <horizontalStretch>false</horizontalStretch>
                     <chooseType>true</chooseType>
                     <typeDomainEnabled>true</typeDomainEnabled>
