@@ -14,6 +14,10 @@
     <key>ru</key>
     <value>Тпц: план счетов</value>
   </synonym>
+  <objectPresentation>
+    <key>ru</key>
+    <value>Счет плана счетов TPC-1C</value>
+  </objectPresentation>
   <useStandardCommands>false</useStandardCommands>
   <inputByString>ChartOfAccounts.ТпцПланСчетов.StandardAttribute.Description</inputByString>
   <inputByString>ChartOfAccounts.ТпцПланСчетов.StandardAttribute.Code</inputByString>

@@ -3,7 +3,7 @@
     uuid="60000000-0000-4000-8000-000000000609">
   <name>БенчмаркВлияниеНагрузки</name>
   <synonym><key>ru</key><value>Влияние нагрузки</value></synonym>
-  <comment>Матрица взаимного влияния (задача 08): контроль до/во время/после нагрузки с подтверждённым перекрытием. Пока исполнитель не подключён, режим матрицы недоступен с объяснением.</comment>
+  <comment>Матрица взаимного влияния (задача 08): контроль до/во время/после нагрузки с подтвержденным перекрытием. Пока исполнитель не подключен, режим матрицы недоступен с объяснением.</comment>
   <clientManagedApplication>false</clientManagedApplication>
   <clientOrdinaryApplication>true</clientOrdinaryApplication>
   <server>true</server>

@@ -4,7 +4,7 @@
   <name>БенчмаркЯдро</name>
   <synonym>
     <key>ru</key>
-    <value>Базовые функции и расчёты</value>
+    <value>Базовые функции и расчеты</value>
   </synonym>
   <comment>Базовые вычислительные и служебные процедуры бенчмарка</comment>
   <clientManagedApplication>false</clientManagedApplication>
