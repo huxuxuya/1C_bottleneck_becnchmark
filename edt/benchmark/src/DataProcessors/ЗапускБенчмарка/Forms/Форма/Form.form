@@ -4132,7 +4132,7 @@
                     <equalElementsWidth>false</equalElementsWidth>
                   </extInfo>
                 </items>
-                <visible>true</visible>
+                <visible>false</visible>
                 <enabled>true</enabled>
                 <userVisible>
                   <common>true</common>
@@ -4265,6 +4265,48 @@
                   <commandName>Form.Command.ЗапуститьВыбранныйТестИзДерева</commandName>
                   <representation>Auto</representation>
                   <buttonImportance>Usual</buttonImportance>
+                </items>
+                <items xsi:type="form:FormField">
+                  <name>ПолеПоказыватьНедоступныеДерева</name>
+                  <id>22923</id>
+                  <title>
+                    <key>ru</key>
+                    <value>Показать недоступные</value>
+                  </title>
+                  <visible>true</visible>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <dataPath xsi:type="form:DataPath">
+                    <segments>ПоказыватьНедоступныеВПрофиле</segments>
+                  </dataPath>
+                  <titleLocation>Right</titleLocation>
+                  <handlers>
+                    <event>OnChange</event>
+                    <name>ПолеПоказыватьНедоступныеДереваПриИзменении</name>
+                  </handlers>
+                  <extendedTooltip>
+                    <name>ПолеПоказыватьНедоступныеДереваРасширеннаяПодсказка</name>
+                    <id>22924</id>
+                    <type>Label</type>
+                    <autoMaxWidth>true</autoMaxWidth>
+                    <autoMaxHeight>true</autoMaxHeight>
+                    <extInfo xsi:type="form:LabelDecorationExtInfo">
+                      <horizontalAlign>Left</horizontalAlign>
+                    </extInfo>
+                  </extendedTooltip>
+                  <contextMenu>
+                    <name>ПолеПоказыватьНедоступныеДереваКонтекстноеМеню</name>
+                    <id>22925</id>
+                    <autoFill>true</autoFill>
+                  </contextMenu>
+                  <type>CheckBoxField</type>
+                  <horizontalStretch>false</horizontalStretch>
+                  <font xsi:type="core:FontDef">
+                    <height>9.0</height>
+                  </font>
+                  <extInfo xsi:type="form:CheckBoxFieldExtInfo"/>
                 </items>
                 <visible>true</visible>
                 <enabled>true</enabled>
@@ -14626,6 +14668,23 @@
       <value>Показывать частичные (&lt;7/7)</value>
     </title>
     <id>22710</id>
+    <valueType>
+      <types>Boolean</types>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>ПоказыватьНедоступныеВПрофиле</name>
+    <title>
+      <key>ru</key>
+      <value>Показать недоступные</value>
+    </title>
+    <id>22926</id>
     <valueType>
       <types>Boolean</types>
     </valueType>
