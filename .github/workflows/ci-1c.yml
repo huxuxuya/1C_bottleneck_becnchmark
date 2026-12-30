@@ -63,6 +63,7 @@ jobs:
           GH_REF: ${{ github.ref }}
           GH_SHA: ${{ github.sha }}
           GH_PR_NUM: ${{ github.event.pull_request.number }}
+          GH_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           $ErrorActionPreference = 'Stop'
           git config --global core.longpaths true
@@ -87,6 +88,10 @@ jobs:
           }
           Write-Host "Fetching $fetchRef (depth=1, no-tags)..."
           & git @extraArgs fetch --no-tags --depth=1 --force origin $fetchRef
+          if ($LASTEXITCODE -ne 0 -and $env:GH_EVENT -eq 'pull_request' -and $env:GH_HEAD_SHA) {
+            Write-Host "::warning::$fetchRef unavailable (exit $LASTEXITCODE); falling back to PR head SHA $env:GH_HEAD_SHA"
+            & git @extraArgs fetch --no-tags --depth=1 --force origin $env:GH_HEAD_SHA
+          }
           if ($LASTEXITCODE -ne 0) { throw "git fetch failed with exit code $LASTEXITCODE" }
           git checkout --force --detach FETCH_HEAD
           if ($LASTEXITCODE -ne 0) { throw "git checkout failed with exit code $LASTEXITCODE" }
@@ -248,7 +253,7 @@ jobs:
           }
 
       - name: Capture Form Screenshots (Windows)
-        if: always()
+        if: always() && env.RUN_DIR != ''
         run: |
           $ib = Join-Path $env:RUN_DIR "ib"
           $shotDir = Join-Path $env:RUN_DIR "reports\screenshots"
@@ -292,7 +297,7 @@ jobs:
 
       - name: Generate Dashboard, Publish Previews & Finalize
         id: dash
-        if: always()
+        if: always() && env.RUN_DIR != ''
         shell: powershell
         env:
           GH_TOKEN: ${{ github.token }}
@@ -360,7 +365,7 @@ jobs:
           }
 
       - name: Upload Interactive HTML Report
-        if: always() && vars.ENABLE_PAGES_DASHBOARD == 'true'
+        if: always() && env.RUN_DIR != '' && vars.ENABLE_PAGES_DASHBOARD == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: ci-html-report
@@ -372,7 +377,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Upload 1C CI Reports
-        if: always()
+        if: always() && env.RUN_DIR != ''
         uses: actions/upload-artifact@v4
         with:
           name: 1c-windows-reports
@@ -384,7 +389,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Post Sticky PR Comment
-        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        if: always() && env.RUN_DIR != '' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUM: ${{ github.event.pull_request.number }}
