@@ -12417,6 +12417,10 @@
         <changeRowOrder>false</changeRowOrder>
         <autoMaxWidth>true</autoMaxWidth>
         <autoMaxHeight>true</autoMaxHeight>
+        <autoMaxRowsCount>true</autoMaxRowsCount>
+        <header>true</header>
+        <headerHeight>1</headerHeight>
+        <footerHeight>1</footerHeight>
         <horizontalStretch>true</horizontalStretch>
         <verticalStretch>true</verticalStretch>
         <verticalLines>false</verticalLines>
@@ -12899,7 +12903,6 @@
               <userVisible>
                 <common>true</common>
               </userVisible>
-              <type>UsualButton</type>
               <commandName>Form.Command.ИмпортироватьПрогонИзJSON</commandName>
               <locationInCommandBar>InCommandBar</locationInCommandBar>
             </items>
@@ -12915,7 +12918,6 @@
               <userVisible>
                 <common>true</common>
               </userVisible>
-              <type>UsualButton</type>
               <commandName>Form.Command.ЭкспортироватьПрогонВJSON</commandName>
               <locationInCommandBar>InCommandBar</locationInCommandBar>
             </items>
@@ -12931,7 +12933,6 @@
               <userVisible>
                 <common>true</common>
               </userVisible>
-              <type>UsualButton</type>
               <commandName>Form.Command.ПометитьИзменениеПрогона</commandName>
               <locationInCommandBar>InCommandBar</locationInCommandBar>
             </items>
@@ -12947,7 +12948,6 @@
               <userVisible>
                 <common>true</common>
               </userVisible>
-              <type>UsualButton</type>
               <commandName>Form.Command.УдалитьВыбранныйПрогон</commandName>
               <locationInCommandBar>InCommandBar</locationInCommandBar>
             </items>
@@ -12992,7 +12992,6 @@
                 <horizontalAlign>Left</horizontalAlign>
               </extInfo>
             </extendedTooltip>
-            <type>UsualButton</type>
             <commandName>Form.Command.ВыполнитьВсеДиагностикиBSL</commandName>
             <locationInCommandBar>InCommandBar</locationInCommandBar>
           </items>
@@ -13022,7 +13021,6 @@
                 <horizontalAlign>Left</horizontalAlign>
               </extInfo>
             </extendedTooltip>
-            <type>UsualButton</type>
             <commandName>Form.Command.ВыполнитьНативнуюПробуCPU</commandName>
             <locationInCommandBar>InCommandBar</locationInCommandBar>
           </items>
@@ -13052,7 +13050,6 @@
                 <horizontalAlign>Left</horizontalAlign>
               </extInfo>
             </extendedTooltip>
-            <type>UsualButton</type>
             <commandName>Form.Command.ВыполнитьНативныеДиагностикиCPU</commandName>
             <locationInCommandBar>InCommandBar</locationInCommandBar>
           </items>
@@ -13082,7 +13079,6 @@
                 <horizontalAlign>Left</horizontalAlign>
               </extInfo>
             </extendedTooltip>
-            <type>UsualButton</type>
             <commandName>Form.Command.ВыполнитьТестTPC1CЭкспресс</commandName>
             <locationInCommandBar>InCommandBar</locationInCommandBar>
           </items>
@@ -13112,7 +13108,6 @@
                 <horizontalAlign>Left</horizontalAlign>
               </extInfo>
             </extendedTooltip>
-            <type>UsualButton</type>
             <commandName>Form.Command.ВыполнитьТестTPC1CПолный</commandName>
             <locationInCommandBar>InCommandBar</locationInCommandBar>
           </items>
