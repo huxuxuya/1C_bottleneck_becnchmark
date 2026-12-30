@@ -7,9 +7,9 @@
 | # | Код | Макет (`CommonTemplates`) | Режим ИБ | Платформа | Общий балл |
 |---|---|---|---|---|---|
 | 1 | `mac-docker-pg` | `ЭталонMacDockerPG` | Клиент-серверный (PostgreSQL) | `8.5.1.1529 Linux ARM64` | `354` |
-| 2 | `mac-file` | `ЭталонMacFile` | Файловый | `8.5.1.1621 MacOS x86-64` | `938.8` |
+| 2 | `mac-file` | `ЭталонMacFile` | Файловый | `8.5.1.1621 MacOS x86-64` | `721.7` |
 | 3 | `mac-host-docker-pg` | `ЭталонMacHostDockerPG` | Клиент-серверный (PostgreSQL) | `8.5.1.1529 macOS → Linux ARM64` | `459.6` |
-| 4 | `ci-file` | `ЭталонCIFile` | Файловый | `8.5.4.2072 Windows x86-64` | `924.9` |
+| 4 | `ci-file` | `ЭталонCIFile` | Файловый | `8.5.4.2072 Windows x86-64` | `839.9` |
 
 ## Проверка и обновление
 
