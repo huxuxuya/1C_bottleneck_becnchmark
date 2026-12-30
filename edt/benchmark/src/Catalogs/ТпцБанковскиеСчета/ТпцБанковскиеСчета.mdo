@@ -25,7 +25,7 @@
   <fullTextSearch>DontUse</fullTextSearch>
   <levelCount>2</levelCount>
   <foldersOnTop>true</foldersOnTop>
-  <codeLength>11</codeLength>
+  <codeLength>9</codeLength>
   <descriptionLength>100</descriptionLength>
   <codeType>String</codeType>
   <codeAllowedLength>Variable</codeAllowedLength>
@@ -51,7 +51,6 @@
     <fillValue xsi:type="core:StringValue">
       <value></value>
     </fillValue>
-    <indexing>Index</indexing>
     <fullTextSearch>DontUse</fullTextSearch>
     <dataHistory>DontUse</dataHistory>
   </attributes>

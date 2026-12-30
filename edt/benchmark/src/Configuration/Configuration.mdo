@@ -118,7 +118,9 @@
   <commonModules>CommonModule.БенчмаркФормаДиагностикиСервер</commonModules>
   <commonModules>CommonModule.БенчмаркКонсольныйЗапускВызовСервера</commonModules>
   <commonModules>CommonModule.БенчмаркТестTPC1C</commonModules>
+  <exchangePlans>ExchangePlan.ТпцПланБанковскихОпераций</exchangePlans>
   <eventSubscriptions>EventSubscription.ТестРасширенияПодписка</eventSubscriptions>
+  <eventSubscriptions>EventSubscription.ТпцПодпискаНаПроведение</eventSubscriptions>
   <catalogs>Catalog.Товары</catalogs>
   <catalogs>Catalog.Склады</catalogs>
   <catalogs>Catalog.ТестПраваДоступаДанные</catalogs>
@@ -129,6 +131,8 @@
   <documents>Document.ПрогонИспытаний</documents>
   <documents>Document.ТестРасширенияДокумент</documents>
   <documents>Document.ТпцОбновлениеСчета</documents>
+  <sequences>Sequence.ТпцПоследовательностьБанковскихОпераций</sequences>
+  <enums>Enum.ТпцВидОперации</enums>
   <dataProcessors>DataProcessor.ЗапускБенчмарка</dataProcessors>
   <informationRegisters>InformationRegister.РезультатыПрогонов</informationRegisters>
   <informationRegisters>InformationRegister.ПопыткиТестов</informationRegisters>
@@ -139,9 +143,11 @@
   <informationRegisters>InformationRegister.ФлагиОстановкиПрогонов</informationRegisters>
   <informationRegisters>InformationRegister.ТпцКурсыВалют</informationRegisters>
   <informationRegisters>InformationRegister.ТпцДопИнфо</informationRegisters>
+  <informationRegisters>InformationRegister.ТпцАдресацияЗадач</informationRegisters>
   <accumulationRegisters>AccumulationRegister.ОстаткиТоваров</accumulationRegisters>
   <accumulationRegisters>AccumulationRegister.ТпцИсторияСчета</accumulationRegisters>
   <chartsOfCharacteristicTypes>ChartOfCharacteristicTypes.ТпцВидыСубконто</chartsOfCharacteristicTypes>
   <chartsOfAccounts>ChartOfAccounts.ТпцПланСчетов</chartsOfAccounts>
   <accountingRegisters>AccountingRegister.ТпцОсновной</accountingRegisters>
+  <tasks>Task.ТпцЗадача</tasks>
 </mdclass:Configuration>

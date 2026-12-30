@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:Task xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:core="http://g5.1c.ru/v8/dt/mcore" xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="ae70065a-ee8a-4120-876f-79175dd69bfe">
+  <producedTypes>
+    <objectType typeId="f75b9e9e-bb3b-41bc-bac3-1e9c8f74827c" valueTypeId="8a2488e5-987e-46a1-8b00-4a5ebaae3d80"/>
+    <refType typeId="a331e0c1-8e7f-45ac-92bd-4c2bf24b3821" valueTypeId="264c27d7-6cc6-4a54-ae47-0ec2ebb76b41"/>
+    <selectionType typeId="f38ab34c-ed5c-480c-9dd5-90c63971477d" valueTypeId="602c8c94-82ea-46fa-ab8e-c88498dd9f10"/>
+    <listType typeId="6cc79a4b-108a-4661-8339-dc7008f96c66" valueTypeId="5aed0d5e-0491-4bbd-a9c2-75a7743488e2"/>
+    <managerType typeId="3a1e3176-5b0d-45c4-ba55-f96504b46879" valueTypeId="254ff7fa-d1e9-48e0-a511-df8b566748a5"/>
+  </producedTypes>
+  <name>ТпцЗадача</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тпц: задача</value>
+  </synonym>
+  <objectPresentation>
+    <key>ru</key>
+    <value>Задача TPC-1C</value>
+  </objectPresentation>
+  <useStandardCommands>false</useStandardCommands>
+  <inputByString>Task.ТпцЗадача.StandardAttribute.Description</inputByString>
+  <inputByString>Task.ТпцЗадача.StandardAttribute.Number</inputByString>
+  <fullTextSearchOnInputByString>DontUse</fullTextSearchOnInputByString>
+  <createOnInput>DontUse</createOnInput>
+  <dataLockControlMode>Managed</dataLockControlMode>
+  <fullTextSearch>DontUse</fullTextSearch>
+  <numberType>String</numberType>
+  <numberLength>9</numberLength>
+  <numberAllowedLength>Variable</numberAllowedLength>
+  <checkUnique>true</checkUnique>
+  <autonumbering>true</autonumbering>
+  <descriptionLength>25</descriptionLength>
+  <addressing>InformationRegister.ТпцАдресацияЗадач</addressing>
+  <mainAddressingAttribute>Task.ТпцЗадача.AddressingAttribute.Пользователь</mainAddressingAttribute>
+  <defaultPresentation>AsDescription</defaultPresentation>
+  <editType>InDialog</editType>
+  <attributes uuid="f87453b8-549e-4cb1-a4de-0b1f34727d2c">
+    <name>ИдентификаторСерии</name>
+    <synonym>
+      <key>ru</key>
+      <value>Идентификатор серии</value>
+    </synonym>
+    <type>
+      <types>String</types>
+      <stringQualifiers>
+        <length>36</length>
+      </stringQualifiers>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fillValue xsi:type="core:StringValue">
+      <value></value>
+    </fillValue>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
+  </attributes>
+  <addressingAttributes uuid="af035b9b-1d39-4db0-b745-2764634339e6">
+    <name>Пользователь</name>
+    <synonym>
+      <key>ru</key>
+      <value>Пользователь</value>
+    </synonym>
+    <type>
+      <types>CatalogRef.ТпцАналитика</types>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <dataHistory>DontUse</dataHistory>
+    <fillValue xsi:type="core:UndefinedValue"/>
+    <addressingDimension>InformationRegister.ТпцАдресацияЗадач.Dimension.Пользователь</addressingDimension>
+    <fullTextSearch>DontUse</fullTextSearch>
+  </addressingAttributes>
+  <addressingAttributes uuid="a844b16b-f731-4356-bd5d-bc88c33d968c">
+    <name>РольИсполнителя</name>
+    <synonym>
+      <key>ru</key>
+      <value>Роль исполнителя</value>
+    </synonym>
+    <type>
+      <types>CatalogRef.ТпцАналитика</types>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <dataHistory>DontUse</dataHistory>
+    <fillValue xsi:type="core:UndefinedValue"/>
+    <addressingDimension>InformationRegister.ТпцАдресацияЗадач.Dimension.РольИсполнителя</addressingDimension>
+    <fullTextSearch>DontUse</fullTextSearch>
+  </addressingAttributes>
+  <addressingAttributes uuid="44f05915-84d1-40b8-950b-9f8249720ec1">
+    <name>Подразделение</name>
+    <synonym>
+      <key>ru</key>
+      <value>Подразделение</value>
+    </synonym>
+    <type>
+      <types>CatalogRef.ТпцАналитика</types>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <dataHistory>DontUse</dataHistory>
+    <fillValue xsi:type="core:UndefinedValue"/>
+    <addressingDimension>InformationRegister.ТпцАдресацияЗадач.Dimension.Подразделение</addressingDimension>
+    <fullTextSearch>DontUse</fullTextSearch>
+  </addressingAttributes>
+</mdclass:Task>

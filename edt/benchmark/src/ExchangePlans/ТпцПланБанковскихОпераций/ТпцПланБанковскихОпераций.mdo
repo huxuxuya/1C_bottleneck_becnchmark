@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:ExchangePlan xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:core="http://g5.1c.ru/v8/dt/mcore" xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="361ec6b0-e0a5-4b18-a4fe-0980d4335339" thisNode="94bce549-3001-4f68-bc7d-3ec9f7701d84">
+  <producedTypes>
+    <objectType typeId="031a4934-e77a-47e1-ae1b-05827aaa4728" valueTypeId="35a21a41-d8fc-4911-b15a-c68b595cbe67"/>
+    <refType typeId="aa29a6bf-b282-4b03-8ba6-f1ce1875b68a" valueTypeId="1b5a4d11-1c82-43ef-8d6a-0f8f7b8e11a1"/>
+    <selectionType typeId="2c6b5e22-2d93-44f0-9e7b-1a9a8c9f22b2" valueTypeId="3d7c6f33-3ea4-4501-af8c-2bab9da033c3"/>
+    <listType typeId="4e8d7044-4fb5-4612-b09d-3cbc0eb144d4" valueTypeId="5f9e8155-50c6-4723-c1ae-4dcd1fc255e5"/>
+    <managerType typeId="60af9266-61d7-4834-d2bf-5ede20d366f6" valueTypeId="71b0a377-72e8-4945-e3c0-6fef31e47707"/>
+  </producedTypes>
+  <name>ТпцПланБанковскихОпераций</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тпц: план банковских операций</value>
+  </synonym>
+  <objectPresentation>
+    <key>ru</key>
+    <value>Узел плана обмена TPC-1C</value>
+  </objectPresentation>
+  <useStandardCommands>false</useStandardCommands>
+  <inputByString>ExchangePlan.ТпцПланБанковскихОпераций.StandardAttribute.Description</inputByString>
+  <inputByString>ExchangePlan.ТпцПланБанковскихОпераций.StandardAttribute.Code</inputByString>
+  <fullTextSearchOnInputByString>DontUse</fullTextSearchOnInputByString>
+  <createOnInput>DontUse</createOnInput>
+  <dataLockControlMode>Managed</dataLockControlMode>
+  <fullTextSearch>DontUse</fullTextSearch>
+  <codeLength>9</codeLength>
+  <codeAllowedLength>Fixed</codeAllowedLength>
+  <descriptionLength>25</descriptionLength>
+  <content>
+    <mdObject>Catalog.ТпцКлиенты</mdObject>
+    <autoRecord>Allow</autoRecord>
+  </content>
+  <content>
+    <mdObject>Sequence.ТпцПоследовательностьБанковскихОпераций</mdObject>
+    <autoRecord>Allow</autoRecord>
+  </content>
+  <content>
+    <mdObject>Document.ТпцОбновлениеСчета</mdObject>
+    <autoRecord>Allow</autoRecord>
+  </content>
+  <content>
+    <mdObject>Catalog.ТпцБанковскиеСчета</mdObject>
+    <autoRecord>Allow</autoRecord>
+  </content>
+  <content>
+    <mdObject>Catalog.ТпцАналитика</mdObject>
+    <autoRecord>Allow</autoRecord>
+  </content>
+  <defaultPresentation>AsDescription</defaultPresentation>
+  <editType>InDialog</editType>
+  <choiceMode>BothWays</choiceMode>
+</mdclass:ExchangePlan>

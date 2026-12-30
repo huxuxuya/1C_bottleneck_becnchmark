@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:EventSubscription xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="0ac71ab4-f771-4ce4-9b1f-b7095e97abd9">
+  <name>ТпцПодпискаНаПроведение</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тпц: подписка на проведение</value>
+  </synonym>
+  <comment>Подписка на проведение документа ТпцОбновлениеСчета комплексного теста TPC-1C</comment>
+  <source>
+    <types>DocumentObject.ТпцОбновлениеСчета</types>
+  </source>
+  <event>Posting</event>
+  <handler>CommonModule.БенчмаркТестTPC1C.ПодпискаНаПроведениеТпцОбновлениеСчета</handler>
+</mdclass:EventSubscription>
