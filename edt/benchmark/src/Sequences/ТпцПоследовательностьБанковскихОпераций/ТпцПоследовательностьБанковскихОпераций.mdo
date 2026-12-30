@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:Sequence xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="65d612cb-dfa9-48f8-8337-8479ddee8be0">
+  <producedTypes>
+    <recordType typeId="991d0600-3777-4d76-9e7d-df3a166d03cd" valueTypeId="d49f34a4-03c6-40eb-84c0-b72049883470"/>
+    <managerType typeId="9d383ca8-f663-4d44-922e-f37c54d22d83" valueTypeId="72b2f6f4-b240-4d15-9222-1804217a1284"/>
+    <recordSetType typeId="6061cc37-ce09-45ca-90aa-ac206984aa78" valueTypeId="15318b48-7038-42ff-a171-cffe00f1582d"/>
+  </producedTypes>
+  <name>ТпцПоследовательностьБанковскихОпераций</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тпц: последовательность банковских операций</value>
+  </synonym>
+  <moveBoundaryOnPosting>DontMove</moveBoundaryOnPosting>
+  <documents>Document.ТпцОбновлениеСчета</documents>
+  <registerRecords>AccumulationRegister.ТпцИсторияСчета</registerRecords>
+  <dataLockControlMode>Managed</dataLockControlMode>
+  <dimensions uuid="5a24976d-2900-4430-8311-4dcad1f4bbca">
+    <name>Организация</name>
+    <synonym>
+      <key>ru</key>
+      <value>Организация</value>
+    </synonym>
+    <type>
+      <types>CatalogRef.ТпцАналитика</types>
+    </type>
+    <documentMap>Document.ТпцОбновлениеСчета.Attribute.Организация</documentMap>
+    <registerRecordsMap>AccumulationRegister.ТпцИсторияСчета.Dimension.Организация</registerRecordsMap>
+  </dimensions>
+</mdclass:Sequence>

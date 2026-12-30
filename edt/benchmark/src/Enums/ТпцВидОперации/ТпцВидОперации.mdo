@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:Enum xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:core="http://g5.1c.ru/v8/dt/mcore" xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="e4e39255-4c19-4632-9726-0ff9a7e1cab8">
+  <producedTypes>
+    <refType typeId="eb057b9b-2107-4f2b-9dc7-bd67934a26c1" valueTypeId="008d02f1-2f73-4a4f-9d16-01043e97ab07"/>
+    <listType typeId="dfd41454-f8fc-4162-bf7b-d61e8167b274" valueTypeId="9a9b1688-32a9-4c7f-9a15-3d277a87c881"/>
+    <managerType typeId="a07ebf55-9fe6-45a2-a41f-3c522932ed27" valueTypeId="d22881d3-f30b-40ec-9922-001b8ec39ced"/>
+  </producedTypes>
+  <name>ТпцВидОперации</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тпц: вид операции</value>
+  </synonym>
+  <useStandardCommands>false</useStandardCommands>
+  <quickChoice>true</quickChoice>
+  <choiceMode>BothWays</choiceMode>
+  <enumValues uuid="236b78cb-f39d-4f17-86b7-330f3ffd4b20">
+    <name>Приход</name>
+    <synonym>
+      <key>ru</key>
+      <value>Приход</value>
+    </synonym>
+  </enumValues>
+  <enumValues uuid="5a5bead1-c253-487c-8a94-8e062627a43f">
+    <name>Расход</name>
+    <synonym>
+      <key>ru</key>
+      <value>Расход</value>
+    </synonym>
+  </enumValues>
+</mdclass:Enum>

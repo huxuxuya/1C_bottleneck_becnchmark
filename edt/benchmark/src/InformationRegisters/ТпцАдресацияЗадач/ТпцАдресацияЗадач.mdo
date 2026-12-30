@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:InformationRegister xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:core="http://g5.1c.ru/v8/dt/mcore" xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="bf345690-a62d-4767-9690-dd7d6fcfd22a">
+  <producedTypes>
+    <selectionType typeId="1396c10a-fa71-4ebe-bb65-a84c2944db27" valueTypeId="a723729a-8951-48be-b18b-59d14b18dfef"/>
+    <listType typeId="41e5ffce-a4f5-4f2b-a222-7557aca56abb" valueTypeId="a2ec36c4-6269-44e2-a3d4-2eae1bcae8ea"/>
+    <managerType typeId="9d961749-be8f-4357-ab5f-9b07b6b942ba" valueTypeId="79648814-b3b9-4a72-871b-79b9de26c765"/>
+    <recordSetType typeId="50ad937f-4fd1-4b1a-8ef6-ebb04d3cb705" valueTypeId="9195641a-1a66-4662-b382-8d21b26c0634"/>
+    <recordKeyType typeId="21acb9f2-02b0-4e77-851b-78254a45924d" valueTypeId="04dace9b-c541-479c-87b2-8204f3e3fe2f"/>
+    <recordType typeId="3449d86a-264a-4f69-95bf-8ea8eff77e5f" valueTypeId="d23a545e-907b-473c-8ccb-545a1c7cb4a6"/>
+    <recordManagerType typeId="6ccb9147-2a02-48e2-9a54-09eed4e38888" valueTypeId="aa443835-5938-4395-bf1f-f5e5ac672813"/>
+  </producedTypes>
+  <name>ТпцАдресацияЗадач</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тпц: адресация задач</value>
+  </synonym>
+  <recordPresentation>
+    <key>ru</key>
+    <value>Адресация задачи TPC-1C</value>
+  </recordPresentation>
+  <listPresentation>
+    <key>ru</key>
+    <value>Адресация задач TPC-1C</value>
+  </listPresentation>
+  <useStandardCommands>false</useStandardCommands>
+  <dataLockControlMode>Managed</dataLockControlMode>
+  <dimensions uuid="1ca1c35f-f626-4cd1-b1cb-b52df88f0400">
+    <name>Пользователь</name>
+    <synonym>
+      <key>ru</key>
+      <value>Пользователь</value>
+    </synonym>
+    <type>
+      <types>CatalogRef.ТпцАналитика</types>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
+    <fillValue xsi:type="core:UndefinedValue"/>
+    <master>true</master>
+    <mainFilter>true</mainFilter>
+  </dimensions>
+  <dimensions uuid="93d2c599-9401-4b67-c5e2-810053069929">
+    <name>РольИсполнителя</name>
+    <synonym>
+      <key>ru</key>
+      <value>Роль исполнителя</value>
+    </synonym>
+    <type>
+      <types>CatalogRef.ТпцАналитика</types>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
+    <fillValue xsi:type="core:UndefinedValue"/>
+    <mainFilter>true</mainFilter>
+  </dimensions>
+  <dimensions uuid="a4e3d6aa-a512-4c78-d6f3-92116417aa3a">
+    <name>Подразделение</name>
+    <synonym>
+      <key>ru</key>
+      <value>Подразделение</value>
+    </synonym>
+    <type>
+      <types>CatalogRef.ТпцАналитика</types>
+    </type>
+    <minValue xsi:type="core:UndefinedValue"/>
+    <maxValue xsi:type="core:UndefinedValue"/>
+    <fullTextSearch>DontUse</fullTextSearch>
+    <dataHistory>DontUse</dataHistory>
+    <fillValue xsi:type="core:UndefinedValue"/>
+    <mainFilter>true</mainFilter>
+  </dimensions>
+</mdclass:InformationRegister>

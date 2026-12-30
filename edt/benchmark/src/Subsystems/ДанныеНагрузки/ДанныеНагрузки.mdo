@@ -23,4 +23,9 @@
   <content>ChartOfCharacteristicTypes.ТпцВидыСубконто</content>
   <content>ChartOfAccounts.ТпцПланСчетов</content>
   <content>AccountingRegister.ТпцОсновной</content>
+  <content>Enum.ТпцВидОперации</content>
+  <content>InformationRegister.ТпцАдресацияЗадач</content>
+  <content>Task.ТпцЗадача</content>
+  <content>Sequence.ТпцПоследовательностьБанковскихОпераций</content>
+  <content>ExchangePlan.ТпцПланБанковскихОпераций</content>
 </mdclass:Subsystem>

@@ -729,7 +729,7 @@
 	Для Каждого Пара Из СтрРазделить(
 			"client|Клиент;network|Сеть;server-1c|Сервер 1С;database|СУБД;"
 			+ "storage|Диск (файлы);app-operations|Операции;"
-			+ "tpc-1c|Комплексный тест TPC-1C;"
+			+ "tpc-1c|TPC-1C;"
 			+ "load-tests|Нагрузочные испытания", ";") Цикл
 		Части = СтрРазделить(Пара, "|");
 		Участок = Новый Структура("ИдентификаторУчастка,ИдентификаторУзла,Заголовок",
@@ -4143,8 +4143,8 @@
 		+ "node-doc-posting.report-balance|node-section-app-operations|DOC_POSTING|REPORT_BALANCE|Отчёт по остаткам и оборотам|Базовая" + Символы.ПС
 		+ "node-doc-posting.tpc-b-tx|node-section-app-operations|DOC_POSTING|TPC_B_TX|TPC-B: серверные ACID-транзакции|Базовая" + Символы.ПС
 		+ "node-doc-posting.tpc-a-tx|node-section-app-operations|DOC_POSTING|TPC_A_TX|TPC-A: клиент → сервер → СУБД|Базовая" + Символы.ПС
-		+ "node-tpc-1c.express|node-section-tpc-1c|TPC_1C_EXPRESS|TPC_1C_EXPRESS|Комплексный тест TPC-1C: экспресс (300 циклов)|Базовая" + Символы.ПС
-		+ "node-tpc-1c.full|node-section-tpc-1c|TPC_1C_EXPRESS|TPC_1C_FULL|Комплексный тест TPC-1C: полный (5 000 циклов)|Углубление";
+		+ "node-tpc-1c.express|node-section-tpc-1c|TPC_1C_EXPRESS|TPC_1C_EXPRESS|TPC-1C: экспресс (300 циклов)|Базовая" + Символы.ПС
+		+ "node-tpc-1c.full|node-section-tpc-1c|TPC_1C_EXPRESS|TPC_1C_FULL|TPC-1C: полный (5 000 циклов)|Углубление";
 	Для Каждого СтрокаТаблицы Из СтрРазделить(Таблица, Символы.ПС) Цикл
 		Части = СтрРазделить(СтрокаТаблицы, "|");
 		Если Части.Количество() <> 6 Тогда

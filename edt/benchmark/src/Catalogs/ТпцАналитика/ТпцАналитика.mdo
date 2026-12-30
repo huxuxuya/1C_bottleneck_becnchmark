@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mdclass:Catalog xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="914db935-b2da-4b56-8c88-51180777510e">
+<mdclass:Catalog xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:core="http://g5.1c.ru/v8/dt/mcore" xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="914db935-b2da-4b56-8c88-51180777510e">
   <producedTypes>
     <objectType typeId="e811d817-9afa-4b8f-a438-47001eda5435" valueTypeId="4d9ae148-ad83-4f4b-b30e-de6756e1eb0e"/>
     <refType typeId="3e4ddce3-e194-4984-9935-3bf0159f9723" valueTypeId="93f022b1-ca21-46ad-8778-1a5238429022"/>
@@ -32,6 +32,15 @@
   <checkUnique>true</checkUnique>
   <autonumbering>false</autonumbering>
   <defaultPresentation>AsDescription</defaultPresentation>
+  <predefined>
+    <items id="c8a2d5e1-3b47-4f89-9a12-7e6f5c4d3b2a">
+      <name>ПользовательДляТестов</name>
+      <description>Пользователь для тестов</description>
+      <code xsi:type="core:StringValue">
+        <value>ПользовательТест</value>
+      </code>
+    </items>
+  </predefined>
   <editType>InDialog</editType>
   <choiceMode>BothWays</choiceMode>
 </mdclass:Catalog>
