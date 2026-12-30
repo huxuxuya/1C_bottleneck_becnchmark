@@ -84,6 +84,28 @@ services:
       - 1c-srvinfo:/var/1C/srvinfo
 
   # ============================================================================
+  # Веб-сервер 1С (профиль web): Apache 2.4 + wsap24.so поверх onec-benchmark:latest.
+  # Запуск: docker compose --profile web up -d --build 1c-web
+  # ============================================================================
+  1c-web:
+    profiles: ["web"]
+    build:
+      context: ..
+      dockerfile: docker/1c-web/Dockerfile
+      args:
+        BASE_IMAGE: ${ONEC_IMAGE:-onec-benchmark:latest}
+    image: ${ONEC_WEB_IMAGE:-onec-benchmark-web:latest}
+    platform: ${DOCKER_PLATFORM:-linux/arm64}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${ONEC_WEB_PORT:-8088}:80"
+    environment:
+      ONEC_SERVER_HOST: ${ONEC_SERVER_HOST:-1c-server}
+      ONEC_RMGR_PORT: ${ONEC_RMGR_PORT:-1541}
+      ONEC_IB_NAME: ${ONEC_IB_NAME:-benchmark_ib}
+      ONEC_WEB_BASE: ${ONEC_WEB_BASE:-/benchmark_ib}
+
+  # ============================================================================
   # Rust LicenseService (issue #8): единственная лиценз-служба стенда.
   # Образ cluster-licsrv-rs:latest собран из origin/main соседнего cluster_lic.
   # Ключи license context лежат в build/data/license-keys/{key,iv} (gitignored,
