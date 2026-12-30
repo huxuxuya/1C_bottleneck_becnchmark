@@ -257,7 +257,9 @@
 		ДатаНачалаUTC = ТекущаяУниверсальнаяДата();
 		Поток = FileStreams.OpenForWrite(ПутьФайла);
 		ЗаписьДанных = Новый DataWriter(Поток);
+		// BSLLS:UnusedLocalVariable-off
 		Для НомерБлока = 1 По КоличествоБлоков Цикл
+			// BSLLS:UnusedLocalVariable-on
 			ЗаписьДанных.WriteBinaryDataBuffer(Буфер);
 			ОбъемБайт = ОбъемБайт + РазмерБлокаБайт;
 			КонтрольнаяСумма = КонтрольнаяСумма + КонтрольнаяСуммаБлока;
@@ -303,7 +305,9 @@
 		ДатаНачалаUTC = ТекущаяУниверсальнаяДата();
 		Поток = FileStreams.OpenForRead(ПутьФайла);
 		ЧтениеДанных = Новый DataReader(Поток);
+		// BSLLS:UnusedLocalVariable-off
 		Для НомерБлока = 1 По КоличествоБлоков Цикл
+			// BSLLS:UnusedLocalVariable-on
 			Буфер = ЧтениеДанных.ReadIntoBinaryDataBuffer(РазмерБлокаБайт);
 			Если ЧтениеДанных.ReadCompleted Тогда
 				Статус = "ошибка данных";
