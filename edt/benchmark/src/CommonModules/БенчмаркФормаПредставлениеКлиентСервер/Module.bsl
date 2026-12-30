@@ -270,8 +270,8 @@
 //   * VolumesKnown - Булево - поле VolumesKnown.
 //   * VolumesMatch - Булево - поле VolumesMatch.
 //   * VolumesPositive - Булево - поле VolumesPositive.
-//   * SingleVolume - Число, Неопределено - поле SingleVolume.
-//   * BatchVolume - Число, Неопределено - поле BatchVolume.
+//   * SingleVolume - Число, Произвольный, Неопределено - поле SingleVolume.
+//   * BatchVolume - Число, Произвольный, Неопределено - поле BatchVolume.
 //   * ExpectedDocumentsSingle - Число, Неопределено - поле ExpectedDocumentsSingle.
 //   * ExpectedDocumentsBatch - Число, Неопределено - поле ExpectedDocumentsBatch.
 //   * ExpectedRowsSingle - Число, Неопределено - поле ExpectedRowsSingle.
@@ -290,8 +290,8 @@
 //   * ActualRowsBatch - Неопределено - поле ActualRowsBatch.
 //   * ActualChecksumSingle - Неопределено - поле ActualChecksumSingle.
 //   * ActualChecksumBatch - Неопределено - поле ActualChecksumBatch.
-//   * SingleTimerCount - Число, Неопределено - поле SingleTimerCount.
-//   * BatchTimerCount - Число, Неопределено - поле BatchTimerCount.
+//   * SingleTimerCount - Число, Произвольный, Неопределено - поле SingleTimerCount.
+//   * BatchTimerCount - Число, Произвольный, Неопределено - поле BatchTimerCount.
 //   * TimerResolutionKnown - Булево - поле TimerResolutionKnown.
 //   * TimerResolutionMatches - Булево - поле TimerResolutionMatches.
 //   * RawDurationsCoverTenTicks - Булево - поле RawDurationsCoverTenTicks.
@@ -300,8 +300,8 @@
 //   * PerRepeatReadbackValid - Булево - поле PerRepeatReadbackValid.
 //   * PerRepeatReadbackReason - Строка - поле PerRepeatReadbackReason.
 //   * RawMediansKnown - Булево - поле RawMediansKnown.
-//   * RawMedianSingle - Число, Неопределено - поле RawMedianSingle.
-//   * RawMedianBatch - Число, Неопределено - поле RawMedianBatch.
+//   * RawMedianSingle - Число, Произвольный, Неопределено - поле RawMedianSingle.
+//   * RawMedianBatch - Число, Произвольный, Неопределено - поле RawMedianBatch.
 //   * StoredValuesKnown - Булево - поле StoredValuesKnown.
 //   * AggregatesMatchRawMedians - Булево - поле AggregatesMatchRawMedians.
 //   * ДанныеПолны - Булево - поле ДанныеПолны.
@@ -309,7 +309,7 @@
 //   * СильныйВывод - Булево - поле СильныйВывод.
 //   * SignsConsistent - Булево - поле SignsConsistent.
 //   * PairsAboveResolution - Булево - поле PairsAboveResolution.
-//   * PairedDifferences - Массив - поле PairedDifferences.
+//   * PairedDifferences - Массив из Произвольный - поле PairedDifferences.
 //   * DeltaBatchMinusSingle - Число, Неопределено - поле DeltaBatchMinusSingle.
 Функция ПроанализироватьАдреснуюПаруДляПоказа(Знач РезультатПроверки) Экспорт
 
@@ -1001,7 +1001,7 @@
 //   * ЗаголовокКнопкиГипотезыФиксации - Строка - поле ЗаголовокКнопкиГипотезыФиксации.
 //   * ЗаголовокПлашки - Произвольный - поле ЗаголовокПлашки.
 //   * ТекстДеталейВердикта - Строка - поле ТекстДеталейВердикта.
-//   * СтрокиСлужебныхДеталей - Массив - поле СтрокиСлужебныхДеталей.
+//   * СтрокиСлужебныхДеталей - Массив из Произвольный - поле СтрокиСлужебныхДеталей.
 //   * СтрокаПрогона - Строка - поле СтрокаПрогона.
 //   * ЗаголовокПодсказки - Строка - поле ЗаголовокПодсказки.
 //   * ПоказыватьПодсказку - Булево - поле ПоказыватьПодсказку.
@@ -1082,12 +1082,12 @@
 //
 // Возвращаемое значение:
 //  Структура:
-//   * Шрифты - Соответствие - поле Шрифты.
+//   * Шрифты - Соответствие из КлючИЗначение - поле Шрифты.
 //   * Выбор - Структура - поле Выбор.
-//   * Заголовки - Соответствие - поле Заголовки.
-//   * Видимости - Соответствие - поле Видимости.
-//   * Доступности - Соответствие - поле Доступности.
-//   * ЦветаТекста - Соответствие - поле ЦветаТекста.
+//   * Заголовки - Соответствие из КлючИЗначение - поле Заголовки.
+//   * Видимости - Соответствие из КлючИЗначение - поле Видимости.
+//   * Доступности - Соответствие из КлючИЗначение - поле Доступности.
+//   * ЦветаТекста - Соответствие из КлючИЗначение - поле ЦветаТекста.
 Функция СформироватьПанельУзлаМаршрута(Знач Вход) Экспорт
 
 	Выбор = Новый Структура(
@@ -1295,7 +1295,7 @@
 //
 // Возвращаемое значение:
 //  Структура:
-//   * Псевдонимы - Массив - поле Псевдонимы.
+//   * Псевдонимы - Массив из Произвольный - поле Псевдонимы.
 //   * ВерсияКонтракта - Строка - поле ВерсияКонтракта.
 //   * Номер - Строка - поле Номер.
 //   * Код - Строка - поле Код.

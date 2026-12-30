@@ -1352,7 +1352,7 @@
               <titleLocation>Right</titleLocation>
               <handlers>
                 <event>OnChange</event>
-                <name>СтартФильтрыИсторииПриИзменении</name>
+                <name>ПолеСтартФильтрФайловыеПриИзменении</name>
               </handlers>
               <extendedTooltip>
                 <name>ПолеСтартФильтрФайловыеРасширеннаяПодсказка</name>
@@ -1393,7 +1393,7 @@
               <titleLocation>Right</titleLocation>
               <handlers>
                 <event>OnChange</event>
-                <name>СтартФильтрыИсторииПриИзменении</name>
+                <name>ПолеСтартФильтрКлиентСерверныеПриИзменении</name>
               </handlers>
               <extendedTooltip>
                 <name>ПолеСтартФильтрКлиентСерверныеРасширеннаяПодсказка</name>
@@ -1434,7 +1434,7 @@
               <titleLocation>Right</titleLocation>
               <handlers>
                 <event>OnChange</event>
-                <name>СтартФильтрыИсторииПриИзменении</name>
+                <name>ПолеСтартФильтрТипаПрогоновПриИзменении</name>
               </handlers>
               <type>CheckBoxField</type>
               <horizontalStretch>false</horizontalStretch>
