@@ -506,7 +506,7 @@ try {
             }
             $hash = (Get-FileHash -Path $verifyPath -Algorithm SHA256).Hash
             if (-not $seenHashes.ContainsKey($hash) -or
-                ($t.name -eq "measurements" -and $seenHashes[$hash] -eq "overview")) {
+                ($t.name -in @("start", "measurements") -and $seenHashes[$hash] -eq "overview")) {
               $seenHashes[$hash] = $t.name
               Write-Host "Verified unique tab '$($t.name)' on attempt $attempt (hash=$($hash.Substring(0, 12)))"
               Copy-Item -LiteralPath $verifyPath -Destination $pubPath -Force
