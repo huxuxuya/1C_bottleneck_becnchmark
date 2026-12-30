@@ -9024,7 +9024,9 @@
                     <name>ТочкиПроб042СостояниеПросмотра</name>
                     <id>83</id>
                     <source>ТочкиПроб042</source>
-                    <extInfo xsi:type="form:ViewStatusAdditionExtInfo"/>
+                    <extInfo xsi:type="form:ViewStatusAdditionExtInfo">
+                      <autoMaxWidth>true</autoMaxWidth>
+                    </extInfo>
                   </viewStatusAddition>
                   <searchControlAddition>
                     <name>ТочкиПроб042УправлениеПоиском</name>
@@ -11386,7 +11388,9 @@
             <name>РезультатыСостояниеПросмотра</name>
             <id>115</id>
             <source>Результаты</source>
-            <extInfo xsi:type="form:ViewStatusAdditionExtInfo"/>
+            <extInfo xsi:type="form:ViewStatusAdditionExtInfo">
+              <autoMaxWidth>true</autoMaxWidth>
+            </extInfo>
           </viewStatusAddition>
           <searchControlAddition>
             <name>ТаблицаРезультатовУправлениеПоиском</name>
