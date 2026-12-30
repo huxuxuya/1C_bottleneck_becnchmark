@@ -187,7 +187,7 @@
           <editMode>Enter</editMode>
           <showInHeader>true</showInHeader>
           <extInfo xsi:type="form:InputFieldExtInfo">
-            <width>32</width>
+            <width>42</width>
             <autoMaxHeight>true</autoMaxHeight>
             <dropListButton>true</dropListButton>
             <listChoiceMode>true</listChoiceMode>
@@ -855,7 +855,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>9</width>
+                <width>8</width>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
@@ -880,7 +880,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>17</width>
+                <width>12</width>
                 <horizontalStretch>true</horizontalStretch>
               </extInfo>
             </items>
@@ -11577,7 +11577,7 @@
             <key>ru</key>
             <value>Автор</value>
           </title>
-          <visible>true</visible>
+          <visible>false</visible>
           <enabled>true</enabled>
           <userVisible>
             <common>true</common>
@@ -11679,7 +11679,7 @@
             <key>ru</key>
             <value>Сохранить</value>
           </title>
-          <visible>true</visible>
+          <visible>false</visible>
           <enabled>true</enabled>
           <userVisible>
             <common>true</common>
@@ -11869,8 +11869,8 @@
             <width>16</width>
             <autoMaxHeight>true</autoMaxHeight>
             <dropListButton>true</dropListButton>
-            <listChoiceMode>false</listChoiceMode>
-            <textEdit>true</textEdit>
+            <listChoiceMode>true</listChoiceMode>
+            <textEdit>false</textEdit>
             <inputHint>
               <key>ru</key>
               <value>Все СУБД</value>
@@ -11917,7 +11917,7 @@
             <height>9.0</height>
           </font>
           <extInfo xsi:type="form:InputFieldExtInfo">
-            <width>12</width>
+            <width>14</width>
             <autoMaxHeight>true</autoMaxHeight>
             <dropListButton>true</dropListButton>
             <listChoiceMode>true</listChoiceMode>
@@ -12085,7 +12085,7 @@
             <key>ru</key>
             <value>Показать детали</value>
           </title>
-          <visible>true</visible>
+          <visible>false</visible>
           <enabled>true</enabled>
           <userVisible>
             <common>true</common>
@@ -12354,6 +12354,166 @@
           <contextMenu>
             <name>ОблакоЗамерыИндексКонтекстноеМеню</name>
             <id>23064</id>
+            <autoFill>true</autoFill>
+          </contextMenu>
+          <type>InputField</type>
+          <readOnly>true</readOnly>
+          <editMode>EnterOnInput</editMode>
+          <showInHeader>true</showInHeader>
+          <width>8</width>
+          <font xsi:type="core:FontDef">
+            <height>9.0</height>
+          </font>
+          <extInfo xsi:type="form:InputFieldExtInfo"/>
+        </items>
+        <items xsi:type="form:FormField">
+          <name>ОблакоЗамерыИндексКлиент</name>
+          <id>23136</id>
+          <title>
+            <key>ru</key>
+            <value>Клиент</value>
+          </title>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <dataPath xsi:type="form:DataPath">
+            <segments>ОблакоЗамеры.ИндексКлиент</segments>
+          </dataPath>
+          <extendedTooltip>
+            <name>ОблакоЗамерыИндексКлиентРасширеннаяПодсказка</name>
+            <id>23137</id>
+            <type>Label</type>
+            <autoMaxWidth>true</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </extendedTooltip>
+          <contextMenu>
+            <name>ОблакоЗамерыИндексКлиентКонтекстноеМеню</name>
+            <id>23138</id>
+            <autoFill>true</autoFill>
+          </contextMenu>
+          <type>InputField</type>
+          <readOnly>true</readOnly>
+          <editMode>EnterOnInput</editMode>
+          <showInHeader>true</showInHeader>
+          <width>7</width>
+          <font xsi:type="core:FontDef">
+            <height>9.0</height>
+          </font>
+          <extInfo xsi:type="form:InputFieldExtInfo"/>
+        </items>
+        <items xsi:type="form:FormField">
+          <name>ОблакоЗамерыИндексСервер</name>
+          <id>23139</id>
+          <title>
+            <key>ru</key>
+            <value>Сервер 1С</value>
+          </title>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <dataPath xsi:type="form:DataPath">
+            <segments>ОблакоЗамеры.ИндексСервер</segments>
+          </dataPath>
+          <extendedTooltip>
+            <name>ОблакоЗамерыИндексСерверРасширеннаяПодсказка</name>
+            <id>23140</id>
+            <type>Label</type>
+            <autoMaxWidth>true</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </extendedTooltip>
+          <contextMenu>
+            <name>ОблакоЗамерыИндексСерверКонтекстноеМеню</name>
+            <id>23141</id>
+            <autoFill>true</autoFill>
+          </contextMenu>
+          <type>InputField</type>
+          <readOnly>true</readOnly>
+          <editMode>EnterOnInput</editMode>
+          <showInHeader>true</showInHeader>
+          <width>8</width>
+          <font xsi:type="core:FontDef">
+            <height>9.0</height>
+          </font>
+          <extInfo xsi:type="form:InputFieldExtInfo"/>
+        </items>
+        <items xsi:type="form:FormField">
+          <name>ОблакоЗамерыИндексСУБД</name>
+          <id>23142</id>
+          <title>
+            <key>ru</key>
+            <value>СУБД</value>
+          </title>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <dataPath xsi:type="form:DataPath">
+            <segments>ОблакоЗамеры.ИндексСУБД</segments>
+          </dataPath>
+          <extendedTooltip>
+            <name>ОблакоЗамерыИндексСУБДРасширеннаяПодсказка</name>
+            <id>23143</id>
+            <type>Label</type>
+            <autoMaxWidth>true</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </extendedTooltip>
+          <contextMenu>
+            <name>ОблакоЗамерыИндексСУБДКонтекстноеМеню</name>
+            <id>23144</id>
+            <autoFill>true</autoFill>
+          </contextMenu>
+          <type>InputField</type>
+          <readOnly>true</readOnly>
+          <editMode>EnterOnInput</editMode>
+          <showInHeader>true</showInHeader>
+          <width>7</width>
+          <font xsi:type="core:FontDef">
+            <height>9.0</height>
+          </font>
+          <extInfo xsi:type="form:InputFieldExtInfo"/>
+        </items>
+        <items xsi:type="form:FormField">
+          <name>ОблакоЗамерыИндексОперации</name>
+          <id>23145</id>
+          <title>
+            <key>ru</key>
+            <value>Операции</value>
+          </title>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <dataPath xsi:type="form:DataPath">
+            <segments>ОблакоЗамеры.ИндексОперации</segments>
+          </dataPath>
+          <extendedTooltip>
+            <name>ОблакоЗамерыИндексОперацииРасширеннаяПодсказка</name>
+            <id>23146</id>
+            <type>Label</type>
+            <autoMaxWidth>true</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </extendedTooltip>
+          <contextMenu>
+            <name>ОблакоЗамерыИндексОперацииКонтекстноеМеню</name>
+            <id>23147</id>
             <autoFill>true</autoFill>
           </contextMenu>
           <type>InputField</type>
@@ -17388,6 +17548,70 @@
     <columns>
       <name>Индекс</name>
       <id>23096</id>
+      <valueType>
+        <types>Number</types>
+        <numberQualifiers>
+          <precision>10</precision>
+        </numberQualifiers>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+    <columns>
+      <name>ИндексКлиент</name>
+      <id>23148</id>
+      <valueType>
+        <types>Number</types>
+        <numberQualifiers>
+          <precision>10</precision>
+        </numberQualifiers>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+    <columns>
+      <name>ИндексСервер</name>
+      <id>23149</id>
+      <valueType>
+        <types>Number</types>
+        <numberQualifiers>
+          <precision>10</precision>
+        </numberQualifiers>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+    <columns>
+      <name>ИндексСУБД</name>
+      <id>23150</id>
+      <valueType>
+        <types>Number</types>
+        <numberQualifiers>
+          <precision>10</precision>
+        </numberQualifiers>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+    <columns>
+      <name>ИндексОперации</name>
+      <id>23151</id>
       <valueType>
         <types>Number</types>
         <numberQualifiers>
