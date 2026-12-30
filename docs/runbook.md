@@ -54,6 +54,13 @@
 
 - Используй только образ PostgreSQL for 1C (`mchar`, локаль `ru_RU.UTF-8`); создавай ИБ исключительно средствами 1С (`ibcmd` / `rac --create-database`), не через `createdb`.
 - Единый Compose-стек: `make build-postgres && make up-postgres`. Проверка сетевой политики Docker: `tools/scripts/check-docker-egress-policy.sh`.
+- **Веб-сервер 1С (`1c-web`, Apache 2.4 + `wsap24.so`):**
+  1. Из дистрибутива `Сервер 1С:Предприятия (64-bit ARM) для DEB-based Linux-систем` распакуй в `docker/dist/` пакеты `1c-enterprise-*-ws_*.deb` и `1c-enterprise-*-ws-nls_*.deb`.
+  2. Подними сервис поверх готового `onec-benchmark:latest` (`docker/1c-web/Dockerfile` и `start-web.sh`, публикация через `webinst` в `/var/www/1c/benchmark_ib`):
+     ```bash
+     docker compose -f docker/docker-compose.yml --profile web up -d --build --no-deps 1c-web
+     ```
+  3. Открывай в браузере `http://127.0.0.1:8088/benchmark_ib/` (с `/` идёт редирект `302`). Порт и имя базы меняются через `ONEC_WEB_PORT`, `ONEC_IB_NAME`, `ONEC_WEB_BASE`.
 
 <a id="гость06-завис-при-записи-dbpoint"></a>
 ## 6. CS-прогоны гостевой диагностики
@@ -87,3 +94,4 @@
 | `xdotool mousemove --sync` зависает | Курсор уже в целевой точке | Использовать `lib-ui-fast.sh` (`ui_move`/`ui_click`) |
 | `CommandBar`-кнопки стали жёлтыми | Поведение Такси для `CommandBar` | Использовать `UsualButton` с `buttonImportance=Normal` |
 | На Windows 8.5.4 при старте не видно вкладок | Автопрокрутка к `ДеревоМаршрута` | `capture-form-windows.ps1` прокручивает вверх через `WM_MOUSEWHEEL` |
+| Предупреждение `Microsoft Core Fonts` в веб-клиенте | В `1c-server` нет MS Core Fonts (только `DejaVu`/`Liberation`) | Скопировать `.ttf` (на macOS есть в `/System/Library/Fonts/Supplemental/`) в `/usr/share/fonts/truetype/msttcorefonts/` контейнера `onec-benchmark-1c-server-1` и выполнить `fc-cache -fv`, либо поставить `ttf-mscorefonts-installer` в `docker/1c/Dockerfile` |
