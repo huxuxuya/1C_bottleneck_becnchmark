@@ -997,6 +997,7 @@
                 <key>ru</key>
                 <value>Тестов</value>
               </title>
+              <visible>true</visible>
               <enabled>true</enabled>
               <userVisible>
                 <common>true</common>
@@ -1004,13 +1005,18 @@
               <dataPath xsi:type="form:DataPath">
                 <segments>СтартИстория.Проб</segments>
               </dataPath>
+              <toolTip>
+                <key>ru</key>
+                <value>Сколько тестов выполнено из ожидаемого числа для этого профиля</value>
+              </toolTip>
               <type>InputField</type>
               <horizontalAlign>Right</horizontalAlign>
               <editMode>EnterOnInput</editMode>
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Right</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>6</width>
+                <width>7</width>
+                <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
             <commandBarLocation>None</commandBarLocation>
