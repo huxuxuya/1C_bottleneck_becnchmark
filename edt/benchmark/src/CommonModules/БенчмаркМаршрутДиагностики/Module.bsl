@@ -1000,6 +1000,8 @@
 		Возврат БенчмаркЯдро.КодTXBatchCommit();
 	КонецЕсли;
 	Если Точка = "CLIENT_SERVER_CALL" ИЛИ Точка = "NET_SMALL_RTT"
+		ИЛИ Точка = "027_RTT" ИЛИ Точка = "027_HANDLER"
+		ИЛИ Точка = "078_BATCH" ИЛИ Точка = "078_SERIAL" ИЛИ Точка = "078_SPEEDUP"
 		ИЛИ Точка = "NET_SINGLE_FLOW" ИЛИ Точка = "NET_TCP_FLOW_LIMIT"
 		ИЛИ Точка = "NET_LOADED_RTT" ИЛИ Точка = "NET_MTU_PROXY"
 		ИЛИ Методика = "027" ИЛИ Методика = "070" ИЛИ Методика = "071"
