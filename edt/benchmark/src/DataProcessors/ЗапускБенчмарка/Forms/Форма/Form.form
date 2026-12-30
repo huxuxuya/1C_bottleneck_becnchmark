@@ -12911,6 +12911,35 @@
               <locationInCommandBar>InCommandBar</locationInCommandBar>
             </items>
             <items xsi:type="form:Button">
+              <name>КнопкаИмпортJSONИзТекста</name>
+              <id>23111</id>
+              <title>
+                <key>ru</key>
+                <value>Вставить замер из JSON…</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <extendedTooltip>
+                <name>КнопкаИмпортJSONИзТекстаРасширеннаяПодсказка</name>
+                <id>23112</id>
+                <title>
+                  <key>ru</key>
+                  <value>Открыть окно для вставки JSON-замера из буфера обмена и загрузить его в информационную базу. Прогон с тем же идентификатором не перезаписывается.</value>
+                </title>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <commandName>Form.Command.ИмпортироватьПрогонИзТекстаJSON</commandName>
+              <locationInCommandBar>InCommandBar</locationInCommandBar>
+            </items>
+            <items xsi:type="form:Button">
               <name>КнопкаЭталонЭкспортJSON</name>
               <id>9564</id>
               <title>
@@ -17420,6 +17449,26 @@
     <action xsi:type="form:FormCommandHandlerContainer">
       <handler>
         <name>ИмпортироватьПрогонИзJSON</name>
+      </handler>
+    </action>
+    <currentRowUse>Auto</currentRowUse>
+  </formCommands>
+  <formCommands>
+    <name>ИмпортироватьПрогонИзТекстаJSON</name>
+    <title>
+      <key>ru</key>
+      <value>Вставить замер из JSON…</value>
+    </title>
+    <id>23113</id>
+    <use>
+      <common>true</common>
+    </use>
+    <picture xsi:type="core:PictureRef">
+      <picture>CommonPicture.БенчмаркДействиеИмпорт</picture>
+    </picture>
+    <action xsi:type="form:FormCommandHandlerContainer">
+      <handler>
+        <name>ИмпортироватьПрогонИзТекстаJSON</name>
       </handler>
     </action>
     <currentRowUse>Auto</currentRowUse>
