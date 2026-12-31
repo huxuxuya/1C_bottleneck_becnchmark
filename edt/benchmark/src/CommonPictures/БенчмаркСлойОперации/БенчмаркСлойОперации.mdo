@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonPicture xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="8bf562ee-92d6-5955-822c-9970f343d6a8">
+  <name>БенчмаркСлойОперации</name>
+  <synonym>
+    <key>ru</key>
+    <value>Слой: Бизнес-операции</value>
+  </synonym>
+</mdclass:CommonPicture>

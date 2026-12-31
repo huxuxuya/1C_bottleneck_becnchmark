@@ -50,6 +50,9 @@
   <commonPictures>CommonPicture.БенчмаркСлойСетьДиск</commonPictures>
   <commonPictures>CommonPicture.БенчмаркСлойХранилище</commonPictures>
   <commonPictures>CommonPicture.БенчмаркСлойСеть</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркСлойОперации</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркСлойTPC</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркСлойНагрузка</commonPictures>
   <commonPictures>CommonPicture.БенчмаркСтендКлиент</commonPictures>
   <commonPictures>CommonPicture.БенчмаркСтендСервер</commonPictures>
   <commonPictures>CommonPicture.БенчмаркСтендБаза</commonPictures>
