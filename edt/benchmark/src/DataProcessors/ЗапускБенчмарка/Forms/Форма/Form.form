@@ -12273,11 +12273,12 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>14</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
-          <extInfo xsi:type="form:InputFieldExtInfo"/>
+          <extInfo xsi:type="form:InputFieldExtInfo">
+            <width>20</width>
+          </extInfo>
         </items>
         <items xsi:type="form:FormField">
           <name>ОблакоЗамерыСтенд</name>
@@ -12313,11 +12314,12 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>30</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
-          <extInfo xsi:type="form:InputFieldExtInfo"/>
+          <extInfo xsi:type="form:InputFieldExtInfo">
+            <width>36</width>
+          </extInfo>
         </items>
         <items xsi:type="form:FormField">
           <name>ОблакоЗамерыПрофиль</name>
@@ -12353,11 +12355,12 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>9</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
-          <extInfo xsi:type="form:InputFieldExtInfo"/>
+          <extInfo xsi:type="form:InputFieldExtInfo">
+            <width>11</width>
+          </extInfo>
         </items>
         <items xsi:type="form:FormField">
           <name>ОблакоЗамерыИндекс</name>
@@ -12393,11 +12396,12 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>8</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
-          <extInfo xsi:type="form:InputFieldExtInfo"/>
+          <extInfo xsi:type="form:InputFieldExtInfo">
+            <width>8</width>
+          </extInfo>
         </items>
         <items xsi:type="form:FormField">
           <name>ОблакоЗамерыИндексКлиент</name>
@@ -12593,11 +12597,12 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>7</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
-          <extInfo xsi:type="form:InputFieldExtInfo"/>
+          <extInfo xsi:type="form:InputFieldExtInfo">
+            <width>8</width>
+          </extInfo>
         </items>
         <items xsi:type="form:FormField">
           <name>ОблакоЗамерыДата</name>
@@ -12633,11 +12638,12 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>14</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
-          <extInfo xsi:type="form:InputFieldExtInfo"/>
+          <extInfo xsi:type="form:InputFieldExtInfo">
+            <width>15</width>
+          </extInfo>
         </items>
         <items xsi:type="form:FormField">
           <name>ОблакоЗамерыЗаметка</name>
