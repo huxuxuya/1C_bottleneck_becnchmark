@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="10c4155b-0be1-4d62-a3e7-ef9b5309b613">
+  <name>Тест_ПаспортСУБД</name>
+  <synonym>
+    <key>ru</key>
+    <value>Тест: паспорт и оборудование СУБД</value>
+  </synonym>
+  <comment>Юнит-тесты парсеров 1CV8Clst.lst, /proc, cgroup, Docker-размещения и сбора паспорта СУБД (#380)</comment>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+</mdclass:CommonModule>
