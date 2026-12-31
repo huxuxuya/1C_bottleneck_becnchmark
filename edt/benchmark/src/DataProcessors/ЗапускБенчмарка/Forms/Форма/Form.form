@@ -372,7 +372,7 @@
           <autoMaxHeight>true</autoMaxHeight>
           <textColor xsi:type="core:ColorDef"/>
           <font xsi:type="core:FontDef">
-            <height>14.0</height>
+            <height>13.0</height>
             <bold>true</bold>
           </font>
           <extInfo xsi:type="form:LabelDecorationExtInfo">
@@ -588,7 +588,7 @@
               <key>ru</key>
               <value>История запусков</value>
             </title>
-            <visible>true</visible>
+            <visible>false</visible>
             <enabled>true</enabled>
             <userVisible>
               <common>true</common>
@@ -609,24 +609,41 @@
               <horizontalAlign>Left</horizontalAlign>
             </extInfo>
           </items>
-          <visible>false</visible>
+          <visible>true</visible>
           <enabled>true</enabled>
           <userVisible>
             <common>true</common>
           </userVisible>
-          <width>56</width>
+          <width>48</width>
           <horizontalStretch>true</horizontalStretch>
           <verticalStretch>false</verticalStretch>
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
-            <group>AlwaysHorizontal</group>
-            <horizontalSpacing>Single</horizontalSpacing>
-            <verticalAlign>Center</verticalAlign>
+            <group>Vertical</group>
+            <verticalSpacing>Half</verticalSpacing>
+            <verticalAlign>Top</verticalAlign>
             <united>true</united>
             <throughAlign>DontUse</throughAlign>
           </extInfo>
         </items>
-        <visible>false</visible>
+        <items xsi:type="form:FormGroup">
+          <name>ШапкаБазыСтарта</name>
+          <id>23152</id>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible><common>true</common></userVisible>
+          <width>52</width>
+          <horizontalStretch>true</horizontalStretch>
+          <verticalStretch>false</verticalStretch>
+          <type>UsualGroup</type>
+          <extInfo xsi:type="form:UsualGroupExtInfo">
+            <group>Vertical</group>
+            <verticalSpacing>Half</verticalSpacing>
+            <united>true</united>
+            <throughAlign>DontUse</throughAlign>
+          </extInfo>
+        </items>
+        <visible>true</visible>
         <enabled>true</enabled>
         <userVisible>
           <common>true</common>
@@ -637,7 +654,7 @@
         <extInfo xsi:type="form:UsualGroupExtInfo">
           <group>AlwaysHorizontal</group>
           <horizontalSpacing>Double</horizontalSpacing>
-          <verticalAlign>Center</verticalAlign>
+          <verticalAlign>Top</verticalAlign>
           <united>true</united>
           <throughAlign>DontUse</throughAlign>
         </extInfo>
@@ -1261,9 +1278,9 @@
             </contextMenu>
             <readOnly>true</readOnly>
             <autoMaxWidth>true</autoMaxWidth>
-            <height>7</height>
+            <height>5</height>
             <autoMaxHeight>true</autoMaxHeight>
-            <heightInTableRows>7</heightInTableRows>
+            <heightInTableRows>5</heightInTableRows>
             <heightControlVariant>InTableRows</heightControlVariant>
             <autoMaxRowsCount>true</autoMaxRowsCount>
             <header>true</header>
@@ -1332,7 +1349,7 @@
               <type>InputField</type>
               <horizontalStretch>false</horizontalStretch>
               <font xsi:type="core:FontDef">
-                <height>8.5</height>
+                <height>9.0</height>
               </font>
               <extInfo xsi:type="form:InputFieldExtInfo">
                 <width>18</width>
@@ -1377,7 +1394,7 @@
               <type>CheckBoxField</type>
               <horizontalStretch>false</horizontalStretch>
               <font xsi:type="core:FontDef">
-                <height>8.5</height>
+                <height>9.0</height>
               </font>
               <extInfo xsi:type="form:CheckBoxFieldExtInfo"/>
             </items>
@@ -1418,7 +1435,7 @@
               <type>CheckBoxField</type>
               <horizontalStretch>false</horizontalStretch>
               <font xsi:type="core:FontDef">
-                <height>8.5</height>
+                <height>9.0</height>
               </font>
               <extInfo xsi:type="form:CheckBoxFieldExtInfo"/>
             </items>
@@ -1445,7 +1462,7 @@
               <type>CheckBoxField</type>
               <horizontalStretch>false</horizontalStretch>
               <font xsi:type="core:FontDef">
-                <height>8.5</height>
+                <height>9.0</height>
               </font>
               <extInfo xsi:type="form:CheckBoxFieldExtInfo"/>
             </items>
@@ -1504,7 +1521,7 @@
               <id>22903</id>
               <title>
                 <key>ru</key>
-                <value>A · база</value>
+                <value>Назначить базой</value>
               </title>
               <visible>true</visible>
               <enabled>true</enabled>
@@ -2495,7 +2512,7 @@
                 <autoMaxHeight>true</autoMaxHeight>
                 <horizontalStretch>false</horizontalStretch>
                 <font xsi:type="core:FontDef">
-                  <height>14.0</height>
+                  <height>13.0</height>
                   <bold>true</bold>
                 </font>
                 <extInfo xsi:type="form:LabelDecorationExtInfo">
@@ -4787,7 +4804,7 @@
                   <id>20602</id>
                   <title>
                     <key>ru</key>
-                    <value>К базе</value>
+                    <value>Δ</value>
                   </title>
                   <visible>true</visible>
                   <enabled>true</enabled>
@@ -7930,7 +7947,7 @@
                 <horizontalStretch>true</horizontalStretch>
                 <textColor xsi:type="core:ColorDef"/>
                 <font xsi:type="core:FontDef">
-                  <height>14.0</height>
+                  <height>13.0</height>
                   <bold>true</bold>
                 </font>
                 <extInfo xsi:type="form:LabelDecorationExtInfo">
@@ -8223,6 +8240,8 @@
                 <type>Label</type>
                 <autoMaxHeight>true</autoMaxHeight>
                 <horizontalStretch>true</horizontalStretch>
+                <textColor xsi:type="core:ColorDef"><red>24</red><green>24</green><blue>27</blue></textColor>
+                <font xsi:type="core:FontDef"><height>9.0</height></font>
                 <extInfo xsi:type="form:LabelDecorationExtInfo">
                   <horizontalAlign>Left</horizontalAlign>
                 </extInfo>
@@ -8234,7 +8253,7 @@
               </userVisible>
               <title>
                 <key>ru</key>
-                <value>Сравнение и границы вывода</value>
+                <value>Эксперимент и ограничения</value>
               </title>
               <type>UsualGroup</type>
               <extInfo xsi:type="form:UsualGroupExtInfo">
@@ -8258,7 +8277,7 @@
                   <id>9004</id>
                   <title>
                     <key>ru</key>
-                    <value>ID повторного прогона C</value>
+                    <value>Эксперимент до и после · повтор</value>
                   </title>
                   <visible>true</visible>
                   <enabled>true</enabled>
@@ -12976,7 +12995,7 @@
         <showInFooter>true</showInFooter>
         <horizontalStretch>true</horizontalStretch>
         <font xsi:type="core:FontDef">
-          <height>8.5</height>
+          <height>9.0</height>
         </font>
         <extInfo xsi:type="form:InputFieldExtInfo">
           <width>24</width>
@@ -13649,7 +13668,7 @@
     <name>МасштабНагрузки</name>
     <title>
       <key>ru</key>
-      <value>Масштаб (1 = стандартная нагрузка)</value>
+      <value>Масштаб следующего запуска (1 = стандартный)</value>
     </title>
     <id>2</id>
     <valueType>
