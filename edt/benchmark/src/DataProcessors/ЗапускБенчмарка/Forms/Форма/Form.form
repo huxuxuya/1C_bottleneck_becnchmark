@@ -7366,7 +7366,7 @@
             </userVisible>
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
-              <group>AlwaysHorizontal</group>
+              <group>Vertical</group>
               <horizontalSpacing>Single</horizontalSpacing>
               <verticalAlign>Top</verticalAlign>
               <united>true</united>
