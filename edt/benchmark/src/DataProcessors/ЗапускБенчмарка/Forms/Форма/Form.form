@@ -135,7 +135,7 @@
             </extInfo>
           </extendedTooltip>
           <commandName>Form.Command.СнятьБлокировкуПрогона</commandName>
-          <buttonImportance>Normal</buttonImportance>
+          <buttonImportance>Important</buttonImportance>
           <locationInCommandBar>InCommandBar</locationInCommandBar>
         </items>
         <visible>true</visible>
