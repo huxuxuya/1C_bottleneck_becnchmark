@@ -135,7 +135,7 @@
             </extInfo>
           </extendedTooltip>
           <commandName>Form.Command.СнятьБлокировкуПрогона</commandName>
-          <buttonImportance>Important</buttonImportance>
+          <buttonImportance>Main</buttonImportance>
           <locationInCommandBar>InCommandBar</locationInCommandBar>
         </items>
         <visible>true</visible>
@@ -5961,6 +5961,8 @@
                 <height>1</height>
                 <horizontalStretch>true</horizontalStretch>
                 <extInfo xsi:type="form:ProgressBarFieldExtInfo">
+                  <width>20</width>
+                  <height>1</height>
                   <minValue>0</minValue>
                   <maxValue>100</maxValue>
                   <showPercent>true</showPercent>
@@ -9059,6 +9061,7 @@
                   <viewStatusAddition>
                     <name>ТочкиПроб042СостояниеПросмотра</name>
                     <id>83</id>
+                    <type>ViewStatusAddition</type>
                     <source>ТочкиПроб042</source>
                     <extInfo xsi:type="form:ViewStatusAdditionExtInfo">
                       <autoMaxWidth>true</autoMaxWidth>
@@ -11423,6 +11426,7 @@
           <viewStatusAddition>
             <name>РезультатыСостояниеПросмотра</name>
             <id>115</id>
+            <type>ViewStatusAddition</type>
             <source>Результаты</source>
             <extInfo xsi:type="form:ViewStatusAdditionExtInfo">
               <autoMaxWidth>true</autoMaxWidth>
