@@ -118,6 +118,7 @@
   <commonModules>CommonModule.БенчмаркДиспетчерТестовКлиент</commonModules>
   <commonModules>CommonModule.БенчмаркФормаМаршрутСервер</commonModules>
   <commonModules>CommonModule.БенчмаркФормаСтартСервер</commonModules>
+  <commonModules>CommonModule.БенчмаркПаспортСУБДСервер</commonModules>
   <commonModules>CommonModule.БенчмаркФормаДиагностикиСервер</commonModules>
   <commonModules>CommonModule.БенчмаркКонсольныйЗапускВызовСервера</commonModules>
   <commonModules>CommonModule.БенчмаркТестTPC1C</commonModules>

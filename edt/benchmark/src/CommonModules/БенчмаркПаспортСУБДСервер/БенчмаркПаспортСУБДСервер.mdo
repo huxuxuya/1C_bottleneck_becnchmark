@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="1d531b36-34e7-4c73-a445-313de3f3fe92">
+  <name>БенчмаркПаспортСУБДСервер</name>
+  <synonym>
+    <key>ru</key>
+    <value>Паспорт и оборудование СУБД (сервер)</value>
+  </synonym>
+  <comment>Сбор сведений о хосте, оборудовании, контейнеризации и настройках СУБД через 1CV8Clst.lst и SQL (#380)</comment>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+</mdclass:CommonModule>

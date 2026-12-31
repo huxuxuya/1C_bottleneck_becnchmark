@@ -33,6 +33,7 @@
   <commonModules>CommonModule.Тест_АдреснаяПараФиксации</commonModules>
   <commonModules>CommonModule.Тест_БенчмаркФормаПредставление_Клиент</commonModules>
   <commonModules>CommonModule.Тест_БенчмаркФормаПредставление_Сервер</commonModules>
+  <commonModules>CommonModule.Тест_ПаспортСУБД</commonModules>
   <commonModules>CommonModule.Тест_ГенераторИПроведениеДокумента_ДвиженияИОчистка</commonModules>
   <commonModules>CommonModule.Тест_Гость01_ПаспортСреды</commonModules>
   <commonModules>CommonModule.Тест_Гость02_Статистика</commonModules>
