@@ -312,7 +312,7 @@
           <key>ru</key>
           <value>Тестовые записи (очищаются) · 1 поток</value>
         </title>
-        <visible>false</visible>
+        <visible>true</visible>
         <enabled>true</enabled>
         <userVisible>
           <common>true</common>
@@ -688,8 +688,8 @@
                 <title><key>ru</key><value>Клиент</value></title>
                 <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
                 <type>Label</type><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
-                <textColor xsi:type="core:ColorDef"><red>24</red><green>24</green><blue>27</blue></textColor>
-                <font xsi:type="core:FontDef"><height>8.0</height></font>
+                <textColor xsi:type="core:ColorDef"><red>107</red><green>114</green><blue>128</blue></textColor>
+                <font xsi:type="core:FontDef"><height>9.0</height></font>
                 <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
               </items>
               <items xsi:type="form:Decoration">
@@ -698,8 +698,8 @@
                 <title><key>ru</key><value>—</value></title>
                 <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
                 <type>Label</type><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
-                <textColor xsi:type="core:ColorDef"><red>107</red><green>114</green><blue>128</blue></textColor>
-                <font xsi:type="core:FontDef"><height>8.0</height></font>
+                <textColor xsi:type="core:ColorDef"><red>24</red><green>24</green><blue>27</blue></textColor>
+                <font xsi:type="core:FontDef"><height>9.0</height></font>
                 <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
               </items>
               <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
@@ -716,8 +716,8 @@
                 <title><key>ru</key><value>Сервер 1С</value></title>
                 <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
                 <type>Label</type><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
-                <textColor xsi:type="core:ColorDef"><red>24</red><green>24</green><blue>27</blue></textColor>
-                <font xsi:type="core:FontDef"><height>8.0</height></font>
+                <textColor xsi:type="core:ColorDef"><red>107</red><green>114</green><blue>128</blue></textColor>
+                <font xsi:type="core:FontDef"><height>9.0</height></font>
                 <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
               </items>
               <items xsi:type="form:Decoration">
@@ -726,8 +726,8 @@
                 <title><key>ru</key><value>—</value></title>
                 <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
                 <type>Label</type><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
-                <textColor xsi:type="core:ColorDef"><red>107</red><green>114</green><blue>128</blue></textColor>
-                <font xsi:type="core:FontDef"><height>8.0</height></font>
+                <textColor xsi:type="core:ColorDef"><red>24</red><green>24</green><blue>27</blue></textColor>
+                <font xsi:type="core:FontDef"><height>9.0</height></font>
                 <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
               </items>
               <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
@@ -744,8 +744,8 @@
                 <title><key>ru</key><value>СУБД</value></title>
                 <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
                 <type>Label</type><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
-                <textColor xsi:type="core:ColorDef"><red>24</red><green>24</green><blue>27</blue></textColor>
-                <font xsi:type="core:FontDef"><height>8.0</height></font>
+                <textColor xsi:type="core:ColorDef"><red>107</red><green>114</green><blue>128</blue></textColor>
+                <font xsi:type="core:FontDef"><height>9.0</height></font>
                 <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
               </items>
               <items xsi:type="form:Decoration">
@@ -754,8 +754,8 @@
                 <title><key>ru</key><value>—</value></title>
                 <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
                 <type>Label</type><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
-                <textColor xsi:type="core:ColorDef"><red>107</red><green>114</green><blue>128</blue></textColor>
-                <font xsi:type="core:FontDef"><height>8.0</height></font>
+                <textColor xsi:type="core:ColorDef"><red>24</red><green>24</green><blue>27</blue></textColor>
+                <font xsi:type="core:FontDef"><height>9.0</height></font>
                 <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
               </items>
               <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
@@ -945,7 +945,7 @@
                 <key>ru</key>
                 <value>Откл.</value>
               </title>
-              <visible>true</visible>
+              <visible>false</visible>
               <enabled>true</enabled>
               <userVisible>
                 <common>true</common>
@@ -997,7 +997,7 @@
                 <key>ru</key>
                 <value>Тестов</value>
               </title>
-              <visible>true</visible>
+              <visible>false</visible>
               <enabled>true</enabled>
               <userVisible>
                 <common>true</common>
@@ -1304,7 +1304,7 @@
                 <blue>128</blue>
               </textColor>
               <font xsi:type="core:FontDef">
-                <height>8.0</height>
+                <height>9.0</height>
               </font>
               <extInfo xsi:type="form:LabelDecorationExtInfo">
                 <horizontalAlign>Left</horizontalAlign>
@@ -1504,7 +1504,7 @@
               <id>22903</id>
               <title>
                 <key>ru</key>
-                <value>★ Эталон</value>
+                <value>A · база</value>
               </title>
               <visible>true</visible>
               <enabled>true</enabled>
@@ -1735,8 +1735,8 @@
                     <title><key>ru</key><value>Клиент</value></title>
                     <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
                     <type>Label</type><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
-                    <textColor xsi:type="core:ColorDef"><red>24</red><green>24</green><blue>27</blue></textColor>
-                    <font xsi:type="core:FontDef"><height>8.0</height></font>
+                    <textColor xsi:type="core:ColorDef"><red>107</red><green>114</green><blue>128</blue></textColor>
+                    <font xsi:type="core:FontDef"><height>9.0</height></font>
                     <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
                   </items>
                   <items xsi:type="form:Decoration">
@@ -1745,8 +1745,8 @@
                     <title><key>ru</key><value>—</value></title>
                     <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
                     <type>Label</type><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
-                    <textColor xsi:type="core:ColorDef"><red>107</red><green>114</green><blue>128</blue></textColor>
-                    <font xsi:type="core:FontDef"><height>8.0</height></font>
+                    <textColor xsi:type="core:ColorDef"><red>24</red><green>24</green><blue>27</blue></textColor>
+                    <font xsi:type="core:FontDef"><height>9.0</height></font>
                     <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
                   </items>
                   <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
@@ -1763,8 +1763,8 @@
                     <title><key>ru</key><value>Сервер 1С</value></title>
                     <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
                     <type>Label</type><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
-                    <textColor xsi:type="core:ColorDef"><red>24</red><green>24</green><blue>27</blue></textColor>
-                    <font xsi:type="core:FontDef"><height>8.0</height></font>
+                    <textColor xsi:type="core:ColorDef"><red>107</red><green>114</green><blue>128</blue></textColor>
+                    <font xsi:type="core:FontDef"><height>9.0</height></font>
                     <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
                   </items>
                   <items xsi:type="form:Decoration">
@@ -1773,8 +1773,8 @@
                     <title><key>ru</key><value>—</value></title>
                     <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
                     <type>Label</type><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
-                    <textColor xsi:type="core:ColorDef"><red>107</red><green>114</green><blue>128</blue></textColor>
-                    <font xsi:type="core:FontDef"><height>8.0</height></font>
+                    <textColor xsi:type="core:ColorDef"><red>24</red><green>24</green><blue>27</blue></textColor>
+                    <font xsi:type="core:FontDef"><height>9.0</height></font>
                     <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
                   </items>
                   <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
@@ -1791,8 +1791,8 @@
                     <title><key>ru</key><value>СУБД</value></title>
                     <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
                     <type>Label</type><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
-                    <textColor xsi:type="core:ColorDef"><red>24</red><green>24</green><blue>27</blue></textColor>
-                    <font xsi:type="core:FontDef"><height>8.0</height></font>
+                    <textColor xsi:type="core:ColorDef"><red>107</red><green>114</green><blue>128</blue></textColor>
+                    <font xsi:type="core:FontDef"><height>9.0</height></font>
                     <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
                   </items>
                   <items xsi:type="form:Decoration">
@@ -1801,8 +1801,8 @@
                     <title><key>ru</key><value>—</value></title>
                     <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
                     <type>Label</type><autoMaxHeight>true</autoMaxHeight><horizontalStretch>true</horizontalStretch>
-                    <textColor xsi:type="core:ColorDef"><red>107</red><green>114</green><blue>128</blue></textColor>
-                    <font xsi:type="core:FontDef"><height>8.0</height></font>
+                    <textColor xsi:type="core:ColorDef"><red>24</red><green>24</green><blue>27</blue></textColor>
+                    <font xsi:type="core:FontDef"><height>9.0</height></font>
                     <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign></extInfo>
                   </items>
                   <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
@@ -1877,7 +1877,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Left</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>16</width>
+                    <width>14</width>
                     <horizontalStretch>true</horizontalStretch>
                   </extInfo>
                 </items>
@@ -1902,7 +1902,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>8</width>
+                    <width>7</width>
                     <horizontalStretch>false</horizontalStretch>
                   </extInfo>
                 </items>
@@ -4651,7 +4651,7 @@
                     <editMode>EnterOnInput</editMode>
                     <showInHeader>true</showInHeader>
                     <extInfo xsi:type="form:InputFieldExtInfo">
-                      <width>18</width>
+                      <width>16</width>
                       <chooseType>true</chooseType>
                       <typeDomainEnabled>true</typeDomainEnabled>
                       <textEdit>true</textEdit>
@@ -4705,7 +4705,7 @@
                     <key>ru</key>
                     <value>Индекс</value>
                   </title>
-                  <visible>true</visible>
+                  <visible>false</visible>
                   <enabled>true</enabled>
                   <userVisible>
                     <common>true</common>
@@ -4759,7 +4759,7 @@
                   <id>20601</id>
                   <title>
                     <key>ru</key>
-                    <value>★ Эталон</value>
+                    <value>A · база</value>
                   </title>
                   <visible>true</visible>
                   <enabled>true</enabled>
@@ -4775,7 +4775,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>7</width>
+                    <width>9</width>
                     <horizontalStretch>false</horizontalStretch>
                     <chooseType>true</chooseType>
                     <typeDomainEnabled>true</typeDomainEnabled>
@@ -4787,7 +4787,7 @@
                   <id>20602</id>
                   <title>
                     <key>ru</key>
-                    <value>К эт.</value>
+                    <value>К базе</value>
                   </title>
                   <visible>true</visible>
                   <enabled>true</enabled>
@@ -4803,7 +4803,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>6</width>
+                    <width>10</width>
                     <horizontalStretch>false</horizontalStretch>
                     <chooseType>true</chooseType>
                     <typeDomainEnabled>true</typeDomainEnabled>
@@ -6988,7 +6988,7 @@
                   <id>22607</id>
                   <title>
                     <key>ru</key>
-                    <value>★ Эталон</value>
+                    <value>A · база</value>
                   </title>
                   <visible>true</visible>
                   <enabled>true</enabled>
@@ -7013,7 +7013,7 @@
                   <id>22608</id>
                   <title>
                     <key>ru</key>
-                    <value>К эт.</value>
+                    <value>К базе</value>
                   </title>
                   <visible>true</visible>
                   <enabled>true</enabled>
@@ -9315,7 +9315,7 @@
             </userVisible>
             <title>
               <key>ru</key>
-              <value>Подробности прогона</value>
+              <value>Методика и ограничения</value>
             </title>
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
@@ -12208,6 +12208,10 @@
             <id>23052</id>
             <autoFill>true</autoFill>
           </contextMenu>
+          <handlers>
+            <event>OnChange</event>
+            <name>ОблакоЗамерыВыбранПриИзменении</name>
+          </handlers>
           <type>CheckBoxField</type>
           <editMode>Enter</editMode>
           <showInHeader>true</showInHeader>
@@ -12290,7 +12294,7 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>28</width>
+          <width>48</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
@@ -12932,7 +12936,7 @@
         <id>22930</id>
         <title>
           <key>ru</key>
-          <value>Замер</value>
+          <value>B · замер</value>
         </title>
         <visible>true</visible>
         <enabled>true</enabled>
@@ -13005,7 +13009,7 @@
         <id>22501</id>
         <title>
           <key>ru</key>
-          <value>Сравниваем с</value>
+          <value>A · база</value>
         </title>
         <visible>true</visible>
         <enabled>true</enabled>
@@ -13025,7 +13029,7 @@
           <height>9.0</height>
         </font>
         <extInfo xsi:type="form:InputFieldExtInfo">
-          <width>18</width>
+          <width>30</width>
           <dropListButton>true</dropListButton>
           <listChoiceMode>true</listChoiceMode>
         </extInfo>
