@@ -21,7 +21,7 @@ END_MARKER = "<!-- SCREENSHOTS:END -->"
 SCREENSHOT_MAP = [
     (("01-initial.png", "form-1440x900-start.png"), "ui-diagnosis.png", "Вкладка «Стенд»"),
     (
-        ("02-after-run.png", "form-1440x900-measurements.png", "form-1440x900.png"),
+        ("02-after-run.png", "form-1440x900-measurements.png"),
         "ui-after-run.png",
         "Вкладка «Общие замеры»",
     ),
@@ -90,6 +90,18 @@ def main() -> int:
                 return found
         return None
 
+    after_run = find_source(
+        "02-after-run.png", "form-1440x900-measurements.png"
+    )
+    if after_run is None:
+        print(
+            "Предупреждение: верифицированный кадр второй вкладки "
+            "(02-after-run.png / form-1440x900-measurements.png) не найден; "
+            "обновление README пропущено.",
+            file=sys.stderr,
+        )
+        return 0
+
     for candidates, dst_name, title in SCREENSHOT_MAP:
         found = find_source(*candidates)
         if found is not None:
@@ -105,9 +117,6 @@ def main() -> int:
     # прогон, сработавший не тот клик) — публикацию такой пары запрещаем.
     #PAIR: 01-initial и 02-after-run сравниваем в одном каталоге прогона,
     # чтобы не смешивать кадры разных прогонов (tabs-каталог и run-каталог).
-    after_run = find_source(
-        "02-after-run.png", "form-1440x900-measurements.png", "form-1440x900.png"
-    )
     initial: Path | None = None
     if after_run is not None:
         for init_name in ("01-initial.png", "form-1440x900-start.png"):
