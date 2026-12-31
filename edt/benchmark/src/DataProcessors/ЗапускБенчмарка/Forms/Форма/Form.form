@@ -4708,7 +4708,7 @@
                   <editMode>EnterOnInput</editMode>
                   <showInHeader>true</showInHeader>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>13</width>
+                    <width>11</width>
                     <horizontalStretch>false</horizontalStretch>
                     <chooseType>true</chooseType>
                     <typeDomainEnabled>true</typeDomainEnabled>
@@ -4792,7 +4792,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>9</width>
+                    <width>8</width>
                     <horizontalStretch>false</horizontalStretch>
                     <chooseType>true</chooseType>
                     <typeDomainEnabled>true</typeDomainEnabled>
@@ -4820,7 +4820,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>10</width>
+                    <width>9</width>
                     <horizontalStretch>false</horizontalStretch>
                     <chooseType>true</chooseType>
                     <typeDomainEnabled>true</typeDomainEnabled>
@@ -13392,20 +13392,35 @@
               <commandName>Form.Command.ПометитьИзменениеПрогона</commandName>
               <locationInCommandBar>InCommandBar</locationInCommandBar>
             </items>
-            <items xsi:type="form:Button">
-              <name>КнопкаУдалитьВыбранныйПрогон</name>
-              <id>22643</id>
-              <title>
-                <key>ru</key>
-                <value>Удалить выбранный прогон…</value>
-              </title>
+            <items xsi:type="form:FormGroup">
+              <name>МенюОчисткиИстории</name>
+              <id>23153</id>
+              <items xsi:type="form:Button">
+                <name>КнопкаУдалитьВыбранныйПрогон</name>
+                <id>22643</id>
+                <title>
+                  <key>ru</key>
+                  <value>Удалить выбранный прогон…</value>
+                </title>
+                <visible>true</visible>
+                <enabled>true</enabled>
+                <userVisible>
+                  <common>true</common>
+                </userVisible>
+                <commandName>Form.Command.УдалитьВыбранныйПрогон</commandName>
+                <locationInCommandBar>InCommandBar</locationInCommandBar>
+              </items>
               <visible>true</visible>
               <enabled>true</enabled>
               <userVisible>
                 <common>true</common>
               </userVisible>
-              <commandName>Form.Command.УдалитьВыбранныйПрогон</commandName>
-              <locationInCommandBar>InCommandBar</locationInCommandBar>
+              <title>
+                <key>ru</key>
+                <value>Удаление из истории</value>
+              </title>
+              <type>Popup</type>
+              <extInfo xsi:type="form:PopupGroupExtInfo"/>
             </items>
           <visible>true</visible>
           <enabled>true</enabled>
