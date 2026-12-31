@@ -1675,7 +1675,7 @@
           <userVisible>
             <common>true</common>
           </userVisible>
-          <width>56</width>
+          <width>48</width>
           <horizontalStretch>true</horizontalStretch>
           <verticalStretch>true</verticalStretch>
           <type>UsualGroup</type>
@@ -1877,7 +1877,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Left</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>24</width>
+                    <width>16</width>
                     <horizontalStretch>true</horizontalStretch>
                   </extInfo>
                 </items>
@@ -1927,7 +1927,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>4</width>
+                    <width>8</width>
                     <horizontalStretch>false</horizontalStretch>
                   </extInfo>
                 </items>
@@ -1952,7 +1952,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>12</width>
+                    <width>10</width>
                     <horizontalStretch>false</horizontalStretch>
                   </extInfo>
                 </items>
@@ -4651,7 +4651,7 @@
                     <editMode>EnterOnInput</editMode>
                     <showInHeader>true</showInHeader>
                     <extInfo xsi:type="form:InputFieldExtInfo">
-                      <width>20</width>
+                      <width>18</width>
                       <chooseType>true</chooseType>
                       <typeDomainEnabled>true</typeDomainEnabled>
                       <textEdit>true</textEdit>
@@ -4691,7 +4691,7 @@
                   <editMode>EnterOnInput</editMode>
                   <showInHeader>true</showInHeader>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>15</width>
+                    <width>13</width>
                     <horizontalStretch>false</horizontalStretch>
                     <chooseType>true</chooseType>
                     <typeDomainEnabled>true</typeDomainEnabled>
@@ -4719,7 +4719,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>6</width>
+                    <width>5</width>
                     <horizontalStretch>false</horizontalStretch>
                     <chooseType>true</chooseType>
                     <typeDomainEnabled>true</typeDomainEnabled>
@@ -4747,7 +4747,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>11</width>
+                    <width>9</width>
                     <horizontalStretch>false</horizontalStretch>
                     <chooseType>true</chooseType>
                     <typeDomainEnabled>true</typeDomainEnabled>
@@ -4775,7 +4775,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>8</width>
+                    <width>7</width>
                     <horizontalStretch>false</horizontalStretch>
                     <chooseType>true</chooseType>
                     <typeDomainEnabled>true</typeDomainEnabled>
@@ -4803,7 +4803,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>7</width>
+                    <width>6</width>
                     <horizontalStretch>false</horizontalStretch>
                     <chooseType>true</chooseType>
                     <typeDomainEnabled>true</typeDomainEnabled>
