@@ -1006,7 +1006,7 @@
           <userVisible>
             <common>true</common>
           </userVisible>
-          <width>48</width>
+          <width>56</width>
           <horizontalStretch>true</horizontalStretch>
           <verticalStretch>false</verticalStretch>
           <type>UsualGroup</type>
@@ -1144,7 +1144,7 @@
           <visible>true</visible>
           <enabled>true</enabled>
           <userVisible><common>true</common></userVisible>
-          <width>52</width>
+          <width>44</width>
           <horizontalStretch>true</horizontalStretch>
           <verticalStretch>false</verticalStretch>
           <type>UsualGroup</type>
@@ -1669,10 +1669,11 @@
               <autoFill>true</autoFill>
             </contextMenu>
             <readOnly>true</readOnly>
-            <autoMaxWidth>true</autoMaxWidth>
-            <height>5</height>
-            <autoMaxHeight>true</autoMaxHeight>
-            <heightInTableRows>5</heightInTableRows>
+            <width>66</width>
+            <autoMaxWidth>false</autoMaxWidth>
+            <height>7</height>
+            <autoMaxHeight>false</autoMaxHeight>
+            <heightInTableRows>7</heightInTableRows>
             <heightControlVariant>InTableRows</heightControlVariant>
             <autoMaxRowsCount>true</autoMaxRowsCount>
             <header>true</header>
@@ -1681,8 +1682,8 @@
             <verticalScrollBar>AutoUse</verticalScrollBar>
             <horizontalLines>true</horizontalLines>
             <useAlternationRowColor>true</useAlternationRowColor>
-            <horizontalStretch>true</horizontalStretch>
-            <verticalStretch>true</verticalStretch>
+            <horizontalStretch>false</horizontalStretch>
+            <verticalStretch>false</verticalStretch>
             <font xsi:type="core:FontDef">
               <height>9.0</height>
             </font>
@@ -1705,8 +1706,10 @@
                 <common>true</common>
               </userVisible>
               <type>Label</type>
+              <width>34</width>
+              <autoMaxWidth>false</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
-              <horizontalStretch>true</horizontalStretch>
+              <horizontalStretch>false</horizontalStretch>
               <textColor xsi:type="core:ColorDef">
                 <red>107</red>
                 <green>114</green>
@@ -1863,7 +1866,7 @@
             <userVisible>
               <common>true</common>
             </userVisible>
-            <horizontalStretch>true</horizontalStretch>
+            <horizontalStretch>false</horizontalStretch>
             <verticalStretch>false</verticalStretch>
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
@@ -2068,7 +2071,7 @@
             <userVisible>
               <common>true</common>
             </userVisible>
-            <horizontalStretch>true</horizontalStretch>
+            <horizontalStretch>false</horizontalStretch>
             <verticalStretch>false</verticalStretch>
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
@@ -2084,9 +2087,9 @@
           <userVisible>
             <common>true</common>
           </userVisible>
-          <width>48</width>
-          <horizontalStretch>true</horizontalStretch>
-          <verticalStretch>true</verticalStretch>
+          <width>66</width>
+          <horizontalStretch>false</horizontalStretch>
+          <verticalStretch>false</verticalStretch>
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
@@ -2338,8 +2341,10 @@
                   <autoFill>true</autoFill>
                 </contextMenu>
                 <readOnly>true</readOnly>
+                <width>44</width>
+                <autoMaxWidth>false</autoMaxWidth>
                 <height>7</height>
-                <autoMaxHeight>true</autoMaxHeight>
+                <autoMaxHeight>false</autoMaxHeight>
                 <heightInTableRows>7</heightInTableRows>
                 <heightControlVariant>InTableRows</heightControlVariant>
                 <autoMaxRowsCount>true</autoMaxRowsCount>
@@ -2350,7 +2355,7 @@
                 <horizontalLines>true</horizontalLines>
                 <useAlternationRowColor>true</useAlternationRowColor>
                 <horizontalStretch>true</horizontalStretch>
-                <verticalStretch>true</verticalStretch>
+                <verticalStretch>false</verticalStretch>
                 <font xsi:type="core:FontDef">
                   <height>9.0</height>
                 </font>
@@ -2886,16 +2891,15 @@
           <userVisible>
             <common>true</common>
           </userVisible>
-          <width>52</width>
+          <width>44</width>
           <horizontalStretch>true</horizontalStretch>
-          <verticalStretch>true</verticalStretch>
+          <verticalStretch>false</verticalStretch>
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
             <verticalSpacing>Half</verticalSpacing>
-            <behavior>Auto</behavior>
+            <united>true</united>
             <throughAlign>DontUse</throughAlign>
-            <currentRowUse>Auto</currentRowUse>
           </extInfo>
         </items>
         <visible>true</visible>
@@ -6418,7 +6422,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Left</headerHorizontalAlign>
                   <showInFooter>false</showInFooter>
-                  <width>13</width>
+                  <width>10</width>
                   <font xsi:type="core:FontDef">
                     <height>9.0</height>
                   </font>
@@ -6460,7 +6464,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Left</headerHorizontalAlign>
                   <showInFooter>false</showInFooter>
-                  <width>40</width>
+                  <width>20</width>
                   <horizontalStretch>true</horizontalStretch>
                   <font xsi:type="core:FontDef">
                     <height>9.0</height>
@@ -6503,7 +6507,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Left</headerHorizontalAlign>
                   <showInFooter>false</showInFooter>
-                  <width>28</width>
+                  <width>14</width>
                   <font xsi:type="core:FontDef">
                     <height>9.0</height>
                   </font>
@@ -6546,7 +6550,7 @@
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <horizontalAlign>Right</horizontalAlign>
                   <showInFooter>false</showInFooter>
-                  <width>10</width>
+                  <width>6</width>
                   <font xsi:type="core:FontDef">
                     <height>9.0</height>
                   </font>
