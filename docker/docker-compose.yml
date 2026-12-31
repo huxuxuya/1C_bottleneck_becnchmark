@@ -119,7 +119,7 @@ services:
   # ============================================================================
   licsrv:
     profiles: ["postgres"]
-    image: cluster-licsrv-rs:latest
+    image: ${LICSRV_IMAGE:-cluster-licsrv-rs:latest}
     platform: linux/arm64
     hostname: issue8-licsrv
     restart: unless-stopped
@@ -158,7 +158,7 @@ services:
       - "5572"
       - --corp
       - --users
-      - "5"
+      - "10"
       - --server-licenses
       - "1"
       - --org

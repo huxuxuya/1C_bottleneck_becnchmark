@@ -74,6 +74,47 @@ if [ "$ras_ready" -ne 1 ]; then
     exit 1
 fi
 
+# Завершает спящие/неактивные WebClient-сеансы старше ONEC_IDLE_WEB_SESSION_TIMEOUT_SEC
+# (по умолчанию 300 с / 5 мин), чтобы не занимать лицензии после закрытия вкладок.
+RAC=$(find /opt/1cv8 -type f -name rac -print -quit)
+IDLE_WEB_TIMEOUT="${ONEC_IDLE_WEB_SESSION_TIMEOUT_SEC:-300}"
+reap_idle_web_sessions() {
+    local cluster_id
+    [ -n "$RAC" ] || return 0
+    [ "$IDLE_WEB_TIMEOUT" -gt 0 ] 2>/dev/null || return 0
+    while pgrep -x ragent >/dev/null 2>&1; do
+        sleep 60
+        cluster_id=$("$RAC" "127.0.0.1:${RAS_PORT}" cluster list 2>/dev/null | awk '/^cluster/{print $3; exit}')
+        [ -n "$cluster_id" ] || continue
+        "$RAC" "127.0.0.1:${RAS_PORT}" session list --cluster="$cluster_id" 2>/dev/null | python3 -c '
+import datetime, subprocess, sys
+rac, cluster, timeout = sys.argv[1], sys.argv[2], int(sys.argv[3])
+now = datetime.datetime.utcnow()
+cur = {}
+def flush():
+    sid = cur.get("session")
+    app = cur.get("app-id", "")
+    la = cur.get("last-active-at", "")
+    if sid and app == "WebClient" and la:
+        try:
+            dt = datetime.datetime.strptime(la[:19], "%Y-%m-%dT%H:%M:%S")
+            if (now - dt).total_seconds() > timeout:
+                subprocess.run([rac, "127.0.0.1:1545", "session", "terminate", f"--cluster={cluster}", f"--session={sid}"], check=False)
+        except ValueError:
+            pass
+for line in sys.stdin:
+    line = line.strip()
+    if not line:
+        flush(); cur = {}
+    elif ":" in line:
+        k, v = line.split(":", 1)
+        cur[k.strip()] = v.strip()
+flush()
+' "$RAC" "$cluster_id" "$IDLE_WEB_TIMEOUT" >/dev/null 2>&1 || true
+    done
+}
+reap_idle_web_sessions &
+
 # ragent may detach during startup when launched from the supervisor shell.
 # Monitor its actual process name rather than only the original background PID.
 while pgrep -x ragent >/dev/null 2>&1; do
