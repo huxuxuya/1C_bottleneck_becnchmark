@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="1c8d9b7d-6e4a-4059-81e6-d8e9a9514b58">
+  <name>БенчмаркАудитСУБДСервер</name>
+  <synonym>
+    <key>ru</key>
+    <value>Аудит настроек, метрики и SQL-пробы СУБД (сервер)</value>
+  </synonym>
+  <comment>White-box аудит настроек PostgreSQL/MS SQL под 1С, дельта счетчиков за прогон и активные SQL-пробы (#383)</comment>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+</mdclass:CommonModule>
