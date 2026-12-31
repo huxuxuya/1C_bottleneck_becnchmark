@@ -12273,7 +12273,7 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>16</width>
+          <width>14</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
@@ -12313,7 +12313,7 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>48</width>
+          <width>30</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
