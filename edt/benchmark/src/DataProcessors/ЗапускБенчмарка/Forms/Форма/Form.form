@@ -187,7 +187,7 @@
           <editMode>Enter</editMode>
           <showInHeader>true</showInHeader>
           <extInfo xsi:type="form:InputFieldExtInfo">
-            <width>42</width>
+            <width>46</width>
             <autoMaxHeight>true</autoMaxHeight>
             <dropListButton>true</dropListButton>
             <listChoiceMode>true</listChoiceMode>
@@ -1877,7 +1877,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Left</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>16</width>
+                    <width>12</width>
                     <horizontalStretch>true</horizontalStretch>
                   </extInfo>
                 </items>
@@ -1902,7 +1902,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>8</width>
+                    <width>7</width>
                     <horizontalStretch>false</horizontalStretch>
                   </extInfo>
                 </items>
@@ -1927,7 +1927,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>8</width>
+                    <width>7</width>
                     <horizontalStretch>false</horizontalStretch>
                   </extInfo>
                 </items>
@@ -4651,7 +4651,7 @@
                     <editMode>EnterOnInput</editMode>
                     <showInHeader>true</showInHeader>
                     <extInfo xsi:type="form:InputFieldExtInfo">
-                      <width>18</width>
+                      <width>16</width>
                       <chooseType>true</chooseType>
                       <typeDomainEnabled>true</typeDomainEnabled>
                       <textEdit>true</textEdit>
@@ -4691,7 +4691,7 @@
                   <editMode>EnterOnInput</editMode>
                   <showInHeader>true</showInHeader>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>13</width>
+                    <width>11</width>
                     <horizontalStretch>false</horizontalStretch>
                     <chooseType>true</chooseType>
                     <typeDomainEnabled>true</typeDomainEnabled>
@@ -4719,7 +4719,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>5</width>
+                    <width>9</width>
                     <horizontalStretch>false</horizontalStretch>
                     <chooseType>true</chooseType>
                     <typeDomainEnabled>true</typeDomainEnabled>
@@ -4775,7 +4775,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>7</width>
+                    <width>10</width>
                     <horizontalStretch>false</horizontalStretch>
                     <chooseType>true</chooseType>
                     <typeDomainEnabled>true</typeDomainEnabled>
@@ -4803,7 +4803,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>6</width>
+                    <width>10</width>
                     <horizontalStretch>false</horizontalStretch>
                     <chooseType>true</chooseType>
                     <typeDomainEnabled>true</typeDomainEnabled>
@@ -12250,7 +12250,7 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>16</width>
+          <width>11</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
@@ -12290,7 +12290,7 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>28</width>
+          <width>16</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
@@ -12330,7 +12330,7 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>9</width>
+          <width>7</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
@@ -12370,7 +12370,7 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>8</width>
+          <width>6</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
@@ -12410,7 +12410,7 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>7</width>
+          <width>6</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
@@ -12450,7 +12450,7 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>8</width>
+          <width>7</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
@@ -12490,7 +12490,7 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>7</width>
+          <width>5</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
@@ -12530,7 +12530,7 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>8</width>
+          <width>7</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
@@ -12570,7 +12570,7 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>7</width>
+          <width>6</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
@@ -12610,7 +12610,7 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>14</width>
+          <width>11</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
@@ -12650,7 +12650,7 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>20</width>
+          <width>12</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
@@ -12690,7 +12690,7 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>12</width>
+          <width>8</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
