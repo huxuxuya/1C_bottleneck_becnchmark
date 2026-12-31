@@ -719,7 +719,7 @@
 	КодПакет = БенчмаркЯдро.КодTXBatchCommit();
 	Возврат СтрРазделить(
 		"DOC_POSTING|doc-posting|Проведение документа|DOC_POSTING|node-section-app-operations|Что ещё замедлилось в том же прогоне, кроме проведения?" + Символы.ПС
-		+ "BSL_ADAPTIVE_SPEED|bsl-adaptive-speed|Скорость процессора (код 1С)|BSL_ADAPTIVE_SPEED|node-section-server-1c.processor|Исчезает ли задержка после прогрева или снятия нагрузки?" + Символы.ПС
+		+ "BSL_ADAPTIVE_SPEED|bsl-adaptive-speed|Скорость кода 1С (BSL) на 1 ядре|BSL_ADAPTIVE_SPEED|node-section-server-1c.processor|Исчезает ли задержка после прогрева или снятия нагрузки?" + Символы.ПС
 		+ "MEM_COLLECTION|mem-collection|Операции с коллекциями|MEM_COLLECTION|node-section-server-1c.memory|Меняется ли скорость расчёта без крупных выделений памяти?" + Символы.ПС
 		+ "DB_POINT_QUERY|db-point-query|Точечное чтение|DB_POINT_QUERY|node-section-database.reading|Помогает ли повторный поиск по тому же индексу?" + Символы.ПС
 		+ "DB_JOIN_SORT|db-join-sort|Соединение и сортировка|DB_JOIN_SORT|node-section-database.reading|Сохранилась ли скорость чтения по ключу на том же объёме?" + Символы.ПС
@@ -4166,7 +4166,7 @@
 Процедура СоздатьОсновныеОперации(Знач Узлы, Знач Карта, Знач Ограничения)
 	Таблица =
 		"DOC_POSTING|080|Проведение документа" + Символы.ПС
-		+ "BSL_ADAPTIVE_SPEED|026|Скорость процессора (код 1С)" + Символы.ПС
+		+ "BSL_ADAPTIVE_SPEED|026|Скорость кода 1С (BSL) на 1 ядре" + Символы.ПС
 		+ "MEM_COLLECTION|033|Операции с коллекциями" + Символы.ПС
 		+ "DB_POINT_QUERY|047|Точечное чтение" + Символы.ПС
 		+ "DB_JOIN_SORT|054|Соединение и сортировка" + Символы.ПС
