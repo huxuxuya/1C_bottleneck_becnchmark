@@ -187,7 +187,8 @@
           <editMode>Enter</editMode>
           <showInHeader>true</showInHeader>
           <extInfo xsi:type="form:InputFieldExtInfo">
-            <width>42</width>
+            <width>44</width>
+            <horizontalStretch>false</horizontalStretch>
             <autoMaxHeight>true</autoMaxHeight>
             <dropListButton>true</dropListButton>
             <listChoiceMode>true</listChoiceMode>
@@ -942,7 +943,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:LabelFieldExtInfo">
-                <width>8</width>
+                <width>7</width>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
@@ -967,7 +968,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>8</width>
+                <width>7</width>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
@@ -992,7 +993,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>8</width>
+                <width>7</width>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
@@ -1017,7 +1018,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Left</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>12</width>
+                <width>10</width>
                 <horizontalStretch>true</horizontalStretch>
               </extInfo>
             </items>
@@ -1071,7 +1072,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Right</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>7</width>
+                <width>6</width>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
@@ -1100,7 +1101,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Right</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>5</width>
+                <width>4</width>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
@@ -1152,7 +1153,7 @@
               <showInHeader>true</showInHeader>
               <headerHorizontalAlign>Right</headerHorizontalAlign>
               <extInfo xsi:type="form:InputFieldExtInfo">
-                <width>7</width>
+                <width>5</width>
                 <horizontalStretch>false</horizontalStretch>
               </extInfo>
             </items>
@@ -1944,7 +1945,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>8</width>
+                    <width>7</width>
                     <horizontalStretch>false</horizontalStretch>
                   </extInfo>
                 </items>
@@ -2614,7 +2615,7 @@
           <userVisible>
             <common>true</common>
           </userVisible>
-          <width>44</width>
+          <width>52</width>
           <horizontalStretch>true</horizontalStretch>
           <verticalStretch>true</verticalStretch>
           <type>UsualGroup</type>
@@ -4736,7 +4737,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>5</width>
+                    <width>6</width>
                     <horizontalStretch>false</horizontalStretch>
                     <chooseType>true</chooseType>
                     <typeDomainEnabled>true</typeDomainEnabled>
@@ -12437,11 +12438,14 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>7</width>
+          <width>6</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
-          <extInfo xsi:type="form:InputFieldExtInfo"/>
+          <extInfo xsi:type="form:InputFieldExtInfo">
+            <width>6</width>
+            <horizontalStretch>false</horizontalStretch>
+          </extInfo>
         </items>
         <items xsi:type="form:FormField">
           <name>ОблакоЗамерыИндексСервер</name>
@@ -12477,11 +12481,14 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>8</width>
+          <width>7</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
-          <extInfo xsi:type="form:InputFieldExtInfo"/>
+          <extInfo xsi:type="form:InputFieldExtInfo">
+            <width>7</width>
+            <horizontalStretch>false</horizontalStretch>
+          </extInfo>
         </items>
         <items xsi:type="form:FormField">
           <name>ОблакоЗамерыИндексСУБД</name>
@@ -12517,11 +12524,14 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>7</width>
+          <width>5</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
-          <extInfo xsi:type="form:InputFieldExtInfo"/>
+          <extInfo xsi:type="form:InputFieldExtInfo">
+            <width>5</width>
+            <horizontalStretch>false</horizontalStretch>
+          </extInfo>
         </items>
         <items xsi:type="form:FormField">
           <name>ОблакоЗамерыИндексОперации</name>
@@ -12557,11 +12567,14 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>8</width>
+          <width>7</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
-          <extInfo xsi:type="form:InputFieldExtInfo"/>
+          <extInfo xsi:type="form:InputFieldExtInfo">
+            <width>7</width>
+            <horizontalStretch>false</horizontalStretch>
+          </extInfo>
         </items>
         <items xsi:type="form:FormField">
           <name>ОблакоЗамерыБаллыTPC1C</name>
@@ -12679,11 +12692,14 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>20</width>
+          <width>12</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
-          <extInfo xsi:type="form:InputFieldExtInfo"/>
+          <extInfo xsi:type="form:InputFieldExtInfo">
+            <width>12</width>
+            <horizontalStretch>true</horizontalStretch>
+          </extInfo>
         </items>
         <items xsi:type="form:FormField">
           <name>ОблакоЗамерыЗагруженТекст</name>
@@ -12719,11 +12735,14 @@
           <readOnly>true</readOnly>
           <editMode>EnterOnInput</editMode>
           <showInHeader>true</showInHeader>
-          <width>12</width>
+          <width>8</width>
           <font xsi:type="core:FontDef">
             <height>9.0</height>
           </font>
-          <extInfo xsi:type="form:InputFieldExtInfo"/>
+          <extInfo xsi:type="form:InputFieldExtInfo">
+            <width>8</width>
+            <horizontalStretch>false</horizontalStretch>
+          </extInfo>
         </items>
         <autoCommandBar>
           <name>ТаблицаОблакоЗамерыКоманднаяПанель</name>
