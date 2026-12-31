@@ -11706,7 +11706,7 @@
           <id>23022</id>
           <title>
             <key>ru</key>
-            <value>Сохранить</value>
+            <value>Сохранить адрес и автора</value>
           </title>
           <visible>false</visible>
           <enabled>true</enabled>
