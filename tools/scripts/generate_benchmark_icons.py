@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate cohesive 16x16 RGBA PNG CommonPictures for ЗапускБенчмарка in 1C:EDT."""
 
+import math
 from pathlib import Path
 import uuid
 from PIL import Image, ImageDraw
@@ -10,18 +11,22 @@ PIC_DIR = ROOT / "edt" / "benchmark" / "src" / "CommonPictures"
 SCALE = 8
 SIZE = 16 * SCALE  # 128x128 supersampled -> 16x16 LANCZOS
 
-# Cohesive slate + semantic accent palette
-SLATE = (51, 65, 85, 255)        # #334155
-SLATE_LIGHT = (148, 163, 184, 255)  # #94A3B8
-SLATE_SOFT = (226, 232, 240, 255)   # #E2E8F0
-BLUE = (37, 99, 235, 255)        # #2563EB
-BLUE_SOFT = (219, 234, 254, 255) # #DBEAFE
-GREEN = (22, 163, 74, 255)       # #16A34A
-GREEN_SOFT = (220, 252, 231, 255)# #DCFCE7
-AMBER = (217, 119, 6, 255)       # #D97706
-AMBER_SOFT = (254, 243, 199, 255)# #FEF3C7
-RED = (220, 38, 38, 255)         # #DC2626
-RED_SOFT = (254, 226, 226, 255)  # #FEE2E2
+# Cohesive v15 calm graphite + semantic accent palette (docs/ui.md)
+GRAPHITE_DARK = (45, 47, 51, 255)    # #2D2F33
+GRAPHITE = (82, 82, 91, 255)         # #52525B
+GRAPHITE_SOFT = (233, 234, 237, 255) # #E9EAED
+MUTED = (156, 163, 175, 255)         # #9CA3AF
+MUTED_SOFT = (243, 244, 246, 255)    # #F3F4F6
+SLATE = (51, 65, 85, 255)            # #334155
+SLATE_SOFT = (226, 232, 240, 255)    # #E2E8F0
+BLUE = (37, 99, 235, 255)            # #2563EB
+BLUE_SOFT = (219, 234, 254, 255)     # #DBEAFE
+GREEN = (34, 102, 68, 255)           # #226644
+GREEN_SOFT = (229, 242, 235, 255)
+AMBER = (180, 83, 9, 255)            # #B45309
+AMBER_SOFT = (252, 241, 224, 255)
+RED = (153, 52, 52, 255)             # #993434
+RED_SOFT = (247, 230, 230, 255)
 WHITE = (255, 255, 255, 255)
 
 STROKE = 10
@@ -101,38 +106,68 @@ def draw_history(d: ImageDraw.ImageDraw):
     d.line([64, 34, 64, 66, 88, 78], fill=BLUE, width=STROKE, joint="curve")
 
 
+def draw_business_ops(d: ImageDraw.ImageDraw):
+    # Clean document with folded corner + crisp ledger lines
+    poly = [(22, 14), (80, 14), (106, 40), (106, 114), (22, 114)]
+    d.polygon(poly, fill=GRAPHITE_SOFT)
+    d.line(poly + [poly[0]], fill=GRAPHITE_DARK, width=STROKE, joint="curve")
+    d.line([(78, 16), (78, 42), (104, 42)], fill=GRAPHITE_DARK, width=8, joint="curve")
+    d.line([(38, 60), (88, 60)], fill=GRAPHITE_DARK, width=9)
+    d.line([(38, 82), (88, 82)], fill=GRAPHITE, width=9)
+    d.line([(38, 100), (68, 100)], fill=GRAPHITE, width=9)
+
+
+def draw_tpc_gauge(d: ImageDraw.ImageDraw):
+    # Crisp benchmark speedometer gauge for TPC-1C
+    bbox = [14, 18, 114, 118]
+    d.pieslice(bbox, start=150, end=30, fill=GRAPHITE_SOFT)
+    d.arc(bbox, start=150, end=30, fill=GRAPHITE_DARK, width=STROKE + 1)
+    cx, cy = 64, 70
+    ang = math.radians(-42)
+    nx = cx + int(34 * math.cos(ang))
+    ny = cy + int(34 * math.sin(ang))
+    d.line([(cx, cy), (nx, ny)], fill=GRAPHITE_DARK, width=STROKE)
+    d.ellipse([cx - 10, cy - 10, cx + 10, cy + 10], fill=GRAPHITE_DARK)
+    d.line([(32, 108), (96, 108)], fill=GRAPHITE, width=8)
+
+
+def draw_load_bars(d: ImageDraw.ImageDraw):
+    # Three crisp ascending bars for load ladder 1 -> 2 -> 4
+    d.rounded_rectangle([14, 70, 38, 112], radius=5, fill=GRAPHITE_SOFT, outline=GRAPHITE_DARK, width=8)
+    d.rounded_rectangle([52, 46, 76, 112], radius=5, fill=GRAPHITE_SOFT, outline=GRAPHITE_DARK, width=8)
+    d.rounded_rectangle([90, 20, 114, 112], radius=5, fill=GRAPHITE_DARK, outline=GRAPHITE_DARK, width=8)
+
+
 def draw_status_ok(d: ImageDraw.ImageDraw):
     d.ellipse([12, 12, 116, 116], fill=GREEN_SOFT, outline=GREEN, width=STROKE)
-    d.line([38, 66, 56, 84, 92, 44], fill=GREEN, width=STROKE + 2, joint="curve")
+    d.line([36, 65, 56, 85, 92, 43], fill=GREEN, width=STROKE + 2, joint="curve")
 
 
 def draw_status_warn(d: ImageDraw.ImageDraw):
-    d.polygon([(64, 14), (114, 108), (14, 108)], fill=AMBER_SOFT)
-    d.line([(64, 14), (114, 108), (14, 108), (64, 14)], fill=AMBER, width=STROKE, joint="curve")
-    d.line([64, 44, 64, 74], fill=AMBER, width=STROKE)
-    d.ellipse([58, 86, 70, 98], fill=AMBER)
+    d.ellipse([12, 12, 116, 116], fill=AMBER_SOFT, outline=AMBER, width=STROKE)
+    d.line([64, 34, 64, 72], fill=AMBER, width=STROKE + 2)
+    d.ellipse([56, 82, 72, 98], fill=AMBER)
 
 
 def draw_status_bottleneck(d: ImageDraw.ImageDraw):
     d.ellipse([12, 12, 116, 116], fill=RED_SOFT, outline=RED, width=STROKE)
-    d.line([64, 34, 64, 72], fill=RED, width=STROKE + 1)
-    d.ellipse([57, 83, 71, 97], fill=RED)
+    d.line([64, 34, 64, 72], fill=RED, width=STROKE + 2)
+    d.ellipse([56, 82, 72, 98], fill=RED)
 
 
 def draw_status_out_of_profile(d: ImageDraw.ImageDraw):
-    d.ellipse([16, 16, 112, 112], fill=(241, 245, 249, 255), outline=SLATE_LIGHT, width=STROKE)
-    d.line([40, 64, 88, 64], fill=SLATE_LIGHT, width=STROKE)
+    d.ellipse([16, 16, 112, 112], fill=MUTED_SOFT, outline=MUTED, width=STROKE)
+    d.line([36, 92, 92, 36], fill=MUTED, width=STROKE)
 
 
 def draw_status_unchecked(d: ImageDraw.ImageDraw):
-    d.ellipse([16, 16, 112, 112], fill=(248, 250, 252, 255), outline=SLATE_LIGHT, width=STROKE)
-    d.ellipse([54, 54, 74, 74], fill=SLATE_LIGHT)
+    d.ellipse([16, 16, 112, 112], fill=(250, 250, 250, 255), outline=GRAPHITE, width=STROKE)
 
 
 def draw_status_error(d: ImageDraw.ImageDraw):
     d.ellipse([12, 12, 116, 116], fill=RED, outline=RED, width=STROKE)
-    d.line([42, 42, 86, 86], fill=WHITE, width=STROKE + 1)
-    d.line([86, 42, 42, 86], fill=WHITE, width=STROKE + 1)
+    d.line([42, 42, 86, 86], fill=WHITE, width=STROKE + 2)
+    d.line([86, 42, 42, 86], fill=WHITE, width=STROKE + 2)
 
 
 def draw_action_run(d: ImageDraw.ImageDraw):
@@ -176,6 +211,9 @@ ICONS = [
     ("БенчмаркСлойСетьДиск", "Слой: Сеть и диск", draw_network_disk),
     ("БенчмаркСлойХранилище", "Слой: Хранилище", draw_storage),
     ("БенчмаркСлойСеть", "Слой: Сеть", draw_network),
+    ("БенчмаркСлойОперации", "Слой: Бизнес-операции", draw_business_ops),
+    ("БенчмаркСлойTPC", "Слой: TPC-1C", draw_tpc_gauge),
+    ("БенчмаркСлойНагрузка", "Слой: Нагрузочные испытания", draw_load_bars),
     ("БенчмаркСтартИстория", "Действие: История", draw_history),
     ("БенчмаркСтатусНорма", "Статус: Норма", draw_status_ok),
     ("БенчмаркСтатусВнимание", "Статус: Внимание", draw_status_warn),
