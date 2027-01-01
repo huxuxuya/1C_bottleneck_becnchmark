@@ -58,6 +58,11 @@
   <commonPictures>CommonPicture.БенчмаркСтендБаза</commonPictures>
   <commonPictures>CommonPicture.БенчмаркСтартИстория</commonPictures>
   <commonPictures>CommonPicture.БенчмаркСтатусНорма</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркРольA</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркРольB</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркИсточникНаш</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркИсточникЗагружен</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркИсточникВОблаке</commonPictures>
   <commonPictures>CommonPicture.БенчмаркСтатусВнимание</commonPictures>
   <commonPictures>CommonPicture.БенчмаркСтатусУзкоеМесто</commonPictures>
   <commonPictures>CommonPicture.БенчмаркСтатусВнеПрофиля</commonPictures>

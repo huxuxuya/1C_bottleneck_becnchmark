@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonPicture xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="082a6b0d-3378-50bd-b64a-8970cd1f0135">
+  <name>БенчмаркРольB</name>
+  <synonym>
+    <key>ru</key>
+    <value>Роль в сравнении: B (замер)</value>
+  </synonym>
+</mdclass:CommonPicture>
