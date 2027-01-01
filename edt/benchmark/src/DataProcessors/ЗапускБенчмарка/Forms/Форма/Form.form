@@ -1927,6 +1927,34 @@
           <verticalStretch>false</verticalStretch>
         </extInfo>
       </items>
+      <items xsi:type="form:FormField">
+        <name>СтартРезультатыHTMLПоле</name>
+        <id>23934</id>
+        <visible>true</visible>
+        <enabled>true</enabled>
+        <userVisible>
+          <common>true</common>
+        </userVisible>
+        <dataPath xsi:type="form:DataPath">
+          <segments>СтартРезультатыHTML</segments>
+        </dataPath>
+        <titleLocation>None</titleLocation>
+        <handlers>
+          <event>OnClick</event>
+          <name>СтартРезультатыHTMLПолеПриНажатии</name>
+        </handlers>
+        <type>HTMLDocumentField</type>
+        <editMode>EnterOnInput</editMode>
+        <showInHeader>true</showInHeader>
+        <extInfo xsi:type="form:HtmlFieldExtInfo">
+          <width>100</width>
+          <autoMaxWidth>false</autoMaxWidth>
+          <height>6</height>
+          <autoMaxHeight>false</autoMaxHeight>
+          <horizontalStretch>true</horizontalStretch>
+          <verticalStretch>false</verticalStretch>
+        </extInfo>
+      </items>
       <items xsi:type="form:FormGroup">
         <name>ГруппаСтартШапкиКолонок</name>
         <id>22550</id>
@@ -3326,30 +3354,6 @@
             <items xsi:type="form:FormGroup">
               <name>ГруппаСтартСравнение</name>
               <id>20317</id>
-              <items xsi:type="form:FormField">
-                <name>СтартРезультатыHTMLПоле</name>
-                <id>23934</id>
-                <visible>true</visible>
-                <enabled>true</enabled>
-                <userVisible>
-                  <common>true</common>
-                </userVisible>
-                <dataPath xsi:type="form:DataPath">
-                  <segments>СтартРезультатыHTML</segments>
-                </dataPath>
-                <titleLocation>None</titleLocation>
-                <type>HTMLDocumentField</type>
-                <editMode>EnterOnInput</editMode>
-                <showInHeader>true</showInHeader>
-                <extInfo xsi:type="form:HtmlFieldExtInfo">
-                  <width>100</width>
-                  <autoMaxWidth>false</autoMaxWidth>
-                  <height>6</height>
-                  <autoMaxHeight>false</autoMaxHeight>
-                  <horizontalStretch>true</horizontalStretch>
-                  <verticalStretch>false</verticalStretch>
-                </extInfo>
-              </items>
               <items xsi:type="form:Table">
                 <name>ТаблицаСтартСравнение</name>
                 <id>20351</id>
@@ -6129,6 +6133,53 @@
                   <horizontalAlign>Left</horizontalAlign>
                 </extInfo>
               </items>
+              <items xsi:type="form:FormGroup">
+                <name>ВидыЗамеров</name>
+                <id>23941</id>
+                <items xsi:type="form:FormGroup">
+                  <name>СписокЗамеров</name>
+                  <id>23942</id>
+                  <items xsi:type="form:FormField">
+                    <name>ОбзорЗамеровHTMLПоле</name>
+                    <id>23944</id>
+                    <visible>true</visible>
+                    <enabled>true</enabled>
+                    <userVisible>
+                      <common>true</common>
+                    </userVisible>
+                    <dataPath xsi:type="form:DataPath">
+                      <segments>ОбзорЗамеровHTML</segments>
+                    </dataPath>
+                    <titleLocation>None</titleLocation>
+                    <handlers>
+                      <event>OnClick</event>
+                      <name>ОбзорЗамеровHTMLПолеПриНажатии</name>
+                    </handlers>
+                    <type>HTMLDocumentField</type>
+                    <editMode>EnterOnInput</editMode>
+                    <showInHeader>true</showInHeader>
+                    <extInfo xsi:type="form:HtmlFieldExtInfo">
+                      <width>60</width>
+                      <autoMaxWidth>false</autoMaxWidth>
+                      <height>9</height>
+                      <autoMaxHeight>false</autoMaxHeight>
+                      <horizontalStretch>true</horizontalStretch>
+                      <verticalStretch>true</verticalStretch>
+                    </extInfo>
+                  </items>
+                  <visible>true</visible>
+                  <enabled>true</enabled>
+                  <userVisible><common>true</common></userVisible>
+                  <title><key>ru</key><value>Компоненты</value></title>
+                  <type>Page</type>
+                  <extInfo xsi:type="form:PageGroupExtInfo">
+                    <group>Vertical</group>
+                    <showTitle>true</showTitle>
+                  </extInfo>
+                </items>
+                <items xsi:type="form:FormGroup">
+                  <name>ИерархияЗамеров</name>
+                  <id>23943</id>
               <items xsi:type="form:Table">
                 <name>ДеревоМаршрута</name>
                 <id>9166</id>
@@ -7388,6 +7439,27 @@
                   <height>9.0</height>
                 </font>
               </items>
+                  <visible>true</visible>
+                  <enabled>true</enabled>
+                  <userVisible><common>true</common></userVisible>
+                  <title><key>ru</key><value>Дерево</value></title>
+                  <type>Page</type>
+                  <extInfo xsi:type="form:PageGroupExtInfo">
+                    <group>Vertical</group>
+                    <showTitle>true</showTitle>
+                  </extInfo>
+                </items>
+                <visible>true</visible>
+                <enabled>true</enabled>
+                <userVisible><common>true</common></userVisible>
+                <horizontalStretch>true</horizontalStretch>
+                <verticalStretch>true</verticalStretch>
+                <type>Pages</type>
+                <extInfo xsi:type="form:PagesGroupExtInfo">
+                  <pagesRepresentation>TabsOnTop</pagesRepresentation>
+                  <currentRowUse>Auto</currentRowUse>
+                </extInfo>
+              </items>
               <visible>true</visible>
               <enabled>true</enabled>
               <userVisible>
@@ -7397,7 +7469,7 @@
                 <key>ru</key>
                 <value>Дерево диагностики</value>
               </title>
-              <width>68</width>
+              <width>86</width>
               <horizontalStretch>true</horizontalStretch>
               <verticalStretch>true</verticalStretch>
               <type>UsualGroup</type>
@@ -8894,7 +8966,7 @@
                 <key>ru</key>
                 <value>Выбранный узел</value>
               </title>
-              <width>50</width>
+              <width>40</width>
               <horizontalStretch>true</horizontalStretch>
               <type>UsualGroup</type>
               <extInfo xsi:type="form:UsualGroupExtInfo">
@@ -8912,7 +8984,7 @@
             </userVisible>
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
-              <group>Vertical</group>
+              <group>AlwaysHorizontal</group>
               <horizontalSpacing>Single</horizontalSpacing>
               <verticalAlign>Top</verticalAlign>
               <united>true</united>
@@ -14902,7 +14974,7 @@
         <event>OnCurrentPageChange</event>
         <name>ВкладкиПультаПриСменеСтраницы</name>
       </handlers>
-      <pagesRepresentation>TabsOnBottom</pagesRepresentation>
+      <pagesRepresentation>TabsOnTop</pagesRepresentation>
       <currentRowUse>Auto</currentRowUse>
     </extInfo>
   </items>
@@ -19405,6 +19477,24 @@
       <value>Шапка и пара A/B (HTML)</value>
     </title>
     <id>23940</id>
+    <valueType>
+      <types>String</types>
+      <stringQualifiers/>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>ОбзорЗамеровHTML</name>
+    <title>
+      <key>ru</key>
+      <value>Обзор замеров (HTML)</value>
+    </title>
+    <id>23945</id>
     <valueType>
       <types>String</types>
       <stringQualifiers/>
