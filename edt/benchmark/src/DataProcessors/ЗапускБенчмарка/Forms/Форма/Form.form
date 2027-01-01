@@ -1939,6 +1939,10 @@
           <segments>СтартРезультатыHTML</segments>
         </dataPath>
         <titleLocation>None</titleLocation>
+        <handlers>
+          <event>OnClick</event>
+          <name>СтартРезультатыHTMLПолеПриНажатии</name>
+        </handlers>
         <type>HTMLDocumentField</type>
         <editMode>EnterOnInput</editMode>
         <showInHeader>true</showInHeader>
@@ -6166,7 +6170,7 @@
                   <visible>true</visible>
                   <enabled>true</enabled>
                   <userVisible><common>true</common></userVisible>
-                  <title><key>ru</key><value>Список</value></title>
+                  <title><key>ru</key><value>Компоненты</value></title>
                   <type>Page</type>
                   <extInfo xsi:type="form:PageGroupExtInfo">
                     <group>Vertical</group>
