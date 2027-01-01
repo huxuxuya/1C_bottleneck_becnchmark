@@ -778,7 +778,8 @@
 	КонецЦикла;
 	Подгруппы = Новый Массив;
 	Для Каждого Пара Из СтрРазделить(
-			"node-section-server-1c.processor|node-section-server-1c|Процессор;"
+			"node-section-client.processor|node-section-client|Процессор;"
+			+ "node-section-server-1c.processor|node-section-server-1c|Процессор;"
 			+ "node-section-server-1c.memory|node-section-server-1c|Память;"
 			+ "node-section-server-1c.worker-processes|node-section-server-1c|Рабочие процессы;"
 			+ "node-section-database.reading|node-section-database|Чтение;"
@@ -4105,7 +4106,8 @@
 		ДобавитьУзел(Узлы, Карта, УзелУчастка, Ограничения);
 	КонецЦикла;
 	Для Каждого Пара Из СтрРазделить(
-			"node-section-server-1c.processor|node-section-server-1c|Процессор|Подгруппа;"
+			"node-section-client.processor|node-section-client|Процессор|Подгруппа;"
+			+ "node-section-server-1c.processor|node-section-server-1c|Процессор|Подгруппа;"
 			+ "node-section-server-1c.memory|node-section-server-1c|Память|Подгруппа;"
 			+ "node-section-server-1c.worker-processes|node-section-server-1c|Рабочие процессы|Подгруппа;"
 			+ "node-section-database.reading|node-section-database|Чтение|Подгруппа;"
@@ -4276,7 +4278,7 @@
 // Нативные CPU-замеры Native API - дополнительные листья вне общего балла.
 Процедура СоздатьЛистьяНативныхCPU(Знач Узлы, Знач Карта, Знач Ограничения)
 	ДобавитьНативныйЛистCPU(Узлы, Карта, Ограничения,
-		"node-section-client", "CLIENT_BSL_SPEED",
+		"node-section-client.processor", "CLIENT_BSL_SPEED",
 		"Скорость кода 1С (BSL) на 1 ядре (клиент)");
 	ДобавитьНативныйЛистCPU(Узлы, Карта, Ограничения,
 		"node-section-client.processor-native", "CPU_NATIVE_7ZIP",

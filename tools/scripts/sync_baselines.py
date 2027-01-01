@@ -10,12 +10,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 TEMPLATES_DIR = ROOT / "edt/benchmark/src/CommonTemplates"
 
-BASELINE_MAP = {
-    "ЭталонCIFile": "ci-file.json",
-    "ЭталонMacFile": "mac-file.json",
-    "ЭталонMacDockerPG": "mac-docker-pg.json",
-    "ЭталонMacHostDockerPG": "mac-host-docker-pg.json",
-}
+BASELINE_MAP: dict[str, str] = {}
 
 
 def check_baselines() -> int:
