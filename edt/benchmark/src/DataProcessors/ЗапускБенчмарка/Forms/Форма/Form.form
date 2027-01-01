@@ -2812,7 +2812,7 @@
             <width>66</width>
             <autoMaxWidth>true</autoMaxWidth>
             <autoMaxHeight>true</autoMaxHeight>
-            <heightInTableRows>8</heightInTableRows>
+            <heightInTableRows>6</heightInTableRows>
             <heightControlVariant>InTableRows</heightControlVariant>
             <autoMaxRowsCount>true</autoMaxRowsCount>
             <header>true</header>
@@ -3483,7 +3483,7 @@
                 <width>44</width>
                 <autoMaxWidth>false</autoMaxWidth>
                 <autoMaxHeight>false</autoMaxHeight>
-                <heightInTableRows>7</heightInTableRows>
+                <heightInTableRows>5</heightInTableRows>
                 <heightControlVariant>InTableRows</heightControlVariant>
                 <autoMaxRowsCount>true</autoMaxRowsCount>
                 <header>true</header>
@@ -6110,7 +6110,7 @@
                     <key>ru</key>
                     <value>Статус</value>
                   </title>
-                  <visible>true</visible>
+                  <visible>false</visible>
                   <enabled>true</enabled>
                   <userVisible>
                     <common>true</common>
@@ -6178,7 +6178,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>16</width>
+                    <width>10</width>
                     <horizontalStretch>false</horizontalStretch>
                     <chooseType>true</chooseType>
                     <typeDomainEnabled>true</typeDomainEnabled>
@@ -6205,6 +6205,34 @@
                   <editMode>EnterOnInput</editMode>
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
+                  <extInfo xsi:type="form:InputFieldExtInfo">
+                    <width>10</width>
+                    <horizontalStretch>false</horizontalStretch>
+                    <chooseType>true</chooseType>
+                    <typeDomainEnabled>true</typeDomainEnabled>
+                    <textEdit>true</textEdit>
+                  </extInfo>
+                </items>
+                <items xsi:type="form:FormField">
+                  <name>МаршрутЕдиницаПоле</name>
+                  <id>23931</id>
+                  <title>
+                    <key>ru</key>
+                    <value>Ед.</value>
+                  </title>
+                  <visible>true</visible>
+                  <enabled>true</enabled>
+                  <userVisible>
+                    <common>true</common>
+                  </userVisible>
+                  <dataPath xsi:type="form:DataPath">
+                    <segments>МаршрутДерево.ЕдиницаИзмерения</segments>
+                  </dataPath>
+                  <type>InputField</type>
+                  <horizontalAlign>Left</horizontalAlign>
+                  <editMode>EnterOnInput</editMode>
+                  <showInHeader>true</showInHeader>
+                  <headerHorizontalAlign>Left</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
                     <width>8</width>
                     <horizontalStretch>false</horizontalStretch>
@@ -7233,9 +7261,9 @@
                 <representation>Tree</representation>
                 <readOnly>true</readOnly>
                 <autoMaxWidth>true</autoMaxWidth>
-                <height>8</height>
+                <height>6</height>
                 <autoMaxHeight>true</autoMaxHeight>
-                <heightInTableRows>8</heightInTableRows>
+                <heightInTableRows>6</heightInTableRows>
                 <heightControlVariant>InTableRows</heightControlVariant>
                 <autoMaxRowsCount>true</autoMaxRowsCount>
                 <header>true</header>
@@ -16248,6 +16276,26 @@
     <edit>
       <common>true</common>
     </edit>
+    <columns>
+      <name>ЕдиницаИзмерения</name>
+      <title>
+        <key>ru</key>
+        <value>Ед.</value>
+      </title>
+      <id>23930</id>
+      <valueType>
+        <types>String</types>
+        <stringQualifiers>
+          <length>24</length>
+        </stringQualifiers>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
     <columns>
       <name>Представление</name>
       <title>
