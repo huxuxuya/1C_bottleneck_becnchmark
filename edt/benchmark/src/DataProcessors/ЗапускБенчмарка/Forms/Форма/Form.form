@@ -387,7 +387,7 @@
           </extendedTooltip>
           <type>UsualButton</type>
           <commandName>Form.Command.ПервыйЗапускСохранить</commandName>
-          <buttonImportance>Main</buttonImportance>
+          <buttonImportance>Normal</buttonImportance>
         </items>
         <items xsi:type="form:Button">
           <name>КнопкаПервыйЗапускПропустить</name>
@@ -6178,7 +6178,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>9</width>
+                    <width>16</width>
                     <horizontalStretch>false</horizontalStretch>
                     <chooseType>true</chooseType>
                     <typeDomainEnabled>true</typeDomainEnabled>
@@ -6234,7 +6234,7 @@
                   <showInHeader>true</showInHeader>
                   <headerHorizontalAlign>Right</headerHorizontalAlign>
                   <extInfo xsi:type="form:InputFieldExtInfo">
-                    <width>9</width>
+                    <width>16</width>
                     <horizontalStretch>false</horizontalStretch>
                     <chooseType>true</chooseType>
                     <typeDomainEnabled>true</typeDomainEnabled>
