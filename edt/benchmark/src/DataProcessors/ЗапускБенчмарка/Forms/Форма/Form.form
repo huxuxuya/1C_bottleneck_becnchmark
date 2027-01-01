@@ -2042,12 +2042,42 @@
                 <autoMaxWidth>true</autoMaxWidth>
                 <autoMaxHeight>true</autoMaxHeight>
               </items>
+              <items xsi:type="form:Button">
+                <name>ТаблицаСтартИсторияКонтекстноеМенюУдалить</name>
+                <id>23734</id>
+                <title>
+                  <key>ru</key>
+                  <value>Удалить</value>
+                </title>
+                <visible>true</visible>
+                <enabled>true</enabled>
+                <userVisible>
+                  <common>true</common>
+                </userVisible>
+                <extendedTooltip>
+                  <name>ТаблицаСтартИсторияКонтекстноеМенюУдалитьРасширеннаяПодсказка</name>
+                  <id>23735</id>
+                  <title>
+                    <key>ru</key>
+                    <value>Удалить выбранный пользовательский прогон из истории.</value>
+                  </title>
+                  <type>Label</type>
+                  <autoMaxWidth>true</autoMaxWidth>
+                  <autoMaxHeight>true</autoMaxHeight>
+                  <extInfo xsi:type="form:LabelDecorationExtInfo">
+                    <horizontalAlign>Left</horizontalAlign>
+                  </extInfo>
+                </extendedTooltip>
+                <commandName>Form.Command.УдалитьВыбранныйПрогон</commandName>
+                <representation>Auto</representation>
+              </items>
               <autoFill>true</autoFill>
             </contextMenu>
             <readOnly>true</readOnly>
             <width>66</width>
-            <autoMaxWidth>false</autoMaxWidth>
+            <autoMaxWidth>true</autoMaxWidth>
             <autoMaxHeight>true</autoMaxHeight>
+            <heightInTableRows>8</heightInTableRows>
             <heightControlVariant>InTableRows</heightControlVariant>
             <autoMaxRowsCount>true</autoMaxRowsCount>
             <header>true</header>
@@ -2056,7 +2086,7 @@
             <verticalScrollBar>AutoUse</verticalScrollBar>
             <horizontalLines>true</horizontalLines>
             <useAlternationRowColor>true</useAlternationRowColor>
-            <horizontalStretch>false</horizontalStretch>
+            <horizontalStretch>true</horizontalStretch>
             <verticalStretch>true</verticalStretch>
             <font xsi:type="core:FontDef">
               <height>9.0</height>
@@ -2462,7 +2492,7 @@
             <common>true</common>
           </userVisible>
           <width>66</width>
-          <horizontalStretch>false</horizontalStretch>
+          <horizontalStretch>true</horizontalStretch>
           <verticalStretch>true</verticalStretch>
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
@@ -2717,7 +2747,8 @@
                 <readOnly>true</readOnly>
                 <width>44</width>
                 <autoMaxWidth>false</autoMaxWidth>
-                <autoMaxHeight>true</autoMaxHeight>
+                <autoMaxHeight>false</autoMaxHeight>
+                <heightInTableRows>7</heightInTableRows>
                 <heightControlVariant>InTableRows</heightControlVariant>
                 <autoMaxRowsCount>true</autoMaxRowsCount>
                 <header>true</header>
@@ -2727,7 +2758,7 @@
                 <horizontalLines>true</horizontalLines>
                 <useAlternationRowColor>true</useAlternationRowColor>
                 <horizontalStretch>true</horizontalStretch>
-                <verticalStretch>true</verticalStretch>
+                <verticalStretch>false</verticalStretch>
                 <font xsi:type="core:FontDef">
                   <height>9.0</height>
                 </font>
@@ -3034,7 +3065,7 @@
                 <value>Сравнение с эталоном · индекс (↑ лучше)</value>
               </title>
               <horizontalStretch>true</horizontalStretch>
-              <verticalStretch>true</verticalStretch>
+              <verticalStretch>false</verticalStretch>
               <type>UsualGroup</type>
               <extInfo xsi:type="form:UsualGroupExtInfo">
                 <group>Vertical</group>
@@ -3209,7 +3240,7 @@
               <common>true</common>
             </userVisible>
             <horizontalStretch>true</horizontalStretch>
-            <verticalStretch>true</verticalStretch>
+            <verticalStretch>false</verticalStretch>
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
               <group>Vertical</group>
@@ -3283,7 +3314,7 @@
         <verticalStretch>true</verticalStretch>
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
-          <group>AlwaysHorizontal</group>
+          <group>Vertical</group>
           <horizontalSpacing>Double</horizontalSpacing>
           <verticalAlign>Top</verticalAlign>
           <united>true</united>
@@ -14334,6 +14365,45 @@
     <items xsi:type="form:FormGroup">
       <name>ГруппаНижнийЗамер</name>
       <id>22948</id>
+      <items xsi:type="form:Decoration">
+        <name>ИконкаБазаA</name>
+        <id>23730</id>
+        <title>
+          <key>ru</key>
+          <value> </value>
+        </title>
+        <visible>true</visible>
+        <enabled>true</enabled>
+        <userVisible>
+          <common>true</common>
+        </userVisible>
+        <extendedTooltip>
+          <name>ИконкаБазаAРасширеннаяПодсказка</name>
+          <id>23731</id>
+          <title>
+            <key>ru</key>
+            <value>Эталон / база сравнения (A)</value>
+          </title>
+          <type>Label</type>
+          <autoMaxWidth>true</autoMaxWidth>
+          <autoMaxHeight>true</autoMaxHeight>
+          <extInfo xsi:type="form:LabelDecorationExtInfo">
+            <horizontalAlign>Left</horizontalAlign>
+          </extInfo>
+        </extendedTooltip>
+        <type>Picture</type>
+        <width>2</width>
+        <height>1</height>
+        <horizontalStretch>false</horizontalStretch>
+        <verticalStretch>false</verticalStretch>
+        <extInfo xsi:type="form:PictureDecorationExtInfo">
+          <picture xsi:type="core:PictureRef">
+            <picture>CommonPicture.БенчмаркРольA</picture>
+          </picture>
+          <pictureSize>Proportionally</pictureSize>
+          <fileDragMode>AsFile</fileDragMode>
+        </extInfo>
+      </items>
       <items xsi:type="form:FormField">
         <name>ПолеСтартЭталон</name>
         <id>22501</id>
@@ -14349,6 +14419,7 @@
         <dataPath xsi:type="form:DataPath">
           <segments>ВыбранныйЭталонИД</segments>
         </dataPath>
+        <titleLocation>Left</titleLocation>
         <handlers>
           <event>OnChange</event>
           <name>ПолеСтартЭталонПриИзменении</name>
@@ -14383,6 +14454,45 @@
     <items xsi:type="form:FormGroup">
       <name>ШапкаСравненияЭталона</name>
       <id>20397</id>
+      <items xsi:type="form:Decoration">
+        <name>ИконкаЗамерB</name>
+        <id>23732</id>
+        <title>
+          <key>ru</key>
+          <value> </value>
+        </title>
+        <visible>true</visible>
+        <enabled>true</enabled>
+        <userVisible>
+          <common>true</common>
+        </userVisible>
+        <extendedTooltip>
+          <name>ИконкаЗамерBРасширеннаяПодсказка</name>
+          <id>23733</id>
+          <title>
+            <key>ru</key>
+            <value>Сравниваемый замер (B)</value>
+          </title>
+          <type>Label</type>
+          <autoMaxWidth>true</autoMaxWidth>
+          <autoMaxHeight>true</autoMaxHeight>
+          <extInfo xsi:type="form:LabelDecorationExtInfo">
+            <horizontalAlign>Left</horizontalAlign>
+          </extInfo>
+        </extendedTooltip>
+        <type>Picture</type>
+        <width>2</width>
+        <height>1</height>
+        <horizontalStretch>false</horizontalStretch>
+        <verticalStretch>false</verticalStretch>
+        <extInfo xsi:type="form:PictureDecorationExtInfo">
+          <picture xsi:type="core:PictureRef">
+            <picture>CommonPicture.БенчмаркРольB</picture>
+          </picture>
+          <pictureSize>Proportionally</pictureSize>
+          <fileDragMode>AsFile</fileDragMode>
+        </extInfo>
+      </items>
       <items xsi:type="form:FormField">
         <name>ПолеСтартПросматриваемыйПрогон</name>
         <id>22930</id>
@@ -14398,6 +14508,7 @@
         <dataPath xsi:type="form:DataPath">
           <segments>СтартПросматриваемыйИД</segments>
         </dataPath>
+        <titleLocation>Left</titleLocation>
         <handlers>
           <event>OnChange</event>
           <name>ПолеСтартПросматриваемыйПрогонПриИзменении</name>
@@ -14431,7 +14542,7 @@
           <height>9.0</height>
         </font>
         <extInfo xsi:type="form:InputFieldExtInfo">
-          <width>24</width>
+          <width>30</width>
           <autoMaxHeight>true</autoMaxHeight>
           <dropListButton>true</dropListButton>
           <listChoiceMode>true</listChoiceMode>
