@@ -2231,10 +2231,38 @@
         <items xsi:type="form:FormGroup">
           <name>ГруппаСтартИстория</name>
           <id>9840</id>
+          <items xsi:type="form:FormField">
+            <name>СтартИсторияHTMLПоле</name>
+            <id>23936</id>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <dataPath xsi:type="form:DataPath">
+              <segments>СтартИсторияHTML</segments>
+            </dataPath>
+            <titleLocation>None</titleLocation>
+            <handlers>
+              <event>OnClick</event>
+              <name>СтартИсторияHTMLПолеПриНажатии</name>
+            </handlers>
+            <type>HTMLDocumentField</type>
+            <editMode>EnterOnInput</editMode>
+            <showInHeader>true</showInHeader>
+            <extInfo xsi:type="form:HtmlFieldExtInfo">
+              <width>100</width>
+              <autoMaxWidth>false</autoMaxWidth>
+              <height>7</height>
+              <autoMaxHeight>false</autoMaxHeight>
+              <horizontalStretch>true</horizontalStretch>
+              <verticalStretch>false</verticalStretch>
+            </extInfo>
+          </items>
           <items xsi:type="form:Table">
             <name>ТаблицаСтартИстория</name>
             <id>9841</id>
-            <visible>true</visible>
+            <visible>false</visible>
             <enabled>true</enabled>
             <userVisible>
               <common>true</common>
@@ -19294,6 +19322,42 @@
       <value>Результаты сравнения (HTML)</value>
     </title>
     <id>23935</id>
+    <valueType>
+      <types>String</types>
+      <stringQualifiers/>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартИсторияHTML</name>
+    <title>
+      <key>ru</key>
+      <value>История прогонов (HTML)</value>
+    </title>
+    <id>23937</id>
+    <valueType>
+      <types>String</types>
+      <stringQualifiers/>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартИсторияВкладкаHTML</name>
+    <title>
+      <key>ru</key>
+      <value>Вкладка истории (HTML)</value>
+    </title>
+    <id>23938</id>
     <valueType>
       <types>String</types>
       <stringQualifiers/>
