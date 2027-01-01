@@ -7465,7 +7465,7 @@
                 <key>ru</key>
                 <value>Дерево диагностики</value>
               </title>
-              <width>68</width>
+              <width>86</width>
               <horizontalStretch>true</horizontalStretch>
               <verticalStretch>true</verticalStretch>
               <type>UsualGroup</type>
@@ -8962,7 +8962,7 @@
                 <key>ru</key>
                 <value>Выбранный узел</value>
               </title>
-              <width>50</width>
+              <width>40</width>
               <horizontalStretch>true</horizontalStretch>
               <type>UsualGroup</type>
               <extInfo xsi:type="form:UsualGroupExtInfo">
