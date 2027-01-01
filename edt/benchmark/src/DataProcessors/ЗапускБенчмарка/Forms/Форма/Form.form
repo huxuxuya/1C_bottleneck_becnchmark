@@ -2717,7 +2717,7 @@
                 <readOnly>true</readOnly>
                 <width>44</width>
                 <autoMaxWidth>false</autoMaxWidth>
-                <autoMaxHeight>true</autoMaxHeight>
+                <autoMaxHeight>false</autoMaxHeight>
                 <heightInTableRows>13</heightInTableRows>
                 <heightControlVariant>InTableRows</heightControlVariant>
                 <autoMaxRowsCount>true</autoMaxRowsCount>
@@ -14434,7 +14434,7 @@
           <height>9.0</height>
         </font>
         <extInfo xsi:type="form:InputFieldExtInfo">
-          <width>24</width>
+          <width>30</width>
           <autoMaxHeight>true</autoMaxHeight>
           <dropListButton>true</dropListButton>
           <listChoiceMode>true</listChoiceMode>
