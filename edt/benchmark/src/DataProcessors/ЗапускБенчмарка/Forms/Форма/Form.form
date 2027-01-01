@@ -591,12 +591,48 @@
           <items xsi:type="form:FormGroup">
             <name>КолонкиУзловA</name><id>23703</id>
             <items xsi:type="form:FormGroup">
+              <name>ПараОСAГруппа</name><id>23740</id>
+              <items xsi:type="form:Decoration">
+                <name>ПараОСAШапка</name><id>23741</id>
+                <title><key>ru</key><value> </value></title>
+                <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
+                <type>Label</type><width>2</width><height>1</height><horizontalStretch>false</horizontalStretch>
+                <font xsi:type="core:FontDef"><height>9.0</height></font>
+                <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Center</horizontalAlign><verticalAlign>Center</verticalAlign></extInfo>
+              </items>
+              <items xsi:type="form:Decoration">
+                <name>ПараОСAКлиент</name><id>23742</id>
+                <title><key>ru</key><value> </value></title>
+                <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
+                <type>Picture</type><width>2</width><height>1</height><horizontalStretch>false</horizontalStretch>
+                <extInfo xsi:type="form:PictureDecorationExtInfo"><pictureSize>Proportionally</pictureSize></extInfo>
+              </items>
+              <items xsi:type="form:Decoration">
+                <name>ПараОСAСервер</name><id>23743</id>
+                <title><key>ru</key><value> </value></title>
+                <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
+                <type>Picture</type><width>2</width><height>1</height><horizontalStretch>false</horizontalStretch>
+                <extInfo xsi:type="form:PictureDecorationExtInfo"><pictureSize>Proportionally</pictureSize></extInfo>
+              </items>
+              <items xsi:type="form:Decoration">
+                <name>ПараОСAСУБД</name><id>23744</id>
+                <title><key>ru</key><value> </value></title>
+                <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
+                <type>Picture</type><width>2</width><height>1</height><horizontalStretch>false</horizontalStretch>
+                <extInfo xsi:type="form:PictureDecorationExtInfo"><pictureSize>Proportionally</pictureSize></extInfo>
+              </items>
+              <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
+              <horizontalStretch>false</horizontalStretch><verticalStretch>false</verticalStretch>
+              <type>UsualGroup</type>
+              <extInfo xsi:type="form:UsualGroupExtInfo"><group>Vertical</group><verticalSpacing>None</verticalSpacing><united>true</united><throughAlign>DontUse</throughAlign></extInfo>
+            </items>
+            <items xsi:type="form:FormGroup">
               <name>ПараХостAГруппа</name><id>23696</id>
               <items xsi:type="form:Decoration">
                 <name>ПараХостAШапка</name><id>23692</id>
-                <title><key>ru</key><value>Узел</value></title>
+                <title><key>ru</key><value>Узел · CPU</value></title>
                 <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
-                <type>Label</type><width>13</width><height>1</height><horizontalStretch>true</horizontalStretch>
+                <type>Label</type><width>20</width><height>1</height><horizontalStretch>true</horizontalStretch>
                 <textColor xsi:type="core:ColorDef"><red>107</red><green>114</green><blue>128</blue></textColor><font xsi:type="core:FontDef"><height>9.0</height></font>
                 <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Center</horizontalAlign><verticalAlign>Center</verticalAlign></extInfo>
               </items>
@@ -604,7 +640,7 @@
                 <name>ПараХостAКлиент</name><id>23693</id>
                 <title><key>ru</key><value>—</value></title>
                 <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
-                <type>Label</type><width>13</width><height>1</height><horizontalStretch>true</horizontalStretch>
+                <type>Label</type><width>20</width><height>1</height><horizontalStretch>true</horizontalStretch>
                 <font xsi:type="core:FontDef"><height>9.0</height></font>
                 <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Center</horizontalAlign><verticalAlign>Center</verticalAlign></extInfo>
               </items>
@@ -612,7 +648,7 @@
                 <name>ПараХостAСервер</name><id>23694</id>
                 <title><key>ru</key><value>—</value></title>
                 <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
-                <type>Label</type><width>13</width><height>1</height><horizontalStretch>true</horizontalStretch>
+                <type>Label</type><width>20</width><height>1</height><horizontalStretch>true</horizontalStretch>
                 <font xsi:type="core:FontDef"><height>9.0</height></font>
                 <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Center</horizontalAlign><verticalAlign>Center</verticalAlign></extInfo>
               </items>
@@ -620,7 +656,7 @@
                 <name>ПараХостAСУБД</name><id>23695</id>
                 <title><key>ru</key><value>—</value></title>
                 <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
-                <type>Label</type><width>13</width><height>1</height><horizontalStretch>true</horizontalStretch>
+                <type>Label</type><width>20</width><height>1</height><horizontalStretch>true</horizontalStretch>
                 <font xsi:type="core:FontDef"><height>9.0</height></font>
                 <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Center</horizontalAlign><verticalAlign>Center</verticalAlign></extInfo>
               </items>
@@ -1092,9 +1128,9 @@
               <name>ПараХостBГруппа</name><id>23683</id>
               <items xsi:type="form:Decoration">
                 <name>ПараХостBШапка</name><id>23679</id>
-                <title><key>ru</key><value>Узел</value></title>
+                <title><key>ru</key><value>Узел · CPU</value></title>
                 <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
-                <type>Label</type><width>13</width><height>1</height><horizontalStretch>true</horizontalStretch>
+                <type>Label</type><width>20</width><height>1</height><horizontalStretch>true</horizontalStretch>
                 <textColor xsi:type="core:ColorDef"><red>107</red><green>114</green><blue>128</blue></textColor><font xsi:type="core:FontDef"><height>9.0</height></font>
                 <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Center</horizontalAlign><verticalAlign>Center</verticalAlign></extInfo>
               </items>
@@ -1102,7 +1138,7 @@
                 <name>ПараХостBКлиент</name><id>23680</id>
                 <title><key>ru</key><value>—</value></title>
                 <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
-                <type>Label</type><width>13</width><height>1</height><horizontalStretch>true</horizontalStretch>
+                <type>Label</type><width>20</width><height>1</height><horizontalStretch>true</horizontalStretch>
                 <font xsi:type="core:FontDef"><height>9.0</height></font>
                 <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Center</horizontalAlign><verticalAlign>Center</verticalAlign></extInfo>
               </items>
@@ -1110,7 +1146,7 @@
                 <name>ПараХостBСервер</name><id>23681</id>
                 <title><key>ru</key><value>—</value></title>
                 <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
-                <type>Label</type><width>13</width><height>1</height><horizontalStretch>true</horizontalStretch>
+                <type>Label</type><width>20</width><height>1</height><horizontalStretch>true</horizontalStretch>
                 <font xsi:type="core:FontDef"><height>9.0</height></font>
                 <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Center</horizontalAlign><verticalAlign>Center</verticalAlign></extInfo>
               </items>
@@ -1118,12 +1154,48 @@
                 <name>ПараХостBСУБД</name><id>23682</id>
                 <title><key>ru</key><value>—</value></title>
                 <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
-                <type>Label</type><width>13</width><height>1</height><horizontalStretch>true</horizontalStretch>
+                <type>Label</type><width>20</width><height>1</height><horizontalStretch>true</horizontalStretch>
                 <font xsi:type="core:FontDef"><height>9.0</height></font>
                 <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Center</horizontalAlign><verticalAlign>Center</verticalAlign></extInfo>
               </items>
               <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
               <horizontalStretch>true</horizontalStretch><verticalStretch>false</verticalStretch>
+              <type>UsualGroup</type>
+              <extInfo xsi:type="form:UsualGroupExtInfo"><group>Vertical</group><verticalSpacing>None</verticalSpacing><united>true</united><throughAlign>DontUse</throughAlign></extInfo>
+            </items>
+            <items xsi:type="form:FormGroup">
+              <name>ПараОСBГруппа</name><id>23745</id>
+              <items xsi:type="form:Decoration">
+                <name>ПараОСBШапка</name><id>23746</id>
+                <title><key>ru</key><value> </value></title>
+                <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
+                <type>Label</type><width>2</width><height>1</height><horizontalStretch>false</horizontalStretch>
+                <font xsi:type="core:FontDef"><height>9.0</height></font>
+                <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Center</horizontalAlign><verticalAlign>Center</verticalAlign></extInfo>
+              </items>
+              <items xsi:type="form:Decoration">
+                <name>ПараОСBКлиент</name><id>23747</id>
+                <title><key>ru</key><value> </value></title>
+                <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
+                <type>Picture</type><width>2</width><height>1</height><horizontalStretch>false</horizontalStretch>
+                <extInfo xsi:type="form:PictureDecorationExtInfo"><pictureSize>Proportionally</pictureSize></extInfo>
+              </items>
+              <items xsi:type="form:Decoration">
+                <name>ПараОСBСервер</name><id>23748</id>
+                <title><key>ru</key><value> </value></title>
+                <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
+                <type>Picture</type><width>2</width><height>1</height><horizontalStretch>false</horizontalStretch>
+                <extInfo xsi:type="form:PictureDecorationExtInfo"><pictureSize>Proportionally</pictureSize></extInfo>
+              </items>
+              <items xsi:type="form:Decoration">
+                <name>ПараОСBСУБД</name><id>23749</id>
+                <title><key>ru</key><value> </value></title>
+                <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
+                <type>Picture</type><width>2</width><height>1</height><horizontalStretch>false</horizontalStretch>
+                <extInfo xsi:type="form:PictureDecorationExtInfo"><pictureSize>Proportionally</pictureSize></extInfo>
+              </items>
+              <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
+              <horizontalStretch>false</horizontalStretch><verticalStretch>false</verticalStretch>
               <type>UsualGroup</type>
               <extInfo xsi:type="form:UsualGroupExtInfo"><group>Vertical</group><verticalSpacing>None</verticalSpacing><united>true</united><throughAlign>DontUse</throughAlign></extInfo>
             </items>

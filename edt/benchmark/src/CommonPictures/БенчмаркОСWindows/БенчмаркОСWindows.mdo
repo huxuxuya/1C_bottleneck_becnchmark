@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonPicture xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="c7f3ef51-3a56-52fc-b27a-b078dd980150">
+  <name>БенчмаркОСWindows</name>
+  <synonym>
+    <key>ru</key>
+    <value>ОС: Windows</value>
+  </synonym>
+</mdclass:CommonPicture>

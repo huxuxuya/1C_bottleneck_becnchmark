@@ -60,6 +60,9 @@
   <commonPictures>CommonPicture.БенчмаркСтатусНорма</commonPictures>
   <commonPictures>CommonPicture.БенчмаркРольA</commonPictures>
   <commonPictures>CommonPicture.БенчмаркРольB</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркОСWindows</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркОСLinux</commonPictures>
+  <commonPictures>CommonPicture.БенчмаркОСMac</commonPictures>
   <commonPictures>CommonPicture.БенчмаркИсточникНаш</commonPictures>
   <commonPictures>CommonPicture.БенчмаркИсточникЗагружен</commonPictures>
   <commonPictures>CommonPicture.БенчмаркИсточникВОблаке</commonPictures>
