@@ -1510,13 +1510,69 @@
             </dataPath>
             <titleLocation>None</titleLocation>
             <items xsi:type="form:FormField">
+              <name>СтартИсторияКолонкаКартинкаПары</name>
+              <id>23722</id>
+              <title>
+                <key>ru</key>
+                <value> </value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <dataPath xsi:type="form:DataPath">
+                <segments>СтартИстория.КартинкаПары</segments>
+              </dataPath>
+              <type>PictureField</type>
+              <readOnly>true</readOnly>
+              <horizontalAlign>Center</horizontalAlign>
+              <editMode>EnterOnInput</editMode>
+              <showInHeader>true</showInHeader>
+              <headerHorizontalAlign>Center</headerHorizontalAlign>
+              <width>3</width>
+              <horizontalStretch>false</horizontalStretch>
+              <extInfo xsi:type="form:PictureFieldExtInfo">
+                <pictureSize>Proportionally</pictureSize>
+                <fileDragMode>AsFile</fileDragMode>
+              </extInfo>
+            </items>
+            <items xsi:type="form:FormField">
+              <name>СтартИсторияКолонкаКартинкаИсточника</name>
+              <id>23723</id>
+              <title>
+                <key>ru</key>
+                <value> </value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <dataPath xsi:type="form:DataPath">
+                <segments>СтартИстория.КартинкаИсточника</segments>
+              </dataPath>
+              <type>PictureField</type>
+              <readOnly>true</readOnly>
+              <horizontalAlign>Center</horizontalAlign>
+              <editMode>EnterOnInput</editMode>
+              <showInHeader>true</showInHeader>
+              <headerHorizontalAlign>Center</headerHorizontalAlign>
+              <width>3</width>
+              <horizontalStretch>false</horizontalStretch>
+              <extInfo xsi:type="form:PictureFieldExtInfo">
+                <pictureSize>Proportionally</pictureSize>
+                <fileDragMode>AsFile</fileDragMode>
+              </extInfo>
+            </items>
+            <items xsi:type="form:FormField">
               <name>СтартИсторияКолонкаРоль</name>
               <id>22502</id>
               <title>
                 <key>ru</key>
                 <value>Источник</value>
               </title>
-              <visible>true</visible>
+              <visible>false</visible>
               <enabled>true</enabled>
               <userVisible>
                 <common>true</common>
@@ -1991,9 +2047,7 @@
             <readOnly>true</readOnly>
             <width>66</width>
             <autoMaxWidth>false</autoMaxWidth>
-            <height>5</height>
-            <autoMaxHeight>false</autoMaxHeight>
-            <heightInTableRows>5</heightInTableRows>
+            <autoMaxHeight>true</autoMaxHeight>
             <heightControlVariant>InTableRows</heightControlVariant>
             <autoMaxRowsCount>true</autoMaxRowsCount>
             <header>true</header>
@@ -2003,7 +2057,7 @@
             <horizontalLines>true</horizontalLines>
             <useAlternationRowColor>true</useAlternationRowColor>
             <horizontalStretch>false</horizontalStretch>
-            <verticalStretch>false</verticalStretch>
+            <verticalStretch>true</verticalStretch>
             <font xsi:type="core:FontDef">
               <height>9.0</height>
             </font>
@@ -2409,7 +2463,7 @@
           </userVisible>
           <width>66</width>
           <horizontalStretch>false</horizontalStretch>
-          <verticalStretch>false</verticalStretch>
+          <verticalStretch>true</verticalStretch>
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
@@ -2663,9 +2717,7 @@
                 <readOnly>true</readOnly>
                 <width>44</width>
                 <autoMaxWidth>false</autoMaxWidth>
-                <height>5</height>
-                <autoMaxHeight>false</autoMaxHeight>
-                <heightInTableRows>5</heightInTableRows>
+                <autoMaxHeight>true</autoMaxHeight>
                 <heightControlVariant>InTableRows</heightControlVariant>
                 <autoMaxRowsCount>true</autoMaxRowsCount>
                 <header>true</header>
@@ -2675,7 +2727,7 @@
                 <horizontalLines>true</horizontalLines>
                 <useAlternationRowColor>true</useAlternationRowColor>
                 <horizontalStretch>true</horizontalStretch>
-                <verticalStretch>false</verticalStretch>
+                <verticalStretch>true</verticalStretch>
                 <font xsi:type="core:FontDef">
                   <height>9.0</height>
                 </font>
@@ -17387,6 +17439,40 @@
         <stringQualifiers>
           <length>100</length>
         </stringQualifiers>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+    <columns>
+      <name>КартинкаПары</name>
+      <title>
+        <key>ru</key>
+        <value>Пара</value>
+      </title>
+      <id>23720</id>
+      <valueType>
+        <types>Picture</types>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+    <columns>
+      <name>КартинкаИсточника</name>
+      <title>
+        <key>ru</key>
+        <value>Источник</value>
+      </title>
+      <id>23721</id>
+      <valueType>
+        <types>Picture</types>
       </valueType>
       <view>
         <common>true</common>

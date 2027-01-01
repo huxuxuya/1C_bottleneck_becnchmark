@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonPicture xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="c9f62073-aadd-534a-9946-670f3efa21c1">
+  <name>БенчмаркИсточникВОблаке</name>
+  <synonym>
+    <key>ru</key>
+    <value>Источник: наш, отправлен в облако</value>
+  </synonym>
+</mdclass:CommonPicture>
