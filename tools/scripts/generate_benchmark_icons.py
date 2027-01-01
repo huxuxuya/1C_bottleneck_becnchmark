@@ -1,254 +1,162 @@
 #!/usr/bin/env python3
-"""Generate cohesive 16x16 RGBA PNG CommonPictures for ЗапускБенчмарка in 1C:EDT."""
+"""Render benchmark CommonPictures as transparent PNGs (librsvg CLI + Pillow)."""
 
-import math
+from io import BytesIO
 from pathlib import Path
-import uuid
-from PIL import Image, ImageDraw
+import subprocess
 
-ROOT = Path(__file__).resolve().parents[2]
-PIC_DIR = ROOT / "edt" / "benchmark" / "src" / "CommonPictures"
-SCALE = 8
-SIZE = 16 * SCALE  # 128x128 supersampled -> 16x16 LANCZOS
+from PIL import Image
 
-# Cohesive v15 calm graphite + semantic accent palette (docs/ui.md)
-GRAPHITE_DARK = (45, 47, 51, 255)    # #2D2F33
-GRAPHITE = (82, 82, 91, 255)         # #52525B
-GRAPHITE_SOFT = (233, 234, 237, 255) # #E9EAED
-MUTED = (156, 163, 175, 255)         # #9CA3AF
-MUTED_SOFT = (243, 244, 246, 255)    # #F3F4F6
-SLATE = (51, 65, 85, 255)            # #334155
-SLATE_SOFT = (226, 232, 240, 255)    # #E2E8F0
-BLUE = (37, 99, 235, 255)            # #2563EB
-BLUE_SOFT = (219, 234, 254, 255)     # #DBEAFE
-GREEN = (34, 102, 68, 255)           # #226644
-GREEN_SOFT = (229, 242, 235, 255)
-AMBER = (180, 83, 9, 255)            # #B45309
-AMBER_SOFT = (252, 241, 224, 255)
-RED = (153, 52, 52, 255)             # #993434
-RED_SOFT = (247, 230, 230, 255)
-WHITE = (255, 255, 255, 255)
-
-STROKE = 10
+PIC_DIR = Path(__file__).resolve().parents[2] / "edt/benchmark/src/CommonPictures"
+INK = "#303D49"
+TEAL = "#107970"
+MINT = "#D9F1EB"
+MUTED = "#798692"
+PAPER = "#F3F7F8"
+GREEN = "#226644"
+RED = "#993434"
+AMBER = "#A15A12"
 
 
-def new_canvas():
-    img = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
-    return img, ImageDraw.Draw(img)
+def path(d, stroke=INK, fill="none", width=1.5):
+    return f'<path d="{d}" stroke="{stroke}" fill="{fill}" stroke-width="{width}"/>'
 
 
-def save_icon(img: Image.Image, out_path: Path):
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    small = img.resize((16, 16), Image.Resampling.LANCZOS)
-    small.save(out_path, format="PNG")
+def box(x, y, w, h, fill=PAPER, stroke=INK, radius=1.4, width=1.5):
+    return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{radius}" '
+            f'fill="{fill}" stroke="{stroke}" stroke-width="{width}"/>')
 
 
-def draw_server(d: ImageDraw.ImageDraw):
-    # Two stacked rounded server blades with widened dot-to-bar gap
-    d.rounded_rectangle([14, 16, 114, 56], radius=12, fill=BLUE_SOFT, outline=BLUE, width=STROKE)
-    d.rounded_rectangle([14, 72, 114, 112], radius=12, fill=SLATE_SOFT, outline=SLATE, width=STROKE)
-    d.ellipse([28, 30, 40, 42], fill=BLUE)
-    d.line([58, 36, 98, 36], fill=BLUE, width=STROKE)
-    d.ellipse([28, 86, 40, 98], fill=SLATE)
-    d.line([58, 92, 98, 92], fill=SLATE, width=STROKE)
+def disc(x, y, r, fill, stroke="none"):
+    return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" stroke="{stroke}"/>'
 
 
-def draw_db(d: ImageDraw.ImageDraw):
-    # Clean database cylinder
-    d.rectangle([20, 30, 108, 98], fill=BLUE_SOFT)
-    d.line([20, 30, 20, 98], fill=BLUE, width=STROKE)
-    d.line([108, 30, 108, 98], fill=BLUE, width=STROKE)
-    d.arc([20, 82, 108, 114], start=0, end=180, fill=BLUE, width=STROKE)
-    d.arc([20, 50, 108, 82], start=0, end=180, fill=BLUE, width=STROKE)
-    d.ellipse([20, 14, 108, 46], fill=BLUE_SOFT, outline=BLUE, width=STROKE)
+def solid(d, color=TEAL):
+    return path(d, "none", color)
 
 
-def draw_client(d: ImageDraw.ImageDraw):
-    # Clean monitor with stand
-    d.rounded_rectangle([14, 18, 114, 86], radius=12, fill=SLATE_SOFT, outline=SLATE, width=STROKE)
-    d.line([64, 86, 64, 108], fill=SLATE, width=STROKE)
-    d.line([40, 108, 88, 108], fill=SLATE, width=STROKE)
-    d.line([34, 52, 94, 52], fill=BLUE, width=STROKE)
+def bars():
+    return (box(1.5, 9, 3, 5, "none", INK, .6) + box(6.5, 6, 3, 8, "none", INK, .6)
+            + box(11, 2, 4, 12.75, TEAL, "none", 1))
 
 
-def draw_network_disk(d: ImageDraw.ImageDraw):
-    # Drive + signal pulse
-    d.rounded_rectangle([16, 64, 112, 110], radius=12, fill=SLATE_SOFT, outline=SLATE, width=STROKE)
-    d.ellipse([32, 81, 44, 93], fill=BLUE)
-    d.line([58, 87, 94, 87], fill=SLATE, width=STROKE)
-    # Up/down network chevrons
-    d.line([40, 48, 40, 18], fill=BLUE, width=STROKE)
-    d.line([26, 32, 40, 18], fill=BLUE, width=STROKE)
-    d.line([54, 32, 40, 18], fill=BLUE, width=STROKE)
-    d.line([88, 18, 88, 48], fill=SLATE, width=STROKE)
-    d.line([74, 34, 88, 48], fill=SLATE, width=STROKE)
-    d.line([102, 34, 88, 48], fill=SLATE, width=STROKE)
+CLIENT = (box(1.25, 2, 13.5, 9) + path("M8 11v3m-3 0h6")
+          + path("M4 7.5h2l1.5-3 1.5 4 1.3-2H12", TEAL, width=1.25))
+SERVER = "".join(box(1.5, y, 13, 5) + disc(4.5, y+2.5, 1, TEAL)
+                 + path(f"M8 {y+2.5}h3.5", TEAL) for y in (2, 9))
+DB = (path("M2.5 4v8a5.5 2.5 0 0 0 11 0V4", fill=PAPER)
+      + path("M2.5 8a5.5 2.5 0 0 0 11 0", TEAL)
+      + path("M2.5 4a5.5 2.5 0 1 0 11 0a5.5 2.5 0 1 0-11 0", fill=MINT))
+STORAGE = box(1.5, 8, 13, 6) + disc(4.5, 11, 1, TEAL) + path("M8 11h3.5", TEAL)
+COMPARE = path("M2 5h12l-3-3m3 3-3 3") + path("M14 11H2l3-3m-3 3 3 3", TEAL)
+TRAY = path("M2 10v3q0 1 1 1h10q1 0 1-1v-3")
+DOWN = path("M8 1.5v9M4.5 7 8 10.5 11.5 7", TEAL, width=1.8)
+CHECK = "M4.8 8.2 7 10.4l4.3-4.8"
+
+ICONS = {
+    "СлойКлиент": CLIENT,
+    "СлойСерверПриложений": SERVER,
+    "СлойСУБД": DB,
+    "СлойХранилище": STORAGE + path("M1.5 10 4 3q.2-.7 1-.7h6q.8 0 1 .7l2.5 7"),
+    "СлойСетьДиск": STORAGE + path("M2 3.5h12M4 1.5l-2 2 2 2m8-4 2 2-2 2", TEAL),
+    "СлойСеть": (path("M8 5v3H3v3m5-3h5v3") + box(6, 1, 4, 4, MINT, TEAL, 1)
+                 + box(1, 11, 4, 4, radius=1) + box(11, 11, 4, 4, radius=1)),
+    "СлойОперации": (path("M3 14.5v-13h6l4 4v9zM9 2v4h4", fill=PAPER)
+                     + path("M5.5 9h5m-5 2.5H9", TEAL)),
+    "СлойTPC": (path("M2 12a6.5 6.5 0 1 1 12 0M5 14h6")
+                + path("M8 9.5 11 6", TEAL, width=2) + disc(8, 9.5, 1.4, TEAL)),
+    "СлойНагрузка": bars(),
+    "СтартИстория": path("M1.5 2.5v4h4M2 6a6.3 6.3 0 1 1 .6 5.5") + path("M8 4.5V8l3 1.5", TEAL),
+    "ДействиеЗапустить": disc(8, 8, 7, INK) + solid("M6 4.3 12 8 6 11.7Z", "white"),
+    "ДействиеОстановить": disc(8, 8, 7, RED) + box(5, 5, 6, 6, "white", "none", .8),
+    "ДействиеУглубить": (disc(6.7, 6.7, 5, PAPER, INK) + path("M10.5 10.5l4 4", width=2)
+                         + path("M4.5 6.7h4.4M6.7 4.5v4.4", TEAL)),
+    "ДействиеСравнить": COMPARE,
+    "ДействиеЭкспорт": TRAY + path("M8 11V1.5M4.5 5 8 1.5 11.5 5", TEAL, width=1.8),
+    "ДействиеИмпорт": TRAY + DOWN,
+    "ДействиеСправка": (disc(8, 8, 6.5, PAPER, INK)
+                        + path("M5.8 6a2.25 2 0 1 1 3.6 1.6Q8 8.4 8 9", TEAL, width=1.8)
+                        + disc(8, 11.7, 1, TEAL)),
+    "СтатусНорма": disc(8, 8, 6.5, "#E5F2EB", GREEN) + path(CHECK, GREEN, width=2),
+    "СтатусВнимание": (path("M7 2.5q1-1.8 2 0l6 10q.7 1.5-1 1.5H2q-1.7 0-1-1.5Z", AMBER, "#FFF3DD")
+                       + path("M8 6v3", AMBER) + disc(8, 11.5, .9, AMBER)),
+    "СтатусУзкоеМесто": (disc(8, 8, 6.5, "#F9EAEA", RED)
+                         + path("M8 4.5V9", RED, width=2) + disc(8, 11.6, 1, RED)),
+    "СтатусОшибка": disc(8, 8, 7, RED) + path("M5.5 5.5l5 5m0-5-5 5", "white", width=2),
+    "СтатусВнеПрофиля": disc(8, 8, 6, PAPER, MUTED) + path("M4 12l8-8", MUTED),
+    "СтатусНеПроверено": disc(8, 8, 6, "none", MUTED),
+    "РольA": path("M2.5 14.5v-13M3 2h11l-3 4 3 4H3", fill=INK),
+    "РольB": solid("M3 1 15 8 3 15Z"),
+    "ИсточникНаш": box(1.25, 2, 13.5, 9) + path("M8 11v3m-3 0h6") + path("M6 6.5h4", TEAL),
+    "ИсточникЗагружен": (path("M4 10a3 3 0 1 1 0-6 4.4 4.4 0 0 1 8.4 1A2.5 2.5 0 0 1 12 10", fill=PAPER)
+                          + path("M8 7v7m-3-3 3 3 3-3", TEAL, width=1.8)),
+    "ИсточникВОблаке": (box(1, 3, 12, 8) + path("M7 11v3m-3 0h6") + disc(12, 4, 4, TEAL)
+                        + path("M10 4l1.4 1.4L14 2.8", "white")),
+    "ОСWindows": "".join(box(x, y, 6, 6, TEAL if x == y == 1 else INK, "none", .6)
+                         for x in (1, 9) for y in (1, 9)),
+    "ОСLinux": (box(1, 2, 14, 12, INK, "none", 2) + path("M4 5.5 6.5 8 4 10.5", "white")
+                + path("M8.5 10.5H12", "#74DFCC")),
+    "ОСMac": (solid("M8 5C3 2 0 7 3 12Q5 16 7 14.5Q8 14 9 14.5Q12 16 14 11.5Q10 9 13.5 5.5Q12 3 8 5", INK)
+              + solid("M8 4Q8 1 11.5 .5Q11 4 8 4")),
+}
+
+# Each group is one host. Lowercase roles have unknown placement.
+TOPOLOGIES = {
+    "К_СБ": ("K", "SD"),
+    "КБ_С": ("KD", "S"),
+    "КС_Б": ("KS", "D"),
+    "КС_БНеизв": ("KS", "d"),
+    "НеОпределена": ("k", "S", "d"),
+    "ОдинУзел": ("KSD",),
+    "ТриУзла": ("K", "S", "D"),
+    "Файловая": ("KF",),
+}
+ROLES = {"K": (CLIENT, "КЛИЕНТ"), "S": (SERVER, "СЕРВЕР"), "D": (DB, "СУБД"), "F": (DB, "1СD")}
 
 
-def draw_storage(d: ImageDraw.ImageDraw):
-    # Clean wide storage drive chassis with LED bar
-    d.rounded_rectangle([12, 34, 116, 94], radius=14, fill=SLATE_SOFT, outline=SLATE, width=STROKE)
-    d.ellipse([28, 57, 42, 71], fill=BLUE)
-    d.line([58, 64, 98, 64], fill=BLUE, width=STROKE)
+def symbol(icon, x, y, size):
+    return f'<g transform="translate({x} {y}) scale({size/16})">{icon}</g>'
 
 
-def draw_network(d: ImageDraw.ImageDraw):
-    # Crisp opposing traffic arrows
-    d.line([20, 42, 102, 42], fill=BLUE, width=STROKE)
-    d.line([78, 22, 102, 42, 78, 62], fill=BLUE, width=STROKE, joint="curve")
-    d.line([108, 86, 26, 86], fill=SLATE, width=STROKE)
-    d.line([50, 66, 26, 86, 50, 106], fill=SLATE, width=STROKE, joint="curve")
+def topology(groups):
+    step = (240 - 16 * len(groups)) / sum(map(len, groups))
+    x = 8
+    svg = path("M32 32H208", TEAL, width=2)
+    for group in groups:
+        w = step * len(group)
+        unknown = group.islower()
+        svg += '<g stroke-dasharray="4 3">' if unknown else '<g>'
+        svg += box(x, 5, w, 54, "white" if unknown else PAPER, MUTED if unknown else "#B9CFCE", 8)
+        svg += '</g>' + disc(x+w-7, 12, 2, MUTED if unknown else TEAL)
+        for i, role in enumerate(group.upper()):
+            icon, label = ROLES[role]
+            cx = x + step * (i + .5)
+            if i:
+                svg += path(f"M{x+i*step} 15v34", "#D5E1E3", width=1)
+            svg += f'<g opacity="{.55 if unknown else 1}">' + symbol(icon, cx-10, 14, 20)
+            svg += (f'<text x="{cx}" y="48" text-anchor="middle" fill="{INK}" stroke="none" '
+                    f'font-family="Arial, sans-serif" font-size="9" font-weight="bold">{label}</text></g>')
+        x += w + 16
+    return svg
 
 
-def draw_history(d: ImageDraw.ImageDraw):
-    # Minimal slate/blue clock icon for History button
-    d.ellipse([14, 14, 114, 114], fill=SLATE_SOFT, outline=SLATE, width=STROKE)
-    d.line([64, 34, 64, 66, 88, 78], fill=BLUE, width=STROKE, joint="curve")
-
-
-def draw_business_ops(d: ImageDraw.ImageDraw):
-    # Clean document with folded corner + crisp ledger lines
-    poly = [(22, 14), (80, 14), (106, 40), (106, 114), (22, 114)]
-    d.polygon(poly, fill=GRAPHITE_SOFT)
-    d.line(poly + [poly[0]], fill=GRAPHITE_DARK, width=STROKE, joint="curve")
-    d.line([(78, 16), (78, 42), (104, 42)], fill=GRAPHITE_DARK, width=8, joint="curve")
-    d.line([(38, 60), (88, 60)], fill=GRAPHITE_DARK, width=9)
-    d.line([(38, 82), (88, 82)], fill=GRAPHITE, width=9)
-    d.line([(38, 100), (68, 100)], fill=GRAPHITE, width=9)
-
-
-def draw_tpc_gauge(d: ImageDraw.ImageDraw):
-    # Crisp benchmark speedometer gauge for TPC-1C
-    bbox = [14, 18, 114, 118]
-    d.pieslice(bbox, start=150, end=30, fill=GRAPHITE_SOFT)
-    d.arc(bbox, start=150, end=30, fill=GRAPHITE_DARK, width=STROKE + 1)
-    cx, cy = 64, 70
-    ang = math.radians(-42)
-    nx = cx + int(34 * math.cos(ang))
-    ny = cy + int(34 * math.sin(ang))
-    d.line([(cx, cy), (nx, ny)], fill=GRAPHITE_DARK, width=STROKE)
-    d.ellipse([cx - 10, cy - 10, cx + 10, cy + 10], fill=GRAPHITE_DARK)
-    d.line([(32, 108), (96, 108)], fill=GRAPHITE, width=8)
-
-
-def draw_load_bars(d: ImageDraw.ImageDraw):
-    # Three crisp ascending bars for load ladder 1 -> 2 -> 4
-    d.rounded_rectangle([14, 70, 38, 112], radius=5, fill=GRAPHITE_SOFT, outline=GRAPHITE_DARK, width=8)
-    d.rounded_rectangle([52, 46, 76, 112], radius=5, fill=GRAPHITE_SOFT, outline=GRAPHITE_DARK, width=8)
-    d.rounded_rectangle([90, 20, 114, 112], radius=5, fill=GRAPHITE_DARK, outline=GRAPHITE_DARK, width=8)
-
-
-def draw_status_ok(d: ImageDraw.ImageDraw):
-    d.ellipse([12, 12, 116, 116], fill=GREEN_SOFT, outline=GREEN, width=STROKE)
-    d.line([36, 65, 56, 85, 92, 43], fill=GREEN, width=STROKE + 2, joint="curve")
-
-
-def draw_status_warn(d: ImageDraw.ImageDraw):
-    d.ellipse([12, 12, 116, 116], fill=AMBER_SOFT, outline=AMBER, width=STROKE)
-    d.line([64, 34, 64, 72], fill=AMBER, width=STROKE + 2)
-    d.ellipse([56, 82, 72, 98], fill=AMBER)
-
-
-def draw_status_bottleneck(d: ImageDraw.ImageDraw):
-    d.ellipse([12, 12, 116, 116], fill=RED_SOFT, outline=RED, width=STROKE)
-    d.line([64, 34, 64, 72], fill=RED, width=STROKE + 2)
-    d.ellipse([56, 82, 72, 98], fill=RED)
-
-
-def draw_status_out_of_profile(d: ImageDraw.ImageDraw):
-    d.ellipse([16, 16, 112, 112], fill=MUTED_SOFT, outline=MUTED, width=STROKE)
-    d.line([36, 92, 92, 36], fill=MUTED, width=STROKE)
-
-
-def draw_status_unchecked(d: ImageDraw.ImageDraw):
-    d.ellipse([16, 16, 112, 112], fill=(250, 250, 250, 255), outline=GRAPHITE, width=STROKE)
-
-
-def draw_status_error(d: ImageDraw.ImageDraw):
-    d.ellipse([12, 12, 116, 116], fill=RED, outline=RED, width=STROKE)
-    d.line([42, 42, 86, 86], fill=WHITE, width=STROKE + 2)
-    d.line([86, 42, 42, 86], fill=WHITE, width=STROKE + 2)
-
-
-def draw_action_run(d: ImageDraw.ImageDraw):
-    d.ellipse([10, 10, 118, 118], fill=BLUE)
-    d.polygon([(48, 34), (94, 64), (48, 94)], fill=WHITE)
-
-
-def draw_action_stop(d: ImageDraw.ImageDraw):
-    d.ellipse([10, 10, 118, 118], fill=RED_SOFT, outline=RED, width=STROKE)
-    d.rounded_rectangle([44, 44, 84, 84], radius=6, fill=RED)
-
-
-def draw_action_deepen(d: ImageDraw.ImageDraw):
-    # Magnifying glass focused on detail
-    d.ellipse([18, 18, 86, 86], fill=BLUE_SOFT, outline=BLUE, width=STROKE)
-    d.line([76, 76, 110, 110], fill=BLUE, width=STROKE + 2)
-
-
-def draw_action_compare(d: ImageDraw.ImageDraw):
-    # Two side-by-side metric bars
-    d.rounded_rectangle([18, 54, 54, 108], radius=8, fill=SLATE_SOFT, outline=SLATE, width=STROKE)
-    d.rounded_rectangle([74, 22, 110, 108], radius=8, fill=BLUE_SOFT, outline=BLUE, width=STROKE)
-
-
-def draw_action_export(d: ImageDraw.ImageDraw):
-    d.line([64, 82, 64, 18], fill=BLUE, width=STROKE)
-    d.line([40, 42, 64, 18, 88, 42], fill=BLUE, width=STROKE, joint="curve")
-    d.line([20, 74, 20, 108, 108, 108, 108, 74], fill=SLATE, width=STROKE, joint="curve")
-
-
-def draw_action_import(d: ImageDraw.ImageDraw):
-    d.line([64, 18, 64, 82], fill=BLUE, width=STROKE)
-    d.line([40, 58, 64, 82, 88, 58], fill=BLUE, width=STROKE, joint="curve")
-    d.line([20, 74, 20, 108, 108, 108, 108, 74], fill=SLATE, width=STROKE, joint="curve")
-
-
-ICONS = [
-    ("БенчмаркСлойСерверПриложений", "Слой: Сервер приложений", draw_server),
-    ("БенчмаркСлойСУБД", "Слой: СУБД", draw_db),
-    ("БенчмаркСлойКлиент", "Слой: Клиент", draw_client),
-    ("БенчмаркСлойСетьДиск", "Слой: Сеть и диск", draw_network_disk),
-    ("БенчмаркСлойХранилище", "Слой: Хранилище", draw_storage),
-    ("БенчмаркСлойСеть", "Слой: Сеть", draw_network),
-    ("БенчмаркСлойОперации", "Слой: Бизнес-операции", draw_business_ops),
-    ("БенчмаркСлойTPC", "Слой: TPC-1C", draw_tpc_gauge),
-    ("БенчмаркСлойНагрузка", "Слой: Нагрузочные испытания", draw_load_bars),
-    ("БенчмаркСтартИстория", "Действие: История", draw_history),
-    ("БенчмаркСтатусНорма", "Статус: Норма", draw_status_ok),
-    ("БенчмаркСтатусВнимание", "Статус: Внимание", draw_status_warn),
-    ("БенчмаркСтатусУзкоеМесто", "Статус: Узкое место", draw_status_bottleneck),
-    ("БенчмаркСтатусВнеПрофиля", "Статус: Не входит в профиль", draw_status_out_of_profile),
-    ("БенчмаркСтатусНеПроверено", "Статус: Не проверено", draw_status_unchecked),
-    ("БенчмаркСтатусОшибка", "Статус: Ошибка", draw_status_error),
-    ("БенчмаркДействиеЗапустить", "Действие: Запустить", draw_action_run),
-    ("БенчмаркДействиеОстановить", "Действие: Остановить", draw_action_stop),
-    ("БенчмаркДействиеУглубить", "Действие: Углубить", draw_action_deepen),
-    ("БенчмаркДействиеСравнить", "Действие: Сравнить", draw_action_compare),
-    ("БенчмаркДействиеЭкспорт", "Действие: Экспортировать", draw_action_export),
-    ("БенчмаркДействиеИмпорт", "Действие: Загрузить JSON", draw_action_import),
-]
+def render(name, content, width=16, height=16):
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+           f'stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">{content}</svg>')
+    png = subprocess.run(["rsvg-convert", "--zoom", "6"], input=svg.encode(),
+                         stdout=subprocess.PIPE, check=True).stdout
+    image = Image.open(BytesIO(png)).convert("RGBA").resize((width, height), Image.Resampling.LANCZOS)
+    image.save(PIC_DIR / ("Бенчмарк" + name) / "Picture.png")
 
 
 def main():
-    for name, synonym, fn in ICONS:
-        folder = PIC_DIR / name
-        folder.mkdir(parents=True, exist_ok=True)
-        img, d = new_canvas()
-        fn(d)
-        save_icon(img, folder / "Picture.png")
-        uid = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"1c-benchmark-icon.{name}"))
-        mdo = f'''<?xml version="1.0" encoding="UTF-8"?>
-<mdclass:CommonPicture xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="{uid}">
-  <name>{name}</name>
-  <synonym>
-    <key>ru</key>
-    <value>{synonym}</value>
-  </synonym>
-</mdclass:CommonPicture>
-'''
-        (folder / f"{name}.mdo").write_text(mdo, encoding="utf-8")
-    print(f"Generated {len(ICONS)} CommonPictures (16x16 PNG) in {PIC_DIR}")
+    for name, icon in ICONS.items():
+        render(name, icon)
+    render("ДекорЭталон", box(1, 1, 30, 30, PAPER, INK, 7) + symbol(bars(), 5, 5, 22), 32, 32)
+    for name, icon in [("Клиент", CLIENT), ("Сервер", SERVER), ("База", DB)]:
+        render("Стенд" + name, symbol(icon, 19, 7, 66), 104, 80)
+    for name, groups in TOPOLOGIES.items():
+        render("Топология" + name, topology(groups), 240, 64)
 
 
 if __name__ == "__main__":
