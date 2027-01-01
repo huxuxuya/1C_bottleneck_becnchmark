@@ -39,4 +39,4 @@ bash .agents/skills/update-benchmark-ib/scripts/deploy_benchmark_ib.sh "$CF_DIR"
 
 ## 4. Если зависло
 - Если `onec-benchmark-postgres-1` в статусе `unhealthy` и `docker restart` не завершается (`did not receive an exit event`), перезапусти **Docker Desktop**, дождись `healthy` и запусти `deploy_benchmark_ib.sh` с уже готовым `xml/cf` (повторный `make ui-export` не нужен).
-- После накатки не забудь переснять кадры на `1440×900` и `1280×720` (см. `.agents/skills/1c-form/SKILL.md` и `docs/runbook.md#ui-first`).
+- После накатки переснимай кадры на `1440×900` и `1280×720` **в одной сессии Playwright**, открывая сразу `http://127.0.0.1:8088/benchmark_ib/ru_RU/` (без лишнего редиректа и перезапуска браузера на каждый кадр; см. `.agents/skills/1c-form/SKILL.md` и `docs/runbook.md#ui-first`).
