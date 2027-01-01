@@ -3270,10 +3270,34 @@
             <items xsi:type="form:FormGroup">
               <name>ГруппаСтартСравнение</name>
               <id>20317</id>
+              <items xsi:type="form:FormField">
+                <name>СтартРезультатыHTMLПоле</name>
+                <id>23934</id>
+                <visible>true</visible>
+                <enabled>true</enabled>
+                <userVisible>
+                  <common>true</common>
+                </userVisible>
+                <dataPath xsi:type="form:DataPath">
+                  <segments>СтартРезультатыHTML</segments>
+                </dataPath>
+                <titleLocation>None</titleLocation>
+                <type>HTMLDocumentField</type>
+                <editMode>EnterOnInput</editMode>
+                <showInHeader>true</showInHeader>
+                <extInfo xsi:type="form:HtmlFieldExtInfo">
+                  <width>100</width>
+                  <autoMaxWidth>false</autoMaxWidth>
+                  <height>7</height>
+                  <autoMaxHeight>false</autoMaxHeight>
+                  <horizontalStretch>true</horizontalStretch>
+                  <verticalStretch>false</verticalStretch>
+                </extInfo>
+              </items>
               <items xsi:type="form:Table">
                 <name>ТаблицаСтартСравнение</name>
                 <id>20351</id>
-                <visible>true</visible>
+                <visible>false</visible>
                 <enabled>true</enabled>
                 <userVisible>
                   <common>true</common>
@@ -19252,6 +19276,24 @@
       <value>Сравнение стендов (HTML)</value>
     </title>
     <id>23933</id>
+    <valueType>
+      <types>String</types>
+      <stringQualifiers/>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартРезультатыHTML</name>
+    <title>
+      <key>ru</key>
+      <value>Результаты сравнения (HTML)</value>
+    </title>
+    <id>23935</id>
     <valueType>
       <types>String</types>
       <stringQualifiers/>
