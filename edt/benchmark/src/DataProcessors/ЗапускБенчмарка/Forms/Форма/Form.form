@@ -3308,11 +3308,11 @@
           </userVisible>
           <width>66</width>
           <horizontalStretch>true</horizontalStretch>
-          <verticalStretch>true</verticalStretch>
+          <verticalStretch>false</verticalStretch>
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
-            <verticalSpacing>Half</verticalSpacing>
+            <verticalSpacing>None</verticalSpacing>
             <united>true</united>
             <throughAlign>DontUse</throughAlign>
           </extInfo>
@@ -3344,7 +3344,7 @@
                 <extInfo xsi:type="form:HtmlFieldExtInfo">
                   <width>100</width>
                   <autoMaxWidth>false</autoMaxWidth>
-                  <height>7</height>
+                  <height>6</height>
                   <autoMaxHeight>false</autoMaxHeight>
                   <horizontalStretch>true</horizontalStretch>
                   <verticalStretch>false</verticalStretch>
@@ -3908,7 +3908,7 @@
               <type>UsualGroup</type>
               <extInfo xsi:type="form:UsualGroupExtInfo">
                 <group>Vertical</group>
-                <verticalSpacing>Half</verticalSpacing>
+                <verticalSpacing>None</verticalSpacing>
                 <united>true</united>
                 <throughAlign>DontUse</throughAlign>
               </extInfo>
@@ -4083,7 +4083,7 @@
             <type>UsualGroup</type>
             <extInfo xsi:type="form:UsualGroupExtInfo">
               <group>Vertical</group>
-              <verticalSpacing>Half</verticalSpacing>
+              <verticalSpacing>None</verticalSpacing>
               <throughAlign>DontUse</throughAlign>
             </extInfo>
           </items>
@@ -4139,7 +4139,7 @@
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
-            <verticalSpacing>Half</verticalSpacing>
+            <verticalSpacing>None</verticalSpacing>
             <united>true</united>
             <throughAlign>DontUse</throughAlign>
           </extInfo>
@@ -4150,10 +4150,11 @@
           <common>true</common>
         </userVisible>
         <horizontalStretch>true</horizontalStretch>
-        <verticalStretch>true</verticalStretch>
+        <verticalStretch>false</verticalStretch>
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo">
           <group>Vertical</group>
+          <verticalSpacing>None</verticalSpacing>
           <horizontalSpacing>Double</horizontalSpacing>
           <verticalAlign>Top</verticalAlign>
           <united>true</united>
@@ -5707,7 +5708,7 @@
       <type>Page</type>
       <extInfo xsi:type="form:PageGroupExtInfo">
         <group>Vertical</group>
-        <verticalSpacing>Half</verticalSpacing>
+        <verticalSpacing>None</verticalSpacing>
         <showTitle>true</showTitle>
       </extInfo>
     </items>

@@ -8274,6 +8274,7 @@
 	Если Итог.Успешно Тогда
 		ЗаполнитьИсториюИЭталоныНаСервере();
 		ОбновитьСводкуЭталонаНаСервере();
+		ВосстановитьПросматриваемыйПрогонНаКлиенте();
 		ЗаполнитьТаблицуСравненияЭталонаНаСервере();
 	КонецЕсли;
 
@@ -8295,8 +8296,16 @@
 	Итог = УдалитьПрогонНаСервере(ИдПрогона);
 	ВывестиСообщениеПользователю(Итог.Сообщение);
 	Если Итог.Успешно Тогда
+		Если ВыбранныйЭталонИД = ИдПрогона Тогда
+			ВыбранныйЭталонИД = "";
+		КонецЕсли;
+		Если СтартПросматриваемыйИД = ИдПрогона Тогда
+			СтартПросматриваемыйИД = "";
+			ПоследнийПрименённыйПросмотрСтарта = "";
+		КонецЕсли;
 		ЗаполнитьИсториюИЭталоныНаСервере();
 		ОбновитьСводкуЭталонаНаСервере();
+		ВосстановитьПросматриваемыйПрогонНаКлиенте();
 		ЗаполнитьТаблицуСравненияЭталонаНаСервере();
 	КонецЕсли;
 
@@ -9765,6 +9774,12 @@
 	НаОблаке = (Элементы.ВкладкиПульта.ТекущаяСтраница = Элементы.СтраницаОблако);
 	Элементы.ГруппаСтартШапка.Видимость = Не НаСтарте;
 	Элементы.ГруппаНижняяПанельСравнения.Видимость = (Не НаСтарте И Не НаОблаке);
+	Элементы.ШапкаСекцииДиагностика.Видимость = Ложь;
+	Элементы.КомандыДиагностикиСтарта.Видимость = Ложь;
+	Элементы.ГруппаСтартСравнениеПодвал.Видимость = Ложь;
+	Элементы.ГруппаСтартДействия.Видимость = Ложь;
+	Элементы.СтартСлоиПропуск.Видимость = Ложь;
+	Элементы.СтартСпарклайн.Видимость = Ложь;
 
 КонецПроцедуры
 
@@ -9880,7 +9895,7 @@
 		+ "*{box-sizing:border-box;margin:0;padding:0}"
 		+ "html,body{background:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#18181b;font-size:11px;line-height:1.2;overflow:hidden}"
 		+ ".hdr-card{border:1px solid #d4d4d8;border-radius:6px;overflow:hidden;background:#fff}"
-		+ ".row1{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4.5px 9px;background:#fff;border-bottom:1px solid #e4e4e7}"
+		+ ".row1{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;background:#fff;border-bottom:1px solid #e4e4e7}"
 		+ ".left1,.right1{display:flex;align-items:center;gap:6px;min-width:0}"
 		+ ".btn-run{text-decoration:none;display:inline-flex;align-items:center;gap:4px;background:#facc15;color:#18181b;font-weight:700;font-size:11px;padding:4px 12px;border-radius:5px;border:1px solid #eab308;white-space:nowrap;flex-shrink:0}"
 		+ ".btn-run:hover{background:#fde047}"
@@ -9898,7 +9913,7 @@
 		+ ".note-btn.has{border-style:solid;border-color:#99f6e4;background:#f0fdfa;color:#115e59;font-weight:600}"
 		+ ".ghost-btn{text-decoration:none;border:1px solid #d4d4d8;background:#fff;color:#3f3f46;font-size:9.5px;font-weight:600;padding:3.5px 9px;border-radius:5px;white-space:nowrap;flex-shrink:0}"
 		+ ".ghost-btn:hover{background:#fafafa;border-color:#71717a;color:#18181b}"
-		+ ".row2{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3.5px 9px;background:#fafafa}"
+		+ ".row2{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 9px;background:#fafafa}"
 		+ ".pair-wrap{display:flex;align-items:center;gap:6px;min-width:0;flex:1}"
 		+ ".right2{display:flex;align-items:center;gap:7px;flex-shrink:0}"
 		+ ".slot{display:inline-flex;align-items:center;gap:5px;border:1px solid #d4d4d8;background:#fff;border-radius:5px;padding:2px 7px;min-width:0;white-space:nowrap;overflow:hidden}"
@@ -10059,6 +10074,39 @@
 	ИначеЕсли Команда = "filter:partial" Тогда
 		СтартФильтрТипаПрогонов = Не (СтартФильтрТипаПрогонов = Истина);
 		ОбновитьФильтрыИсторииНаКлиенте();
+		Возврат;
+	ИначеЕсли СтрНачинаетсяС(Команда, "note:") Тогда
+		ИдПрогона = СокрЛП(Сред(Команда, 6));
+		СтрокаВыбора = БенчмаркФормаПредставлениеКлиентСервер.НайтиСтрокуИсторииСтарта(
+			СтартИстория, ИдПрогона, "ИдентификаторПрогона");
+		Если СтрокаВыбора = Неопределено Тогда
+			Возврат;
+		КонецЕсли;
+		Если Не СтрокаЯвляетсяСвоимЛокальнымПрогоном(СтрокаВыбора) Тогда
+			ВывестиСообщениеПользователю("Заметку можно изменить только у своего сохранённого замера.");
+			Возврат;
+		КонецЕсли;
+		ВвестиЗаметкуЗамера(СтрокаВыбора);
+		Возврат;
+	ИначеЕсли СтрНачинаетсяС(Команда, "del:") Тогда
+		ИдПрогона = СокрЛП(Сред(Команда, 5));
+		СтрокаВыбора = БенчмаркФормаПредставлениеКлиентСервер.НайтиСтрокуИсторииСтарта(
+			СтартИстория, ИдПрогона, "ИдентификаторПрогона");
+		Если СтрокаВыбора = Неопределено Или ИдПрогона = "__CURRENT_STAND__" Тогда
+			Возврат;
+		КонецЕсли;
+		ИдДляУдаления = СокрЛП(Строка(СтрокаВыбора.ИдентификаторДанных));
+		Если ПустаяСтрока(ИдДляУдаления) Тогда
+			ИдДляУдаления = ИдПрогона;
+		КонецЕсли;
+		Если ЭтоВстроенныйЭталонНаСервере(ИдДляУдаления) Тогда
+			ВывестиСообщениеПользователю("Встроенный эталон защищён от удаления.");
+			Возврат;
+		КонецЕсли;
+		Оповещение = Новый ОписаниеОповещения("ПослеПодтвержденияУдаленияПрогона", ЭтотОбъект, ИдДляУдаления);
+		ПоказатьВопрос(Оповещение,
+			"Удалить прогон от " + СокрЛП(Строка(СтрокаВыбора.Дата)) + " и все его измерения из ИБ?",
+			РежимДиалогаВопрос.ДаНет);
 		Возврат;
 	ИначеЕсли СтрНачинаетсяС(Команда, "set-a:") Тогда
 		ИдПрогона = СокрЛП(Сред(Команда, 7));
@@ -10383,9 +10431,21 @@
 		Профиль = СокрЛП(Строка(СтрТ.Профиль));
 		КлПф = ?(СтрНайти(НРег(Профиль), "быстр") > 0, "pf pf-q", "pf pf-f");
 		Заметка = СокрЛП(Строка(СтрТ.Изменение));
-		ЗаметкаHTML = ?(ПустаяСтрока(Заметка),
-			"<span class=""note-e"">нет заметки</span>",
-			"<span class=""note"" title=""" + ЭкранироватьHTMLСтенда(Заметка) + """>" + ЭкранироватьHTMLСтенда(Заметка) + "</span>");
+		Если ЭтоОблако Тогда
+			ЗаметкаHTML = ?(ПустаяСтрока(Заметка),
+				"<span class=""note-e"">нет заметки</span>",
+				"<span class=""note"" title=""" + ЭкранироватьHTMLСтенда(Заметка) + """>" + ЭкранироватьHTMLСтенда(Заметка) + "</span>");
+			КнопкаУдалHTML = "";
+		Иначе
+			HrefЗаметки = "#1c-action:note:" + ИдП;
+			ЗаметкаHTML = "<a class=""note-link"" href=""" + ЭкранироватьHTMLСтенда(HrefЗаметки) + """ title=""Нажмите, чтобы изменить заметку"">"
+				+ ?(ПустаяСтрока(Заметка),
+					"<span class=""note-e"">✎ добавить</span>",
+					"<span class=""note"">✎ " + ЭкранироватьHTMLСтенда(Заметка) + "</span>")
+				+ "</a>";
+			HrefУдал = "#1c-action:del:" + ИдП;
+			КнопкаУдалHTML = "<td class=""c del-td""><a class=""del-btn"" href=""" + ЭкранироватьHTMLСтенда(HrefУдал) + """ title=""Удалить прогон из ИБ"">✕</a></td>";
+		КонецЕсли;
 
 		ИндексТекст = ?(СтрТ.ИндексЧисло > 0, "<b>" + Строка(Окр(СтрТ.ИндексЧисло, 0)) + "</b>", "<span class=""note-e"">—</span>");
 		Если ЭтоОблако Тогда
@@ -10424,14 +10484,15 @@
 			+ "<td class=""c""><span class=""" + КлПф + """>" + ЭкранироватьHTMLСтенда(Профиль) + "</span></td>"
 			+ "<td>" + ЗаметкаHTML + "</td>"
 			+ "<td class=""r"">" + ИндексТекст + "</td>"
-			+ "<td class=""r"">" + ПоследняяКолонка + "</td></tr>";
+			+ "<td class=""r"">" + ПоследняяКолонка + "</td>"
+			+ КнопкаУдалHTML + "</tr>";
 	КонецЦикла;
 
 	Если ПустаяСтрока(СтрокиHTML) Тогда
 		ПустойТекст = ?(ЭтоОблако,
 			"Загруженных эталонов пока нет — нажмите «Подобрать в облаке →», чтобы загрузить похожий стенд.",
 			"Нет прогонов по текущим фильтрам — нажмите «Запустить диагностику».");
-		СтрокиHTML = "<tr><td colspan=""9"" class=""empty-row"">" + ПустойТекст + "</td></tr>";
+		СтрокиHTML = "<tr><td colspan=""" + ?(ЭтоОблако, "9", "10") + """ class=""empty-row"">" + ПустойТекст + "</td></tr>";
 	КонецЕсли;
 
 	ЗаголовокПоследней = ?(ЭтоОблако, "Схожесть", "Δ к A");
@@ -10486,6 +10547,11 @@
 		+ ".pf-f{background:#f4f4f5;color:#3f3f46;border:1px solid #e4e4e7}"
 		+ ".pf-q{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}"
 		+ ".note{color:#3f3f46;font-size:8.5px}.note-e{color:#a1a1aa;font-size:8px;font-style:italic}"
+		+ ".note-link{text-decoration:none;color:inherit;display:block;overflow:hidden;text-overflow:ellipsis}"
+		+ ".note-link:hover .note-e,.note-link:hover .note{color:#0f766e}"
+		+ ".del-td{padding:0 2px;text-overflow:clip}"
+		+ ".del-btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:16px;border-radius:3px;border:1px solid transparent;color:#a1a1aa;font-size:9px;font-weight:700}"
+		+ ".del-btn:hover{background:#fee2e2;border-color:#fca5a5;color:#991b1b}"
 		+ ".d{display:inline-block;font-size:8px;font-weight:700;padding:0.5px 4px;border-radius:3px;font-variant-numeric:tabular-nums}"
 		+ ".up{background:#dcfce7;color:#166534}.up-hi{background:#0f766e;color:#fff}.dn{background:#fee2e2;color:#991b1b}.eq{background:#f4f4f5;color:#71717a}"
 		+ ".sim-hi{display:inline-block;background:#dcfce7;color:#166534;font-weight:800;padding:0.5px 4.5px;border-radius:3.5px;font-size:8.5px}"
@@ -10510,6 +10576,7 @@
 		+ "<th rowspan=""2"" style=""width:120px"">Заметка</th>"
 		+ "<th rowspan=""2"" class=""r"" style=""width:50px"">Индекс</th>"
 		+ "<th rowspan=""2"" class=""r"" style=""width:66px"">" + ЗаголовокПоследней + "</th>"
+		+ ?(ЭтоОблако, "", "<th rowspan=""2"" class=""c del-td"" style=""width:32px""></th>")
 		+ "</tr><tr>"
 		+ "<th class=""sub"" style=""width:19%"">Сервер 1С</th>"
 		+ "<th class=""sub"" style=""width:19%"">СУБД</th>"
@@ -10966,7 +11033,7 @@
 		+ "*{box-sizing:border-box;margin:0;padding:0}"
 		+ "html,body{background:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#18181b;font-size:11px;line-height:1.22;overflow:hidden}"
 		+ ".card{border:1px solid #d4d4d8;border-radius:6px;overflow:hidden;background:#fff}"
-		+ ".top{display:flex;align-items:center;justify-content:space-between;padding:4px 9px;background:#fafafa;border-bottom:1px solid #e4e4e7;gap:8px}"
+		+ ".top{display:flex;align-items:center;justify-content:space-between;padding:3px 9px;background:#fafafa;border-bottom:1px solid #e4e4e7;gap:8px}"
 		+ ".kpi{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}"
 		+ ".kpi-lbl{font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#52525b}"
 		+ ".kpi-a{font-size:11px;font-weight:600;color:#71717a}"
@@ -10979,19 +11046,19 @@
 		+ ".cause{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2.5px 9px;background:#fffbeb;border-bottom:1px solid #fde68a;font-size:9px;color:#92400e}"
 		+ ".cause.info{background:#f0f9ff;border-bottom-color:#bae6fd;color:#075985}"
 		+ ".cause b{color:#78350f}.cause.info b{color:#0c4a6e}"
-		+ ".grid{display:grid;grid-template-columns:repeat(" + ЧислоКолонок + ",minmax(0,1fr));gap:4.5px;padding:4.5px 7px;background:#fff}"
+		+ ".grid{display:grid;grid-template-columns:repeat(" + ЧислоКолонок + ",minmax(0,1fr));gap:4px;padding:3.5px 7px;background:#fff}"
 		+ ".col{border:1px solid #e4e4e7;border-radius:5px;overflow:hidden;display:flex;flex-direction:column;background:#fcfcfd;min-width:0}"
 		+ ".col.bot{border-color:#fca5a5;background:#fef2f2}.col.win{border-color:#99f6e4;background:#f0fdfa}"
 		+ ".col-h{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:2.5px 5.5px;border-bottom:1px solid #e4e4e7;background:rgba(255,255,255,.78)}"
 		+ ".col-title{font-size:9.5px;font-weight:700;color:#18181b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
 		+ ".col-sub{display:flex;justify-content:space-between;padding:1.5px 5.5px;font-size:8px;color:#52525b;border-bottom:1px solid #f4f4f5;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.5);white-space:nowrap}"
-		+ ".probes{padding:2.5px 4px;display:flex;flex-direction:column;gap:1.5px}"
+		+ ".probes{padding:2px 4px;display:flex;flex-direction:column;gap:1px}"
 		+ ".pr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:3.5px;font-size:8.5px;padding:1px 3px;border-radius:2.5px;font-variant-numeric:tabular-nums}"
 		+ ".pr-n{color:#27272a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
 		+ ".pr-v{color:#52525b;font-size:8px;white-space:nowrap}"
 		+ ".pr-d{font-size:8px;font-weight:700;padding:0 3px;border-radius:2.5px;min-width:30px;text-align:right}"
 		+ ".pr.hi-pos{background:rgba(15,118,110,.09)}.pr.hi-neg{background:rgba(220,38,38,.1)}"
-		+ ".ftr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2.5px 9px;background:#fafafa;border-top:1px solid #e4e4e7;font-size:8.5px;color:#52525b}"
+		+ ".ftr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 9px;background:#fafafa;border-top:1px solid #e4e4e7;font-size:8.5px;color:#52525b}"
 		+ ".tpc-box{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}"
 		+ ".sep-tag{font-size:7.5px;font-weight:700;padding:0.5px 4px;border-radius:3px;background:#e0f2fe;color:#075985}"
 		+ ".hint{font-size:8px;color:#71717a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
