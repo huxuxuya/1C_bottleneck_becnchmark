@@ -5189,7 +5189,7 @@
                     <key>ru</key>
                     <value>▶ Запустить выбранный тест</value>
                   </title>
-                  <visible>true</visible>
+                  <visible>false</visible>
                   <enabled>true</enabled>
                   <userVisible>
                     <common>true</common>
@@ -5455,7 +5455,7 @@
                   <id>20601</id>
                   <title>
                     <key>ru</key>
-                    <value>A · база</value>
+                    <value>A · эталон</value>
                   </title>
                   <visible>true</visible>
                   <enabled>true</enabled>
@@ -7948,7 +7948,7 @@
                   <id>22607</id>
                   <title>
                     <key>ru</key>
-                    <value>A · база</value>
+                    <value>A · эталон</value>
                   </title>
                   <visible>true</visible>
                   <enabled>true</enabled>
@@ -14409,7 +14409,7 @@
         <id>22501</id>
         <title>
           <key>ru</key>
-          <value>A · база</value>
+          <value>A · эталон</value>
         </title>
         <visible>true</visible>
         <enabled>true</enabled>
