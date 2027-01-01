@@ -1847,7 +1847,7 @@
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo"><group>Vertical</group><verticalSpacing>None</verticalSpacing><united>true</united><throughAlign>DontUse</throughAlign></extInfo>
         </items>
-        <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
+        <visible>false</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
         <horizontalStretch>true</horizontalStretch><verticalStretch>false</verticalStretch>
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo"><group>AlwaysHorizontal</group><horizontalSpacing>Half</horizontalSpacing><united>true</united><throughAlign>DontUse</throughAlign></extInfo>
@@ -1870,10 +1870,34 @@
           <textColor xsi:type="core:ColorDef"><red>107</red><green>114</green><blue>128</blue></textColor><font xsi:type="core:FontDef"><height>9.0</height></font>
           <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Right</horizontalAlign><verticalAlign>Center</verticalAlign></extInfo>
         </items>
-        <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
+        <visible>false</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
         <horizontalStretch>true</horizontalStretch><verticalStretch>false</verticalStretch>
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo"><group>AlwaysHorizontal</group><horizontalSpacing>Half</horizontalSpacing><united>true</united><throughAlign>DontUse</throughAlign></extInfo>
+      </items>
+      <items xsi:type="form:FormField">
+        <name>СтартСравнениеСтендовHTMLПоле</name>
+        <id>23932</id>
+        <visible>true</visible>
+        <enabled>true</enabled>
+        <userVisible>
+          <common>true</common>
+        </userVisible>
+        <dataPath xsi:type="form:DataPath">
+          <segments>СтартСравнениеСтендовHTML</segments>
+        </dataPath>
+        <titleLocation>None</titleLocation>
+        <type>HTMLDocumentField</type>
+        <editMode>EnterOnInput</editMode>
+        <showInHeader>true</showInHeader>
+        <extInfo xsi:type="form:HtmlFieldExtInfo">
+          <width>100</width>
+          <autoMaxWidth>false</autoMaxWidth>
+          <height>5</height>
+          <autoMaxHeight>false</autoMaxHeight>
+          <horizontalStretch>true</horizontalStretch>
+          <verticalStretch>false</verticalStretch>
+        </extInfo>
       </items>
       <items xsi:type="form:FormGroup">
         <name>ГруппаСтартШапкиКолонок</name>
@@ -19213,6 +19237,24 @@
       <numberQualifiers>
         <precision>6</precision>
       </numberQualifiers>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартСравнениеСтендовHTML</name>
+    <title>
+      <key>ru</key>
+      <value>Сравнение стендов (HTML)</value>
+    </title>
+    <id>23933</id>
+    <valueType>
+      <types>String</types>
+      <stringQualifiers/>
     </valueType>
     <view>
       <common>true</common>

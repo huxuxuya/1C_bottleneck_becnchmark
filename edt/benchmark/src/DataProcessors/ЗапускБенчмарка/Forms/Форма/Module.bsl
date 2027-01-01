@@ -10135,6 +10135,7 @@
 			ЗаголовокКарточки, "Не удалось загрузить описание стенда", "Описание стенда для этого эталона не сохранено");
 	КонецЕсли;
 	ПоследнийПрименённыйПросмотрСтарта = КлючПросмотра;
+	СтартСравнениеСтендовHTML = СформироватьHTMLСравненияСтендов(Элементы);
 КонецПроцедуры
 
 &НаКлиенте
@@ -10169,6 +10170,7 @@
 		И СтрокаИстории.ИдентификаторДанных = ИдентификаторПрогона);
 	Если ПустаяСтрока(КлючПросмотра) Тогда
 		ПрименитьКарточкиСтенда(Элементы, "СтартПросматриваемый", Неопределено, "", "", "");
+		СтартСравнениеСтендовHTML = СформироватьHTMLСравненияСтендов(Элементы);
 		Возврат;
 	КонецЕсли;
 	ОписаниеСтенда = ?(КлючПросмотра = "__CURRENT_STAND__",
@@ -10183,7 +10185,185 @@
 	КонецЕсли;
 	ПрименитьКарточкиСтенда(Элементы, "СтартПросматриваемый", ОписаниеСтенда,
 		ЗаголовокКарточки, "Стенд выбранного прогона: не удалось загрузить", "Стенд прогона: описание не сохранено");
+	СтартСравнениеСтендовHTML = СформироватьHTMLСравненияСтендов(Элементы);
 КонецПроцедуры
+
+&НаКлиентеНаСервереБезКонтекста
+Функция ЭкранироватьHTMLСтенда(Знач Текст)
+
+	Результат = Строка(Текст);
+	Результат = СтрЗаменить(Результат, "&", "&amp;");
+	Результат = СтрЗаменить(Результат, "<", "&lt;");
+	Результат = СтрЗаменить(Результат, ">", "&gt;");
+	Результат = СтрЗаменить(Результат, """", "&quot;");
+	Возврат Результат;
+
+КонецФункции
+
+&НаКлиентеНаСервереБезКонтекста
+Функция БейджОССтендаHTML(Знач Подсказка, Знач Роль)
+
+	НТекст = НРег(Строка(Подсказка));
+	Если Роль = "СУБД" Тогда
+		Возврат "<span class=""os pg"">PG</span>";
+	ИначеЕсли СтрНайти(НТекст, "mac") > 0 Или СтрНайти(НТекст, "darwin") > 0 Тогда
+		Возврат "<span class=""os mac"">macOS</span>";
+	ИначеЕсли СтрНайти(НТекст, "win") > 0 Тогда
+		Возврат "<span class=""os win"">Win</span>";
+	ИначеЕсли СтрНайти(НТекст, "linux") > 0 Или СтрНайти(НТекст, "ubuntu") > 0 Или СтрНайти(НТекст, "alt") > 0 Тогда
+		Возврат "<span class=""os lin"">Linux</span>";
+	КонецЕсли;
+	Возврат "";
+
+КонецФункции
+
+&НаКлиентеНаСервереБезКонтекста
+Функция ЗначениеПоляHTMLСтенда(Элементы, Знач ИмяПоля, Знач Прочерк)
+
+	Текст = СокрЛП(Строка(Элементы[ИмяПоля].Заголовок));
+	Если ПустаяСтрока(Текст) Тогда
+		Возврат Прочерк;
+	КонецЕсли;
+	Возврат Текст;
+
+КонецФункции
+
+&НаКлиентеНаСервереБезКонтекста
+Функция СформироватьHTMLСравненияСтендов(Элементы)
+
+	Прочерк = Символ(8212);
+	ЗаголовокA = СокрЛП(Строка(Элементы.ЗаголовокУзловA.Заголовок));
+	ЗаголовокB = СокрЛП(Строка(Элементы.ЗаголовокУзловB.Заголовок));
+	ПодзагA = СтрЗаменить(ЗаголовокA, "A · Эталон · ", "");
+	ПодзагB = СтрЗаменить(ЗаголовокB, "B · Замер · ", "");
+	ИтогA = СокрЛП(Строка(Элементы.ПараИтогA.Заголовок));
+	ИтогB = СокрЛП(Строка(Элементы.ПараИтогB.Заголовок));
+	Если ИтогA = Прочерк Тогда
+		ИтогA = "";
+	КонецЕсли;
+	Если ИтогB = Прочерк Тогда
+		ИтогB = "";
+	КонецЕсли;
+
+	СтрокиТаблицы = "";
+	Роли = СтрРазделить("Клиент,Сервер,СУБД", ",");
+	ПодписиРолей = Новый Соответствие;
+	ПодписиРолей.Вставить("Клиент", "Клиент");
+	ПодписиРолей.Вставить("Сервер", "Сервер 1С");
+	ПодписиРолей.Вставить("СУБД", "СУБД");
+	Поля = СтрРазделить("Хост,Процессор,Архитектура,Сокеты,Ядра,Потоки,Память", ",");
+	ПоляB = СтрРазделить("Память,Потоки,Ядра,Сокеты,Архитектура,Процессор,Хост", ",");
+
+	Для Каждого Роль Из Роли Цикл
+		Если Роль <> "Клиент" И Не Элементы["ПараУзел" + Роль].Видимость Тогда
+			Продолжить;
+		КонецЕсли;
+		ЯчейкиA = "";
+		ЯчейкиB = "";
+		БейджA = БейджОССтендаHTML(Элементы["ПараОСA" + Роль].Подсказка, Роль);
+		БейджB = БейджОССтендаHTML(Элементы["ПараОСB" + Роль].Подсказка, Роль);
+		Для Каждого Поле Из Поля Цикл
+			ЗнA = ЗначениеПоляHTMLСтенда(Элементы, "Пара" + Поле + "A" + Роль, Прочерк);
+			ЗнB = ЗначениеПоляHTMLСтенда(Элементы, "Пара" + Поле + "B" + Роль, Прочерк);
+			КлассA = "c";
+			Если Поле = "Хост" Тогда
+				КлассA = "c host-l";
+				КонтентA = БейджA + ЭкранироватьHTMLСтенда(ЗнA);
+			ИначеЕсли Поле = "Процессор" Тогда
+				КлассA = "c cpu";
+				КонтентA = ЭкранироватьHTMLСтенда(ЗнA);
+			ИначеЕсли Поле = "Память" Или Поле = "Сокеты" Или Поле = "Ядра" Или Поле = "Потоки" Тогда
+				КлассA = "c num";
+				КонтентA = ЭкранироватьHTMLСтенда(ЗнA);
+			Иначе
+				КонтентA = ЭкранироватьHTMLСтенда(ЗнA);
+			КонецЕсли;
+			ЯчейкиA = ЯчейкиA + "<td class=""" + КлассA + """>" + КонтентA + "</td>";
+		КонецЦикла;
+		Для Каждого Поле Из ПоляB Цикл
+			ЗнA = ЗначениеПоляHTMLСтенда(Элементы, "Пара" + Поле + "A" + Роль, Прочерк);
+			ЗнB = ЗначениеПоляHTMLСтенда(Элементы, "Пара" + Поле + "B" + Роль, Прочерк);
+			Отличается = (Поле <> "Хост" И ЗнA <> Прочерк И ЗнB <> Прочерк И НРег(ЗнA) <> НРег(ЗнB));
+			КлассB = "c";
+			Если Поле = "Хост" Тогда
+				КлассB = "c host-r";
+				КонтентB = ЭкранироватьHTMLСтенда(ЗнB) + БейджB;
+			ИначеЕсли Поле = "Процессор" Тогда
+				КлассB = "c cpu";
+				КонтентB = ЭкранироватьHTMLСтенда(ЗнB);
+			ИначеЕсли Поле = "Память" Или Поле = "Сокеты" Или Поле = "Ядра" Или Поле = "Потоки" Тогда
+				КлассB = "c num";
+				КонтентB = ЭкранироватьHTMLСтенда(ЗнB);
+			Иначе
+				КонтентB = ЭкранироватьHTMLСтенда(ЗнB);
+			КонецЕсли;
+			Если Отличается Тогда
+				КлассB = КлассB + " diff";
+			КонецЕсли;
+			ЯчейкиB = ЯчейкиB + "<td class=""" + КлассB + """>" + КонтентB + "</td>";
+		КонецЦикла;
+		СтрокиТаблицы = СтрокиТаблицы
+			+ "<tr>" + ЯчейкиA
+			+ "<td class=""role"">" + ЭкранироватьHTMLСтенда(ПодписиРолей.Получить(Роль)) + "</td>"
+			+ ЯчейкиB + "</tr>";
+	КонецЦикла;
+
+	HTML = "<!DOCTYPE html><html><head><meta charset=""utf-8""><style>"
+		+ "*{box-sizing:border-box;margin:0;padding:0}"
+		+ "html,body{background:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#18181b;font-size:11px;line-height:1.25;overflow:hidden}"
+		+ ".card{border:1px solid #e4e4e7;border-radius:6px;overflow:hidden;background:#fff}"
+		+ ".hdr{display:flex;align-items:center;justify-content:space-between;padding:4px 10px;border-bottom:1px solid #e4e4e7;background:#fafafa;gap:12px}"
+		+ ".side{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+		+ ".pill{font-size:10px;font-weight:600;padding:1.5px 6px;border-radius:999px;letter-spacing:.01em;flex-shrink:0}"
+		+ ".pill-a{background:#18181b;color:#fff}"
+		+ ".pill-b{background:#0f766e;color:#fff}"
+		+ ".sub{color:#52525b;font-size:10.5px;overflow:hidden;text-overflow:ellipsis}"
+		+ "table{width:100%;border-collapse:collapse;table-layout:fixed}"
+		+ "th{font-size:9.5px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:.03em;padding:3px 4px;border-bottom:1px solid #e4e4e7;background:#fcfcfd;white-space:nowrap}"
+		+ "th.role-h{background:#f4f4f5;color:#3f3f46;text-align:center;width:64px;border-left:1px solid #e4e4e7;border-right:1px solid #e4e4e7}"
+		+ "td.c{padding:3.5px 4px;border-bottom:1px solid #f4f4f5;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}"
+		+ "td.host-l{text-align:left;padding-left:8px;font-weight:500}"
+		+ "td.host-r{text-align:right;padding-right:8px;font-weight:500}"
+		+ "td.cpu{color:#27272a}"
+		+ "td.num{font-weight:500;color:#18181b}"
+		+ "td.diff{background:#fef3c7;color:#92400e;font-weight:600}"
+		+ "td.role{background:#f4f4f5;color:#3f3f46;font-size:10px;font-weight:600;text-align:center;border-left:1px solid #e4e4e7;border-right:1px solid #e4e4e7;border-bottom:1px solid #e4e4e7}"
+		+ "tr:last-child td{border-bottom:none}"
+		+ ".os{display:inline-block;font-size:8.5px;font-weight:600;padding:0 4px;border-radius:3px;vertical-align:1px;letter-spacing:.02em}"
+		+ ".host-l .os{margin-right:4px}.host-r .os{margin-left:4px}"
+		+ ".mac{background:#e4e4e7;color:#27272a}.lin{background:#e0f2fe;color:#075985}.win{background:#dbeafe;color:#1d4ed8}.pg{background:#ccfbf1;color:#115e59}"
+		+ ".ftr{display:flex;justify-content:space-between;padding:3px 10px;background:#fafafa;border-top:1px solid #e4e4e7;font-size:10px;color:#6b7280;gap:12px}"
+		+ ".ftr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+		+ "</style></head><body><div class=""card"">"
+		+ "<div class=""hdr"">"
+		+ "<div class=""side""><span class=""pill pill-a"">A · Эталон</span><span class=""sub"">" + ЭкранироватьHTMLСтенда(ПодзагA) + "</span></div>"
+		+ "<div class=""side"" style=""justify-content:flex-end""><span class=""sub"">" + ЭкранироватьHTMLСтенда(ПодзагB) + "</span><span class=""pill pill-b"">B · Замер</span></div>"
+		+ "</div>"
+		+ "<table><thead><tr>"
+		+ "<th style=""width:16%;text-align:left;padding-left:8px"">Узел</th>"
+		+ "<th style=""width:9%"">CPU</th>"
+		+ "<th style=""width:5%"">Арх.</th>"
+		+ "<th style=""width:4%"">Сок.</th>"
+		+ "<th style=""width:4%"">Ядра</th>"
+		+ "<th style=""width:4%"">Пот.</th>"
+		+ "<th style=""width:4%"">ОЗУ</th>"
+		+ "<th class=""role-h"">Роль</th>"
+		+ "<th style=""width:4%"">ОЗУ</th>"
+		+ "<th style=""width:4%"">Пот.</th>"
+		+ "<th style=""width:4%"">Ядра</th>"
+		+ "<th style=""width:4%"">Сок.</th>"
+		+ "<th style=""width:5%"">Арх.</th>"
+		+ "<th style=""width:9%"">CPU</th>"
+		+ "<th style=""width:16%;text-align:right;padding-right:8px"">Узел</th>"
+		+ "</tr></thead><tbody>"
+		+ СтрокиТаблицы
+		+ "</tbody></table>"
+		+ ?(ПустаяСтрока(ИтогA) И ПустаяСтрока(ИтогB), "",
+			"<div class=""ftr""><span>" + ЭкранироватьHTMLСтенда(ИтогA) + "</span><span>" + ЭкранироватьHTMLСтенда(ИтогB) + "</span></div>")
+		+ "</div></body></html>";
+	Возврат HTML;
+
+КонецФункции
 
 &НаКлиентеНаСервереБезКонтекста
 Функция КартинкаИсточникаПрогона(Знач РольПрогона)
