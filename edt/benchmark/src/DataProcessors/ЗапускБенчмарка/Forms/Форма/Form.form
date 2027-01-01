@@ -2355,530 +2355,6 @@
               <representation>Auto</representation>
               <buttonImportance>Normal</buttonImportance>
             </items>
-              <items xsi:type="form:FormGroup">
-                <name>ПанельКомандНавигации</name>
-                <id>9468</id>
-                <items xsi:type="form:FormGroup">
-                  <name>ГруппаКомандНавигации</name>
-                  <id>9465</id>
-                  <items xsi:type="form:Button">
-                    <name>КнопкаОткрытьИсториюПрогонов</name>
-                    <id>9201</id>
-                    <title>
-                      <key>ru</key>
-                      <value>История</value>
-                    </title>
-                    <enabled>true</enabled>
-                    <userVisible>
-                      <common>true</common>
-                    </userVisible>
-                    <extendedTooltip>
-                      <name>КнопкаОткрытьИсториюПрогоновРасширеннаяПодсказка</name>
-                      <id>9344</id>
-                      <title>
-                        <key>ru</key>
-                        <value>Открывает последний сохранённый прогон.</value>
-                      </title>
-                      <type>Label</type>
-                      <autoMaxWidth>true</autoMaxWidth>
-                      <autoMaxHeight>true</autoMaxHeight>
-                      <extInfo xsi:type="form:LabelDecorationExtInfo">
-                        <horizontalAlign>Left</horizontalAlign>
-                      </extInfo>
-                    </extendedTooltip>
-                    <commandName>Form.Command.ОткрытьИсториюПрогонов</commandName>
-                    <buttonImportance>Normal</buttonImportance>
-                    <autoMaxWidth>true</autoMaxWidth>
-                    <locationInCommandBar>InCommandBar</locationInCommandBar>
-                  </items>
-                  <items xsi:type="form:Button">
-                    <name>КнопкаМаршрутСравнить</name>
-                    <id>9202</id>
-                    <title>
-                      <key>ru</key>
-                      <value>Сравнение</value>
-                    </title>
-                    <enabled>true</enabled>
-                    <userVisible>
-                      <common>true</common>
-                    </userVisible>
-                    <commandName>Form.Command.СравнитьВыбраннуюМетрику</commandName>
-                    <buttonImportance>Normal</buttonImportance>
-                    <autoMaxWidth>true</autoMaxWidth>
-                    <locationInCommandBar>InCommandBar</locationInCommandBar>
-                  </items>
-                  <enabled>true</enabled>
-                  <userVisible>
-                    <common>true</common>
-                  </userVisible>
-                  <extInfo xsi:type="form:ButtonGroupExtInfo">
-                    <representation>Compact</representation>
-                  </extInfo>
-                </items>
-                <items xsi:type="form:FormGroup">
-                  <name>ГруппаМенюЕщё</name>
-                  <id>9466</id>
-                  <items xsi:type="form:Button">
-                    <name>КнопкаМенюОтправитьВОблако</name>
-                    <id>23005</id>
-                    <title>
-                      <key>ru</key>
-                      <value>Отправить прогон в облако…</value>
-                    </title>
-                    <visible>true</visible>
-                    <enabled>true</enabled>
-                    <userVisible>
-                      <common>true</common>
-                    </userVisible>
-                    <extendedTooltip>
-                      <name>КнопкаМенюОтправитьВОблакоРасширеннаяПодсказка</name>
-                      <id>23006</id>
-                      <title>
-                        <key>ru</key>
-                        <value>Отправить выбранный локальный прогон в облако замеров.</value>
-                      </title>
-                      <type>Label</type>
-                      <autoMaxWidth>true</autoMaxWidth>
-                      <autoMaxHeight>true</autoMaxHeight>
-                      <extInfo xsi:type="form:LabelDecorationExtInfo">
-                        <horizontalAlign>Left</horizontalAlign>
-                      </extInfo>
-                    </extendedTooltip>
-                    <commandName>Form.Command.ОтправитьПрогонВОблако</commandName>
-                    <locationInCommandBar>InCommandBar</locationInCommandBar>
-                  </items>
-                  <items xsi:type="form:Button">
-                    <name>КнопкаМенюЗагрузитьИзОблака</name>
-                    <id>23007</id>
-                    <title>
-                      <key>ru</key>
-                      <value>Загрузить из облака…</value>
-                    </title>
-                    <visible>true</visible>
-                    <enabled>true</enabled>
-                    <userVisible>
-                      <common>true</common>
-                    </userVisible>
-                    <extendedTooltip>
-                      <name>КнопкаМенюЗагрузитьИзОблакаРасширеннаяПодсказка</name>
-                      <id>23008</id>
-                      <title>
-                        <key>ru</key>
-                        <value>Открыть каталог облачных замеров для просмотра и загрузки.</value>
-                      </title>
-                      <type>Label</type>
-                      <autoMaxWidth>true</autoMaxWidth>
-                      <autoMaxHeight>true</autoMaxHeight>
-                      <extInfo xsi:type="form:LabelDecorationExtInfo">
-                        <horizontalAlign>Left</horizontalAlign>
-                      </extInfo>
-                    </extendedTooltip>
-                    <commandName>Form.Command.ОткрытьОблакоЗамеров</commandName>
-                    <locationInCommandBar>InCommandBar</locationInCommandBar>
-                  </items>
-                  <items xsi:type="form:Button">
-                    <name>КнопкаМенюНастройкиОблака</name>
-                    <id>23009</id>
-                    <title>
-                      <key>ru</key>
-                      <value>Настройки облака…</value>
-                    </title>
-                    <visible>true</visible>
-                    <enabled>true</enabled>
-                    <userVisible>
-                      <common>true</common>
-                    </userVisible>
-                    <extendedTooltip>
-                      <name>КнопкаМенюНастройкиОблакаРасширеннаяПодсказка</name>
-                      <id>23010</id>
-                      <title>
-                        <key>ru</key>
-                        <value>Настроить URL облака и идентификатор автора.</value>
-                      </title>
-                      <type>Label</type>
-                      <autoMaxWidth>true</autoMaxWidth>
-                      <autoMaxHeight>true</autoMaxHeight>
-                      <extInfo xsi:type="form:LabelDecorationExtInfo">
-                        <horizontalAlign>Left</horizontalAlign>
-                      </extInfo>
-                    </extendedTooltip>
-                    <commandName>Form.Command.ОткрытьНастройкиОблака</commandName>
-                    <locationInCommandBar>InCommandBar</locationInCommandBar>
-                  </items>
-                  <items xsi:type="form:Button">
-                    <name>КнопкаЭкспортJSON</name>
-                    <id>2362</id>
-                    <title>
-                      <key>ru</key>
-                      <value>Сохранить прогон в файл…</value>
-                    </title>
-                    <visible>false</visible>
-                    <enabled>true</enabled>
-                    <userVisible>
-                      <common>true</common>
-                    </userVisible>
-                    <extendedTooltip>
-                      <name>КнопкаЭкспортJSONРасширеннаяПодсказка</name>
-                      <id>2363</id>
-                      <title>
-                        <key>ru</key>
-                        <value>Сохранить результаты последнего прогона в JSON-файл на диске клиента — для переноса прогона на другой стенд.</value>
-                      </title>
-                      <type>Label</type>
-                      <autoMaxWidth>true</autoMaxWidth>
-                      <autoMaxHeight>true</autoMaxHeight>
-                      <extInfo xsi:type="form:LabelDecorationExtInfo">
-                        <horizontalAlign>Left</horizontalAlign>
-                      </extInfo>
-                    </extendedTooltip>
-                    <commandName>Form.Command.ЭкспортироватьПрогонВJSON</commandName>
-                    <locationInCommandBar>InCommandBar</locationInCommandBar>
-                  </items>
-                  <items xsi:type="form:Button">
-                    <name>КнопкаИмпортJSON</name>
-                    <id>2364</id>
-                    <title>
-                      <key>ru</key>
-                      <value>Загрузить прогон из файла…</value>
-                    </title>
-                    <visible>false</visible>
-                    <enabled>true</enabled>
-                    <userVisible>
-                      <common>true</common>
-                    </userVisible>
-                    <extendedTooltip>
-                      <name>КнопкаИмпортJSONРасширеннаяПодсказка</name>
-                      <id>2365</id>
-                      <title>
-                        <key>ru</key>
-                        <value>Загрузить результаты прогона из JSON-файла на диске клиента и показать их в таблице. Прогон с тем же идентификатором не перезаписывается.</value>
-                      </title>
-                      <type>Label</type>
-                      <autoMaxWidth>true</autoMaxWidth>
-                      <autoMaxHeight>true</autoMaxHeight>
-                      <extInfo xsi:type="form:LabelDecorationExtInfo">
-                        <horizontalAlign>Left</horizontalAlign>
-                      </extInfo>
-                    </extendedTooltip>
-                    <commandName>Form.Command.ИмпортироватьПрогонИзJSON</commandName>
-                    <locationInCommandBar>InCommandBar</locationInCommandBar>
-                  </items>
-                  <items xsi:type="form:Button">
-                    <name>КнопкаФайлВыгрузитьСводку</name>
-                    <id>20491</id>
-                    <title>
-                      <key>ru</key>
-                      <value>Выгрузить сводку</value>
-                    </title>
-                    <visible>true</visible>
-                    <enabled>true</enabled>
-                    <userVisible>
-                      <common>true</common>
-                    </userVisible>
-                    <extendedTooltip>
-                      <name>КнопкаФайлВыгрузитьСводкуРасширеннаяПодсказка</name>
-                      <id>20492</id>
-                      <title>
-                        <key>ru</key>
-                        <value>Сохранить сводку диагностики и заявку специалисту в файл без раскрытия технических подробностей.</value>
-                      </title>
-                      <type>Label</type>
-                      <autoMaxWidth>true</autoMaxWidth>
-                      <autoMaxHeight>true</autoMaxHeight>
-                      <extInfo xsi:type="form:LabelDecorationExtInfo">
-                        <horizontalAlign>Left</horizontalAlign>
-                      </extInfo>
-                    </extendedTooltip>
-                    <commandName>Form.Command.ЗаписатьЭкспортГостя</commandName>
-                    <locationInCommandBar>InCommandBar</locationInCommandBar>
-                  </items>
-                    <items xsi:type="form:Button">
-                      <name>КнопкаЭталонЗагрузитьJSON</name>
-                      <id>9563</id>
-                      <title>
-                        <key>ru</key>
-                        <value>Загрузить эталон из файла…</value>
-                      </title>
-                      <visible>true</visible>
-                      <enabled>true</enabled>
-                      <userVisible>
-                        <common>true</common>
-                      </userVisible>
-                      <commandName>Form.Command.ИмпортироватьПрогонИзJSON</commandName>
-                      <locationInCommandBar>InCommandBar</locationInCommandBar>
-                    </items>
-                    <items xsi:type="form:Button">
-                      <name>КнопкаИмпортJSONИзТекста</name>
-                      <id>23111</id>
-                      <title>
-                        <key>ru</key>
-                        <value>Вставить замер из JSON…</value>
-                      </title>
-                      <visible>true</visible>
-                      <enabled>true</enabled>
-                      <userVisible>
-                        <common>true</common>
-                      </userVisible>
-                      <extendedTooltip>
-                        <name>КнопкаИмпортJSONИзТекстаРасширеннаяПодсказка</name>
-                        <id>23112</id>
-                        <title>
-                          <key>ru</key>
-                          <value>Открыть окно для вставки JSON-замера из буфера обмена и загрузить его в информационную базу. Прогон с тем же идентификатором не перезаписывается.</value>
-                        </title>
-                        <type>Label</type>
-                        <autoMaxWidth>true</autoMaxWidth>
-                        <autoMaxHeight>true</autoMaxHeight>
-                        <extInfo xsi:type="form:LabelDecorationExtInfo">
-                          <horizontalAlign>Left</horizontalAlign>
-                        </extInfo>
-                      </extendedTooltip>
-                      <commandName>Form.Command.ИмпортироватьПрогонИзТекстаJSON</commandName>
-                      <locationInCommandBar>InCommandBar</locationInCommandBar>
-                    </items>
-                    <items xsi:type="form:Button">
-                      <name>КнопкаЭталонЭкспортJSON</name>
-                      <id>9564</id>
-                      <title>
-                        <key>ru</key>
-                        <value>Сохранить в файл…</value>
-                      </title>
-                      <visible>true</visible>
-                      <enabled>true</enabled>
-                      <userVisible>
-                        <common>true</common>
-                      </userVisible>
-                      <commandName>Form.Command.ЭкспортироватьПрогонВJSON</commandName>
-                      <locationInCommandBar>InCommandBar</locationInCommandBar>
-                    </items>
-                    <items xsi:type="form:Button">
-                      <name>КнопкаПометитьИзменениеПрогона</name>
-                      <id>22642</id>
-                      <title>
-                        <key>ru</key>
-                        <value>Добавить заметку «Что меняли»…</value>
-                      </title>
-                      <visible>true</visible>
-                      <enabled>true</enabled>
-                      <userVisible>
-                        <common>true</common>
-                      </userVisible>
-                      <commandName>Form.Command.ПометитьИзменениеПрогона</commandName>
-                      <locationInCommandBar>InCommandBar</locationInCommandBar>
-                    </items>
-                    <items xsi:type="form:FormGroup">
-                      <name>МенюОчисткиИстории</name>
-                      <id>23153</id>
-                      <items xsi:type="form:Button">
-                        <name>КнопкаУдалитьВыбранныйПрогон</name>
-                        <id>22643</id>
-                        <title>
-                          <key>ru</key>
-                          <value>Удалить выбранный прогон…</value>
-                        </title>
-                        <visible>true</visible>
-                        <enabled>true</enabled>
-                        <userVisible>
-                          <common>true</common>
-                        </userVisible>
-                        <commandName>Form.Command.УдалитьВыбранныйПрогон</commandName>
-                        <locationInCommandBar>InCommandBar</locationInCommandBar>
-                      </items>
-                      <visible>true</visible>
-                      <enabled>true</enabled>
-                      <userVisible>
-                        <common>true</common>
-                      </userVisible>
-                      <title>
-                        <key>ru</key>
-                        <value>Удаление из истории</value>
-                      </title>
-                      <type>Popup</type>
-                      <extInfo xsi:type="form:PopupGroupExtInfo"/>
-                    </items>
-                  <visible>true</visible>
-                  <enabled>true</enabled>
-                  <userVisible>
-                    <common>true</common>
-                  </userVisible>
-                  <title>
-                    <key>ru</key>
-                    <value>Действия</value>
-                  </title>
-                  <type>Popup</type>
-                  <extInfo xsi:type="form:PopupGroupExtInfo"/>
-                </items>
-                <items xsi:type="form:FormGroup">
-                  <name>МенюДопТесты</name>
-                  <id>22914</id>
-                  <items xsi:type="form:Button">
-                    <name>КнопкаДиагностикаBSL</name>
-                    <id>143</id>
-                    <title>
-                      <key>ru</key>
-                      <value>Проверить подсистемы отдельно</value>
-                    </title>
-                    <visible>true</visible>
-                    <enabled>true</enabled>
-                    <userVisible>
-                      <common>true</common>
-                    </userVisible>
-                    <extendedTooltip>
-                      <name>КнопкаДиагностикаBSLРасширеннаяПодсказка</name>
-                      <id>144</id>
-                      <title>
-                        <key>ru</key>
-                        <value>Запускает дополнительные тесты сервера 1С, СУБД, диска и сети. Общий индекс скорости при этом не пересчитывается.</value>
-                      </title>
-                      <type>Label</type>
-                      <autoMaxWidth>true</autoMaxWidth>
-                      <autoMaxHeight>true</autoMaxHeight>
-                      <extInfo xsi:type="form:LabelDecorationExtInfo">
-                        <horizontalAlign>Left</horizontalAlign>
-                      </extInfo>
-                    </extendedTooltip>
-                    <commandName>Form.Command.ВыполнитьВсеДиагностикиBSL</commandName>
-                    <locationInCommandBar>InCommandBar</locationInCommandBar>
-                  </items>
-                  <items xsi:type="form:Button">
-                    <name>КнопкаНативнаяПробаCPU</name>
-                    <id>145</id>
-                    <title>
-                      <key>ru</key>
-                      <value>Частота процессора: клиент + сервер 1С</value>
-                    </title>
-                    <visible>true</visible>
-                    <enabled>true</enabled>
-                    <userVisible>
-                      <common>true</common>
-                    </userVisible>
-                    <extendedTooltip>
-                      <name>КнопкаНативнаяПробаCPUРасширеннаяПодсказка</name>
-                      <id>146</id>
-                      <title>
-                        <key>ru</key>
-                        <value>Быстрый аппаратный замер частоты процессора на клиенте и в рабочем процессе сервера 1С. В файловой ИБ выполняется локально. Процессор сервера СУБД не измеряется. Результат не входит в общий индекс.</value>
-                      </title>
-                      <type>Label</type>
-                      <autoMaxWidth>true</autoMaxWidth>
-                      <autoMaxHeight>true</autoMaxHeight>
-                      <extInfo xsi:type="form:LabelDecorationExtInfo">
-                        <horizontalAlign>Left</horizontalAlign>
-                      </extInfo>
-                    </extendedTooltip>
-                    <commandName>Form.Command.ВыполнитьНативнуюПробуCPU</commandName>
-                    <locationInCommandBar>InCommandBar</locationInCommandBar>
-                  </items>
-                  <items xsi:type="form:Button">
-                    <name>КнопкаНативныеДиагностикиCPU</name>
-                    <id>147</id>
-                    <title>
-                      <key>ru</key>
-                      <value>20 тестов процессора: клиент + сервер 1С</value>
-                    </title>
-                    <visible>true</visible>
-                    <enabled>true</enabled>
-                    <userVisible>
-                      <common>true</common>
-                    </userVisible>
-                    <extendedTooltip>
-                      <name>КнопкаНативныеДиагностикиCPUРасширеннаяПодсказка</name>
-                      <id>148</id>
-                      <title>
-                        <key>ru</key>
-                        <value>20 аппаратных тестов процессора на клиенте и 20 на сервере 1С (до 40 строк). В файловой ИБ выполняется локально. Процессор сервера СУБД не измеряется.</value>
-                      </title>
-                      <type>Label</type>
-                      <autoMaxWidth>true</autoMaxWidth>
-                      <autoMaxHeight>true</autoMaxHeight>
-                      <extInfo xsi:type="form:LabelDecorationExtInfo">
-                        <horizontalAlign>Left</horizontalAlign>
-                      </extInfo>
-                    </extendedTooltip>
-                    <commandName>Form.Command.ВыполнитьНативныеДиагностикиCPU</commandName>
-                    <locationInCommandBar>InCommandBar</locationInCommandBar>
-                  </items>
-                  <items xsi:type="form:Button">
-                    <name>КнопкаТестTPC1CЭкспресс</name>
-                    <id>22950</id>
-                    <title>
-                      <key>ru</key>
-                      <value>TPC-1C: экспресс (300 циклов)</value>
-                    </title>
-                    <visible>true</visible>
-                    <enabled>true</enabled>
-                    <userVisible>
-                      <common>true</common>
-                    </userVisible>
-                    <extendedTooltip>
-                      <name>КнопкаТестTPC1CЭкспрессРасширеннаяПодсказка</name>
-                      <id>22951</id>
-                      <title>
-                        <key>ru</key>
-                        <value>TPC-1C: 300 полных циклов (СрезПоследних, запись 2 справочников, проведение документа в 3 регистра и задачу). Результат считается в баллах TPC-1C (циклов/с) отдельным компонентом и не меняет общий индекс 4 компонентов.</value>
-                      </title>
-                      <type>Label</type>
-                      <autoMaxWidth>true</autoMaxWidth>
-                      <autoMaxHeight>true</autoMaxHeight>
-                      <extInfo xsi:type="form:LabelDecorationExtInfo">
-                        <horizontalAlign>Left</horizontalAlign>
-                      </extInfo>
-                    </extendedTooltip>
-                    <commandName>Form.Command.ВыполнитьТестTPC1CЭкспресс</commandName>
-                    <locationInCommandBar>InCommandBar</locationInCommandBar>
-                  </items>
-                  <items xsi:type="form:Button">
-                    <name>КнопкаТестTPC1CПолный</name>
-                    <id>22952</id>
-                    <title>
-                      <key>ru</key>
-                      <value>TPC-1C: полный (5 000 циклов)</value>
-                    </title>
-                    <visible>true</visible>
-                    <enabled>true</enabled>
-                    <userVisible>
-                      <common>true</common>
-                    </userVisible>
-                    <extendedTooltip>
-                      <name>КнопкаТестTPC1CПолныйРасширеннаяПодсказка</name>
-                      <id>22953</id>
-                      <title>
-                        <key>ru</key>
-                        <value>TPC-1C: 5 000 полных циклов с защитным лимитом 10 минут. Созданные записи безопасно удаляются после замера.</value>
-                      </title>
-                      <type>Label</type>
-                      <autoMaxWidth>true</autoMaxWidth>
-                      <autoMaxHeight>true</autoMaxHeight>
-                      <extInfo xsi:type="form:LabelDecorationExtInfo">
-                        <horizontalAlign>Left</horizontalAlign>
-                      </extInfo>
-                    </extendedTooltip>
-                    <commandName>Form.Command.ВыполнитьТестTPC1CПолный</commandName>
-                    <locationInCommandBar>InCommandBar</locationInCommandBar>
-                  </items>
-                  <visible>true</visible>
-                  <enabled>true</enabled>
-                  <userVisible>
-                    <common>true</common>
-                  </userVisible>
-                  <title>
-                    <key>ru</key>
-                    <value>Доп. тесты</value>
-                  </title>
-                  <type>Popup</type>
-                  <extInfo xsi:type="form:PopupGroupExtInfo"/>
-                </items>
-                <visible>true</visible>
-                <enabled>true</enabled>
-                <userVisible>
-                  <common>true</common>
-                </userVisible>
-                <horizontalStretch>false</horizontalStretch>
-                <type>CommandBar</type>
-                <extInfo xsi:type="form:CommandBarExtInfo">
-                  <horizontalAlign>Right</horizontalAlign>
-                </extInfo>
-              </items>
             <items xsi:type="form:Button">
               <name>КнопкаИсторияУдалить</name>
               <id>22907</id>
@@ -2910,7 +2386,7 @@
               <representation>Auto</representation>
               <buttonImportance>Normal</buttonImportance>
             </items>
-            <visible>true</visible>
+            <visible>false</visible>
             <enabled>true</enabled>
             <userVisible>
               <common>true</common>
@@ -14222,6 +13698,530 @@
           <united>true</united>
           <throughAlign>Auto</throughAlign>
           <currentRowUse>Auto</currentRowUse>
+        </extInfo>
+      </items>
+      <items xsi:type="form:FormGroup">
+        <name>ПанельКомандНавигации</name>
+        <id>9468</id>
+        <items xsi:type="form:FormGroup">
+          <name>ГруппаКомандНавигации</name>
+          <id>9465</id>
+          <items xsi:type="form:Button">
+            <name>КнопкаОткрытьИсториюПрогонов</name>
+            <id>9201</id>
+            <title>
+              <key>ru</key>
+              <value>История</value>
+            </title>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <extendedTooltip>
+              <name>КнопкаОткрытьИсториюПрогоновРасширеннаяПодсказка</name>
+              <id>9344</id>
+              <title>
+                <key>ru</key>
+                <value>Открывает последний сохранённый прогон.</value>
+              </title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <commandName>Form.Command.ОткрытьИсториюПрогонов</commandName>
+            <buttonImportance>Normal</buttonImportance>
+            <autoMaxWidth>true</autoMaxWidth>
+            <locationInCommandBar>InCommandBar</locationInCommandBar>
+          </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаМаршрутСравнить</name>
+            <id>9202</id>
+            <title>
+              <key>ru</key>
+              <value>Сравнение</value>
+            </title>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <commandName>Form.Command.СравнитьВыбраннуюМетрику</commandName>
+            <buttonImportance>Normal</buttonImportance>
+            <autoMaxWidth>true</autoMaxWidth>
+            <locationInCommandBar>InCommandBar</locationInCommandBar>
+          </items>
+          <enabled>true</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <extInfo xsi:type="form:ButtonGroupExtInfo">
+            <representation>Compact</representation>
+          </extInfo>
+        </items>
+        <items xsi:type="form:FormGroup">
+          <name>ГруппаМенюЕщё</name>
+          <id>9466</id>
+          <items xsi:type="form:Button">
+            <name>КнопкаМенюОтправитьВОблако</name>
+            <id>23005</id>
+            <title>
+              <key>ru</key>
+              <value>Отправить прогон в облако…</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <extendedTooltip>
+              <name>КнопкаМенюОтправитьВОблакоРасширеннаяПодсказка</name>
+              <id>23006</id>
+              <title>
+                <key>ru</key>
+                <value>Отправить выбранный локальный прогон в облако замеров.</value>
+              </title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <commandName>Form.Command.ОтправитьПрогонВОблако</commandName>
+            <locationInCommandBar>InCommandBar</locationInCommandBar>
+          </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаМенюЗагрузитьИзОблака</name>
+            <id>23007</id>
+            <title>
+              <key>ru</key>
+              <value>Загрузить из облака…</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <extendedTooltip>
+              <name>КнопкаМенюЗагрузитьИзОблакаРасширеннаяПодсказка</name>
+              <id>23008</id>
+              <title>
+                <key>ru</key>
+                <value>Открыть каталог облачных замеров для просмотра и загрузки.</value>
+              </title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <commandName>Form.Command.ОткрытьОблакоЗамеров</commandName>
+            <locationInCommandBar>InCommandBar</locationInCommandBar>
+          </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаМенюНастройкиОблака</name>
+            <id>23009</id>
+            <title>
+              <key>ru</key>
+              <value>Настройки облака…</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <extendedTooltip>
+              <name>КнопкаМенюНастройкиОблакаРасширеннаяПодсказка</name>
+              <id>23010</id>
+              <title>
+                <key>ru</key>
+                <value>Настроить URL облака и идентификатор автора.</value>
+              </title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <commandName>Form.Command.ОткрытьНастройкиОблака</commandName>
+            <locationInCommandBar>InCommandBar</locationInCommandBar>
+          </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаЭкспортJSON</name>
+            <id>2362</id>
+            <title>
+              <key>ru</key>
+              <value>Сохранить прогон в файл…</value>
+            </title>
+            <visible>false</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <extendedTooltip>
+              <name>КнопкаЭкспортJSONРасширеннаяПодсказка</name>
+              <id>2363</id>
+              <title>
+                <key>ru</key>
+                <value>Сохранить результаты последнего прогона в JSON-файл на диске клиента — для переноса прогона на другой стенд.</value>
+              </title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <commandName>Form.Command.ЭкспортироватьПрогонВJSON</commandName>
+            <locationInCommandBar>InCommandBar</locationInCommandBar>
+          </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаИмпортJSON</name>
+            <id>2364</id>
+            <title>
+              <key>ru</key>
+              <value>Загрузить прогон из файла…</value>
+            </title>
+            <visible>false</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <extendedTooltip>
+              <name>КнопкаИмпортJSONРасширеннаяПодсказка</name>
+              <id>2365</id>
+              <title>
+                <key>ru</key>
+                <value>Загрузить результаты прогона из JSON-файла на диске клиента и показать их в таблице. Прогон с тем же идентификатором не перезаписывается.</value>
+              </title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <commandName>Form.Command.ИмпортироватьПрогонИзJSON</commandName>
+            <locationInCommandBar>InCommandBar</locationInCommandBar>
+          </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаФайлВыгрузитьСводку</name>
+            <id>20491</id>
+            <title>
+              <key>ru</key>
+              <value>Выгрузить сводку</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <extendedTooltip>
+              <name>КнопкаФайлВыгрузитьСводкуРасширеннаяПодсказка</name>
+              <id>20492</id>
+              <title>
+                <key>ru</key>
+                <value>Сохранить сводку диагностики и заявку специалисту в файл без раскрытия технических подробностей.</value>
+              </title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <commandName>Form.Command.ЗаписатьЭкспортГостя</commandName>
+            <locationInCommandBar>InCommandBar</locationInCommandBar>
+          </items>
+            <items xsi:type="form:Button">
+              <name>КнопкаЭталонЗагрузитьJSON</name>
+              <id>9563</id>
+              <title>
+                <key>ru</key>
+                <value>Загрузить эталон из файла…</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <commandName>Form.Command.ИмпортироватьПрогонИзJSON</commandName>
+              <locationInCommandBar>InCommandBar</locationInCommandBar>
+            </items>
+            <items xsi:type="form:Button">
+              <name>КнопкаИмпортJSONИзТекста</name>
+              <id>23111</id>
+              <title>
+                <key>ru</key>
+                <value>Вставить замер из JSON…</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <extendedTooltip>
+                <name>КнопкаИмпортJSONИзТекстаРасширеннаяПодсказка</name>
+                <id>23112</id>
+                <title>
+                  <key>ru</key>
+                  <value>Открыть окно для вставки JSON-замера из буфера обмена и загрузить его в информационную базу. Прогон с тем же идентификатором не перезаписывается.</value>
+                </title>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <commandName>Form.Command.ИмпортироватьПрогонИзТекстаJSON</commandName>
+              <locationInCommandBar>InCommandBar</locationInCommandBar>
+            </items>
+            <items xsi:type="form:Button">
+              <name>КнопкаЭталонЭкспортJSON</name>
+              <id>9564</id>
+              <title>
+                <key>ru</key>
+                <value>Сохранить в файл…</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <commandName>Form.Command.ЭкспортироватьПрогонВJSON</commandName>
+              <locationInCommandBar>InCommandBar</locationInCommandBar>
+            </items>
+            <items xsi:type="form:Button">
+              <name>КнопкаПометитьИзменениеПрогона</name>
+              <id>22642</id>
+              <title>
+                <key>ru</key>
+                <value>Добавить заметку «Что меняли»…</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <commandName>Form.Command.ПометитьИзменениеПрогона</commandName>
+              <locationInCommandBar>InCommandBar</locationInCommandBar>
+            </items>
+            <items xsi:type="form:FormGroup">
+              <name>МенюОчисткиИстории</name>
+              <id>23153</id>
+              <items xsi:type="form:Button">
+                <name>КнопкаУдалитьВыбранныйПрогон</name>
+                <id>22643</id>
+                <title>
+                  <key>ru</key>
+                  <value>Удалить выбранный прогон…</value>
+                </title>
+                <visible>true</visible>
+                <enabled>true</enabled>
+                <userVisible>
+                  <common>true</common>
+                </userVisible>
+                <commandName>Form.Command.УдалитьВыбранныйПрогон</commandName>
+                <locationInCommandBar>InCommandBar</locationInCommandBar>
+              </items>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <title>
+                <key>ru</key>
+                <value>Удаление из истории</value>
+              </title>
+              <type>Popup</type>
+              <extInfo xsi:type="form:PopupGroupExtInfo"/>
+            </items>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <title>
+            <key>ru</key>
+            <value>Действия</value>
+          </title>
+          <type>Popup</type>
+          <extInfo xsi:type="form:PopupGroupExtInfo"/>
+        </items>
+        <items xsi:type="form:FormGroup">
+          <name>МенюДопТесты</name>
+          <id>22914</id>
+          <items xsi:type="form:Button">
+            <name>КнопкаДиагностикаBSL</name>
+            <id>143</id>
+            <title>
+              <key>ru</key>
+              <value>Проверить подсистемы отдельно</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <extendedTooltip>
+              <name>КнопкаДиагностикаBSLРасширеннаяПодсказка</name>
+              <id>144</id>
+              <title>
+                <key>ru</key>
+                <value>Запускает дополнительные тесты сервера 1С, СУБД, диска и сети. Общий индекс скорости при этом не пересчитывается.</value>
+              </title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <commandName>Form.Command.ВыполнитьВсеДиагностикиBSL</commandName>
+            <locationInCommandBar>InCommandBar</locationInCommandBar>
+          </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаНативнаяПробаCPU</name>
+            <id>145</id>
+            <title>
+              <key>ru</key>
+              <value>Частота процессора: клиент + сервер 1С</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <extendedTooltip>
+              <name>КнопкаНативнаяПробаCPUРасширеннаяПодсказка</name>
+              <id>146</id>
+              <title>
+                <key>ru</key>
+                <value>Быстрый аппаратный замер частоты процессора на клиенте и в рабочем процессе сервера 1С. В файловой ИБ выполняется локально. Процессор сервера СУБД не измеряется. Результат не входит в общий индекс.</value>
+              </title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <commandName>Form.Command.ВыполнитьНативнуюПробуCPU</commandName>
+            <locationInCommandBar>InCommandBar</locationInCommandBar>
+          </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаНативныеДиагностикиCPU</name>
+            <id>147</id>
+            <title>
+              <key>ru</key>
+              <value>20 тестов процессора: клиент + сервер 1С</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <extendedTooltip>
+              <name>КнопкаНативныеДиагностикиCPUРасширеннаяПодсказка</name>
+              <id>148</id>
+              <title>
+                <key>ru</key>
+                <value>20 аппаратных тестов процессора на клиенте и 20 на сервере 1С (до 40 строк). В файловой ИБ выполняется локально. Процессор сервера СУБД не измеряется.</value>
+              </title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <commandName>Form.Command.ВыполнитьНативныеДиагностикиCPU</commandName>
+            <locationInCommandBar>InCommandBar</locationInCommandBar>
+          </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаТестTPC1CЭкспресс</name>
+            <id>22950</id>
+            <title>
+              <key>ru</key>
+              <value>TPC-1C: экспресс (300 циклов)</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <extendedTooltip>
+              <name>КнопкаТестTPC1CЭкспрессРасширеннаяПодсказка</name>
+              <id>22951</id>
+              <title>
+                <key>ru</key>
+                <value>TPC-1C: 300 полных циклов (СрезПоследних, запись 2 справочников, проведение документа в 3 регистра и задачу). Результат считается в баллах TPC-1C (циклов/с) отдельным компонентом и не меняет общий индекс 4 компонентов.</value>
+              </title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <commandName>Form.Command.ВыполнитьТестTPC1CЭкспресс</commandName>
+            <locationInCommandBar>InCommandBar</locationInCommandBar>
+          </items>
+          <items xsi:type="form:Button">
+            <name>КнопкаТестTPC1CПолный</name>
+            <id>22952</id>
+            <title>
+              <key>ru</key>
+              <value>TPC-1C: полный (5 000 циклов)</value>
+            </title>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <extendedTooltip>
+              <name>КнопкаТестTPC1CПолныйРасширеннаяПодсказка</name>
+              <id>22953</id>
+              <title>
+                <key>ru</key>
+                <value>TPC-1C: 5 000 полных циклов с защитным лимитом 10 минут. Созданные записи безопасно удаляются после замера.</value>
+              </title>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <commandName>Form.Command.ВыполнитьТестTPC1CПолный</commandName>
+            <locationInCommandBar>InCommandBar</locationInCommandBar>
+          </items>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <title>
+            <key>ru</key>
+            <value>Доп. тесты</value>
+          </title>
+          <type>Popup</type>
+          <extInfo xsi:type="form:PopupGroupExtInfo"/>
+        </items>
+        <visible>true</visible>
+        <enabled>true</enabled>
+        <userVisible>
+          <common>true</common>
+        </userVisible>
+        <horizontalStretch>false</horizontalStretch>
+        <type>CommandBar</type>
+        <extInfo xsi:type="form:CommandBarExtInfo">
+          <horizontalAlign>Right</horizontalAlign>
         </extInfo>
       </items>
       <visible>true</visible>
