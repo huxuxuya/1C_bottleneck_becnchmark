@@ -2283,9 +2283,9 @@
             <readOnly>true</readOnly>
             <width>66</width>
             <autoMaxWidth>false</autoMaxWidth>
-            <height>6</height>
+            <height>5</height>
             <autoMaxHeight>false</autoMaxHeight>
-            <heightInTableRows>6</heightInTableRows>
+            <heightInTableRows>5</heightInTableRows>
             <heightControlVariant>InTableRows</heightControlVariant>
             <autoMaxRowsCount>true</autoMaxRowsCount>
             <header>true</header>
@@ -2955,9 +2955,9 @@
                 <readOnly>true</readOnly>
                 <width>44</width>
                 <autoMaxWidth>false</autoMaxWidth>
-                <height>6</height>
+                <height>5</height>
                 <autoMaxHeight>false</autoMaxHeight>
-                <heightInTableRows>6</heightInTableRows>
+                <heightInTableRows>5</heightInTableRows>
                 <heightControlVariant>InTableRows</heightControlVariant>
                 <autoMaxRowsCount>true</autoMaxRowsCount>
                 <header>true</header>
