@@ -1893,7 +1893,7 @@
         <extInfo xsi:type="form:HtmlFieldExtInfo">
           <width>100</width>
           <autoMaxWidth>false</autoMaxWidth>
-          <height>5</height>
+          <height>6</height>
           <autoMaxHeight>false</autoMaxHeight>
           <horizontalStretch>true</horizontalStretch>
           <verticalStretch>false</verticalStretch>
@@ -2836,7 +2836,7 @@
             <width>66</width>
             <autoMaxWidth>true</autoMaxWidth>
             <autoMaxHeight>true</autoMaxHeight>
-            <heightInTableRows>6</heightInTableRows>
+            <heightInTableRows>5</heightInTableRows>
             <heightControlVariant>InTableRows</heightControlVariant>
             <autoMaxRowsCount>true</autoMaxRowsCount>
             <header>true</header>
