@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonPicture xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="90a45c07-5c0f-5261-9137-bc8f1cd2e693">
+  <name>БенчмаркДействиеСправка</name>
+  <synonym>
+    <key>ru</key>
+    <value>Действие: Справка</value>
+  </synonym>
+</mdclass:CommonPicture>
