@@ -1991,9 +1991,7 @@
             <readOnly>true</readOnly>
             <width>66</width>
             <autoMaxWidth>false</autoMaxWidth>
-            <height>5</height>
-            <autoMaxHeight>false</autoMaxHeight>
-            <heightInTableRows>5</heightInTableRows>
+            <autoMaxHeight>true</autoMaxHeight>
             <heightControlVariant>InTableRows</heightControlVariant>
             <autoMaxRowsCount>true</autoMaxRowsCount>
             <header>true</header>
@@ -2003,7 +2001,7 @@
             <horizontalLines>true</horizontalLines>
             <useAlternationRowColor>true</useAlternationRowColor>
             <horizontalStretch>false</horizontalStretch>
-            <verticalStretch>false</verticalStretch>
+            <verticalStretch>true</verticalStretch>
             <font xsi:type="core:FontDef">
               <height>9.0</height>
             </font>
@@ -2409,7 +2407,7 @@
           </userVisible>
           <width>66</width>
           <horizontalStretch>false</horizontalStretch>
-          <verticalStretch>false</verticalStretch>
+          <verticalStretch>true</verticalStretch>
           <type>UsualGroup</type>
           <extInfo xsi:type="form:UsualGroupExtInfo">
             <group>Vertical</group>
@@ -2663,9 +2661,7 @@
                 <readOnly>true</readOnly>
                 <width>44</width>
                 <autoMaxWidth>false</autoMaxWidth>
-                <height>5</height>
-                <autoMaxHeight>false</autoMaxHeight>
-                <heightInTableRows>5</heightInTableRows>
+                <autoMaxHeight>true</autoMaxHeight>
                 <heightControlVariant>InTableRows</heightControlVariant>
                 <autoMaxRowsCount>true</autoMaxRowsCount>
                 <header>true</header>
@@ -2675,7 +2671,7 @@
                 <horizontalLines>true</horizontalLines>
                 <useAlternationRowColor>true</useAlternationRowColor>
                 <horizontalStretch>true</horizontalStretch>
-                <verticalStretch>false</verticalStretch>
+                <verticalStretch>true</verticalStretch>
                 <font xsi:type="core:FontDef">
                   <height>9.0</height>
                 </font>
