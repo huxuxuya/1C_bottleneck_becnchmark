@@ -22,8 +22,4 @@
   <content>Role.ТестПраваДоступаАдминистратор</content>
   <content>Role.ТестПраваДоступаОграниченноеЧтение</content>
   <content>CommonTemplate.CpuFrequencyProbe</content>
-  <content>CommonTemplate.ЭталонMacDockerPG</content>
-  <content>CommonTemplate.ЭталонMacFile</content>
-  <content>CommonTemplate.ЭталонMacHostDockerPG</content>
-  <content>CommonTemplate.ЭталонCIFile</content>
 </mdclass:Subsystem>
