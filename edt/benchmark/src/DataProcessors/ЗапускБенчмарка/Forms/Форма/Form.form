@@ -1147,7 +1147,7 @@
         <items xsi:type="form:Decoration">
           <name>ПараИтогA</name><id>23706</id>
           <title><key>ru</key><value>—</value></title>
-          <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
+          <visible>false</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
           <type>Label</type><width>45</width><height>1</height><horizontalStretch>true</horizontalStretch>
           <textColor xsi:type="core:ColorDef"><red>107</red><green>114</green><blue>128</blue></textColor><font xsi:type="core:FontDef"><height>9.0</height></font>
           <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Left</horizontalAlign><verticalAlign>Center</verticalAlign></extInfo>
@@ -1155,12 +1155,12 @@
         <items xsi:type="form:Decoration">
           <name>ПараИтогB</name><id>23705</id>
           <title><key>ru</key><value>—</value></title>
-          <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
+          <visible>false</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
           <type>Label</type><width>45</width><height>1</height><horizontalStretch>true</horizontalStretch>
           <textColor xsi:type="core:ColorDef"><red>107</red><green>114</green><blue>128</blue></textColor><font xsi:type="core:FontDef"><height>9.0</height></font>
           <extInfo xsi:type="form:LabelDecorationExtInfo"><horizontalAlign>Right</horizontalAlign><verticalAlign>Center</verticalAlign></extInfo>
         </items>
-        <visible>true</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
+        <visible>false</visible><enabled>true</enabled><userVisible><common>true</common></userVisible>
         <horizontalStretch>true</horizontalStretch><verticalStretch>false</verticalStretch>
         <type>UsualGroup</type>
         <extInfo xsi:type="form:UsualGroupExtInfo"><group>AlwaysHorizontal</group><horizontalSpacing>Half</horizontalSpacing><united>true</united><throughAlign>DontUse</throughAlign></extInfo>
