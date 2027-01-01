@@ -121,6 +121,14 @@ public static class Win32Shot {
   public const int MK_LBUTTON = 0x0001;
 
   public static void ScrollUpAt(int x, int y, int ticks) {
+    ScrollAt(x, y, ticks, 360);
+  }
+
+  public static void ScrollDownAt(int x, int y, int ticks) {
+    ScrollAt(x, y, ticks, -360);
+  }
+
+  private static void ScrollAt(int x, int y, int ticks, int delta) {
     SetCursorPos(x, y);
     System.Threading.Thread.Sleep(120);
     POINT pt = new POINT();
@@ -128,12 +136,13 @@ public static class Win32Shot {
     pt.Y = y;
     IntPtr hit = WindowFromPoint(pt);
     IntPtr lParam = new IntPtr((y << 16) | (x & 0xFFFF));
-    IntPtr wParam = new IntPtr((120 * 3) << 16);
+    IntPtr wParam = new IntPtr(unchecked(delta << 16));
+    uint mouseDelta = unchecked((uint)delta);
     for (int i = 0; i < ticks; i++) {
       if (hit != IntPtr.Zero) {
         PostMessage(hit, WM_MOUSEWHEEL, wParam, lParam);
       }
-      mouse_event(MOUSEEVENTF_WHEEL, 0, 0, 360, UIntPtr.Zero);
+      mouse_event(MOUSEEVENTF_WHEEL, 0, 0, mouseDelta, UIntPtr.Zero);
       System.Threading.Thread.Sleep(40);
     }
   }
@@ -194,87 +203,122 @@ public static class Win32Shot {
 "@
 }
 
-# Dynamically locate the tab strip bottom border and tab midpoints so header
-# font sizes or tab titles cannot break CI tab verification.
+function Find-TabDividers($bitmap, [int]$yTop, [int]$yBot) {
+  if ($yTop -lt 0 -or $yBot -ge $bitmap.Height -or $yBot -le $yTop) { return @() }
+  $rawDivs = @()
+  $minHits = [Math]::Max(8, [int](($yBot - $yTop) * 0.7))
+  for ($x = 8; $x -lt [Math]::Min(650, $bitmap.Width - 20); $x++) {
+    $hits = 0
+    for ($yy = $yTop; $yy -le $yBot; $yy++) {
+      $c = $bitmap.GetPixel($x, $yy)
+      if ($c.R -ge 140 -and $c.R -le 220 -and [Math]::Abs($c.R - $c.G) -le 12 -and [Math]::Abs($c.R - $c.B) -le 12) {
+        $hits++
+      }
+    }
+    if ($hits -ge $minHits) { $rawDivs += $x }
+  }
+  $divs = @()
+  foreach ($dx in $rawDivs) {
+    if ($divs.Count -eq 0 -or ($dx - $divs[$divs.Count - 1]) -gt 12) {
+      $divs += $dx
+    }
+  }
+  return $divs
+}
+
+function Find-ActiveTabCenters($bitmap, [int]$yEdge, [int]$yPage, $centers) {
+  $selected = @()
+  foreach ($x in $centers) {
+    $matches = 0
+    for ($dx = -8; $dx -le 8; $dx++) {
+      $px = [Math]::Max(0, [Math]::Min($bitmap.Width - 1, $x + $dx))
+      $edge = $bitmap.GetPixel($px, $yEdge)
+      $page = $bitmap.GetPixel($px, $yPage)
+      if ($page.R -ge 240 -and [Math]::Abs($edge.R - $page.R) -le 6 -and [Math]::Abs($edge.G - $page.G) -le 6 -and [Math]::Abs($edge.B - $page.B) -le 6) {
+        $matches++
+      }
+    }
+    if ($matches -ge 14) { $selected += $x }
+  }
+  return $selected
+}
+
+function Test-GreyHorizontalRule($bitmap, [int]$y, [int]$scanLeft, [int]$scanRight) {
+  $grey = 0
+  for ($x = $scanLeft; $x -lt $scanRight; $x += 2) {
+    $c = $bitmap.GetPixel($x, $y)
+    if ($c.R -ge 140 -and $c.R -le 225 -and [Math]::Abs($c.R - $c.G) -le 12 -and [Math]::Abs($c.R - $c.B) -le 12) {
+      $grey++
+    }
+  }
+  return ($grey -ge (($scanRight - $scanLeft) / 2 * 0.85))
+}
+
+# Dynamically locate either TabsOnBottom (current layout) or TabsOnTop (legacy)
+# border and tab midpoints, requiring one active tab to interrupt the rule so
+# table headers and card borders never produce false positives.
 function Get-TabStripGeometry([string]$path) {
   $bitmap = [System.Drawing.Bitmap]::new($path)
   try {
-    $yEdge = -1
     $scanRight = [Math]::Min(1150, $bitmap.Width - 40)
     $scanLeft = [Math]::Min(500, [Math]::Max(50, [int]($bitmap.Width * 0.45)))
-    $span = $scanRight - $scanLeft
-    if ($span -ge 100) {
-      for ($y = 200; $y -lt [Math]::Min(520, $bitmap.Height - 20); $y++) {
-        $grey = 0
-        for ($x = $scanLeft; $x -lt $scanRight; $x += 2) {
-          $c = $bitmap.GetPixel($x, $y)
-          if ($c.R -ge 140 -and $c.R -le 225 -and [Math]::Abs($c.R - $c.G) -le 12 -and [Math]::Abs($c.R - $c.B) -le 12) {
-            $grey++
+    if (($scanRight - $scanLeft) -ge 100) {
+      # 1) TabsOnBottom: scan bottom-up, dividers below the rule, page above.
+      $bottomStart = $bitmap.Height - 18
+      $bottomEnd = [Math]::Max(200, [int]($bitmap.Height * 0.45))
+      for ($y = $bottomStart; $y -ge $bottomEnd; $y--) {
+        if (-not (Test-GreyHorizontalRule $bitmap $y $scanLeft $scanRight)) { continue }
+        $divs = Find-TabDividers $bitmap ($y + 2) ([Math]::Min($bitmap.Height - 1, $y + 18))
+        if ($divs.Count -ge 3 -and $divs[0] -le 60) {
+          $centers = @()
+          for ($i = 0; $i -lt [Math]::Min(3, $divs.Count - 1); $i++) {
+            $centers += [int](($divs[$i] + $divs[$i + 1]) / 2)
+          }
+          $yPage = [Math]::Max(0, $y - 3)
+          $selected = Find-ActiveTabCenters $bitmap $y $yPage $centers
+          if ($selected.Count -eq 1) {
+            return @{ position = "bottom"; yEdge = $y; yClick = [Math]::Min($bitmap.Height - 1, $y + 13); yPage = $yPage; centers = $centers }
           }
         }
-        if ($grey -ge ($span / 2 * 0.85)) {
-          # Verify this grey rule actually has vertical tab dividers above it,
-          # skipping banner/toolbar horizontal lines (e.g. "developer version" banner).
-          $rawDivs = @()
-          $yTop = [Math]::Max(0, $y - 18)
-          $yBot = [Math]::Max($yTop + 1, $y - 2)
-          $minHits = [Math]::Max(8, [int](($yBot - $yTop) * 0.7))
-          for ($x = 8; $x -lt [Math]::Min(650, $bitmap.Width - 20); $x++) {
-            $hits = 0
-            for ($yy = $yTop; $yy -le $yBot; $yy++) {
-              $c = $bitmap.GetPixel($x, $yy)
-              if ($c.R -ge 140 -and $c.R -le 220 -and [Math]::Abs($c.R - $c.G) -le 12 -and [Math]::Abs($c.R - $c.B) -le 12) {
-                $hits++
-              }
-            }
-            if ($hits -ge $minHits) { $rawDivs += $x }
+      }
+      # 2) TabsOnTop fallback: dividers above the rule, page below.
+      for ($y = 200; $y -lt [Math]::Min(520, $bitmap.Height - 20); $y++) {
+        if (-not (Test-GreyHorizontalRule $bitmap $y $scanLeft $scanRight)) { continue }
+        $divs = Find-TabDividers $bitmap ([Math]::Max(0, $y - 18)) ([Math]::Max(1, $y - 2))
+        if ($divs.Count -ge 3 -and $divs[0] -le 60) {
+          $centers = @()
+          for ($i = 0; $i -lt [Math]::Min(3, $divs.Count - 1); $i++) {
+            $centers += [int](($divs[$i] + $divs[$i + 1]) / 2)
           }
-          $divs = @()
-          foreach ($dx in $rawDivs) {
-            if ($divs.Count -eq 0 -or ($dx - $divs[$divs.Count - 1]) -gt 12) {
-              $divs += $dx
-            }
-          }
-          if ($divs.Count -ge 3 -and $divs[0] -le 60) {
-            $centers = @()
-            for ($i = 0; $i -lt [Math]::Min(3, $divs.Count - 1); $i++) {
-              $centers += [int](($divs[$i] + $divs[$i + 1]) / 2)
-            }
-            return @{ yEdge = $y; yClick = [Math]::Max(0, $y - 13); centers = $centers }
+          $yPage = [Math]::Min($bitmap.Height - 1, $y + 3)
+          $selected = Find-ActiveTabCenters $bitmap $y $yPage $centers
+          if ($selected.Count -eq 1) {
+            return @{ position = "top"; yEdge = $y; yClick = [Math]::Max(0, $y - 13); yPage = $yPage; centers = $centers }
           }
         }
       }
     }
-    Write-Host "TabStripGeometry fallback: no tab strip rule with 3+ dividers found in y=200..520 (scan x=$scanLeft..$scanRight)"
-    return @{ yEdge = 296; yClick = 283; centers = @(44, 129) }
+    return $null
   } finally {
     $bitmap.Dispose()
   }
 }
 
-# Only the active tab interrupts the grey bottom rule of the tab strip.
-# Compare a strip along yEdge with the page background 3px below.
+# Only the active tab interrupts the grey border rule of the tab strip.
+# Compare a strip along yEdge with the page background 3px inside the page.
 function Test-ActiveTab([string]$path, [int]$expectedX, $cachedGeom = $null) {
   $geom = if ($null -ne $cachedGeom) { $cachedGeom } else { Get-TabStripGeometry $path }
+  if ($null -eq $geom) {
+    Write-Host "Tab check: no visible tab strip found in $path"
+    return $false
+  }
   $yEdge = $geom.yEdge
+  $yPage = if ($geom.ContainsKey("yPage")) { $geom.yPage } else { $yEdge + 3 }
   $centers = $geom.centers
   $bitmap = [System.Drawing.Bitmap]::new($path)
   try {
-    $yPage = [Math]::Min($bitmap.Height - 1, $yEdge + 3)
-    $selected = @()
-    foreach ($x in $centers) {
-      $matches = 0
-      for ($dx = -8; $dx -le 8; $dx++) {
-        $px = [Math]::Max(0, [Math]::Min($bitmap.Width - 1, $x + $dx))
-        $edge = $bitmap.GetPixel($px, $yEdge)
-        $page = $bitmap.GetPixel($px, $yPage)
-        if ($page.R -ge 240 -and [Math]::Abs($edge.R - $page.R) -le 6 -and [Math]::Abs($edge.G - $page.G) -le 6 -and [Math]::Abs($edge.B - $page.B) -le 6) {
-          $matches++
-        }
-      }
-      if ($matches -ge 14) { $selected += $x }
-    }
-    Write-Host "Tab check: yEdge=$yEdge centers=($($centers -join ',')) expected x=$expectedX, selected x=$($selected -join ' ')"
+    $selected = Find-ActiveTabCenters $bitmap $yEdge $yPage $centers
+    Write-Host "Tab check ($($geom.position)): yEdge=$yEdge yPage=$yPage centers=($($centers -join ',')) expected x=$expectedX, selected x=$($selected -join ' ')"
     return ($selected.Count -eq 1 -and [Math]::Abs($selected[0] - $expectedX) -le 10)
   } finally {
     $bitmap.Dispose()
@@ -419,9 +463,8 @@ try {
     Write-Host "1C window rect for tabs: ($($rect.Left),$($rect.Top))..($($rect.Right),$($rect.Bottom))"
     $targetPid = [uint32]$proc.Id
 
-    # Windows 1C 8.5.4 can open with the outer form scrolled down to ДеревоМаршрута,
-    # hiding СтатусШапки and the tab strip. Scroll up over empty right-side space first.
-    $scrollX = $rect.Left + [Math]::Min(1150, [int]($w * 0.8))
+    # Scroll over the outer form left margin so wheel events never hit an embedded HTML iframe.
+    $scrollX = $rect.Left + 10
     $scrollY = $rect.Top + [Math]::Min(450, [int]($h * 0.5))
     Write-Host "Scrolling outer form to top at ($scrollX,$scrollY)..."
     [Win32Shot]::ScrollUpAt($scrollX, $scrollY, 6)
@@ -449,8 +492,30 @@ try {
 
     # Auto-detect exact midpoints of tab headers on the normalized logical 1440x900 PNG
     # so detection and verification stay independent of monitor DPI scaling (100/125/150/200%).
-    $geom = if (Test-Path $overviewLogicalPng) { Get-TabStripGeometry $overviewLogicalPng } else { @{ yEdge = 294; yClick = 281; centers = @(44, 130) } }
-    Write-Host "Detected logical tab geometry: yEdge=$($geom.yEdge) yClick=$($geom.yClick) centers=($($geom.centers -join ','))"
+    $scrollForTabs = $false
+    $geom = if (Test-Path $overviewLogicalPng) { Get-TabStripGeometry $overviewLogicalPng } else { $null }
+    if ($null -eq $geom) {
+      # Fresh CI infobase expands the onboarding panel above TabsOnBottom, pushing the strip below y=900.
+      Write-Host "Tab strip not visible on top 1440x900 capture; scrolling outer form down at ($scrollX,$scrollY)..."
+      [Win32Shot]::ScrollDownAt($scrollX, $scrollY, 12)
+      Start-Sleep -Milliseconds 150
+      $probeRaw = Join-Path $rawDir "tab-probe-1440x900.png"
+      $probeLogical = Join-Path $rawDir "tab-probe-1440x900-logical.png"
+      Save-WindowScreenshot -hwnd $hwnd -width $w -height $h -filePath $probeRaw
+      Publish-WindowScreenshot $probeRaw $probeLogical $w $h
+      $geom = Get-TabStripGeometry $probeLogical
+      if ($null -ne $geom) {
+        $scrollForTabs = $true
+        Write-Host "Detected tab strip after scrolling down ($($geom.position)): yEdge=$($geom.yEdge) yClick=$($geom.yClick) centers=($($geom.centers -join ','))"
+      }
+      [Win32Shot]::ScrollUpAt($scrollX, $scrollY, 16)
+      Start-Sleep -Milliseconds 120
+    }
+    if ($null -eq $geom) {
+      Write-Host "WARNING: no visible TabsOnBottom or TabsOnTop strip detected even after scrolling"
+      return
+    }
+    Write-Host "Detected logical tab geometry ($($geom.position)): yEdge=$($geom.yEdge) yClick=$($geom.yClick) centers=($($geom.centers -join ','))"
     $tabs = @(
       @{ name = "start"; x = $rect.Left + $geom.centers[0]; y = $rect.Top + $geom.yClick },
       @{ name = "measurements"; x = $rect.Left + $geom.centers[1]; y = $rect.Top + $geom.yClick }
@@ -473,6 +538,10 @@ try {
             [void][Win32Shot]::SetWindowPos($hwnd, [Win32Shot]::HWND_TOPMOST, 0, 0, $w, $h, [Win32Shot]::SWP_SHOWWINDOW)
             [void][Win32Shot]::BringWindowToTop($hwnd)
             [void][Win32Shot]::SetForegroundWindow($hwnd)
+            if ($scrollForTabs) {
+              [Win32Shot]::ScrollDownAt($scrollX, $scrollY, 12)
+              Start-Sleep -Milliseconds 120
+            }
             $cy = if ($attempt -eq 3) { $t.y - 2 } else { $t.y }
             $clickX = [int]$t.x
             $clickY = [int]$cy
@@ -504,12 +573,22 @@ try {
               Remove-Item -LiteralPath $verifyPath -Force -ErrorAction SilentlyContinue
               continue
             }
-            $hash = (Get-FileHash -Path $verifyPath -Algorithm SHA256).Hash
+            $publishSrc = $verifyPath
+            if ($scrollForTabs) {
+              [Win32Shot]::ScrollUpAt($scrollX, $scrollY, 16)
+              Start-Sleep -Milliseconds 120
+              $topRaw = Join-Path $rawDir "top-$name"
+              $topLogical = Join-Path $rawDir "top-logical-$name"
+              Save-WindowScreenshot -hwnd $hwnd -width $w -height $h -filePath $topRaw
+              Publish-WindowScreenshot $topRaw $topLogical $w $h
+              $publishSrc = $topLogical
+            }
+            $hash = (Get-FileHash -Path $publishSrc -Algorithm SHA256).Hash
             if (-not $seenHashes.ContainsKey($hash) -or
                 ($t.name -in @("start", "measurements") -and $seenHashes[$hash] -eq "overview")) {
               $seenHashes[$hash] = $t.name
               Write-Host "Verified unique tab '$($t.name)' on attempt $attempt (hash=$($hash.Substring(0, 12)))"
-              Copy-Item -LiteralPath $verifyPath -Destination $pubPath -Force
+              Copy-Item -LiteralPath $publishSrc -Destination $pubPath -Force
               $capturedUnique = $true
               break
             }
@@ -532,7 +611,11 @@ try {
             $smallVerifyPath = Join-Path $rawDir "verify-$smallName"
             Save-WindowScreenshot -hwnd $hwnd -width 1280 -height 720 -filePath $smallPath
             Publish-WindowScreenshot $smallPath $smallVerifyPath 1280 720
-            if (-not (Test-ActiveTab $smallVerifyPath ($t.x - $rect.Left) $null)) {
+            $smallGeom = Get-TabStripGeometry $smallVerifyPath
+            if ($null -eq $smallGeom) {
+              Write-Host "Tab strip below 1280x720 viewport; keeping screenshot captured right after verified 1440x900 tab '$($t.name)'"
+              Copy-Item -LiteralPath $smallVerifyPath -Destination (Join-Path $OutDir $smallName) -Force
+            } elseif (-not (Test-ActiveTab $smallVerifyPath ($t.x - $rect.Left) $smallGeom)) {
               Write-Warning "Tab '$($t.name)' lost after resize to 1280x720"
               Remove-Item -LiteralPath $smallPath -Force -ErrorAction SilentlyContinue
               Remove-Item -LiteralPath $smallVerifyPath -Force -ErrorAction SilentlyContinue
