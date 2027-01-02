@@ -1915,6 +1915,10 @@
           <segments>СтартСравнениеСтендовHTML</segments>
         </dataPath>
         <titleLocation>None</titleLocation>
+        <handlers>
+          <event>OnClick</event>
+          <name>СтартСравнениеСтендовHTMLПолеПриНажатии</name>
+        </handlers>
         <type>HTMLDocumentField</type>
         <editMode>EnterOnInput</editMode>
         <showInHeader>true</showInHeader>
@@ -1949,7 +1953,7 @@
         <extInfo xsi:type="form:HtmlFieldExtInfo">
           <width>100</width>
           <autoMaxWidth>false</autoMaxWidth>
-          <height>6</height>
+          <height>7</height>
           <autoMaxHeight>false</autoMaxHeight>
           <horizontalStretch>true</horizontalStretch>
           <verticalStretch>false</verticalStretch>
@@ -19565,6 +19569,77 @@
       <value>Режим подбора эталона A</value>
     </title>
     <id>23951</id>
+    <valueType>
+      <types>String</types>
+      <stringQualifiers/>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартПоискИстории</name>
+    <title>
+      <key>ru</key>
+      <value>Поиск по заметке и стенду</value>
+    </title>
+    <id>23952</id>
+    <valueType>
+      <types>String</types>
+      <stringQualifiers/>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартРежимМетрикHTML</name>
+    <title>
+      <key>ru</key>
+      <value>Режим метрик сводки (index/raw)</value>
+    </title>
+    <id>23953</id>
+    <valueType>
+      <types>String</types>
+      <stringQualifiers/>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартПаспортТолькоРазличия</name>
+    <title>
+      <key>ru</key>
+      <value>Схема A vs B: только различия</value>
+    </title>
+    <id>23954</id>
+    <valueType>
+      <types>Boolean</types>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартЗакрепленныеДляСравнения</name>
+    <title>
+      <key>ru</key>
+      <value>Закреплённые прогоны Vs Many</value>
+    </title>
+    <id>23955</id>
     <valueType>
       <types>String</types>
       <stringQualifiers/>
