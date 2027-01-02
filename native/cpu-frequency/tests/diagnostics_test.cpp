@@ -56,8 +56,10 @@ int main() {
                 "CPU_011 must report the configured number of CPU chunks");
         Require(vcpu_wait.measurements_json.find("\"threadCpuElapsedNs\":") != std::string::npos &&
                     vcpu_wait.measurements_json.find("\"p95SchedulingGapNs\":") != std::string::npos &&
-                    vcpu_wait.measurements_json.find("\"systemStealTimeDeltaNs\":") != std::string::npos,
-                "CPU_011 must report thread CPU time, scheduling gaps, and steal counter availability");
+                    vcpu_wait.measurements_json.find("\"systemStealTimeDeltaNs\":") != std::string::npos &&
+                    vcpu_wait.measurements_json.find("\"systemTotalCpuTimeDeltaNs\":") != std::string::npos &&
+                    vcpu_wait.measurements_json.find("\"systemStealPercent\":") != std::string::npos,
+                "CPU_011 must report thread CPU time, scheduling gaps, and steal counters");
         if (vcpu_wait.available) {
             Require(vcpu_wait.primary_value > 0.0 && vcpu_wait.primary_value <= 100.0,
                     "CPU_011 effective CPU percentage must be in (0, 100]");
@@ -77,6 +79,14 @@ int main() {
         // configuration used by RunAllDiagnostics.
         CheckDiagnostic("CPU_024_GUEST_RECLAIM", {0U, 0U, 0U}, "refaultNsPerPage");
         CheckDiagnostic("CPU_025_GUEST_SWAP_RETURN", {0U, 0U, 0U}, "swapInNsPerPage");
+        const auto disk_4k = cpu_frequency::RunDiagnostic("DISK_026_DIRECT_RANDOM_4K", {8U, 100U, 50U});
+        Require(disk_4k.measurements_json.find("\"directIoAvailable\":") != std::string::npos &&
+                    disk_4k.measurements_json.find("\"ioMode\":") != std::string::npos,
+                "DISK_026_DIRECT_RANDOM_4K must report directIoAvailable and ioMode");
+        CheckDiagnostic("DISK_026_DIRECT_RANDOM_4K", {8U, 100U, 50U}, "randomReadP99LatencyUs");
+        CheckDiagnostic("NET_073_TCP_RETRANSMIT", {100U, 0U, 0U}, "retransmitPercent");
+        CheckDiagnostic("NET_075_DNS_LOOKUP", {3U, 0U, 0U}, "medianLookupUs");
+        CheckDiagnostic("NET_071_TCP_FLOW_AND_RTT", {150U, 0U, 0U}, "singleFlowMbps");
 
         const auto all = cpu_frequency::RunAllDiagnostics();
         Require(all.size() == 20U, "RunAllDiagnostics must return all twenty scoped probes");

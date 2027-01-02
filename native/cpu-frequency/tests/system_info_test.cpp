@@ -71,6 +71,9 @@ void TestSystemInfoJsonPresence() {
     Expect(json.find("\"power\":{") != std::string::npos, "missing power section");
     Expect(json.find("\"storage\":{") != std::string::npos, "missing storage section");
     Expect(json.find("\"security\":{") != std::string::npos, "missing security section");
+    Expect(json.find("\"clocksource\":{") != std::string::npos, "missing clocksource section");
+    Expect(json.find("\"numaNodes\":[") != std::string::npos, "missing numaNodes array");
+    Expect(json.find("\"networkInterfaces\":[") != std::string::npos, "missing networkInterfaces array");
 }
 
 } // namespace
