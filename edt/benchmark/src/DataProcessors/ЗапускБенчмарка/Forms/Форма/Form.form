@@ -1915,6 +1915,10 @@
           <segments>СтартСравнениеСтендовHTML</segments>
         </dataPath>
         <titleLocation>None</titleLocation>
+        <handlers>
+          <event>OnClick</event>
+          <name>СтартСравнениеСтендовHTMLПолеПриНажатии</name>
+        </handlers>
         <type>HTMLDocumentField</type>
         <editMode>EnterOnInput</editMode>
         <showInHeader>true</showInHeader>
@@ -1949,7 +1953,7 @@
         <extInfo xsi:type="form:HtmlFieldExtInfo">
           <width>100</width>
           <autoMaxWidth>false</autoMaxWidth>
-          <height>6</height>
+          <height>7</height>
           <autoMaxHeight>false</autoMaxHeight>
           <horizontalStretch>true</horizontalStretch>
           <verticalStretch>false</verticalStretch>
@@ -13740,7 +13744,7 @@
           <commandName>Form.Command.ПереключитьПоказАдресаОблака</commandName>
           <buttonImportance>Normal</buttonImportance>
         </items>
-        <visible>true</visible>
+        <visible>false</visible>
         <enabled>true</enabled>
         <userVisible>
           <common>true</common>
@@ -13901,10 +13905,38 @@
           <throughAlign>DontUse</throughAlign>
         </extInfo>
       </items>
+      <items xsi:type="form:FormField">
+        <name>ОблакоHTMLПоле</name>
+        <id>23965</id>
+        <visible>true</visible>
+        <enabled>true</enabled>
+        <userVisible>
+          <common>true</common>
+        </userVisible>
+        <dataPath xsi:type="form:DataPath">
+          <segments>ОблакоHTML</segments>
+        </dataPath>
+        <titleLocation>None</titleLocation>
+        <handlers>
+          <event>OnClick</event>
+          <name>ОблакоHTMLПолеПриНажатии</name>
+        </handlers>
+        <type>HTMLDocumentField</type>
+        <editMode>EnterOnInput</editMode>
+        <showInHeader>true</showInHeader>
+        <extInfo xsi:type="form:HtmlFieldExtInfo">
+          <width>100</width>
+          <autoMaxWidth>false</autoMaxWidth>
+          <height>18</height>
+          <autoMaxHeight>false</autoMaxHeight>
+          <horizontalStretch>true</horizontalStretch>
+          <verticalStretch>true</verticalStretch>
+        </extInfo>
+      </items>
       <items xsi:type="form:Table">
         <name>ТаблицаОблакоЗамеры</name>
         <id>23046</id>
-        <visible>true</visible>
+        <visible>false</visible>
         <enabled>true</enabled>
         <userVisible>
           <common>true</common>
@@ -14387,7 +14419,7 @@
             <horizontalAlign>Right</horizontalAlign>
           </extInfo>
         </items>
-        <visible>true</visible>
+        <visible>false</visible>
         <enabled>true</enabled>
         <userVisible>
           <common>true</common>
@@ -19471,6 +19503,183 @@
     </edit>
   </attributes>
   <attributes>
+    <name>СтартФильтрТолькоТотЖеКласс</name>
+    <title>
+      <key>ru</key>
+      <value>Фильтр: тот же класс стенда</value>
+    </title>
+    <id>23946</id>
+    <valueType>
+      <types>Boolean</types>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартПричинаЭталонаКод</name>
+    <title>
+      <key>ru</key>
+      <value>Причина выбора эталона (код)</value>
+    </title>
+    <id>23947</id>
+    <valueType>
+      <types>String</types>
+      <stringQualifiers/>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартПричинаЭталонаТекст</name>
+    <title>
+      <key>ru</key>
+      <value>Причина выбора эталона (текст)</value>
+    </title>
+    <id>23948</id>
+    <valueType>
+      <types>String</types>
+      <stringQualifiers/>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартПричинаЭталонаДетали</name>
+    <title>
+      <key>ru</key>
+      <value>Причина выбора эталона (детали)</value>
+    </title>
+    <id>23949</id>
+    <valueType>
+      <types>String</types>
+      <stringQualifiers/>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартФильтрТолькоСовместимые</name>
+    <title>
+      <key>ru</key>
+      <value>Фильтр: только совместимые</value>
+    </title>
+    <id>23950</id>
+    <valueType>
+      <types>Boolean</types>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартРежимВыбораЭталона</name>
+    <title>
+      <key>ru</key>
+      <value>Режим подбора эталона A</value>
+    </title>
+    <id>23951</id>
+    <valueType>
+      <types>String</types>
+      <stringQualifiers/>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартПоискИстории</name>
+    <title>
+      <key>ru</key>
+      <value>Поиск по заметке и стенду</value>
+    </title>
+    <id>23952</id>
+    <valueType>
+      <types>String</types>
+      <stringQualifiers/>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартРежимМетрикHTML</name>
+    <title>
+      <key>ru</key>
+      <value>Режим метрик сводки (index/raw)</value>
+    </title>
+    <id>23953</id>
+    <valueType>
+      <types>String</types>
+      <stringQualifiers/>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартПаспортТолькоРазличия</name>
+    <title>
+      <key>ru</key>
+      <value>Схема A vs B: только различия</value>
+    </title>
+    <id>23954</id>
+    <valueType>
+      <types>Boolean</types>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартЗакрепленныеДляСравнения</name>
+    <title>
+      <key>ru</key>
+      <value>Закреплённые прогоны Vs Many</value>
+    </title>
+    <id>23955</id>
+    <valueType>
+      <types>String</types>
+      <stringQualifiers/>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
     <name>СтартШапкаHTML</name>
     <title>
       <key>ru</key>
@@ -19805,6 +20014,173 @@
         <common>true</common>
       </edit>
     </columns>
+    <columns>
+      <name>БаллСхожести</name>
+      <id>23956</id>
+      <valueType>
+        <types>Number</types>
+        <numberQualifiers>
+          <precision>3</precision>
+        </numberQualifiers>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+    <columns>
+      <name>СхожестьДетали</name>
+      <id>23957</id>
+      <valueType>
+        <types>String</types>
+        <stringQualifiers>
+          <length>200</length>
+        </stringQualifiers>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+    <columns>
+      <name>СовместимСРежимом</name>
+      <id>23958</id>
+      <valueType>
+        <types>Boolean</types>
+      </valueType>
+      <view>
+        <common>true</common>
+      </view>
+      <edit>
+        <common>true</common>
+      </edit>
+    </columns>
+  </attributes>
+  <attributes>
+    <name>ОблакоHTML</name>
+    <title>
+      <key>ru</key>
+      <value>Каталог облака (HTML)</value>
+    </title>
+    <id>23959</id>
+    <valueType>
+      <types>String</types>
+      <stringQualifiers/>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>ОблакоФильтрТолькоСовмест</name>
+    <title>
+      <key>ru</key>
+      <value>Облако: только совместимые</value>
+    </title>
+    <id>23960</id>
+    <valueType>
+      <types>Boolean</types>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>ОблакоФильтрТолькоЗагруж</name>
+    <title>
+      <key>ru</key>
+      <value>Облако: только загруженные</value>
+    </title>
+    <id>23961</id>
+    <valueType>
+      <types>Boolean</types>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>ОблакоЗакрепленныеДляСравнения</name>
+    <title>
+      <key>ru</key>
+      <value>Облако: закреплённые для Vs Many</value>
+    </title>
+    <id>23962</id>
+    <valueType>
+      <types>String</types>
+      <stringQualifiers/>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>ОблакоЗагруженоУспешно</name>
+    <title>
+      <key>ru</key>
+      <value>Облако: каталог успешно загружен</value>
+    </title>
+    <id>23963</id>
+    <valueType>
+      <types>Boolean</types>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>ОблакоТекстОшибкиHTML</name>
+    <title>
+      <key>ru</key>
+      <value>Облако: текст состояния/ошибки HTML</value>
+    </title>
+    <id>23964</id>
+    <valueType>
+      <types>String</types>
+      <stringQualifiers/>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>ОблакоНастройкиОткрыты</name>
+    <title>
+      <key>ru</key>
+      <value>Облако: раскрыта панель настроек сервера</value>
+    </title>
+    <id>23966</id>
+    <valueType>
+      <types>Boolean</types>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
   </attributes>
   <formCommands>
     <name>ЗамерПослеИзменения</name>
