@@ -33,7 +33,7 @@ double MeasureStreamGiBps(const std::size_t elems,
         for (unsigned int ti = 0; ti < threads; ++ti) {
             const std::size_t begin = static_cast<std::size_t>(ti) * chunk;
             const std::size_t end = std::min(elems, begin + chunk);
-            pool.emplace_back([&a, &b, &c, begin, end, mode] {
+            pool.emplace_back([&a, &b, &c, begin, end, mode, kScalar] {
                 if (mode == 0) {
                     for (std::size_t i = begin; i < end; ++i) c[i] = a[i];
                 } else if (mode == 1) {

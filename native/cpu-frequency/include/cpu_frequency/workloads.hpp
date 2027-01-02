@@ -21,6 +21,7 @@ std::string RunIoBenchmarkJson(const std::string& mode, std::uint32_t duration_m
 std::string RunCpuWorkloadsJson(std::uint32_t max_threads = 0U);
 std::string RunMemoryWorkloadsJson(std::uint32_t max_threads = 0U);
 std::string RunSyncBenchJson();
+std::string RunPowerStatesJson(std::uint32_t duration_ms = 2'000U);
 std::string RunStressRunnerJson(std::uint32_t duration_ms = 10'000U,
                                 std::uint32_t window_ms = 2'000U);
 

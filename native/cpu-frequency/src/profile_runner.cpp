@@ -101,6 +101,8 @@ std::string RunProfileJson(const std::string& profile_json) {
         items.push_back(RunMemoryWorkloadsJson(max_threads));
     } else if (profile == "sync_bench") {
         items.push_back(RunSyncBenchJson());
+    } else if (profile == "power_states" || profile == "cstate_pstate" || profile == "pstate_ramp") {
+        items.push_back(RunPowerStatesJson(duration_ms));
     } else if (profile == "stress_soak") {
         items.push_back(RunStressRunnerJson(duration_ms == 0U ? 4'000U : duration_ms,
                                             window_ms == 0U ? 1'000U : window_ms));

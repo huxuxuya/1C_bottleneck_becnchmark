@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(CpuFrequencyProbe VERSION 0.9.2 LANGUAGES CXX)
+project(CpuFrequencyProbe VERSION 0.9.3 LANGUAGES CXX)
 
 option(BUILD_NATIVEAPI_COMPONENT "Build the 1C Native API shared library" OFF)
 option(BUILD_BENCHMARK_CLI "Build the standalone benchmark runner" ON)
@@ -14,6 +14,7 @@ add_library(cpu_frequency_core STATIC
     src/json.cpp
     src/mem_workloads.cpp
     src/net_bench.cpp
+    src/power_states.cpp
     src/process_info.cpp
     src/profile_runner.cpp
     src/stress_runner.cpp
