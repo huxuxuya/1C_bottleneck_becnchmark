@@ -2293,7 +2293,6 @@
 		ОбновитьКаталогОблакаВыполнить(Неопределено);
 	Иначе
 		УстановитьВидимостьНастроекСервераОблакаНаКлиенте(Истина);
-		ТекущийЭлемент = Элементы.ПолеОблакоАдрес;
 	КонецЕсли;
 
 КонецПроцедуры
@@ -2335,19 +2334,16 @@
 
 	Элементы.ГруппаНижняяПанельСравнения.Видимость = Ложь;
 	Элементы.ВкладкиПульта.ТекущаяСтраница = Элементы.СтраницаОблако;
+	СинхронизироватьВидимостьНативнойШапкиНаКлиенте();
 	УстановитьВидимостьНастроекСервераОблакаНаКлиенте(Истина);
-	ТекущийЭлемент = Элементы.ПолеОблакоАдрес;
 
 КонецПроцедуры
 
 &НаКлиенте
 Процедура ПереключитьПоказАдресаОблака(Команда) Экспорт
 
-	ПоказатьНастройки = Не Элементы.ГруппаОблакоНастройки.Видимость;
+	ПоказатьНастройки = Не (ОблакоНастройкиОткрыты = Истина);
 	УстановитьВидимостьНастроекСервераОблакаНаКлиенте(ПоказатьНастройки);
-	Если ПоказатьНастройки Тогда
-		ТекущийЭлемент = Элементы.ПолеОблакоАдрес;
-	КонецЕсли;
 
 КонецПроцедуры
 
@@ -2377,9 +2373,9 @@
 	Если ПустаяСтрока(СокрЛП(ОблакоАдрес)) Тогда
 		Элементы.ГруппаНижняяПанельСравнения.Видимость = Ложь;
 		Элементы.ВкладкиПульта.ТекущаяСтраница = Элементы.СтраницаОблако;
+		СинхронизироватьВидимостьНативнойШапкиНаКлиенте();
 		УстановитьВидимостьНастроекСервераОблакаНаКлиенте(Истина);
-		ТекущийЭлемент = Элементы.ПолеОблакоАдрес;
-		ВывестиСообщениеПользователю("Сначала укажите URL облака и нажмите «Сохранить».");
+		ВывестиСообщениеПользователю("Сначала укажите URL облака и нажмите «✎ Изменить».");
 		Возврат;
 	КонецЕсли;
 
@@ -2503,7 +2499,9 @@
 &НаКлиенте
 Процедура УстановитьВидимостьНастроекСервераОблакаНаКлиенте(Знач Показывать)
 
-	Элементы.ГруппаОблакоНастройки.Видимость = Показывать;
+	ОблакоНастройкиОткрыты = (Показывать = Истина);
+	Элементы.ГруппаОблакоНастройки.Видимость = Ложь;
+	ОбновитьHTMLОблакаНаСервере(МаршрутИдётВыполнениеНаКлиенте());
 
 КонецПроцедуры
 
@@ -9805,9 +9803,10 @@
 
 	НаСтарте = (Элементы.ВкладкиПульта.ТекущаяСтраница = Элементы.СтраницаСтарт);
 	НаОблаке = (Элементы.ВкладкиПульта.ТекущаяСтраница = Элементы.СтраницаОблако);
-	Элементы.ГруппаСтартШапка.Видимость = Не НаСтарте;
+	Элементы.ГруппаСтартШапка.Видимость = (Не НаСтарте И Не НаОблаке);
 	Элементы.ПолеШапкаЗаметкаПрогона.Видимость = Не НаОблаке;
 	Элементы.ГруппаНижняяПанельСравнения.Видимость = (Не НаСтарте И Не НаОблаке);
+	Элементы.ГруппаОблакоНастройки.Видимость = Ложь;
 	Элементы.ШапкаСекцииДиагностика.Видимость = Ложь;
 	Элементы.КомандыДиагностикиСтарта.Видимость = Ложь;
 	Элементы.ГруппаСтартСравнениеПодвал.Видимость = Ложь;
@@ -9817,7 +9816,7 @@
 
 КонецПроцедуры
 
-&НаКлиенте
+&НаКлиентеНаСервереБезКонтекста
 Функция КороткаяПодписьПрофиляШапки(Знач Код, Знач Представление)
 
 	Если Код = "guest-fast-single" Тогда
@@ -13447,12 +13446,13 @@
 	ОблакоЗакрепленныеДляСравнения = "";
 	ОблакоЗагруженоУспешно = Ложь;
 	ОблакоЗамеры.Очистить();
+	Элементы.ГруппаОблакоНастройки.Видимость = Ложь;
 	Если ПустаяСтрока(ОблакоАдрес) Тогда
-		Элементы.ГруппаОблакоНастройки.Видимость = Истина;
-		ОблакоТекстОшибкиHTML = "Укажите URL облака и нажмите «Сохранить».";
-		Элементы.ПолеОблакоСтатус.Заголовок = "Укажите URL облака и нажмите «Сохранить».";
+		ОблакоНастройкиОткрыты = Истина;
+		ОблакоТекстОшибкиHTML = "Укажите URL облака в панели настроек сервера выше.";
+		Элементы.ПолеОблакоСтатус.Заголовок = "Укажите URL облака.";
 	Иначе
-		Элементы.ГруппаОблакоНастройки.Видимость = Ложь;
+		ОблакоНастройкиОткрыты = Ложь;
 		ОблакоТекстОшибкиHTML = "";
 		Элементы.ПолеОблакоСтатус.Заголовок = "Каталог загрузится при открытии вкладки.";
 	КонецЕсли;
@@ -13954,10 +13954,35 @@
 	КонецЕсли;
 	СтандартнаяОбработка = Ложь;
 	Команда = Сред(Адрес, СтрНайти(Адрес, "1c-action:") + 10);
-	Если Команда = "refresh" Тогда
+	Если Команда = "run" Тогда
+		ВыполнитьПрогонВыполнить(Неопределено);
+	ИначеЕсли Команда = "stop" Тогда
+		ОстановитьПрогон(Неопределено);
+	ИначеЕсли Команда = "profile-help" Тогда
+		ПоказатьСправкуОПрофиле(Неопределено);
+	ИначеЕсли Команда = "stand-settings" Тогда
+		НастроитьСтенд(Неопределено);
+	ИначеЕсли СтрНачинаетсяС(Команда, "run-profile:") Тогда
+		НовыйКод = СокрЛП(Сред(Команда, 13));
+		Если Не ПустаяСтрока(НовыйКод) Тогда
+			ГостьКодПрофиля = НовыйКод;
+			ПолеГостьКодПрофиляПриИзменении(Неопределено);
+			ОбновитьHTMLОблакаНаСервере(МаршрутИдётВыполнениеНаКлиенте());
+		КонецЕсли;
+	ИначеЕсли Команда = "refresh" Или Команда = "test-cloud" Тогда
 		ОбновитьКаталогОблакаВыполнить(Неопределено);
 	ИначеЕсли Команда = "settings" Тогда
 		ПереключитьПоказАдресаОблака(Неопределено);
+	ИначеЕсли Команда = "close-settings" Тогда
+		УстановитьВидимостьНастроекСервераОблакаНаКлиенте(Ложь);
+	ИначеЕсли Команда = "edit-url" Тогда
+		Оповещение = Новый ОписаниеОповещения("ПослеВводаАдресаОблака", ЭтотОбъект);
+		ПоказатьВводСтроки(Оповещение, СокрЛП(Строка(ОблакоАдрес)),
+			"URL API сервера облака (например https://bench.example.com/api)", 250);
+	ИначеЕсли Команда = "edit-author" Тогда
+		Оповещение = Новый ОписаниеОповещения("ПослеВводаАвтораОблака", ЭтотОбъект);
+		ПоказатьВводСтроки(Оповещение, СокрЛП(Строка(ОблакоАвтор)),
+			"Автор для подписи отправляемых замеров (ник или компания)", 100);
 	ИначеЕсли Команда = "share" Тогда
 		ОтправитьПрогонВОблако(Неопределено);
 	ИначеЕсли Команда = "back-stand" Тогда
@@ -14035,7 +14060,39 @@
 		Возврат;
 	КонецЕсли;
 	ОблакоФильтрПоиск = СокрЛП(Строка(ВведённаяСтрока));
-	ОбновитьHTMLОблакаНаСервере();
+	ОбновитьHTMLОблакаНаСервере(МаршрутИдётВыполнениеНаКлиенте());
+
+КонецПроцедуры
+
+&НаКлиенте
+Процедура ПослеВводаАдресаОблака(ВведённаяСтрока, ДополнительныеПараметры) Экспорт
+
+	Если ВведённаяСтрока = Неопределено Тогда
+		Возврат;
+	КонецЕсли;
+	ОблакоАдрес = СокрЛП(Строка(ВведённаяСтрока));
+	СохранитьНастройкиОблакаНаСервере(ОблакоАдрес, ОблакоАвтор);
+	Если Не ПустаяСтрока(ОблакоАдрес) Тогда
+		ОбновитьКаталогОблакаВыполнить(Неопределено, Ложь);
+		ПоказатьОповещениеПользователя("Адрес облака сохранён", , ОблакоАдрес);
+	Иначе
+		ОблакоЗагруженоУспешно = Ложь;
+		ОблакоТекстОшибкиHTML = "Укажите URL облака в панели настроек сервера выше.";
+		ОбновитьHTMLОблакаНаСервере(МаршрутИдётВыполнениеНаКлиенте());
+	КонецЕсли;
+
+КонецПроцедуры
+
+&НаКлиенте
+Процедура ПослеВводаАвтораОблака(ВведённаяСтрока, ДополнительныеПараметры) Экспорт
+
+	Если ВведённаяСтрока = Неопределено Тогда
+		Возврат;
+	КонецЕсли;
+	ОблакоАвтор = СокрЛП(Строка(ВведённаяСтрока));
+	СохранитьНастройкиОблакаНаСервере(ОблакоАдрес, ОблакоАвтор);
+	ОбновитьHTMLОблакаНаСервере(МаршрутИдётВыполнениеНаКлиенте());
+	ПоказатьОповещениеПользователя("Автор сохранён", , ОблакоАвтор);
 
 КонецПроцедуры
 
@@ -14062,7 +14119,82 @@
 КонецФункции
 
 &НаСервере
-Процедура ОбновитьHTMLОблакаНаСервере()
+Процедура ОбновитьHTMLОблакаНаСервере(Знач ИдётВыполнение = Ложь)
+
+	// Верхняя HTML-шапка запуска (единый стиль со «Стендом», без серой нативной панели)
+	ТекущийКодП = СокрЛП(Строка(ГостьКодПрофиля));
+	Если ПустаяСтрока(ТекущийКодП) Тогда
+		ТекущийКодП = "guest-fast-single";
+	КонецЕсли;
+	Если ИдётВыполнение = Истина Тогда
+		СтатусЗап = СокрЛП(Строка(Элементы.СтатусШапки.Заголовок));
+		Если ПустаяСтрока(СтатусЗап) Тогда
+			СтатусЗап = "Выполняется диагностика…";
+		КонецЕсли;
+		ШапкаЗапускаHTML = "<div class=""launch"">"
+			+ "<div class=""l-left""><span class=""run-live"">● Выполняется…</span>"
+			+ "<span class=""run-st"">" + ЭкранироватьHTMLСтенда(СтатусЗап) + "</span></div>"
+			+ "<div class=""l-right""><a class=""btn-stop"" href=""#1c-action:stop"">■ Остановить</a></div></div>";
+	Иначе
+		КнопкиПрофШапки = "";
+		Для Каждого ЭлП Из Элементы.ПолеГостьКодПрофиля.СписокВыбора Цикл
+			КодП = СокрЛП(Строка(ЭлП.Значение));
+			КнопкиПрофШапки = КнопкиПрофШапки
+				+ "<a class=""pf-btn" + ?(КодП = ТекущийКодП, " on", "")
+				+ """ href=""#1c-action:run-profile:" + ЭкранироватьHTMLСтенда(КодП)
+				+ """ title=""" + ЭкранироватьHTMLСтенда(ЭлП.Представление) + """>"
+				+ ЭкранироватьHTMLСтенда(КороткаяПодписьПрофиляШапки(КодП, ЭлП.Представление)) + "</a>";
+		КонецЦикла;
+		ШапкаЗапускаHTML = "<div class=""launch"">"
+			+ "<div class=""l-left"">"
+			+ "<a class=""btn-run"" href=""#1c-action:run"">▶ Запустить диагностику</a>"
+			+ "<div class=""pf-seg"">" + КнопкиПрофШапки + "</div>"
+			+ "<a class=""ic-btn"" href=""#1c-action:profile-help"" title=""Что проверяет выбранный профиль"">?</a>"
+			+ "</div>"
+			+ "<div class=""l-right"">"
+			+ "<span class=""l-hint"">тест. записи очищаются · 1 поток</span>"
+			+ "<a class=""ghost-btn"" href=""#1c-action:stand-settings"">⚙ Настройки стенда</a>"
+			+ "</div></div>";
+	КонецЕсли;
+
+	// Раскрываемая премиальная HTML-панель настроек сервера облака
+	НастройкиОткрыты = (ОблакоНастройкиОткрыты = Истина);
+	ДроверНастроекHTML = "";
+	Если НастройкиОткрыты Тогда
+		АдресСтр = СокрЛП(Строка(ОблакоАдрес));
+		АвторСтр = СокрЛП(Строка(ОблакоАвтор));
+		Если ПустаяСтрока(АдресСтр) Тогда
+			СтатусСвязиHTML = "<span class=""conn conn-wait"">● Не указан</span>";
+		ИначеЕсли ОблакоЗагруженоУспешно = Истина Тогда
+			СтатусСвязиHTML = "<span class=""conn conn-ok"">● Подключено</span>";
+		ИначеЕсли Не ПустаяСтрока(СокрЛП(Строка(ОблакоТекстОшибкиHTML))) Тогда
+			СтатусСвязиHTML = "<span class=""conn conn-err"">● Нет ответа</span>";
+		Иначе
+			СтатусСвязиHTML = "<span class=""conn conn-wait"">● Не проверено</span>";
+		КонецЕсли;
+		Инициал = ?(ПустаяСтрока(АвторСтр), "?", ВРег(Лев(АвторСтр, 1)));
+		ДроверНастроекHTML = "<div class=""drawer"">"
+			+ "<div class=""dr-grid"">"
+			+ "<div class=""dr-card"">"
+			+ "<div class=""dr-lbl""><span>Адрес каталога (API)</span>" + СтатусСвязиHTML + "</div>"
+			+ "<div class=""dr-val"">"
+			+ "<span class=""dr-url" + ?(ПустаяСтрока(АдресСтр), " empty", "") + """ title=""" + ЭкранироватьHTMLСтенда(АдресСтр) + """>"
+			+ ЭкранироватьHTMLСтенда(?(ПустаяСтрока(АдресСтр), "Не задан — укажите URL", АдресСтр)) + "</span>"
+			+ "<a class=""dr-edit"" href=""#1c-action:edit-url"">✎ Изменить</a>"
+			+ "</div></div>"
+			+ "<div class=""dr-card"">"
+			+ "<div class=""dr-lbl""><span>Автор публикации</span><span class=""dr-sub"">подпись ваших замеров</span></div>"
+			+ "<div class=""dr-val"">"
+			+ "<span class=""avatar"">" + ЭкранироватьHTMLСтенда(Инициал) + "</span>"
+			+ "<span class=""dr-author" + ?(ПустаяСтрока(АвторСтр), " empty", "") + """>"
+			+ ЭкранироватьHTMLСтенда(?(ПустаяСтрока(АвторСтр), "Не указан", АвторСтр)) + "</span>"
+			+ "<a class=""dr-edit"" href=""#1c-action:edit-author"">✎ Изменить</a>"
+			+ "</div></div>"
+			+ "<div class=""dr-acts"">"
+			+ "<a class=""btn pri"" href=""#1c-action:test-cloud"">↻ Проверить связь</a>"
+			+ "<a class=""btn"" href=""#1c-action:close-settings"" title=""Свернуть панель настроек"">Готово ✕</a>"
+			+ "</div></div></div>";
+	КонецЕсли;
 
 	ТекРежим = ?(ТекущийРежимФайловый = Истина, "Файловый", "Клиент-серверный");
 	ОпорныйB = ОпорныйИндексЛокальногоBНаСервере();
@@ -14159,7 +14291,7 @@
 		+ "<div class=""rbtns"">"
 		+ "<a class=""btn"" href=""#1c-action:share"" title=""Отправить последний локальный замер в каталог облака"">↑ Поделиться…</a>"
 		+ "<a class=""btn"" href=""#1c-action:refresh"" title=""Перезагрузить каталог с сервера облака"">↻ Обновить</a>"
-		+ "<a class=""btn"" href=""#1c-action:settings"" title=""Настроить URL сервера и автора"">⚙ Сервер</a>"
+		+ "<a class=""btn" + ?(НастройкиОткрыты, " on", "") + """ href=""#1c-action:settings"" title=""Настроить URL сервера и автора"">⚙ Сервер</a>"
 		+ "</div></div>";
 
 	// Полоса распределения (PassMark percentile + IQR)
@@ -14351,8 +14483,22 @@
 
 	ОблакоHTML = "<!DOCTYPE html><html><head><meta charset=""utf-8""><style>"
 		+ "*{box-sizing:border-box;margin:0;padding:0}"
-		+ "html,body{height:100%;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#18181b;font-size:11px;line-height:1.25;overflow:hidden}"
-		+ ".card{display:flex;flex-direction:column;height:100%;background:#fff;border:1px solid #d4d4d8;border-radius:7px;overflow:hidden}"
+		+ "html,body{height:100%;background:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#18181b;font-size:11px;line-height:1.25;overflow:hidden}"
+		+ ".shell{display:flex;flex-direction:column;gap:6px;height:100%}"
+		+ ".launch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;background:#fff;border:1px solid #d4d4d8;border-radius:7px;flex-shrink:0;box-shadow:0 1px 2px rgba(15,23,42,.04)}"
+		+ ".l-left,.l-right{display:flex;align-items:center;gap:6px;min-width:0}"
+		+ ".btn-run{display:inline-flex;align-items:center;gap:5px;padding:4.5px 13px;background:#facc15;border:1px solid #eab308;border-radius:5px;color:#18181b;font-size:10.5px;font-weight:700;white-space:nowrap;box-shadow:0 1px 1px rgba(0,0,0,.04)}"
+		+ ".btn-run:hover{background:#fde047}"
+		+ ".btn-stop{display:inline-flex;align-items:center;gap:5px;padding:4.5px 12px;background:#fef2f2;border:1px solid #fca5a5;border-radius:5px;color:#991b1b;font-size:10px;font-weight:700;white-space:nowrap}"
+		+ ".run-live{background:#f0fdfa;color:#0f766e;border:1px solid #99f6e4;border-radius:4px;padding:2px 7px;font-size:9.5px;font-weight:700;white-space:nowrap}"
+		+ ".run-st{font-size:10px;color:#52525b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+		+ ".pf-seg{display:inline-flex;background:#f4f4f5;border:1px solid #e4e4e7;border-radius:5px;padding:1.5px;gap:1px}"
+		+ ".pf-btn{padding:2.5px 8px;border-radius:3.5px;font-size:9.5px;font-weight:500;color:#52525b;white-space:nowrap}"
+		+ ".pf-btn.on{background:#fff;color:#18181b;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08)}"
+		+ ".ic-btn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid #d4d4d8;border-radius:5px;background:#fff;color:#0f766e;font-size:10px;font-weight:700}"
+		+ ".l-hint{font-size:9px;color:#71717a;white-space:nowrap}"
+		+ ".ghost-btn{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;background:#fff;border:1px solid #d4d4d8;border-radius:5px;color:#27272a;font-size:9.5px;font-weight:600;white-space:nowrap}"
+		+ ".card{display:flex;flex-direction:column;flex:1;min-height:0;background:#fff;border:1px solid #d4d4d8;border-radius:7px;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,.04)}"
 		+ "a{color:inherit;text-decoration:none}a>*{pointer-events:none}a:hover,a:focus{outline:1px solid #0f766e;outline-offset:-1px}"
 		+ ".top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:#fcfcfd;border-bottom:1px solid #e4e4e7;flex-shrink:0;flex-wrap:wrap}"
 		+ ".flts,.rbtns,.chips,.acts,.empty-acts,.meta-l,.dist-l{display:flex;align-items:center;gap:4px;flex-wrap:wrap}"
@@ -14360,8 +14506,22 @@
 		+ ".sg{font-size:9px;font-weight:600;color:#52525b;padding:2px 7px;border-radius:3.5px;white-space:nowrap}"
 		+ ".sg.on{background:#fff;color:#18181b;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08)}"
 		+ ".flt,.btn{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:600;color:#3f3f46;background:#fff;border:1px solid #d4d4d8;border-radius:5px;padding:2.5px 8px;white-space:nowrap;cursor:pointer}"
-		+ ".flt.on{background:#f0fdfa;border-color:#0f766e;color:#0f766e}"
+		+ ".flt.on,.btn.on{background:#f0fdfa;border-color:#0f766e;color:#0f766e}"
 		+ ".btn.pri{background:#0f766e;border-color:#0f766e;color:#fff}"
+		+ ".drawer{padding:10px 12px;background:linear-gradient(180deg,#f8fafc 0%,#f1f5f9 100%);border-bottom:1px solid #cbd5e1;flex-shrink:0}"
+		+ ".dr-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) auto;gap:10px;align-items:stretch}"
+		+ ".dr-card{background:#fff;border:1px solid #e2e8f0;border-radius:7px;padding:7px 10px;display:flex;flex-direction:column;gap:4px;box-shadow:0 1px 2px rgba(15,23,42,.03);min-width:0}"
+		+ ".dr-lbl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:7.5px;font-weight:700;text-transform:uppercase;letter-spacing:.045em;color:#64748b}"
+		+ ".dr-sub{text-transform:none;font-weight:500;letter-spacing:0;color:#94a3b8}"
+		+ ".dr-val{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}"
+		+ ".dr-url{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;color:#0f172a;background:#f8fafc;border:1px solid #e2e8f0;border-radius:4px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}"
+		+ ".dr-url.empty,.dr-author.empty{color:#94a3b8;font-style:italic}"
+		+ ".avatar{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#ccfbf1;color:#0f766e;font-size:10px;font-weight:800;flex-shrink:0}"
+		+ ".dr-author{font-size:10.5px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}"
+		+ ".dr-edit{font-size:8.5px;font-weight:700;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;border-radius:4px;padding:2px 7px;white-space:nowrap;flex-shrink:0}"
+		+ ".dr-acts{display:flex;flex-direction:column;justify-content:center;gap:5px}"
+		+ ".conn{font-size:7.5px;font-weight:700;text-transform:none;letter-spacing:0;padding:1px 6px;border-radius:99px;white-space:nowrap}"
+		+ ".conn-ok{background:#dcfce7;color:#166534}.conn-err{background:#fee2e2;color:#991b1b}.conn-wait{background:#fef3c7;color:#92400e}"
 		+ ".dist{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 10px;background:#f0fdfa;border-bottom:1px solid #ccfbf1;flex-shrink:0;font-size:9.5px}"
 		+ ".pct-hi{background:#0f766e;color:#fff;font-weight:700;font-size:9px;padding:1px 6px;border-radius:4px;white-space:nowrap}"
 		+ ".vs-bar{display:flex;align-items:center;gap:10px;padding:4px 10px;background:#f8fafc;border-bottom:1px solid #e2e8f0;flex-shrink:0}"
@@ -14407,9 +14567,9 @@
 		+ ".empty-d{font-size:10.5px;color:#52525b;line-height:1.45;margin-bottom:16px}"
 		+ ".empty-acts{justify-content:center;gap:8px}"
 		+ ".ftr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px;background:#fafafa;border-top:1px solid #e4e4e7;font-size:8.5px;color:#52525b;flex-shrink:0}"
-		+ "</style></head><body><div class=""card"">"
-		+ ТулбарHTML + ПолосаПерцHTML + VsManyHTML + ТелоHTML + ПодвалHTML
-		+ "</div></body></html>";
+		+ "</style></head><body><div class=""shell"">" + ШапкаЗапускаHTML + "<div class=""card"">"
+		+ ТулбарHTML + ДроверНастроекHTML + ПолосаПерцHTML + VsManyHTML + ТелоHTML + ПодвалHTML
+		+ "</div></div></body></html>";
 
 КонецПроцедуры
 

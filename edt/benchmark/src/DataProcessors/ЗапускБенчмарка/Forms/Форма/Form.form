@@ -20165,6 +20165,23 @@
       <common>true</common>
     </edit>
   </attributes>
+  <attributes>
+    <name>ОблакоНастройкиОткрыты</name>
+    <title>
+      <key>ru</key>
+      <value>Облако: раскрыта панель настроек сервера</value>
+    </title>
+    <id>23966</id>
+    <valueType>
+      <types>Boolean</types>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
   <formCommands>
     <name>ЗамерПослеИзменения</name>
     <title>
