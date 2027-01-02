@@ -55,6 +55,13 @@ int main() {
         "{\"profile\":\"disk_meta\",\"durationMs\":60}");
     Expect(meta.find("\"createOpsPerSec\":") != std::string::npos, "disk_meta missing createOpsPerSec");
 
+    const std::string pwr = cpu_frequency::RunProfileJson(
+        "{\"profile\":\"power_states\",\"durationMs\":500}");
+    Expect(pwr.find("\"cstateLadder\":[") != std::string::npos, "power_states missing cstateLadder");
+    Expect(pwr.find("\"quantaUs\":[") != std::string::npos, "power_states missing quantaUs");
+    Expect(pwr.find("\"rampUpRatio\":") != std::string::npos, "power_states missing rampUpRatio");
+    Expect(pwr.find("\"sustainedRatio\":") != std::string::npos, "power_states missing sustainedRatio");
+
     const std::string unknown = cpu_frequency::RunProfileJson("nonexistent_profile");
     Expect(unknown.find("\"available\":false") != std::string::npos, "unknown profile must report available:false");
 

@@ -203,7 +203,7 @@ std::string RunCpuWorkloadsJson(const std::uint32_t max_threads) {
         std::vector<std::uint64_t> sums(threads, 0U);
         const auto t0 = Clock::now();
         for (unsigned int ti = 0; ti < threads; ++ti) {
-            pool.emplace_back([&sums, ti] { sums[ti] = KernelSha256(kBlocksPerThread); });
+            pool.emplace_back([&sums, ti, kBlocksPerThread] { sums[ti] = KernelSha256(kBlocksPerThread); });
         }
         for (auto& th : pool) th.join();
         const auto t1 = Clock::now();
