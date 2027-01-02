@@ -114,11 +114,12 @@
 Процедура ПриОткрытии(Отказ)
 
 	ПоказатьКлиентСтарта();
-	Если Элементы.ГруппаПервыйЗапуск.Видимость Тогда
-		Элементы.ГруппаПервыйЗапуск.Видимость = ПустаяСтрока(ИдентификаторПрогона)
+	Элементы.ГруппаПервыйЗапуск.Видимость = Ложь;
+	Если Элементы.ПервыйЗапускHTMLПоле.Видимость Тогда
+		Элементы.ПервыйЗапускHTMLПоле.Видимость = ПустаяСтрока(ИдентификаторПрогона)
 			И НайтиЛокальнуюСтрокуИсторииНаКлиенте() = Неопределено;
 	КонецЕсли;
-	Элементы.КнопкаНастроитьСтенд.Видимость = Не Элементы.ГруппаПервыйЗапуск.Видимость;
+	Элементы.КнопкаНастроитьСтенд.Видимость = Не Элементы.ПервыйЗапускHTMLПоле.Видимость;
 	ПоследнийПрименённыйПросмотрСтарта = "";
 	ОблакоКаталогЗагружалсяНаКлиенте = Ложь;
 	НомерТикаОпросаTPC1C = -5;
@@ -2303,9 +2304,11 @@
 Процедура НастроитьСтенд(Команда)
 
 	ИнициализироватьПервыйЗапускНаСервере();
-	Элементы.ГруппаПервыйЗапуск.Видимость = Истина;
+	ПервыйЗапускРежимОтмены = Истина;
+	Элементы.ГруппаПервыйЗапуск.Видимость = Ложь;
+	Элементы.ПервыйЗапускHTMLПоле.Видимость = Истина;
 	Элементы.КнопкаНастроитьСтенд.Видимость = Ложь;
-	Элементы.КнопкаПервыйЗапускПропустить.Заголовок = "Отмена";
+	ОбновитьHTMLПервогоЗапускаНаСервере();
 
 КонецПроцедуры
 
@@ -2314,7 +2317,9 @@
 
 	СохранитьПервыйЗапускНаСервере(Истина);
 	Элементы.ГруппаПервыйЗапуск.Видимость = Ложь;
+	Элементы.ПервыйЗапускHTMLПоле.Видимость = Ложь;
 	Элементы.КнопкаНастроитьСтенд.Видимость = Истина;
+	ОбновитьHTMLОблакаНаСервере(МаршрутИдётВыполнениеНаКлиенте());
 	ВывестиСообщениеПользователю("Настройки стенда сохранены.");
 
 КонецПроцедуры
@@ -2323,11 +2328,176 @@
 Процедура ПервыйЗапускПропустить(Команда)
 
 	ИнициализироватьПервыйЗапускНаСервере();
-	Если Элементы.ГруппаПервыйЗапуск.Видимость Тогда
+	Если Элементы.ПервыйЗапускHTMLПоле.Видимость Или Элементы.ГруппаПервыйЗапуск.Видимость Тогда
 		СохранитьПервыйЗапускНаСервере(Ложь);
 	КонецЕсли;
 	Элементы.ГруппаПервыйЗапуск.Видимость = Ложь;
+	Элементы.ПервыйЗапускHTMLПоле.Видимость = Ложь;
 	Элементы.КнопкаНастроитьСтенд.Видимость = Истина;
+
+КонецПроцедуры
+
+&НаКлиенте
+Процедура ПервыйЗапускHTMLПолеПриНажатии(Элемент, ДанныеСобытия, СтандартнаяОбработка)
+
+	Адрес = АдресСсылкиHTML(ДанныеСобытия);
+	Если СтрНайти(Адрес, "1c-action:") = 0 Тогда
+		Возврат;
+	КонецЕсли;
+	СтандартнаяОбработка = Ложь;
+	Команда = Сред(Адрес, СтрНайти(Адрес, "1c-action:") + 10);
+	Если Команда = "save" Тогда
+		ПервыйЗапускСохранить(Неопределено);
+	ИначеЕсли Команда = "cancel" Тогда
+		ПервыйЗапускПропустить(Неопределено);
+	ИначеЕсли Команда = "edit-author" Тогда
+		Оповещение = Новый ОписаниеОповещения("ПослеВводаПервыйЗапускАвтор", ЭтотОбъект);
+		ПоказатьВводСтроки(Оповещение, СокрЛП(Строка(ПервыйЗапускАвтор)),
+			"Ник или email (для отправки и фильтра «Мои»)", 100);
+	ИначеЕсли Команда = "edit-stand" Тогда
+		Оповещение = Новый ОписаниеОповещения("ПослеВводаПервыйЗапускСтенд", ЭтотОбъект);
+		ПоказатьВводСтроки(Оповещение, СокрЛП(Строка(ПервыйЗапускСтенд)),
+			"Название стенда (например: Домашний Docker)", 120);
+	ИначеЕсли Команда = "edit-tpc" Тогда
+		Оповещение = Новый ОписаниеОповещения("ПослеВводаПервыйЗапускЦиклыTPC1C", ЭтотОбъект);
+		ПоказатьВводЧисла(Оповещение, ?(ПервыйЗапускЦиклыTPC1C > 0, ПервыйЗапускЦиклыTPC1C, 200),
+			"Число циклов TPC-1C (отладка полного прогона)", 6, 0);
+	ИначеЕсли Команда = "toggle:test-ib" Тогда
+		ПервыйЗапускТестоваяИБ = Не (ПервыйЗапускТестоваяИБ = Истина);
+		ОбновитьHTMLПервогоЗапускаНаСервере();
+	ИначеЕсли Команда = "toggle:no-sql" Тогда
+		ПервыйЗапускАудитСУБД = Не (ПервыйЗапускАудитСУБД = Истина);
+		ОбновитьHTMLПервогоЗапускаНаСервере();
+	ИначеЕсли Команда = "toggle:no-upload" Тогда
+		ПервыйЗапускЗапретитьОтправку = Не (ПервыйЗапускЗапретитьОтправку = Истина);
+		ОбновитьHTMLПервогоЗапускаНаСервере();
+	ИначеЕсли Команда = "toggle:tpc-override" Тогда
+		ПервыйЗапускПереопределитьTPC1C = Не (ПервыйЗапускПереопределитьTPC1C = Истина);
+		ОбновитьHTMLПервогоЗапускаНаСервере();
+	КонецЕсли;
+
+КонецПроцедуры
+
+&НаКлиенте
+Процедура ПослеВводаПервыйЗапускАвтор(ВведённаяСтрока, ДополнительныеПараметры) Экспорт
+
+	Если ВведённаяСтрока = Неопределено Тогда
+		Возврат;
+	КонецЕсли;
+	ПервыйЗапускАвтор = СокрЛП(Строка(ВведённаяСтрока));
+	ОбновитьHTMLПервогоЗапускаНаСервере();
+
+КонецПроцедуры
+
+&НаКлиенте
+Процедура ПослеВводаПервыйЗапускСтенд(ВведённаяСтрока, ДополнительныеПараметры) Экспорт
+
+	Если ВведённаяСтрока = Неопределено Тогда
+		Возврат;
+	КонецЕсли;
+	ПервыйЗапускСтенд = СокрЛП(Строка(ВведённаяСтрока));
+	ОбновитьHTMLПервогоЗапускаНаСервере();
+
+КонецПроцедуры
+
+&НаКлиенте
+Процедура ПослеВводаПервыйЗапускЦиклыTPC1C(ВведённоеЧисло, ДополнительныеПараметры) Экспорт
+
+	Если ВведённоеЧисло = Неопределено Тогда
+		Возврат;
+	КонецЕсли;
+	Если ВведённоеЧисло > 0 Тогда
+		ПервыйЗапускЦиклыTPC1C = Окр(ВведённоеЧисло, 0);
+	КонецЕсли;
+	ОбновитьHTMLПервогоЗапускаНаСервере();
+
+КонецПроцедуры
+
+&НаСервере
+Процедура ОбновитьHTMLПервогоЗапускаНаСервере()
+
+	АвторСтр = СокрЛП(Строка(ПервыйЗапускАвтор));
+	СтендСтр = СокрЛП(Строка(ПервыйЗапускСтенд));
+	Инициал = ?(ПустаяСтрока(АвторСтр), "?", ВРег(Лев(АвторСтр, 1)));
+	ПодписьОтмены = ?(ПервыйЗапускРежимОтмены = Истина, "Отмена", "Пропустить");
+	РежимБейдж = ?(ПервыйЗапускРежимОтмены = Истина, "Параметры стенда", "Первый запуск");
+	ЧислоЦиклов = ?(ПервыйЗапускЦиклыTPC1C > 0, Окр(ПервыйЗапускЦиклыTPC1C, 0), 200);
+
+	ТестИБ = (ПервыйЗапускТестоваяИБ = Истина);
+	НетSQL = (ПервыйЗапускАудитСУБД = Истина);
+	НетОтпр = (ПервыйЗапускЗапретитьОтправку = Истина);
+	ПереопрTPC = (ПервыйЗапускПереопределитьTPC1C = Истина);
+
+	БлокЦиклов = ?(ПереопрTPC,
+		"<a class=""tpc-btn"" href=""#1c-action:edit-tpc"" title=""Изменить число циклов TPC-1C"">✎ " + Строка(ЧислоЦиклов) + " цикл.</a>",
+		"<span class=""sw-sub"">по умолч. 5 000 циклов</span>");
+
+	ПервыйЗапускHTML = "<!DOCTYPE html><html><head><meta charset=""utf-8""><style>"
+		+ "*{box-sizing:border-box;margin:0;padding:0}"
+		+ "html,body{height:100%;background:transparent;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0f172a;font-size:11px;line-height:1.25;overflow:hidden}"
+		+ "a{color:inherit;text-decoration:none}a>*{pointer-events:none}a:hover,a:focus{outline:1px solid #0f766e;outline-offset:-1px}"
+		+ ".panel{display:flex;flex-direction:column;gap:7px;padding:9px 12px;background:linear-gradient(180deg,#f8fafc 0%,#f1f5f9 100%);border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 2px 6px rgba(15,23,42,.06)}"
+		+ ".hdr{display:flex;align-items:center;justify-content:space-between;gap:10px}"
+		+ ".hdr-l{display:flex;align-items:center;gap:8px;min-width:0}"
+		+ ".ic{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;background:#0f766e;color:#fff;font-size:12px;font-weight:700;flex-shrink:0}"
+		+ ".title{font-size:12.5px;font-weight:700;color:#0f172a;white-space:nowrap}"
+		+ ".badge{font-size:8.5px;font-weight:700;color:#0f766e;background:#ccfbf1;border:1px solid #99f6e4;border-radius:99px;padding:1.5px 7px;white-space:nowrap}"
+		+ ".hdr-r{display:flex;align-items:center;gap:6px;flex-shrink:0}"
+		+ ".btn{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:600;color:#334155;background:#fff;border:1px solid #cbd5e1;border-radius:5px;padding:4px 10px;white-space:nowrap}"
+		+ ".btn.pri{background:#0f766e;border-color:#0f766e;color:#fff}"
+		+ ".row-id{display:grid;grid-template-columns:1fr 1fr;gap:8px}"
+		+ ".id-card{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid #e2e8f0;border-radius:7px;padding:6px 10px;box-shadow:0 1px 2px rgba(15,23,42,.03);min-width:0}"
+		+ ".id-l{display:flex;align-items:center;gap:8px;min-width:0;flex:1}"
+		+ ".av{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#ccfbf1;color:#0f766e;font-size:11px;font-weight:800;flex-shrink:0}"
+		+ ".av.st{background:#e0f2fe;color:#0369a1;font-size:11px}"
+		+ ".id-meta{display:flex;flex-direction:column;min-width:0;flex:1}"
+		+ ".lbl{font-size:7.5px;font-weight:700;text-transform:uppercase;letter-spacing:.045em;color:#64748b}"
+		+ ".val{font-size:11px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+		+ ".val.empty{color:#94a3b8;font-style:italic;font-weight:500}"
+		+ ".edit{font-size:8.5px;font-weight:700;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;border-radius:4px;padding:2px 7px;white-space:nowrap;flex-shrink:0}"
+		+ ".row-sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}"
+		+ ".sw-card{display:flex;flex-direction:column;gap:5px;background:#fff;border:1px solid #e2e8f0;border-radius:7px;padding:7px 9px;box-shadow:0 1px 2px rgba(15,23,42,.03);min-width:0}"
+		+ ".sw-card.on{border-color:#99f6e4;background:#f0fdfa}"
+		+ ".sw-card.warn-on{border-color:#fcd34d;background:#fffbeb}"
+		+ ".sw-top{display:flex;align-items:center;justify-content:space-between;gap:6px}"
+		+ ".sw-t{font-size:9.5px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+		+ ".sw-sub{font-size:8px;color:#64748b;line-height:1.25}"
+		+ ".tog{display:inline-flex;align-items:center;width:28px;height:15px;border-radius:99px;background:#cbd5e1;padding:2px;flex-shrink:0}"
+		+ ".tog.on{background:#0f766e;justify-content:flex-end}.tog.warn-on{background:#d97706;justify-content:flex-end}"
+		+ ".knob{width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}"
+		+ ".tpc-btn{align-self:flex-start;font-size:8px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;border-radius:4px;padding:1px 6px;white-space:nowrap}"
+		+ "</style></head><body><div class=""panel"">"
+		+ "<div class=""hdr""><div class=""hdr-l""><span class=""ic"">⚙</span>"
+		+ "<span class=""title"">Настройки стенда и разрешений</span>"
+		+ "<span class=""badge"">" + ЭкранироватьHTMLСтенда(РежимБейдж) + "</span></div>"
+		+ "<div class=""hdr-r"">"
+		+ "<a class=""btn"" href=""#1c-action:cancel"">" + ЭкранироватьHTMLСтенда(ПодписьОтмены) + "</a>"
+		+ "<a class=""btn pri"" href=""#1c-action:save"">✓ Сохранить настройки</a>"
+		+ "</div></div>"
+		+ "<div class=""row-id"">"
+		+ "<div class=""id-card""><div class=""id-l""><span class=""av"">" + ЭкранироватьHTMLСтенда(Инициал) + "</span>"
+		+ "<div class=""id-meta""><span class=""lbl"">Ник или email</span>"
+		+ "<span class=""val" + ?(ПустаяСтрока(АвторСтр), " empty", "") + """>" + ЭкранироватьHTMLСтенда(?(ПустаяСтрока(АвторСтр), "Не указан — для отправки и «Мои»", АвторСтр)) + "</span></div></div>"
+		+ "<a class=""edit"" href=""#1c-action:edit-author"">✎ Изменить</a></div>"
+		+ "<div class=""id-card""><div class=""id-l""><span class=""av st"">⌂</span>"
+		+ "<div class=""id-meta""><span class=""lbl"">Название стенда</span>"
+		+ "<span class=""val" + ?(ПустаяСтрока(СтендСтр), " empty", "") + """>" + ЭкранироватьHTMLСтенда(?(ПустаяСтрока(СтендСтр), "Например: Домашний Docker", СтендСтр)) + "</span></div></div>"
+		+ "<a class=""edit"" href=""#1c-action:edit-stand"">✎ Изменить</a></div>"
+		+ "</div>"
+		+ "<div class=""row-sw"">"
+		+ "<a class=""sw-card" + ?(ТестИБ, " on", "") + """ href=""#1c-action:toggle:test-ib"" title=""Для нагрузочных проб создаются и удаляются тестовые записи"">"
+		+ "<div class=""sw-top""><span class=""sw-t"">Тестовая ИБ</span><span class=""tog" + ?(ТестИБ, " on", "") + """><span class=""knob""></span></span></div>"
+		+ "<span class=""sw-sub"">Запись и очистка временных данных</span></a>"
+		+ "<a class=""sw-card" + ?(НетSQL, " warn-on", "") + """ href=""#1c-action:toggle:no-sql"" title=""Запретить SQL-запросы к настройкам и статистике СУБД"">"
+		+ "<div class=""sw-top""><span class=""sw-t"">Без SQL-аудита</span><span class=""tog" + ?(НетSQL, " warn-on", "") + """><span class=""knob""></span></span></div>"
+		+ "<span class=""sw-sub"">Не читать настройки и статистику СУБД</span></a>"
+		+ "<a class=""sw-card" + ?(НетОтпр, " warn-on", "") + """ href=""#1c-action:toggle:no-upload"" title=""Блокирует любую отправку замеров в облако"">"
+		+ "<div class=""sw-top""><span class=""sw-t"">Без отправки</span><span class=""tog" + ?(НетОтпр, " warn-on", "") + """><span class=""knob""></span></span></div>"
+		+ "<span class=""sw-sub"">Запретить публикацию в облако</span></a>"
+		+ "<div class=""sw-card" + ?(ПереопрTPC, " warn-on", "") + """>"
+		+ "<a class=""sw-top"" href=""#1c-action:toggle:tpc-override"" title=""Временная отладка числа циклов TPC-1C в полном прогоне""><span class=""sw-t"">Циклы TPC-1C</span><span class=""tog" + ?(ПереопрTPC, " warn-on", "") + """><span class=""knob""></span></span></a>"
+		+ БлокЦиклов + "</div>"
+		+ "</div></div></body></html>";
 
 КонецПроцедуры
 
@@ -14761,7 +14931,11 @@
 	ПервыйЗапускЗапретитьОтправку = НастройкиПервого.ЗапретитьОтправкуВОблако;
 	ПервыйЗапускПереопределитьTPC1C = НастройкиПервого.ПереопределитьЦиклыTPC1C;
 	ПервыйЗапускЦиклыTPC1C = ?(НастройкиПервого.ЧислоЦикловTPC1C > 0, НастройкиПервого.ЧислоЦикловTPC1C, 200);
-	Элементы.ГруппаПервыйЗапуск.Видимость = Не НастройкиПервого.Пройдено;
+	Элементы.ГруппаПервыйЗапуск.Видимость = Ложь;
+	Элементы.ПервыйЗапускHTMLПоле.Видимость = Не НастройкиПервого.Пройдено;
+	Если Элементы.ПервыйЗапускHTMLПоле.Видимость Тогда
+		ОбновитьHTMLПервогоЗапускаНаСервере();
+	КонецЕсли;
 
 КонецПроцедуры
 
