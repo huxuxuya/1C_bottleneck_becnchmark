@@ -25,7 +25,11 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
+#include <winsock2.h>
+#include <ws2tcpip.h>
 #include <windows.h>
+#include <iphlpapi.h>
+#include <netioapi.h>
 #include <processthreadsapi.h>
 #include <sysinfoapi.h>
 #include <winioctl.h>
@@ -37,9 +41,13 @@
 #include <cpuid.h>
 #endif
 #elif defined(__APPLE__)
+#include <ifaddrs.h>
 #include <mach/mach.h>
 #include <mach/mach_host.h>
+#include <mach/mach_time.h>
 #include <mach/vm_statistics.h>
+#include <net/if.h>
+#include <net/if_dl.h>
 #include <sys/mount.h>
 #include <sys/param.h>
 #include <sys/statvfs.h>
@@ -1003,6 +1011,269 @@ StorageInfo ReadLinuxStorageInfo() {
 
 } // namespace
 
+struct ClocksourceInfo {
+    bool available = false;
+    std::string source;
+    std::string current;
+    std::string available_list;
+    std::uint64_t frequency_hz = 0;
+    std::uint64_t timebase_numer = 0;
+    std::uint64_t timebase_denom = 0;
+};
+
+struct NumaNodeInfo {
+    std::uint32_t node_id = 0;
+    std::uint32_t cpu_count = 0;
+    std::uint64_t memory_total_bytes = 0;
+    std::uint64_t memory_free_bytes = 0;
+    bool memory_total_known = false;
+    bool memory_free_known = false;
+};
+
+struct NetworkInterfaceStats {
+    std::string name;
+    std::uint64_t rx_dropped = 0;
+    std::uint64_t tx_dropped = 0;
+    std::uint64_t rx_errors = 0;
+    std::uint64_t tx_errors = 0;
+    bool tx_dropped_known = true;
+};
+
+ClocksourceInfo ReadClocksourceInfo() {
+    ClocksourceInfo info;
+#if defined(__linux__)
+    info.source = "linux_clocksource";
+    info.current = ReadTrimmedFile("/sys/devices/system/clocksource/clocksource0/current_clocksource");
+    info.available_list = ReadTrimmedFile("/sys/devices/system/clocksource/clocksource0/available_clocksource");
+    info.available = !info.current.empty();
+#elif defined(_WIN32)
+    LARGE_INTEGER freq{};
+    info.source = "QPC";
+    if (QueryPerformanceFrequency(&freq) && freq.QuadPart > 0) {
+        info.available = true;
+        info.frequency_hz = static_cast<std::uint64_t>(freq.QuadPart);
+    }
+#elif defined(__APPLE__)
+    mach_timebase_info_data_t tb{};
+    info.source = "mach_absolute_time";
+    if (mach_timebase_info(&tb) == KERN_SUCCESS && tb.denom > 0U) {
+        info.available = true;
+        info.timebase_numer = tb.numer;
+        info.timebase_denom = tb.denom;
+    }
+#endif
+    return info;
+}
+
+#if defined(__linux__)
+std::uint32_t CountCpuList(const std::string& cpulist) {
+    if (cpulist.empty()) return 0U;
+    std::uint32_t count = 0U;
+    std::istringstream parts(cpulist);
+    std::string token;
+    while (std::getline(parts, token, ',')) {
+        const auto dash = token.find('-');
+        try {
+            if (dash == std::string::npos) {
+                (void)std::stoul(token);
+                ++count;
+            } else {
+                const auto lo = std::stoul(token.substr(0, dash));
+                const auto hi = std::stoul(token.substr(dash + 1));
+                if (hi >= lo) count += static_cast<std::uint32_t>(hi - lo + 1UL);
+            }
+        } catch (...) {}
+    }
+    return count;
+}
+
+std::uint64_t ParseLinuxNodeMemKb(const std::string& text, const std::string& key) {
+    std::istringstream lines(text);
+    std::string line;
+    while (std::getline(lines, line)) {
+        if (line.find(key) == std::string::npos) continue;
+        std::istringstream fields(line);
+        std::string token;
+        while (fields >> token) {
+            if (token == key) {
+                std::uint64_t kb = 0U;
+                if (fields >> kb) return kb * 1024U;
+            }
+        }
+    }
+    return 0U;
+}
+
+std::uint64_t ReadUnsignedSysfs(const std::filesystem::path& path) {
+    const auto text = ReadTrimmedFile(path.string());
+    if (text.empty()) return 0U;
+    try {
+        return std::stoull(text);
+    } catch (...) {
+        return 0U;
+    }
+}
+#endif
+
+std::pair<bool, std::vector<NumaNodeInfo>> ReadNumaNodes() {
+    std::vector<NumaNodeInfo> nodes;
+#if defined(__linux__)
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    const fs::path base("/sys/devices/system/node");
+    if (!fs::is_directory(base, ec)) return {false, nodes};
+    for (const auto& entry : fs::directory_iterator(base, ec)) {
+        if (ec) break;
+        const auto name = entry.path().filename().string();
+        if (name.rfind("node", 0) != 0 || name.size() <= 4U) continue;
+        bool digits = true;
+        for (std::size_t i = 4U; i < name.size(); ++i) {
+            if (!std::isdigit(static_cast<unsigned char>(name[i]))) {
+                digits = false;
+                break;
+            }
+        }
+        if (!digits) continue;
+        NumaNodeInfo node;
+        try {
+            node.node_id = static_cast<std::uint32_t>(std::stoul(name.substr(4U)));
+        } catch (...) {
+            continue;
+        }
+        node.cpu_count = CountCpuList(ReadTrimmedFile((entry.path() / "cpulist").string()));
+        const auto meminfo = ReadTrimmedFile((entry.path() / "meminfo").string());
+        if (!meminfo.empty()) {
+            const auto total = ParseLinuxNodeMemKb(meminfo, "MemTotal:");
+            const auto free_b = ParseLinuxNodeMemKb(meminfo, "MemFree:");
+            if (total > 0U) {
+                node.memory_total_bytes = total;
+                node.memory_total_known = true;
+            }
+            if (free_b > 0U || !meminfo.empty()) {
+                node.memory_free_bytes = free_b;
+                node.memory_free_known = true;
+            }
+        }
+        nodes.push_back(std::move(node));
+    }
+    std::sort(nodes.begin(), nodes.end(),
+              [](const NumaNodeInfo& a, const NumaNodeInfo& b) { return a.node_id < b.node_id; });
+    return {!nodes.empty(), nodes};
+#elif defined(_WIN32)
+    DWORD size = 0;
+    GetLogicalProcessorInformationEx(RelationNumaNode, nullptr, &size);
+    if (size == 0) return {false, nodes};
+    std::vector<unsigned char> buffer(size);
+    if (!GetLogicalProcessorInformationEx(
+            RelationNumaNode,
+            reinterpret_cast<PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX>(buffer.data()),
+            &size)) {
+        return {false, nodes};
+    }
+    std::size_t offset = 0;
+    while (offset < size) {
+        const auto* info =
+            reinterpret_cast<const SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX*>(buffer.data() + offset);
+        if (info->Size == 0) break;
+        if (info->Relationship == RelationNumaNode) {
+            NumaNodeInfo node;
+            node.node_id = static_cast<std::uint32_t>(info->NumaNode.NodeNumber);
+            KAFFINITY mask = info->NumaNode.GroupMask.Mask;
+            while (mask != 0) {
+                node.cpu_count += static_cast<std::uint32_t>(mask & 1U);
+                mask >>= 1U;
+            }
+            ULONGLONG available_bytes = 0;
+            if (GetNumaAvailableMemoryNodeEx(static_cast<USHORT>(node.node_id), &available_bytes)) {
+                node.memory_free_bytes = static_cast<std::uint64_t>(available_bytes);
+                node.memory_free_known = true;
+            }
+            nodes.push_back(node);
+        }
+        offset += info->Size;
+    }
+    std::sort(nodes.begin(), nodes.end(),
+              [](const NumaNodeInfo& a, const NumaNodeInfo& b) { return a.node_id < b.node_id; });
+    return {!nodes.empty(), nodes};
+#else
+    return {false, nodes};
+#endif
+}
+
+std::pair<bool, std::vector<NetworkInterfaceStats>> ReadNetworkInterfaceStats() {
+    std::vector<NetworkInterfaceStats> stats;
+#if defined(__linux__)
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    const fs::path net_dir("/sys/class/net");
+    if (!fs::is_directory(net_dir, ec)) return {false, stats};
+    for (const auto& entry : fs::directory_iterator(net_dir, ec)) {
+        if (ec) break;
+        const auto name = entry.path().filename().string();
+        if (name == "lo") continue;
+        const auto operstate = ReadTrimmedFile((entry.path() / "operstate").string());
+        if (operstate == "down") continue;
+        const auto stat_dir = entry.path() / "statistics";
+        if (!fs::is_directory(stat_dir, ec)) continue;
+        NetworkInterfaceStats item;
+        item.name = name;
+        item.rx_dropped = ReadUnsignedSysfs(stat_dir / "rx_dropped");
+        item.tx_dropped = ReadUnsignedSysfs(stat_dir / "tx_dropped");
+        item.rx_errors = ReadUnsignedSysfs(stat_dir / "rx_errors");
+        item.tx_errors = ReadUnsignedSysfs(stat_dir / "tx_errors");
+        item.tx_dropped_known = true;
+        stats.push_back(std::move(item));
+    }
+    std::sort(stats.begin(), stats.end(),
+              [](const NetworkInterfaceStats& a, const NetworkInterfaceStats& b) { return a.name < b.name; });
+    return {true, stats};
+#elif defined(_WIN32)
+    PMIB_IF_TABLE2 table = nullptr;
+    if (GetIfTable2(&table) != NO_ERROR || table == nullptr) return {false, stats};
+    for (ULONG i = 0; i < table->NumEntries; ++i) {
+        const auto& row = table->Table[i];
+        if (row.Type == IF_TYPE_SOFTWARE_LOOPBACK) continue;
+        if (row.OperStatus != IfOperStatusUp) continue;
+        NetworkInterfaceStats item;
+        item.name = Utf8(row.Alias);
+        if (item.name.empty()) item.name = "if" + std::to_string(row.InterfaceIndex);
+        item.rx_dropped = static_cast<std::uint64_t>(row.InDiscards);
+        item.tx_dropped = static_cast<std::uint64_t>(row.OutDiscards);
+        item.rx_errors = static_cast<std::uint64_t>(row.InErrors);
+        item.tx_errors = static_cast<std::uint64_t>(row.OutErrors);
+        item.tx_dropped_known = true;
+        stats.push_back(std::move(item));
+    }
+    FreeMibTable(table);
+    std::sort(stats.begin(), stats.end(),
+              [](const NetworkInterfaceStats& a, const NetworkInterfaceStats& b) { return a.name < b.name; });
+    return {true, stats};
+#elif defined(__APPLE__)
+    struct ifaddrs* ifaddr = nullptr;
+    if (getifaddrs(&ifaddr) != 0 || ifaddr == nullptr) return {false, stats};
+    for (auto* ifa = ifaddr; ifa != nullptr; ifa = ifa->ifa_next) {
+        if (ifa->ifa_name == nullptr || ifa->ifa_addr == nullptr) continue;
+        if ((ifa->ifa_flags & IFF_LOOPBACK) != 0 || (ifa->ifa_flags & IFF_UP) == 0) continue;
+        if (ifa->ifa_addr->sa_family != AF_LINK || ifa->ifa_data == nullptr) continue;
+        const auto* data = reinterpret_cast<const struct if_data*>(ifa->ifa_data);
+        NetworkInterfaceStats item;
+        item.name = ifa->ifa_name;
+        item.rx_dropped = static_cast<std::uint64_t>(data->ifi_iqdrops);
+        item.tx_dropped = 0U;
+        item.tx_dropped_known = false;
+        item.rx_errors = static_cast<std::uint64_t>(data->ifi_ierrors);
+        item.tx_errors = static_cast<std::uint64_t>(data->ifi_oerrors);
+        stats.push_back(std::move(item));
+    }
+    freeifaddrs(ifaddr);
+    std::sort(stats.begin(), stats.end(),
+              [](const NetworkInterfaceStats& a, const NetworkInterfaceStats& b) { return a.name < b.name; });
+    return {true, stats};
+#else
+    return {false, stats};
+#endif
+}
+
 std::string GetSystemInfoJson() {
     std::string os_name;
     std::string os_version;
@@ -1160,6 +1431,10 @@ std::string GetSystemInfoJson() {
     DetectHypervisorFromStrings(JoinNonEmpty(JoinNonEmpty(machine_model, board_model), bios_version),
                                 virt_detected, hypervisor);
 
+    const auto clocksource = ReadClocksourceInfo();
+    const auto numa_result = ReadNumaNodes();
+    const auto net_result = ReadNetworkInterfaceStats();
+
     std::ostringstream json;
     json.imbue(std::locale::classic());
     json << "{\"schemaVersion\":1"
@@ -1182,6 +1457,36 @@ std::string GetSystemInfoJson() {
          << ",\"currentFrequencyMHz\":" << JsonNumber(current_freq_mhz, current_freq_mhz > 0U)
          << ",\"cgroupQuotaCores\":" << JsonNumber(cpu_quota_cores, cpu_quota_cores > 0.0)
          << ",\"jobCpuRatePercent\":" << JsonNumber(job_cpu_rate_percent, job_cpu_rate_percent > 0.0) << '}'
+         << ",\"clocksource\":{\"available\":" << (clocksource.available ? "true" : "false")
+         << ",\"source\":" << JsonString(clocksource.source)
+         << ",\"current\":" << JsonString(clocksource.current)
+         << ",\"availableList\":" << JsonString(clocksource.available_list)
+         << ",\"frequencyHz\":" << JsonNumber(clocksource.frequency_hz, clocksource.frequency_hz > 0U)
+         << ",\"timebaseNumer\":" << JsonNumber(clocksource.timebase_numer, clocksource.timebase_numer > 0U)
+         << ",\"timebaseDenom\":" << JsonNumber(clocksource.timebase_denom, clocksource.timebase_denom > 0U) << '}'
+         << ",\"numaNodesAvailable\":" << (numa_result.first ? "true" : "false")
+         << ",\"numaNodes\":[";
+    for (std::size_t i = 0; i < numa_result.second.size(); ++i) {
+        if (i > 0U) json << ',';
+        const auto& n = numa_result.second[i];
+        json << "{\"nodeId\":" << n.node_id
+             << ",\"cpuCount\":" << n.cpu_count
+             << ",\"memoryTotalBytes\":" << JsonNumber(n.memory_total_bytes, n.memory_total_known)
+             << ",\"memoryFreeBytes\":" << JsonNumber(n.memory_free_bytes, n.memory_free_known) << '}';
+    }
+    json << ']'
+         << ",\"networkInterfacesAvailable\":" << (net_result.first ? "true" : "false")
+         << ",\"networkInterfaces\":[";
+    for (std::size_t i = 0; i < net_result.second.size(); ++i) {
+        if (i > 0U) json << ',';
+        const auto& iface = net_result.second[i];
+        json << "{\"name\":" << JsonString(iface.name)
+             << ",\"rxDropped\":" << iface.rx_dropped
+             << ",\"txDropped\":" << JsonNumber(iface.tx_dropped, iface.tx_dropped_known)
+             << ",\"rxErrors\":" << iface.rx_errors
+             << ",\"txErrors\":" << iface.tx_errors << '}';
+    }
+    json << ']'
          << ",\"memory\":{\"physicalTotalBytes\":" << JsonNumber(physical_memory_bytes, physical_memory_bytes > 0U)
          << ",\"physicalAvailableBytes\":" << JsonNumber(available_memory_bytes, available_memory_bytes > 0U)
          << ",\"processLimitBytes\":" << JsonNumber(process_memory_limit_bytes, process_memory_limit_bytes > 0U)

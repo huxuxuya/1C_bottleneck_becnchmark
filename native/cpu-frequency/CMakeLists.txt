@@ -8,9 +8,16 @@ set(ONEC_NATIVEAPI_INCLUDE_DIR "" CACHE PATH "Path to the official 1C Native API
 
 add_library(cpu_frequency_core STATIC
     src/benchmark.cpp
+    src/cpu_workloads.cpp
     src/diagnostics.cpp
+    src/io_bench.cpp
     src/json.cpp
+    src/mem_workloads.cpp
+    src/net_bench.cpp
     src/process_info.cpp
+    src/profile_runner.cpp
+    src/stress_runner.cpp
+    src/sync_bench.cpp
     src/system_info.cpp)
 target_include_directories(cpu_frequency_core PUBLIC include)
 target_compile_features(cpu_frequency_core PUBLIC cxx_std_17)
@@ -32,7 +39,7 @@ else()
 endif()
 
 if(WIN32)
-    target_link_libraries(cpu_frequency_core PUBLIC advapi32)
+    target_link_libraries(cpu_frequency_core PUBLIC advapi32 iphlpapi ws2_32)
     target_compile_definitions(cpu_frequency_core PRIVATE _WIN32_WINNT=0x0601)
 endif()
 
@@ -105,4 +112,8 @@ if(BUILD_TESTING)
     add_executable(cpu_frequency_system_info_test tests/system_info_test.cpp)
     target_link_libraries(cpu_frequency_system_info_test PRIVATE cpu_frequency_core)
     add_test(NAME cpu_frequency_system_info COMMAND cpu_frequency_system_info_test)
+
+    add_executable(cpu_frequency_profile_runner_test tests/profile_runner_test.cpp)
+    target_link_libraries(cpu_frequency_profile_runner_test PRIVATE cpu_frequency_core)
+    add_test(NAME cpu_frequency_profile_runner COMMAND cpu_frequency_profile_runner_test)
 endif()

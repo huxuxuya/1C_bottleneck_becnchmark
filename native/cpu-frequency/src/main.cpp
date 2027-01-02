@@ -1,6 +1,7 @@
 #include "cpu_frequency/benchmark.hpp"
 #include "cpu_frequency/diagnostics.hpp"
 #include "cpu_frequency/system_info.hpp"
+#include "cpu_frequency/workloads.hpp"
 
 #include <charconv>
 #include <iostream>
@@ -26,6 +27,7 @@ int main(int argc, char** argv) {
         cpu_frequency::Config config;
         cpu_frequency::DiagnosticConfig diagnostic_config;
         std::string diagnostic_code;
+        std::string profile_spec;
         bool all_diagnostics = false;
         bool system_info = false;
         for (int index = 1; index < argc; ++index) {
@@ -33,6 +35,7 @@ int main(int argc, char** argv) {
             if (option == "--help" || option == "-h") {
                 std::cout << "cpu-frequency [--blocks N] [--warmups N] [--samples N]\n"
                              "cpu-frequency --diagnostic CODE [--arg1 N] [--arg2 N] [--arg3 N]\n"
+                             "cpu-frequency --profile PRESET_OR_JSON\n"
                              "cpu-frequency --all-diagnostics\n"
                              "cpu-frequency --system-info\n";
                 return 0;
@@ -47,14 +50,16 @@ int main(int argc, char** argv) {
             else if (option == "--warmups") config.warmups = Parse<std::uint32_t>(value, "--warmups");
             else if (option == "--samples") config.samples = Parse<std::uint32_t>(value, "--samples");
             else if (option == "--diagnostic") diagnostic_code = std::string(value);
+            else if (option == "--profile") profile_spec = std::string(value);
             else if (option == "--arg1") diagnostic_config.arg1 = Parse<std::uint64_t>(value, "--arg1");
             else if (option == "--arg2") diagnostic_config.arg2 = Parse<std::uint64_t>(value, "--arg2");
             else if (option == "--arg3") diagnostic_config.arg3 = Parse<std::uint64_t>(value, "--arg3");
             else throw std::invalid_argument(std::string("unknown option: ") + std::string(option));
         }
         if (all_diagnostics && !diagnostic_code.empty()) throw std::invalid_argument("--all-diagnostics and --diagnostic cannot be combined");
-        if (system_info && (all_diagnostics || !diagnostic_code.empty())) throw std::invalid_argument("--system-info cannot be combined with diagnostic options");
+        if (system_info && (all_diagnostics || !diagnostic_code.empty() || !profile_spec.empty())) throw std::invalid_argument("--system-info cannot be combined with diagnostic options");
         if (system_info) { std::cout << cpu_frequency::GetSystemInfoJson() << '\n'; return 0; }
+        if (!profile_spec.empty()) { std::cout << cpu_frequency::RunProfileJson(profile_spec) << '\n'; return 0; }
         if (all_diagnostics) { std::cout << cpu_frequency::ToJson(cpu_frequency::RunAllDiagnostics()) << '\n'; return 0; }
         if (!diagnostic_code.empty()) {
             std::cout << cpu_frequency::ToJson(cpu_frequency::RunDiagnostic(diagnostic_code, diagnostic_config)) << '\n';
