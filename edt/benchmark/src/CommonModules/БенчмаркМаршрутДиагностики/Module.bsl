@@ -4379,6 +4379,30 @@
 			РодительНативнойПробы("NCPU" + Проба.Номер + "S"),
 			"NCPU" + Проба.Номер + "S", Проба.Название + " · сервер 1С");
 	КонецЦикла;
+	ДобавитьНативныйЛистCPU(Узлы, Карта, Ограничения,
+		"node-section-client.processor-native", "NPWR_CSTATE_C",
+		"026P. C-state скачок пробуждения · клиент");
+	ДобавитьНативныйЛистCPU(Узлы, Карта, Ограничения,
+		"node-section-client.processor-native", "NPWR_CSTATE_P95_C",
+		"026P. C-state макс p95 пробуждения · клиент");
+	ДобавитьНативныйЛистCPU(Узлы, Карта, Ограничения,
+		"node-section-client.processor-native", "NPWR_PSTATE_RAMP_C",
+		"026P. P-state разгон (ramp-up) · клиент");
+	ДобавитьНативныйЛистCPU(Узлы, Карта, Ограничения,
+		"node-section-client.processor-native", "NPWR_BOOST_SUST_C",
+		"026P. Удержание Boost (2 с) · клиент");
+	ДобавитьНативныйЛистCPU(Узлы, Карта, Ограничения,
+		"node-section-server-1c.processor.native", "NPWR_CSTATE_S",
+		"026P. C-state скачок пробуждения · сервер 1С");
+	ДобавитьНативныйЛистCPU(Узлы, Карта, Ограничения,
+		"node-section-server-1c.processor.native", "NPWR_CSTATE_P95_S",
+		"026P. C-state макс p95 пробуждения · сервер 1С");
+	ДобавитьНативныйЛистCPU(Узлы, Карта, Ограничения,
+		"node-section-server-1c.processor.native", "NPWR_PSTATE_RAMP_S",
+		"026P. P-state разгон (ramp-up) · сервер 1С");
+	ДобавитьНативныйЛистCPU(Узлы, Карта, Ограничения,
+		"node-section-server-1c.processor.native", "NPWR_BOOST_SUST_S",
+		"026P. Удержание Boost (2 с) · сервер 1С");
 КонецПроцедуры
 
 Процедура ДобавитьНативныйЛистCPU(Знач Узлы, Знач Карта, Знач Ограничения,
