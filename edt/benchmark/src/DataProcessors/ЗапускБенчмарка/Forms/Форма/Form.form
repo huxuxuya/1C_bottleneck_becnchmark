@@ -1,5 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <form:Form xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:core="http://g5.1c.ru/v8/dt/mcore" xmlns:form="http://g5.1c.ru/v8/dt/form">
+  <items xsi:type="form:FormField">
+    <name>ПервыйЗапускHTMLПоле</name>
+    <id>23967</id>
+    <visible>false</visible>
+    <enabled>true</enabled>
+    <userVisible>
+      <common>true</common>
+    </userVisible>
+    <dataPath xsi:type="form:DataPath">
+      <segments>ПервыйЗапускHTML</segments>
+    </dataPath>
+    <titleLocation>None</titleLocation>
+    <handlers>
+      <event>OnClick</event>
+      <name>ПервыйЗапускHTMLПолеПриНажатии</name>
+    </handlers>
+    <type>HTMLDocumentField</type>
+    <editMode>EnterOnInput</editMode>
+    <showInHeader>true</showInHeader>
+    <extInfo xsi:type="form:HtmlFieldExtInfo">
+      <width>100</width>
+      <autoMaxWidth>false</autoMaxWidth>
+      <height>6</height>
+      <autoMaxHeight>false</autoMaxHeight>
+      <horizontalStretch>true</horizontalStretch>
+      <verticalStretch>false</verticalStretch>
+    </extInfo>
+  </items>
   <items xsi:type="form:FormGroup">
     <name>ГруппаПервыйЗапуск</name>
     <id>23300</id>
@@ -20172,6 +20200,41 @@
       <value>Облако: раскрыта панель настроек сервера</value>
     </title>
     <id>23966</id>
+    <valueType>
+      <types>Boolean</types>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>ПервыйЗапускHTML</name>
+    <title>
+      <key>ru</key>
+      <value>Настройки стенда и разрешений (HTML)</value>
+    </title>
+    <id>23968</id>
+    <valueType>
+      <types>String</types>
+      <stringQualifiers/>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>ПервыйЗапускРежимОтмены</name>
+    <title>
+      <key>ru</key>
+      <value>Режим редактирования настроек стенда</value>
+    </title>
+    <id>23969</id>
     <valueType>
       <types>Boolean</types>
     </valueType>
