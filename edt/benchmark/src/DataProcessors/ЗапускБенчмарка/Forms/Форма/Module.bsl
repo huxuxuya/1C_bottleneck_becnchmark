@@ -252,7 +252,6 @@
 		КонецЕсли;
 		МаршрутОбновитьЗаголовокЭкранаНаКлиенте();
 		МаршрутОбновитьКнопкиСтраницНаКлиенте();
-		СинхронизироватьВидимостьНативнойШапкиНаКлиенте();
 		МаршрутУстановитьВерхФормыНаКлиенте();
 	КонецЕсли;
 
@@ -294,6 +293,7 @@
 Процедура ПриСозданииНаСервере(Отказ, СтандартнаяОбработка)
 
 	Элементы.Переместить(Элементы.ГруппаНижняяПанельСравнения, ЭтаФорма, Элементы.ВкладкиПульта);
+	Элементы.Переместить(Элементы.ГруппаОблакоДействия, Элементы.СтраницаОблако, Элементы.ТаблицаОблакоЗамеры);
 	Элементы.КнопкаОблакоЗагрузитьИСравнить.Доступность = Ложь;
 	Элементы.ТаблицаОблакоЗамеры.Видимость = Истина;
 	МасштабНагрузки = 1;
@@ -631,22 +631,19 @@
 Процедура ВкладкиПультаПриСменеСтраницы(Элемент)
 
 	ЭтоВкладкаОблака = (Элементы.ВкладкиПульта.ТекущаяСтраница = Элементы.СтраницаОблако);
-	Элементы.ГруппаНижняяПанельСравнения.Видимость = Истина;
+	СинхронизироватьВидимостьНативнойШапкиНаКлиенте();
 
 	Если Элементы.ВкладкиПульта.ТекущаяСтраница
 		= Элементы.СтраницаСтарт Тогда
 		Элементы.СтатусШапки.Видимость = МаршрутИдётВыполнениеНаКлиенте();
-		СинхронизироватьВидимостьНативнойШапкиНаКлиенте();
 		ВосстановитьПросматриваемыйПрогонНаКлиенте();
 	ИначеЕсли Элементы.ВкладкиПульта.ТекущаяСтраница
 		= Элементы.СтраницаСравнение Тогда
-		СинхронизироватьВидимостьНативнойШапкиНаКлиенте();
 		Элементы.СтатусШапки.Видимость = Истина;
 		ОбновитьСводкуСтартаИЭталоновНаСервере();
 		МаршрутВыбратьСтрокуВДеталяхНаКлиенте();
 	ИначеЕсли Элементы.ВкладкиПульта.ТекущаяСтраница
 		= Элементы.СтраницаДиагноз Тогда
-		СинхронизироватьВидимостьНативнойШапкиНаКлиенте();
 		Элементы.СтатусШапки.Видимость = МаршрутИдётВыполнениеНаКлиенте();
 		СинхронизироватьПрогонДиагнозаСВыбраннымНаСтартеНаКлиенте();
 		МаршрутВосстановитьВыбраннуюВетвьНаКлиенте(Ложь);
@@ -2569,6 +2566,7 @@
 &НаКлиенте
 Процедура МаршрутОбновитьКнопкиСтраницНаКлиенте()
 
+	СинхронизироватьВидимостьНативнойШапкиНаКлиенте();
 	ИдётВыполнение = МаршрутИдётВыполнениеНаКлиенте();
 	Если ИдётВыполнение Тогда
 		ЗаголовокВторой = "Состояние";
@@ -3164,8 +3162,8 @@
 &НаКлиенте
 Процедура ОбновитьКаталогОблакаВыполнить(Знач Команда = Неопределено, Знач ПоказыватьСообщениеПриОшибке = Истина)
 
+	Элементы.ПолеОблакоСтатус.Заголовок = "Запрашиваем каталог…";
 	#Если Не ВебКлиент Тогда
-		Состояние("Запрашиваем каталог облака с клиента…");
 		ПараметрыЗапроса = ПодготовитьЗапросСпискаОблачныхЗамеровНаСервере();
 		Если ПараметрыЗапроса.Успешно Тогда
 			ОтветHTTP = ВыполнитьHTTPЗапросОблакаНаКлиенте(ПараметрыЗапроса);
@@ -3176,7 +3174,6 @@
 			Ответ.Вставить("Ошибка", ПараметрыЗапроса.Ошибка);
 		КонецЕсли;
 	#Иначе
-		Состояние("Запрашиваем каталог с сервера 1С…");
 		Ответ = ЗагрузитьКаталогОблакаНаСервере();
 	#КонецЕсли
 	ЕстьСтроки = Ответ.Успешно И ОблакоЗамеры.Количество() > 0;
@@ -3484,7 +3481,7 @@
 		Элементы.КнопкаВыполнитьПрогон.Видимость = Истина;
 		Элементы.КнопкаВыполнитьПрогон.Доступность = Истина;
 		Элементы.ВкладкиПульта.Видимость = Истина;
-		Элементы.ГруппаНижняяПанельСравнения.Видимость = (Элементы.ВкладкиПульта.ТекущаяСтраница <> Элементы.СтраницаОблако);
+		СинхронизироватьВидимостьНативнойШапкиНаКлиенте();
 		Элементы.СтатусШапки.Видимость = Истина;
 		Элементы.СтатусШапки.Заголовок =
 			"Блокировка снята (закрыто: " + Строка(Сброшено) + "). Можно запускать новую диагностику.";
@@ -6881,10 +6878,12 @@
 		Карточка.ЗначениеОриентираТекстом;
 	Элементы.ПолеМаршрутЗначениеОтклонения.Заголовок =
 		Карточка.ОтклонениеТекстом;
-	Если СтрНайти(Карточка.ОтклонениеТекстом, "медленнее") > 0 Тогда
+	Если СтрНайти(Карточка.ОтклонениеТекстом, "медленнее") > 0
+		Или СтрНайти(Карточка.ОтклонениеТекстом, "Время выше цели") = 1 Тогда
 		Элементы.ПолеМаршрутЗначениеОтклонения.ЦветТекста =
 			БенчмаркФормаПредставлениеКлиентСервер.ЦветСтатусаХуже();
-	ИначеЕсли СтрНайти(Карточка.ОтклонениеТекстом, "быстрее") > 0 Тогда
+	ИначеЕсли СтрНайти(Карточка.ОтклонениеТекстом, "быстрее") > 0
+		Или СтрНайти(Карточка.ОтклонениеТекстом, "Время ниже цели") = 1 Тогда
 		Элементы.ПолеМаршрутЗначениеОтклонения.ЦветТекста =
 			БенчмаркФормаПредставлениеКлиентСервер.ЦветСтатусаЛучше();
 	ИначеЕсли ПустаяСтрока(Карточка.ОтклонениеТекстом) Тогда
@@ -9778,9 +9777,12 @@
 Процедура СинхронизироватьВидимостьНативнойШапкиНаКлиенте()
 
 	НаСтарте = (Элементы.ВкладкиПульта.ТекущаяСтраница = Элементы.СтраницаСтарт);
-	НаОблаке = (Элементы.ВкладкиПульта.ТекущаяСтраница = Элементы.СтраницаОблако);
-	Элементы.ГруппаСтартШапка.Видимость = Не НаСтарте;
-	Элементы.ГруппаНижняяПанельСравнения.Видимость = (Не НаСтарте И Не НаОблаке);
+	НаЗамерах = Элементы.ВкладкиПульта.ТекущаяСтраница = Элементы.СтраницаДиагноз;
+	НаОблаке = Элементы.ВкладкиПульта.ТекущаяСтраница = Элементы.СтраницаОблако;
+	// Профиль следующего запуска не относится к открытому результату B.
+	Элементы.ГруппаСтартШапка.Видимость = Не НаСтарте И (МаршрутИдётВыполнениеНаКлиенте()
+		Или (Не НаОблаке И (Не НаЗамерах Или ПустаяСтрока(ИдентификаторПрогона))));
+	Элементы.ГруппаНижняяПанельСравнения.Видимость = Не НаСтарте;
 	Элементы.ШапкаСекцииДиагностика.Видимость = Ложь;
 	Элементы.КомандыДиагностикиСтарта.Видимость = Ложь;
 	Элементы.ГруппаСтартСравнениеПодвал.Видимость = Ложь;
@@ -9828,6 +9830,32 @@
 	Текст = "<b>" + ЭкранироватьHTMLСтенда(СокрЛП(Строка(СтрокаП.Дата))) + "</b> · "
 		+ ЭкранироватьHTMLСтенда(СокрЛП(Строка(СтрокаП.Профиль))) + Инд;
 	Возврат Бейдж + "<span class=""slot-txt"">" + Текст + "</span>";
+
+КонецФункции
+
+&НаКлиентеНаСервереБезКонтекста
+Функция СтильДиагностикиHTML()
+
+	Возврат ":root{--b:#fbed9e;--selected:#ffffd9;--edge:#b59622;--link:#006b35;--muted:#555;--line:#ccc;--rule:#e6e6e6;--head:#f2f2f2}"
+		+ "body{font-family:'Segoe UI',Arial,sans-serif;color:#222;font-variant-numeric:tabular-nums}"
+		+ "a:focus-visible,summary:focus-visible{outline:2px solid #856500;outline-offset:-2px}"
+		+ ".guide{font-size:11px;line-height:1.35;color:#333;text-align:left}"
+		+ ".guide summary{color:var(--link);cursor:pointer;font-weight:600;white-space:nowrap;padding:0 5px}"
+		+ ".guide summary:hover{text-decoration:underline}"
+		+ ".guide[open]{position:fixed;inset:0;z-index:10;background:#fff;padding:6px 12px;overflow:auto;font-size:12px}"
+		+ ".guide[open] summary{float:right}.guide[open] summary:after{content:' · Закрыть'}"
+		+ ".guide p{margin:4px 0}.guide b{color:#222}";
+
+КонецФункции
+
+&НаКлиентеНаСервереБезКонтекста
+Функция СправкаПоЗамерамHTML()
+
+	Возврат "<details class=""guide""><summary>Как читать</summary>"
+		+ "<p><b>A и B.</b> A служит эталоном для замера B. Сравнивайте прогоны одного профиля в схожих условиях.</p>"
+		+ "<p><b>Индекс.</b> Чем выше, тем лучше. ≈ означает изменение до 3% после округления. Вклад показывает влияние компонента на общий индекс.</p>"
+		+ "<p><b>Где искать.</b> Выберите компонент, чтобы открыть его группы. В обзоре ↓ рядом с названием пробы отмечает наибольшее снижение её индекса в компоненте.</p>"
+		+ "<p><b>Время и цель.</b> Чем меньше время, тем лучше. Рост времени на 25% соответствует снижению обратного индекса на 20%. Цель проверяется отдельно от A.</p></details>";
 
 КонецФункции
 
@@ -9891,51 +9919,53 @@
 
 	НижнийРяд = "<div class=""row2"">"
 		+ "<div class=""pair-wrap"">"
-		+ "<div class=""slot sa""><span class=""rp rp-a"">A</span><span class=""slot-lbl"">Эталон</span>" + СводкаСлотаПарыHTML(ВыбранныйЭталонИД, "A") + "</div>"
+		+ "<div class=""slot sa""><span class=""rp rp-a"">A</span><span class=""slot-lbl"" title=""Базовый прогон для сравнения. Выберите A в истории."">Эталон</span>" + СводкаСлотаПарыHTML(ВыбранныйЭталонИД, "A") + "</div>"
 		+ КнопкаОбмена
-		+ "<div class=""slot sb""><span class=""rp rp-b"">B</span><span class=""slot-lbl"">Замер</span>" + СводкаСлотаПарыHTML(СтартПросматриваемыйИД, "B") + "</div>"
+		+ "<div class=""slot sb""><span class=""rp rp-b"">B</span><span class=""slot-lbl"" title=""Исследуемый прогон. Выберите B в истории."">Замер</span>" + СводкаСлотаПарыHTML(СтартПросматриваемыйИД, "B") + "</div>"
 		+ "</div>"
 		+ "<div class=""right2"">" + КнопкаЗаметкиB + "<span class=""hint-txt"">тест. записи очищаются · 1 поток</span></div>"
 		+ "</div>";
 
 	СтартШапкаHTML = "<!DOCTYPE html><html><head><meta charset=""utf-8""><style>"
 		+ "*{box-sizing:border-box;margin:0;padding:0}"
-		+ "html,body{background:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#18181b;font-size:11px;line-height:1.2;overflow:hidden}"
-		+ ".hdr-card{border:1px solid #d4d4d8;border-radius:6px;overflow:hidden;background:#fff}"
-		+ ".row1{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;background:#fff;border-bottom:1px solid #e4e4e7}"
+		+ "html,body{background:#fff;font-size:11px;line-height:1.14;overflow:hidden}"
+		+ ".hdr-card{border:1px solid var(--line);border-radius:3px;overflow:hidden;background:#fff}"
+		+ ".row1{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 9px;background:#fff;border-bottom:1px solid var(--rule)}"
 		+ ".left1,.right1{display:flex;align-items:center;gap:6px;min-width:0}"
-		+ ".btn-run{text-decoration:none;display:inline-flex;align-items:center;gap:4px;background:#facc15;color:#18181b;font-weight:700;font-size:11px;padding:4px 12px;border-radius:5px;border:1px solid #eab308;white-space:nowrap;flex-shrink:0}"
+		+ ".btn-run{text-decoration:none;display:inline-flex;align-items:center;gap:4px;background:linear-gradient(#ffe314,#f5d802);color:#333;font-weight:600;font-size:12px;padding:4px 12px;border-radius:3px;border:1px solid var(--edge);white-space:nowrap;flex-shrink:0}"
 		+ ".btn-run:hover{background:#fde047}"
-		+ ".btn-stop{text-decoration:none;background:#fee2e2;color:#991b1b;font-weight:700;font-size:10.5px;padding:3.5px 10px;border-radius:5px;border:1px solid #fca5a5;white-space:nowrap}"
-		+ ".run-live{background:#fef3c7;color:#92400e;font-weight:700;font-size:10px;padding:2.5px 8px;border-radius:999px;border:1px solid #fde68a;white-space:nowrap}"
-		+ ".run-status{font-size:10.5px;color:#3f3f46;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
-		+ ".pf-seg{display:inline-flex;background:#f4f4f5;border:1px solid #e4e4e7;border-radius:5px;padding:1.5px;gap:1.5px;flex-shrink:0}"
-		+ ".pf-btn{text-decoration:none;font-size:9.5px;font-weight:600;color:#52525b;padding:2.5px 8px;border-radius:3.5px;white-space:nowrap}"
-		+ ".pf-btn:hover{color:#18181b}"
-		+ ".pf-btn.on{background:#fff;color:#18181b;box-shadow:0 1px 2px rgba(0,0,0,.09);font-weight:700}"
-		+ ".icon-btn{text-decoration:none;width:22px;height:22px;border-radius:5px;border:1px solid #d4d4d8;background:#fff;color:#0f766e;font-weight:800;font-size:11px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}"
-		+ ".icon-btn:hover{background:#f0fdfa;border-color:#0f766e}"
-		+ ".note-btn{text-decoration:none;display:inline-flex;align-items:center;border:1px dashed #d4d4d8;background:#fafafa;color:#71717a;font-size:9.5px;padding:3px 9px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}"
-		+ ".note-btn:hover{border-color:#0f766e;color:#0f766e;background:#f0fdfa}"
-		+ ".note-btn.has{border-style:solid;border-color:#99f6e4;background:#f0fdfa;color:#115e59;font-weight:600}"
-		+ ".ghost-btn{text-decoration:none;border:1px solid #d4d4d8;background:#fff;color:#3f3f46;font-size:9.5px;font-weight:600;padding:3.5px 9px;border-radius:5px;white-space:nowrap;flex-shrink:0}"
-		+ ".ghost-btn:hover{background:#fafafa;border-color:#71717a;color:#18181b}"
-		+ ".row2{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 9px;background:#fafafa}"
+		+ ".btn-stop{text-decoration:none;background:#fbeeee;color:#993434;font-weight:600;font-size:11px;padding:3.5px 10px;border-radius:3px;border:1px solid #fca5a5;white-space:nowrap}"
+		+ ".run-live{background:#fff7e8;color:#92400e;font-weight:600;font-size:11px;padding:2.5px 8px;border-radius:4px;border:1px solid #fde68a;white-space:nowrap}"
+		+ ".run-status{font-size:11px;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+		+ ".pf-seg{display:inline-flex;background:var(--head);border:1px solid var(--rule);border-radius:3px;padding:1.5px;gap:1.5px;flex-shrink:0}"
+		+ ".pf-btn{text-decoration:none;font-size:11px;font-weight:400;color:var(--muted);padding:2.5px 8px;border-radius:4px;white-space:nowrap}"
+		+ ".pf-btn:hover{color:#222}"
+		+ ".pf-btn.on{background:var(--b);color:#222;font-weight:600}"
+		+ ".icon-btn{text-decoration:none;width:22px;height:22px;border-radius:3px;border:1px solid var(--line);background:#fff;color:var(--link);font-weight:600;font-size:11px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}"
+		+ ".icon-btn:hover{background:var(--selected);border-color:var(--link)}"
+		+ ".note-btn{text-decoration:none;display:inline-flex;align-items:center;border:1px solid var(--line);background:#fafafa;color:var(--muted);font-size:11px;padding:3px 9px;border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}"
+		+ ".note-btn:hover{border-color:var(--link);color:var(--link);background:var(--selected)}"
+		+ ".note-btn.has{border-color:#aaa;background:#fff;color:#333;font-weight:600}"
+		+ ".ghost-btn{text-decoration:none;border:1px solid var(--line);background:#fff;color:#333;font-size:11px;font-weight:600;padding:3.5px 9px;border-radius:3px;white-space:nowrap;flex-shrink:0}"
+		+ ".ghost-btn:hover{background:#fafafa;border-color:var(--muted);color:#222}"
+		+ ".row2{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 9px;background:#fafafa}"
 		+ ".pair-wrap{display:flex;align-items:center;gap:6px;min-width:0;flex:1}"
 		+ ".right2{display:flex;align-items:center;gap:7px;flex-shrink:0}"
-		+ ".slot{display:inline-flex;align-items:center;gap:5px;border:1px solid #d4d4d8;background:#fff;border-radius:5px;padding:2px 7px;min-width:0;white-space:nowrap;overflow:hidden}"
-		+ ".slot.sa{border-color:#52525b}.slot.sb{border-color:#0f766e;background:#f0fdfa}"
-		+ ".rp{font-size:8.5px;font-weight:800;padding:0.5px 5px;border-radius:999px;flex-shrink:0}"
-		+ ".rp-a{background:#18181b;color:#fff}.rp-b{background:#0f766e;color:#fff}"
-		+ ".slot-lbl{font-size:9px;color:#71717a;font-weight:600;flex-shrink:0}"
-		+ ".src-tag{font-size:7.5px;font-weight:700;padding:0.5px 4px;border-radius:3px;flex-shrink:0}"
-		+ ".src-loc{background:#f4f4f5;color:#52525b}.src-ext{background:#e0f2fe;color:#075985}"
-		+ ".slot-txt{font-size:9.5px;color:#18181b;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}"
+		+ ".slot{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;border-radius:3px;padding:2px 7px;min-width:0;white-space:nowrap;overflow:hidden}"
+		+ ".slot.sb{border-color:var(--edge);background:var(--selected)}"
+		+ ".rp{font-size:10px;font-weight:600;padding:0.5px 5px;border-radius:4px;flex-shrink:0}"
+		+ ".rp-a{background:#222;color:#fff}.rp-b{background:var(--b);color:#222}"
+		+ ".slot-lbl{font-size:11px;color:var(--muted);font-weight:600;flex-shrink:0}"
+		+ ".src-tag{font-size:10px;font-weight:600;padding:0.5px 4px;border-radius:3px;flex-shrink:0}"
+		+ ".src-loc{background:var(--head);color:var(--muted)}.src-ext{background:var(--head);color:var(--muted)}"
+		+ ".slot-txt{font-size:11px;color:#222;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}"
 		+ ".slot-txt.muted{color:#a1a1aa;font-style:italic}"
-		+ ".swap-btn{text-decoration:none;border:1px solid #d4d4d8;background:#fff;color:#3f3f46;font-size:10px;font-weight:700;padding:1.5px 6px;border-radius:4px;flex-shrink:0}"
-		+ ".swap-btn:hover{border-color:#0f766e;color:#0f766e;background:#f0fdfa}"
+		+ ".swap-btn{text-decoration:none;border:1px solid var(--line);background:#fff;color:#333;font-size:11px;font-weight:600;padding:1.5px 6px;border-radius:4px;flex-shrink:0}"
+		+ ".swap-btn:hover{border-color:var(--link);color:var(--link);background:var(--selected)}"
 		+ ".swap-btn.dis{opacity:.4;pointer-events:none}"
-		+ ".hint-txt{font-size:8.5px;color:#71717a;white-space:nowrap}"
+		+ ".hint-txt{font-size:10px;color:var(--muted);white-space:nowrap}"
+		+ "@media(max-width:1060px){.hint-txt,.src-tag{display:none}.pf-btn{padding:2px 4px}.note-btn{max-width:114px}}"
+		+ СтильДиагностикиHTML()
 		+ "</style></head><body><div class=""hdr-card"">" + ВерхнийРяд + НижнийРяд + "</div></body></html>";
 
 КонецПроцедуры
@@ -10063,12 +10093,16 @@
 			+ ?(Индекс = Неопределено, "", Индекс.Суффикс)
 			+ """ title=""Открыть компонент. ≈ в пределах 3%. Стрелка указывает пробу с наибольшим снижением индекса."">"
 			+ "<b>" + Компонент.Значение + "</b><br>" + Сводка + "</a>";
-		Правила = Правила + "body." + Ключ + " nav ." + Ключ + "{border-color:#0f766e;background:#e6f6f3}"
+		Правила = Правила + "body." + Ключ + " nav ." + Ключ + "{border-color:var(--edge);background:var(--selected);border-bottom-width:3px}"
 			+ "body." + Ключ + " tbody:not(." + Ключ + "){display:none}";
 		Строки.Добавить("<tbody class=""" + Ключ + """>");
 		Для Каждого Группа Из Раздел.Группы Цикл
-			Строки.Добавить("<tr><td class=""group"" colspan=""5""><b>" + Компонент.Значение
-				+ "</b>" + ?(ПустаяСтрока(Группа.Имя), "", " › " + ЭкранироватьHTMLСтенда(Группа.Имя))
+			Заголовок = Компонент.Значение;
+			Если Не ПустаяСтрока(Группа.Имя) Тогда
+				Заголовок = "<span class=""component"">" + Компонент.Значение + " › </span>"
+					+ ЭкранироватьHTMLСтенда(Группа.Имя);
+			КонецЕсли;
+			Строки.Добавить("<tr><td class=""group"" colspan=""5"">" + Заголовок
 				+ ?(Группа.Хуже > 0, "<span>Хуже A: " + Строка(Группа.Хуже) + "</span>", "") + "</td></tr>");
 			Для Каждого Узел Из Группа.Узлы Цикл
 				Строки.Добавить(СтрокаОперацииОбзора(Узел, ЗначенияЭталона));
@@ -10079,21 +10113,23 @@
 	ОдинПрогон = Не ПустаяСтрока(ИдЭталона) И ИдЭталона = ИдПрогона;
 	Возврат "<!doctype html><html><head><meta charset=""utf-8""><style>"
 		+ Правила + ?(ОдинПрогон Или ПустаяСтрока(ИдЭталона), "tr>:nth-child(2),tr>:nth-child(4){display:none}", "")
-		+ "body{margin:0;color:#18181b;font:12px/1.35 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}"
+		+ "body{margin:0;font-size:12px;line-height:1.35}"
 		+ "nav{display:flex;gap:4px;padding-bottom:6px;position:sticky;top:0;background:white;z-index:2}"
-		+ "nav a{flex:1;min-width:0;border:1px solid #d4d4d8;border-radius:5px;padding:5px;color:#52525b;font-size:11px}"
-		+ "nav .all{flex:0 0 52px;text-align:center}body.all nav .all{border-color:#0f766e;background:#e6f6f3}"
-		+ "nav a>*{pointer-events:none}nav a{overflow-wrap:anywhere}nav b{color:#18181b;font-size:12px}.dn,.group span{color:#993434}.up,.up-hi{color:#226644}.eq{color:#6b7280}"
+		+ "nav a{flex:1;min-width:0;border:1px solid #ccc;border-radius:3px;padding:6px 5px;background:#fafafa;color:var(--muted);font-size:11px}"
+		+ "nav .all{flex:0 0 52px;text-align:center}body.all nav .all{border-color:var(--edge);background:var(--selected);border-bottom-width:3px}"
+		+ "nav a>*{pointer-events:none}nav a{overflow-wrap:anywhere}nav b{color:#222;font-size:12px}.dn,.group>span:not(.component){color:#993434}.up,.up-hi{color:#226644}.eq{color:var(--muted)}"
 		+ "table{width:100%;border-collapse:collapse;table-layout:fixed}"
-		+ "th,td{text-align:right;padding:5px 6px;border-bottom:1px solid #e4e4e7;overflow-wrap:anywhere}"
-		+ "th{background:#fafafa;font-weight:400;color:#52525b}th:first-child,td:first-child{text-align:left;width:36%}th:last-child{width:19%}"
-		+ ".group{background:#edf1f4;color:#475569}.group span{float:right;font-size:11px}"
-		+ "a{display:block;color:#0f766e;text-decoration:none}a:hover,a:focus{text-decoration:underline}"
-		+ "tr:hover,tr:focus-within,nav a:hover{background:#e5f6f3}.alert{color:#993434;background:#fff5f5}"
-		+ "caption{text-align:left;padding:3px 6px;color:#6b7280;font-size:11px}"
+		+ "th,td{text-align:right;padding:5px 6px;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}"
+		+ "th{background:var(--head);font-weight:400;color:var(--muted)}th:first-child,td:first-child{text-align:left;width:36%}th:last-child{width:19%}"
+		+ ".group{background:#fafafa;color:#333;font-weight:600;border-top:1px solid var(--line)}body:not(.all) .component{display:none}.group>span:not(.component){float:right;font-size:11px}"
+		+ "a{display:block;color:var(--link);text-decoration:none}a:hover,a:focus{text-decoration:underline}"
+		+ "tbody tr:hover,tbody tr:focus-within,nav a:hover{background:var(--selected)}.alert{color:#993434;background:#fff5f5}"
+		+ ".legend{color:var(--muted);font-size:11px;padding:2px 5px 6px}.legend .guide summary{float:right}.legend .guide[open]+span{display:none}.legend .guide[open]{position:static;padding:6px 8px;margin:4px 0;background:#fffdf0;border-left:3px solid var(--edge)}"
+		+ СтильДиагностикиHTML()
 		+ "</style></head><body class=""all""><nav>" + Навигация + "</nav>"
-		+ "<table><caption>Чем выше индекс, тем лучше · ↓ максимальное снижение индекса пробы к A" + ?(ОдинПрогон, " · A и B совпадают", "") + "</caption>"
-		+ "<thead><tr><th>Операция</th><th>A · эталон</th><th>B · замер</th><th>К A</th><th>Проверка нормы</th></tr></thead>"
+		+ "<div class=""legend"">" + СправкаПоЗамерамHTML() + "<span>Чем выше индекс, тем лучше"
+		+ ?(ОдинПрогон, " · A и B совпадают", ?(ПустаяСтрока(ИдЭталона), "", " · ↓ наибольшее снижение индекса пробы к A")) + "</span></div><table>"
+		+ "<thead><tr><th>Операция</th><th>A · эталон</th><th>B · замер</th><th title=""Изменение измеряемой величины относительно A. Для времени рост означает замедление."">Замер к A</th><th title=""Проверка по целевому значению операции, независимо от A."">Проверка нормы</th></tr></thead>"
 		+ СтрСоединить(Строки, "") + "</table></body></html>";
 
 КонецФункции
@@ -10819,59 +10855,60 @@
 
 	СтартИсторияHTML = "<!DOCTYPE html><html><head><meta charset=""utf-8""><style>"
 		+ "*{box-sizing:border-box;margin:0;padding:0}"
-		+ "html,body{background:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#18181b;font-size:10.5px;line-height:1.22;overflow:hidden}"
-		+ ".card{border:1px solid #d4d4d8;border-radius:6px;overflow:hidden;background:#fff;display:flex;flex-direction:column;height:100vh}"
-		+ ".top{display:flex;align-items:center;justify-content:space-between;padding:3px 9px;background:#fafafa;border-bottom:1px solid #e4e4e7;gap:8px;flex-shrink:0}"
-		+ ".tabs{display:inline-flex;background:#f4f4f5;border-radius:5px;padding:1.5px;gap:2px}"
-		+ ".tab{text-decoration:none;padding:1.5px 8px;border-radius:3.5px;font-size:9px;font-weight:600;color:#52525b;white-space:nowrap}"
-		+ ".tab.on{background:#fff;color:#18181b;box-shadow:0 1px 2px rgba(0,0,0,.08)}"
+		+ "html,body{background:#fff;font-size:11px;line-height:1.12;overflow-x:hidden;overflow-y:auto}"
+		+ ".card{border:1px solid var(--line);border-radius:3px;overflow:hidden;background:#fff;display:flex;flex-direction:column;height:100vh}"
+		+ ".top{display:flex;align-items:center;justify-content:space-between;padding:3px 9px;background:#fafafa;border-bottom:1px solid var(--rule);gap:8px;flex-shrink:0}"
+		+ ".tabs{display:inline-flex;background:var(--head);border-radius:3px;padding:1.5px;gap:2px}"
+		+ ".tab{text-decoration:none;padding:1.5px 8px;border-radius:4px;font-size:11px;font-weight:400;color:var(--muted);white-space:nowrap}"
+		+ ".tab.on{background:var(--b);color:#222;font-weight:600}"
 		+ ".flts{display:inline-flex;align-items:center;gap:4px}"
-		+ ".flt{text-decoration:none;font-size:8px;font-weight:700;padding:1.5px 6px;border-radius:999px;border:1px solid #d4d4d8;background:#fff;color:#71717a;white-space:nowrap}"
-		+ ".flt:hover{border-color:#0f766e;color:#0f766e}"
-		+ ".flt.on{background:#f0fdfa;border-color:#0f766e;color:#0f766e}"
+		+ ".flt{text-decoration:none;font-size:10px;font-weight:600;padding:1.5px 6px;border-radius:4px;border:1px solid var(--line);background:#fff;color:var(--muted);white-space:nowrap}"
+		+ ".flt:hover{border-color:var(--link);color:var(--link)}"
+		+ ".flt.on{background:var(--selected);border-color:var(--edge);color:#222}"
 		+ ".right-top{display:flex;align-items:center;gap:6px}"
-		+ ".live{font-size:8px;font-weight:700;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;padding:1px 6px;border-radius:999px;white-space:nowrap}"
-		+ ".btn-cloud{text-decoration:none;color:#0f766e;font-weight:700;border:1px solid #99f6e4;background:#f0fdfa;padding:1px 6.5px;border-radius:4px;font-size:8px;white-space:nowrap}"
+		+ ".live{font-size:10px;font-weight:400;color:var(--muted);padding:1px 6px;border-radius:4px;white-space:nowrap}"
+		+ ".btn-cloud{text-decoration:none;color:var(--link);font-weight:600;border:1px solid #ccc;background:#fff;padding:1px 6.5px;border-radius:4px;font-size:10px;white-space:nowrap}"
 		+ ".scroll{flex:1;overflow-y:auto;overflow-x:hidden;min-height:0}"
 		+ "table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}"
-		+ "th{position:sticky;top:0;z-index:2;background:#fcfcfd;border-bottom:1px solid #e4e4e7;border-right:1px solid #f4f4f5;padding:2.5px 5px;font-size:7.5px;font-weight:700;text-transform:uppercase;letter-spacing:.035em;color:#6b7280;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
-		+ "th.grp{background:#f4f4f5;text-align:center;color:#3f3f46;padding:1.5px 5px}"
-		+ "th.sub{top:15px;background:#fcfcfd}"
+		+ "th{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--rule);border-right:1px solid var(--head);padding:2.5px 5px;font-size:10px;font-weight:600;letter-spacing:.035em;color:var(--muted);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+		+ "th.grp{background:var(--head);text-align:center;color:#333;padding:1.5px 5px}"
+		+ "th.sub{top:16px;background:#fff}"
 		+ "th:first-child,td:first-child{padding-left:8px}"
 		+ "th:last-child,td:last-child{border-right:none;padding-right:7px}"
 		+ "th.r,td.r{text-align:right}th.c,td.c{text-align:center}"
-		+ "td{padding:2.5px 5px;border-bottom:1px solid #f4f4f5;border-right:1px solid #f9f9fb;font-size:9px;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+		+ "td{padding:2.5px 5px;border-bottom:1px solid var(--head);border-right:1px solid #f9f9fb;font-size:11px;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
 		+ "tr:last-child td{border-bottom:none}"
-		+ "tr.sel-b{background:#f0fdfa}tr.sel-b td:first-child{box-shadow:inset 3px 0 0 #0f766e}"
-		+ "tr.sel-a{background:#f4f4f5}tr.sel-a td:first-child{box-shadow:inset 3px 0 0 #18181b}"
+		+ "tr.sel-b{background:var(--selected)}tr.sel-b td:first-child{border-left:3px solid var(--edge)}"
+		+ "tr.sel-a{background:var(--head)}tr.sel-a td:first-child{border-left:3px solid #333}"
 		+ ".row-link{text-decoration:none;color:inherit;display:block}"
 		+ ".ab-btns{display:inline-flex;gap:3px}"
-		+ ".ab{cursor:pointer;text-decoration:none;width:17px;height:15px;border-radius:3px;border:1px solid #d4d4d8;background:#fff;color:#71717a;font-size:8px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}"
-		+ ".ab:hover{border-color:#0f766e;color:#0f766e}"
-		+ ".ab.on-a{background:#18181b;color:#fff;border-color:#18181b}"
-		+ ".ab.on-b{background:#0f766e;color:#fff;border-color:#0f766e}"
+		+ ".ab{cursor:pointer;text-decoration:none;width:19px;height:18px;border-radius:3px;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:10px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}"
+		+ ".ab:hover{border-color:var(--link);color:var(--link)}"
+		+ ".ab.on-a{background:#222;color:#fff;border-color:#222}"
+		+ ".ab.on-b{background:var(--b);color:#222;border-color:var(--edge)}"
 		+ ".dt-wrap{display:flex;flex-direction:column;line-height:1.1}"
-		+ ".dt-d{font-weight:700;color:#18181b;font-size:9px}.dt-t{color:#71717a;font-size:8px}"
-		+ ".sub-txt{font-size:7.5px;color:#71717a;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
-		+ ".pf{font-size:7.5px;font-weight:700;padding:0.5px 4.5px;border-radius:3px;display:inline-block}"
-		+ ".pf-f{background:#f4f4f5;color:#3f3f46;border:1px solid #e4e4e7}"
-		+ ".pf-q{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}"
-		+ ".note{color:#3f3f46;font-size:8.5px}.note-e{color:#a1a1aa;font-size:8px;font-style:italic}"
+		+ ".dt-d{font-weight:600;color:#222;font-size:11px}.dt-t{color:var(--muted);font-size:10px}"
+		+ ".sub-txt{font-size:10px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+		+ ".pf{font-size:10px;font-weight:600;padding:0.5px 4.5px;border-radius:3px;display:inline-block}"
+		+ ".pf-f{background:var(--head);color:#333;border:1px solid var(--rule)}"
+		+ ".pf-q{background:var(--head);color:var(--muted);border:1px solid var(--rule)}"
+		+ ".note{color:#333;font-size:10px}.note-e{color:var(--muted);font-size:10px;font-style:italic}"
 		+ ".note-link{text-decoration:none;color:inherit;display:block;overflow:hidden;text-overflow:ellipsis}"
-		+ ".note-link:hover .note-e,.note-link:hover .note{color:#0f766e}"
+		+ ".note-link:hover .note-e,.note-link:hover .note{color:var(--link)}"
 		+ ".del-td{padding:0 2px;text-overflow:clip}"
-		+ ".del-btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:16px;border-radius:3px;border:1px solid transparent;color:#a1a1aa;font-size:9px;font-weight:700}"
-		+ ".del-btn:hover{background:#fee2e2;border-color:#fca5a5;color:#991b1b}"
-		+ ".d{display:inline-block;font-size:8px;font-weight:700;padding:0.5px 4px;border-radius:3px;font-variant-numeric:tabular-nums}"
-		+ ".up{background:#dcfce7;color:#166534}.up-hi{background:#0f766e;color:#fff}.dn{background:#fee2e2;color:#991b1b}.eq{background:#f4f4f5;color:#71717a}"
-		+ ".sim-hi{display:inline-block;background:#dcfce7;color:#166534;font-weight:800;padding:0.5px 4.5px;border-radius:3.5px;font-size:8.5px}"
-		+ ".sim-md{display:inline-block;background:#fef3c7;color:#92400e;font-weight:800;padding:0.5px 4.5px;border-radius:3.5px;font-size:8.5px}"
-		+ ".empty-row{text-align:center;color:#71717a;padding:18px 10px;font-size:9.5px;white-space:normal}"
+		+ ".del-btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:16px;border-radius:3px;border:1px solid transparent;color:#a1a1aa;font-size:11px;font-weight:600}"
+		+ ".del-btn:hover{background:#fbeeee;border-color:#fca5a5;color:#993434}"
+		+ ".d{display:inline-block;font-size:10px;font-weight:600;padding:0.5px 4px;border-radius:3px;font-variant-numeric:tabular-nums}"
+		+ ".up{background:#eef7f0;color:#226644}.up-hi{background:#eef7f0;color:#226644}.dn{background:#fbeeee;color:#993434}.eq{background:var(--head);color:var(--muted)}"
+		+ ".sim-hi{display:inline-block;background:#eef7f0;color:#226644;font-weight:600;padding:0.5px 4.5px;border-radius:4px;font-size:10px}"
+		+ ".sim-md{display:inline-block;background:#fff7e8;color:#92400e;font-weight:600;padding:0.5px 4.5px;border-radius:4px;font-size:10px}"
+		+ ".empty-row{text-align:center;color:var(--muted);padding:18px 10px;font-size:11px;white-space:normal}"
+		+ СтильДиагностикиHTML()
 		+ "</style></head><body><div class=""card"">"
 		+ "<div class=""top"">"
 		+ "<div class=""tabs"">"
 		+ "<a class=""tab" + ?(АктивнаяВкладка = "mine", " on", "") + """ href=""#1c-action:tab:mine"">Мои прогоны (" + Строка(МоиСтроки.Количество()) + ")</a>"
-		+ "<a class=""tab" + ?(АктивнаяВкладка = "cloud", " on", "") + """ href=""#1c-action:tab:cloud"">Эталоны / облако (" + Строка(ВнешниеСтроки.Количество()) + ")</a>"
+		+ "<a class=""tab" + ?(АктивнаяВкладка = "cloud", " on", "") + """ href=""#1c-action:tab:cloud"">Внешние эталоны (" + Строка(ВнешниеСтроки.Количество()) + ")</a>"
 		+ "</div>"
 		+ ФильтрыHTML
 		+ "<div class=""right-top"">" + ЧипТекущего
@@ -10880,11 +10917,11 @@
 		+ "<div class=""scroll""><table><thead>"
 		+ "<tr>"
 		+ "<th rowspan=""2"" class=""c"" style=""width:58px"">Пара</th>"
-		+ "<th rowspan=""2"" style=""width:60px"">Дата / вр.</th>"
-		+ "<th colspan=""3"" class=""grp"">Характеристики стенда (по компонентам)</th>"
-		+ "<th rowspan=""2"" class=""c"" style=""width:62px"">Профиль</th>"
+		+ "<th rowspan=""2"" style=""width:100px"">Дата и время</th>"
+		+ "<th colspan=""3"" class=""grp"">Компоненты стенда</th>"
+		+ "<th rowspan=""2"" class=""c"" style=""width:104px"">Профиль</th>"
 		+ "<th rowspan=""2"" style=""width:120px"">Заметка</th>"
-		+ "<th rowspan=""2"" class=""r"" style=""width:50px"">Индекс</th>"
+		+ "<th rowspan=""2"" class=""r"" style=""width:60px"">Индекс</th>"
 		+ "<th rowspan=""2"" class=""r"" style=""width:66px"">" + ЗаголовокПоследней + "</th>"
 		+ ?(ЭтоОблако, "", "<th rowspan=""2"" class=""c del-td"" style=""width:32px""></th>")
 		+ "</tr><tr>"
@@ -10935,7 +10972,7 @@
 		Если НЕд = "нс" Или СтрНайти(НЕд, "нс/") > 0 Или СтрНайти(НЕд, "наносек") > 0 Тогда
 			Если ЗначМ >= 1000000 Тогда
 				Мс = ЗначМ / 1000000;
-				Знаков = ?(Мс < 10, 2, ?(Мс < 100, 1, 0));
+				Знаков = ?(Мс < 10, 3, ?(Мс < 100, 2, 0));
 				Возврат ФорматДесятичногоЧислаHTML(Мс, Знаков) + " мс";
 			ИначеЕсли ЗначМ >= 1000 Тогда
 				Мкс = ЗначМ / 1000;
@@ -10943,7 +10980,7 @@
 			КонецЕсли;
 			Возврат ФорматДесятичногоЧислаHTML(ЗначМ, 0) + " нс";
 		ИначеЕсли НЕд = "мс" Или СтрНайти(НЕд, "мс/") > 0 Или СтрНайти(НЕд, "миллисек") > 0 Тогда
-			Знаков = ?(ЗначМ < 1, 2, ?(ЗначМ < 100, 1, 0));
+			Знаков = ?(ЗначМ < 10, 3, ?(ЗначМ < 100, 2, 0));
 			Возврат ФорматДесятичногоЧислаHTML(ЗначМ, Знаков) + " мс";
 		ИначеЕсли СтрНайти(НЕд, "сек") > 0 Или НЕд = "с" Тогда
 			Если СтрНайти(НЕд, "/с") > 0 Или СтрНайти(НЕд, "в сек") > 0 Тогда
@@ -11015,11 +11052,11 @@
 			Ед = НРег(ТекстПоляСтенда(Запись, "ЕдиницаИзмерения"));
 			Если СтрНайти(Ед, "нс") > 0 Или СтрНайти(Ед, "наносек") > 0
 				Или СтрНайти(Ед, "мс") > 0 Или СтрНайти(Ед, "миллисек") > 0 Тогда
-				Возврат "↓ мс";
+				Возврат "↓ время";
 			ИначеЕсли СтрНайти(Ед, "/с") > 0 Или СтрНайти(Ед, "tx/s") > 0 Или СтрНайти(Ед, "op/s") > 0 Тогда
 				Возврат "↑ /с";
 			ИначеЕсли СтрНайти(Ед, "сек") > 0 Или Ед = "с" Тогда
-				Возврат "↓ с";
+				Возврат "↓ время";
 			КонецЕсли;
 		КонецЕсли;
 	КонецЦикла;
@@ -11041,7 +11078,7 @@
 	КлПробы.Добавить(Новый Структура("Код,Подпись", "078_SERIAL", "Послед. вызовы"));
 	КлПробы.Добавить(Новый Структура("Код,Подпись", "078_BATCH", "Пакетный вызов"));
 	Слои.Добавить(Новый Структура("Ключ,Заголовок,Кратко,Направление,ИндA,ИндB,Пробы",
-		"client", "Клиент", "Клиент", НаправлениеСлояHTML(КлПробы, ПробыB, ПробыA, "↓ мс"),
+		"client", "Клиент и сеть", "Клиент", НаправлениеСлояHTML(КлПробы, ПробыB, ПробыA, "↓ время"),
 		ДвЭ.ИндексКлиент, ДвФ.ИндексКлиент, КлПробы));
 
 	СрПробы = Новый Массив;
@@ -11049,7 +11086,7 @@
 	СрПробы.Добавить(Новый Структура("Код,Подпись", "MEM_COLLECTION", "Коллекции"));
 	СрПробы.Добавить(Новый Структура("Код,Подпись", "DISK_TEMP_IO", "Темп. диск"));
 	Слои.Добавить(Новый Структура("Ключ,Заголовок,Кратко,Направление,ИндA,ИндB,Пробы",
-		"server", "Сервер 1С", "Сервер", НаправлениеСлояHTML(СрПробы, ПробыB, ПробыA, "↓ мс"),
+		"server", "Сервер 1С", "Сервер", НаправлениеСлояHTML(СрПробы, ПробыB, ПробыA, "↓ время"),
 		ДвЭ.ИндексСервер, ДвФ.ИндексСервер, СрПробы));
 
 	БдПробы = Новый Массив;
@@ -11058,14 +11095,14 @@
 	БдПробы.Добавить(Новый Структура("Код,Подпись", "TX_SPLIT_COMMIT", "Разд. commit"));
 	БдПробы.Добавить(Новый Структура("Код,Подпись", "TX_BATCH_COMMIT", "Пакет. commit"));
 	Слои.Добавить(Новый Структура("Ключ,Заголовок,Кратко,Направление,ИндA,ИндB,Пробы",
-		"db", "СУБД", "СУБД", НаправлениеСлояHTML(БдПробы, ПробыB, ПробыA, "↓ мс"),
+		"db", "СУБД", "СУБД", НаправлениеСлояHTML(БдПробы, ПробыB, ПробыA, "↓ время"),
 		ДвЭ.ИндексСУБД, ДвФ.ИндексСУБД, БдПробы));
 
 	ОпПробы = Новый Массив;
 	ОпПробы.Добавить(Новый Структура("Код,Подпись", "DOC_POSTING", "Проведение"));
 	ОпПробы.Добавить(Новый Структура("Код,Подпись", "REPORT_BALANCE", "Отчёт остат."));
 	Слои.Добавить(Новый Структура("Ключ,Заголовок,Кратко,Направление,ИндA,ИндB,Пробы",
-		"ops", "Операции", "Операции", НаправлениеСлояHTML(ОпПробы, ПробыB, ПробыA, "↓ мс"),
+		"ops", "Операции", "Операции", НаправлениеСлояHTML(ОпПробы, ПробыB, ПробыA, "↓ время"),
 		ДвЭ.ИндексОперации, ДвФ.ИндексОперации, ОпПробы));
 
 	Если ДвЭ.ИндексTPC > 0 Или ДвФ.ИндексTPC > 0 Тогда
@@ -11073,7 +11110,7 @@
 		ТпцПробы.Добавить(Новый Структура("Код,Подпись", "TPC_B_TX", "TPC-B"));
 		ТпцПробы.Добавить(Новый Структура("Код,Подпись", "TPC_A_TX", "TPC-A"));
 		Слои.Добавить(Новый Структура("Ключ,Заголовок,Кратко,Направление,ИндA,ИндB,Пробы",
-			"tpc", "TPC TX", "TPC", НаправлениеСлояHTML(ТпцПробы, ПробыB, ПробыA, "↓ мс"),
+			"tpc", "TPC TX", "TPC", НаправлениеСлояHTML(ТпцПробы, ПробыB, ПробыA, "↓ время"),
 			ДвЭ.ИндексTPC, ДвФ.ИндексTPC, ТпцПробы));
 	КонецЕсли;
 
@@ -11102,7 +11139,7 @@
 		Возврат "<div class=""cause""><span>⚠ <b>Разная топология стендов:</b> "
 			+ ЭкранироватьHTMLСтенда(ПодписьТипаТопологии(СхемаA) + " → " + ПодписьТипаТопологии(СхемаB))
 			+ " — учитывай сеть и общие ресурсы при сравнении</span>"
-			+ "<span style=""font-weight:700;white-space:nowrap"">шум ±3% скрыт</span></div>";
+			+ "</div>";
 	КонецЕсли;
 
 	ИзменилисьУзлы = Новый Массив;
@@ -11134,16 +11171,16 @@
 
 	Если ИзменилисьУзлы.Количество() = 0 И Не ВерсииОтличаются И МаксМодуль >= 25 Тогда
 		Знак = ?(МаксДельта > 0, "+", "−");
-		Возврат "<div class=""cause""><span>⚠ <b>Аномалия:</b> стенды совпадают, но <b>"
+		Возврат "<div class=""cause""><span>Стенды совпадают. Изменение индекса · <b>"
 			+ ЭкранироватьHTMLСтенда(МаксПодпись) + " " + Знак + Строка(МаксМодуль) + "%</b>"
-			+ " — проверь тёплый кэш, фоновую нагрузку или параметры СУБД</span>"
-			+ "<span style=""font-weight:700;white-space:nowrap"">шум ±3% скрыт</span></div>";
+			+ " · проверьте прогрев кеша, фоновую нагрузку и параметры СУБД</span>"
+			+ "</div>";
 	КонецЕсли;
 	Если ИзменилисьУзлы.Количество() > 0 Или ВерсииОтличаются Тогда
 		Причина = ?(ИзменилисьУзлы.Количество() > 0, "узлы: " + СтрСоединить(ИзменилисьУзлы, ", "), "версии/лимиты ПО");
 		Возврат "<div class=""cause info""><span>ℹ <b>Отличия в стенде:</b> "
 			+ ЭкранироватьHTMLСтенда(Причина) + " — сравнивай с учётом конфигурации выше</span>"
-			+ "<span style=""font-weight:700;white-space:nowrap"">шум ±3% скрыт</span></div>";
+			+ "</div>";
 	КонецЕсли;
 	Возврат "";
 
@@ -11262,7 +11299,7 @@
 		КлКол = "col";
 		Если ЕстьДельтаСлоя И Слой.Ключ = ХудшийКлюч И ХудшаяДельта <= -4 Тогда
 			КлКол = "col bot";
-			СнижениеHTML = "<span style=""color:#993434"">Сильнее всего снизился индекс · "
+			СнижениеHTML = "<span style=""color:#993434"">Наибольшее снижение · "
 				+ ЭкранироватьHTMLСтенда(Слой.Заголовок) + " " + Строка(ДельтаСлоя) + "%</span>";
 		ИначеЕсли ЕстьДельтаСлоя И Слой.Ключ = ЛучшийКлюч И ЛучшаяДельта >= 25 Тогда
 			КлКол = "col win";
@@ -11288,30 +11325,14 @@
 			СтрB = ФорматЗначенияПробыHTML(ЗапB, БаллB);
 			ЕстьДельтаПробы = (МожноСравниватьСлои И БаллA > 0 И БаллB > 0);
 			ДПр = ?(ЕстьДельтаПробы, Окр((БаллB / БаллA - 1) * 100, 0), 0);
-			КлСтр = "pr";
-			Если ЕстьДельтаПробы И ДПр >= 10 Тогда
-				КлСтр = "pr hi-pos";
-			ИначеЕсли ЕстьДельтаПробы И ДПр <= -4 Тогда
-				КлСтр = "pr hi-neg";
-			КонецЕсли;
-			Если ЕстьДельтаПробы И (ДПр < -3 Или ДПр > 3) Тогда
-				КлДПр = ?(ДПр > 0, "up", "dn");
-				ТекстДПр = ?(ДПр > 0, "+", "−") + Строка(?(ДПр < 0, -ДПр, ДПр)) + "%";
-			ИначеЕсли ЕстьДельтаПробы Тогда
-				КлДПр = "eq";
-				ТекстДПр = "≈";
-			Иначе
-				КлДПр = "eq";
-				ТекстДПр = "—";
-			КонецЕсли;
 			ПодсказкаПр = Пр.Подпись + " · A = " + СтрA + " → B = " + СтрB
 				+ ?(БаллA > 0 Или БаллB > 0, " (индекс " + Строка(Окр(БаллA, 0)) + " → " + Строка(Окр(БаллB, 0)) + ")", "");
 			ПодсказкаПр = ПодсказкаПр + ". Процент показывает изменение индекса. Нажмите для разбора пробы.";
 			ПробыHTML = ПробыHTML
-				+ "<a href=""#1c-action:scope:" + Слой.Ключ + ":" + Код + """ class=""" + КлСтр + """ title=""" + ЭкранироватьHTMLСтенда(ПодсказкаПр) + """>"
+				+ "<a href=""#1c-action:scope:" + Слой.Ключ + ":" + Код + """ class=""pr"" title=""" + ЭкранироватьHTMLСтенда(ПодсказкаПр) + """>"
 				+ "<span class=""pr-n"">" + ЭкранироватьHTMLСтенда(Пр.Подпись) + "</span>"
 				+ "<span class=""pr-v"">" + ЭкранироватьHTMLСтенда(СтрB) + "</span>"
-				+ "<span class=""pr-d " + КлДПр + """>" + ТекстДПр + "</span></a>";
+				+ БейджДельтыРезультатовHTML(ДПр, ЕстьДельтаПробы) + "</a>";
 		КонецЦикла;
 
 		Снижение = НаибольшееСнижениеПробы(Слой, Данные, МожноСравниватьСлои);
@@ -11348,47 +11369,49 @@
 	ЧислоКолонок = Строка(Слои.Количество());
 	HTML = "<!DOCTYPE html><html><head><meta charset=""utf-8""><style>"
 		+ "*{box-sizing:border-box;margin:0;padding:0}"
-		+ "html,body{background:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#18181b;font-size:11px;line-height:1.22;overflow:hidden}"
-		+ ".card{border:1px solid #d4d4d8;border-radius:6px;overflow:hidden;background:#fff}"
-		+ ".top{display:flex;align-items:center;justify-content:space-between;padding:3px 9px;background:#fafafa;border-bottom:1px solid #e4e4e7;gap:8px}"
+		+ "html,body{background:#fff;font-size:11px;line-height:1.12;overflow-x:hidden;overflow-y:auto}"
+		+ ".card{border:1px solid var(--line);border-radius:3px;overflow:hidden;background:#fff}"
+		+ ".top{display:flex;align-items:center;justify-content:space-between;padding:2px 9px;background:#fafafa;border-bottom:1px solid var(--rule);gap:8px}"
 		+ ".kpi{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}"
-		+ ".kpi-lbl{font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#52525b}"
-		+ ".kpi-a{font-size:11px;font-weight:600;color:#71717a}"
-		+ ".kpi-b{font-size:15px;font-weight:800;color:#18181b;line-height:1}"
-		+ ".d{display:inline-flex;align-items:center;font-size:9px;font-weight:700;padding:0.5px 4.5px;border-radius:3.5px;font-variant-numeric:tabular-nums;white-space:nowrap}"
-		+ ".up{background:#dcfce7;color:#166534}.up-hi{background:#0f766e;color:#fff}.dn{background:#fee2e2;color:#991b1b}.eq{background:#f4f4f5;color:#71717a}.warn{background:#fef3c7;color:#92400e;border:1px solid #fde68a}"
-		+ ".wf{display:flex;align-items:center;gap:3.5px;font-size:8.5px;flex-wrap:wrap;justify-content:flex-end}"
-		+ ".wf-lbl{color:#71717a;font-weight:600;margin-right:1px}"
-		+ ".wf-chip{padding:1px 4.5px;border-radius:3px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}"
-		+ ".cause{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2.5px 9px;background:#fffbeb;border-bottom:1px solid #fde68a;font-size:9px;color:#92400e}"
-		+ ".cause.info{background:#f0f9ff;border-bottom-color:#bae6fd;color:#075985}"
-		+ ".cause b{color:#78350f}.cause.info b{color:#0c4a6e}"
-		+ ".grid{display:grid;grid-template-columns:repeat(" + ЧислоКолонок + ",minmax(0,1fr));gap:4px;padding:3.5px 7px;background:#fff}"
-		+ "a{color:inherit;text-decoration:none}a>*{pointer-events:none}a:hover,a:focus{outline:1px solid #0f766e;outline-offset:-1px}"
-		+ ".col{border:1px solid #e4e4e7;border-radius:5px;overflow:hidden;display:flex;flex-direction:column;background:#fcfcfd;min-width:0}"
-		+ ".col.bot{border-color:#fca5a5;background:#fef2f2}.col.win{border-color:#99f6e4;background:#f0fdfa}"
-		+ ".col-h{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:2.5px 5.5px;border-bottom:1px solid #e4e4e7;background:rgba(255,255,255,.78)}"
-		+ ".col-title{font-size:9.5px;font-weight:700;color:#18181b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
-		+ ".col-sub{display:flex;justify-content:space-between;padding:1.5px 5.5px;font-size:8px;color:#52525b;border-bottom:1px solid #f4f4f5;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.5);white-space:nowrap}"
-		+ ".probes{padding:2px 4px;display:flex;flex-direction:column;gap:1px}"
-		+ ".pr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:3.5px;font-size:8.5px;padding:1px 3px;border-radius:2.5px;font-variant-numeric:tabular-nums}"
-		+ ".pr-n{color:#27272a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
-		+ ".pr-v{color:#52525b;font-size:8px;white-space:nowrap}"
-		+ ".pr-d{font-size:8px;font-weight:700;padding:0 3px;border-radius:2.5px;min-width:30px;text-align:right}"
-		+ ".pr.hi-pos{background:rgba(15,118,110,.09)}.pr.hi-neg{background:rgba(220,38,38,.1)}"
-		+ ".ftr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 9px;background:#fafafa;border-top:1px solid #e4e4e7;font-size:8.5px;color:#52525b}"
+		+ ".kpi-lbl{font-size:11px;font-weight:600;color:var(--muted)}"
+		+ ".kpi-a{font-size:11px;font-weight:600;color:var(--muted)}"
+		+ ".kpi-b{font-size:16px;font-weight:600;color:#222;line-height:1}"
+		+ ".d{display:inline-flex;align-items:center;font-size:11px;font-weight:600;padding:0.5px 4.5px;border-radius:4px;font-variant-numeric:tabular-nums;white-space:nowrap}"
+		+ ".up{background:#eef7f0;color:#226644}.up-hi{background:#eef7f0;color:#226644}.dn{background:#fbeeee;color:#993434}.eq{background:var(--head);color:var(--muted)}.warn{background:#fff7e8;color:#92400e;border:1px solid #fde68a}"
+		+ ".wf{display:flex;align-items:center;gap:3.5px;font-size:11px;flex-wrap:wrap;justify-content:flex-end}"
+		+ ".wf-lbl{color:var(--muted);font-weight:400;margin-right:1px}"
+		+ ".wf-chip{padding:1px 4.5px;border-radius:3px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}"
+		+ ".cause{padding:2px 9px;background:#fffdf0;border-bottom:1px solid var(--rule);font-size:11px;color:#555}"
+		+ ".cause.info{background:#fff}"
+		+ ".cause b{color:#333}"
+		+ ".grid{display:grid;grid-template-columns:repeat(" + ЧислоКолонок + ",minmax(0,1fr));background:#fff}"
+		+ "a{color:inherit;text-decoration:none}a>*{pointer-events:none}a:hover,a:focus{text-decoration:underline}"
+		+ ".col{overflow:hidden;display:flex;flex-direction:column;min-width:0}.col+.col{border-left:1px solid var(--line)}"
+		+ ".col.bot .col-title{color:#993434}.col.win .col-title{color:#226644}"
+		+ ".col-h{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:4px 8px;border-bottom:1px solid var(--rule);background:var(--head)}"
+		+ ".col-title{font-size:12px;font-weight:600;color:#222;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+		+ ".col-sub{display:flex;justify-content:space-between;padding:2px 8px;font-size:10px;color:var(--muted);border-bottom:1px solid var(--head);font-variant-numeric:tabular-nums;background:rgba(255,255,255,.5);white-space:nowrap}"
+		+ ".probes{padding:1px 4px;display:flex;flex-direction:column;gap:1px}"
+		+ ".pr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:3.5px;font-size:11px;padding:0 3px;border-radius:2.5px;font-variant-numeric:tabular-nums}"
+		+ ".pr-n{color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+		+ ".pr-v{color:#333;font-size:11px;white-space:nowrap}"
+		+ ".pr .d{background:transparent;justify-content:flex-end;font-size:10px;font-weight:600;padding:0 3px;border-radius:2.5px;min-width:30px;text-align:right}"
+		+ ".pr:hover,.col-h:hover{background:var(--selected)}"
+		+ ".ftr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 9px;background:#fafafa;border-top:1px solid var(--rule);font-size:10px;color:var(--muted)}"
 		+ ".tpc-box{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}"
-		+ ".sep-tag{font-size:7.5px;font-weight:700;padding:0.5px 4px;border-radius:3px;background:#e0f2fe;color:#075985}"
-		+ ".hint{font-size:8px;color:#71717a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+		+ ".sep-tag{font-size:10px;font-weight:600;padding:0.5px 4px;border-radius:3px;background:var(--head);color:var(--muted)}"
+		+ ".hint{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+		+ СтильДиагностикиHTML()
 		+ "</style></head><body><div class=""card"">"
 		+ "<div class=""top"">"
 		+ "<div class=""kpi""><span class=""kpi-lbl"">Общий индекс ↑</span>" + KPIHTML
-		+ ?(ЯдроФ > 0, "<span class=""hint"">ядро " + Строка(ЯдроФ) + "/7</span>", "") + "</div>"
+		+ ?(ЯдроФ >= 7, "<span class=""hint"">ядро " + Строка(ЯдроФ) + "/7</span>", "") + "</div>"
 		+ СнижениеHTML + ВкладыHTML + "</div>"
 		+ БаннерHTML
 		+ "<div class=""grid"">" + КолонкиHTML + "</div>"
 		+ "<div class=""ftr"">" + TpcHTML
-		+ "<span class=""hint"">≈ в пределах ±3% · % относится к индексу · нажмите на компонент или пробу для разбора</span></div>"
+		+ "<span class=""hint"">≈ в пределах ±3% · проценты относятся к индексу · выберите компонент или пробу</span>"
+		+ СправкаПоЗамерамHTML() + "</div>"
 		+ "</div></body></html>";
 	Возврат HTML;
 
@@ -12530,65 +12553,66 @@
 
 	HTML = "<!DOCTYPE html><html><head><meta charset=""utf-8""><style>"
 		+ "*{box-sizing:border-box;margin:0;padding:0}"
-		+ "html,body{background:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#18181b;font-size:11px;line-height:1.22;overflow:hidden}"
-		+ ".card{border:1px solid #d4d4d8;border-radius:6px;overflow:hidden;background:#fff}"
-		+ ".hdr{display:flex;align-items:center;justify-content:space-between;padding:2.5px 8px;background:#fafafa;border-bottom:1px solid #e4e4e7;gap:8px}"
+		+ "html,body{background:#fff;font-size:11px;line-height:1.12;overflow-x:hidden;overflow-y:auto}"
+		+ ".card{border:1px solid var(--line);border-radius:3px;overflow:hidden;background:#fff}"
+		+ ".hdr{display:flex;align-items:center;justify-content:space-between;padding:2.5px 8px;background:#fafafa;border-bottom:1px solid var(--rule);gap:8px}"
 		+ ".hdr-l{display:flex;align-items:center;gap:5px;min-width:0}"
-		+ ".hdr-r{display:flex;align-items:center;gap:5px;font-size:9px;color:#3f3f46;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}"
-		+ ".pill{display:inline-flex;align-items:center;font-size:8.5px;font-weight:700;padding:1px 5.5px;border-radius:999px;letter-spacing:.01em;white-space:nowrap;flex-shrink:0}"
-		+ ".pa{background:#18181b;color:#fff}.pb{background:#0f766e;color:#fff}"
-		+ ".verdict{font-size:9px;font-weight:700;padding:1px 6px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
-		+ ".v-same{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}"
-		+ ".v-warn{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}"
-		+ ".v-info{background:#f0f9ff;color:#075985;border:1px solid #bae6fd}"
-		+ ".chip-d{display:inline-block;font-size:8px;font-weight:700;padding:0.5px 4px;border-radius:3px;font-variant-numeric:tabular-nums;white-space:nowrap}"
-		+ ".d-up{background:#dcfce7;color:#166534}.d-dn{background:#fee2e2;color:#991b1b}.d-ch{background:#fef3c7;color:#92400e}.d-eq{background:#f4f4f5;color:#52525b}.d-na{background:#f4f4f5;color:#71717a;font-weight:600}"
-		+ ".lanes{padding:3.5px 8px;display:flex;flex-direction:column;gap:3.5px}"
-		+ ".lane{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:stretch;gap:5px}"
+		+ ".hdr-r{display:flex;align-items:center;gap:5px;font-size:11px;color:#333;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}"
+		+ ".pill{display:inline-flex;align-items:center;font-size:10px;font-weight:600;padding:1px 5.5px;border-radius:4px;letter-spacing:.01em;white-space:nowrap;flex-shrink:0}"
+		+ ".pa{background:#222;color:#fff}.pb{background:var(--b);color:#222}"
+		+ ".verdict{font-size:11px;font-weight:400;padding:1px 6px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+		+ ".v-same{color:#333}"
+		+ ".v-warn{background:#fff7e8;color:#92400e;border:1px solid #fcd34d}"
+		+ ".v-info{color:var(--muted)}"
+		+ ".chip-d{display:inline-block;font-size:10px;font-weight:600;padding:0.5px 4px;border-radius:3px;font-variant-numeric:tabular-nums;white-space:nowrap}"
+		+ ".d-up,.d-dn{background:var(--selected);color:#333}.d-ch{background:#fff7e8;color:#92400e}.d-eq{background:var(--head);color:var(--muted)}.d-na{background:var(--head);color:var(--muted);font-weight:600}"
+		+ ".lanes{padding:2px 8px;display:flex;flex-direction:column;gap:2px}"
+		+ ".lane{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:stretch;gap:5px}"
 		+ ".lane-lbl{display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0}"
-		+ ".lane-meta{font-size:8px;color:#3f3f46;font-weight:700;line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
-		+ ".lane-sub{font-size:7.5px;color:#71717a;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+		+ ".lane-meta{font-size:10px;color:#333;font-weight:400;line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+		+ ".lane-sub{font-size:10px;color:var(--muted);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
 		+ ".flow{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr) 26px minmax(0,1fr);align-items:stretch;min-width:0}"
-		+ ".host{border:1px solid #e4e4e7;border-radius:5px;padding:2.5px 6px;background:#fcfcfd;display:flex;flex-direction:column;justify-content:center;gap:2.5px;min-width:0}"
+		+ ".host{border:1px solid var(--rule);border-radius:3px;padding:2.5px 6px;background:#fff;display:flex;flex-direction:column;justify-content:center;gap:2.5px;min-width:0}"
 		+ ".host.empty-box{grid-column:1/-1;justify-content:center;background:#fafafa;border-style:dashed}"
 		+ ".host.b-diff{border-color:#f59e0b;background:#fffbeb}"
-		+ ".host.shared{grid-column:span 3;border:1.5px dashed #0f766e;background:#f0fdfa}"
-		+ ".host.shared-a{grid-column:span 3;border:1.5px dashed #71717a;background:#f4f4f5}"
-		+ ".host.one-host{grid-column:1/-1;border:1.5px dashed #71717a;background:#f4f4f5}"
-		+ ".host.one-host.side-b{border-color:#0f766e;background:#f0fdfa}"
-		+ ".host.file-box{grid-column:1/-1;border:1px solid #cbd5e1;background:#f8fafc}"
-		+ ".host-frame{grid-column:span 3;border:1.5px dashed #94a3b8;border-radius:5px;padding:1.5px 0 2.5px;background:#f8fafc;display:flex;flex-direction:column;gap:1.5px;min-width:0}"
+		+ ".host.shared{grid-column:span 3;border:1px dashed #999;background:#fafafa}"
+		+ ".host.shared-a{grid-column:span 3;border:1.5px dashed var(--muted);background:var(--head)}"
+		+ ".host.one-host{grid-column:1/-1;border:1.5px dashed var(--muted);background:var(--head)}"
+		+ ".host.one-host.side-b{border-color:#999;background:#fafafa}"
+		+ ".host.file-box{grid-column:1/-1;border:1px solid var(--line);background:#fafafa}"
+		+ ".host-frame{grid-column:span 3;border:1px dashed #999;border-radius:3px;padding:1px 0;background:#fafafa;display:flex;flex-direction:column;gap:1px;min-width:0}"
 		+ ".host-frame.wide{grid-column:1/-1}"
-		+ ".host-frame-lbl{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:7.5px;color:#475569;font-weight:600;padding:0 2px;white-space:nowrap}"
+		+ ".host-frame-lbl{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10px;color:var(--muted);font-weight:600;padding:0 2px;white-space:nowrap}"
 		+ ".host-frame-lbl span{overflow:hidden;text-overflow:ellipsis}"
 		+ ".inner-row{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);margin:0 -1px;min-width:0}"
 		+ ".wide .inner-row{grid-template-columns:calc((100% - 13px)*2/3) 26px minmax(0,1fr)}"
-		+ ".inner-card{flex:1;background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:2px 5px;display:flex;flex-direction:column;gap:1px;min-width:0}"
-		+ ".inner-card.lim{border-color:#99f6e4}"
+		+ ".inner-card{flex:1;background:#fff;border:1px solid var(--line);border-radius:4px;padding:1px 5px;display:flex;flex-direction:column;gap:1px;min-width:0}"
+		+ ""
 		+ ".inner-card.b-diff{border-color:#f59e0b;background:#fffbeb}"
 		+ ".h-top{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0}"
-		+ ".h-name{font-size:9px;font-weight:700;color:#18181b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+		+ ".h-name{font-size:11px;font-weight:600;color:#222;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
 		+ ".h-badges{display:inline-flex;align-items:center;gap:2px;flex-shrink:0}"
 		+ ".h-bot{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0}"
-		+ ".spec{font-size:8.5px;color:#3f3f46;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
-		+ ".spec b{color:#18181b}.spec .sep{color:#a1a1aa;margin:0 1.5px}.spec .miss{color:#a1a1aa}"
-		+ ".hi-up{background:#dcfce7;color:#166534;padding:0 2px;border-radius:2px;font-weight:700}"
-		+ ".hi-dn{background:#fee2e2;color:#991b1b;padding:0 2px;border-radius:2px;font-weight:700}"
-		+ ".hi-ch{background:#fef3c7;color:#92400e;padding:0 2px;border-radius:2px;font-weight:700}"
-		+ ".role-chip{font-size:8px;font-weight:700;padding:0 4px;border-radius:3px;background:#fff;border:1px solid #d4d4d8;color:#27272a;white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;gap:2px}"
-		+ ".role-chip.sh{border-color:#99f6e4;color:#115e59}.role-chip.pin{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}"
-		+ ".os{font-size:7px;font-weight:700;padding:0.5px 3px;border-radius:2.5px;letter-spacing:.02em;white-space:nowrap}"
-		+ ".mac{background:#e4e4e7;color:#27272a}.lin{background:#e0f2fe;color:#075985}.win{background:#dbeafe;color:#1d4ed8}.pg{background:#ccfbf1;color:#115e59}.web{background:#f3e8ff;color:#6b21a8}.cnt{background:#e2e8f0;color:#334155}.lim-tag{background:#fef3c7;color:#92400e;border:1px solid #fde68a}"
-		+ ".conn{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:18px;color:#9ca3af;font-size:7.5px;font-weight:700;line-height:1;flex-shrink:0}"
-		+ ".conn .sym{font-size:10.5px}.conn.lan{color:#b45309}.conn.ipc{color:#0f766e;min-width:12px}"
+		+ ".spec{font-size:10px;color:#333;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+		+ ".spec b{color:#222}.spec .sep{color:#a1a1aa;margin:0 1.5px}.spec .miss{color:#a1a1aa}"
+		+ ".hi-up{background:var(--selected);color:#333;padding:0 2px;border-radius:2px;font-weight:600}"
+		+ ".hi-dn{background:var(--selected);color:#333;padding:0 2px;border-radius:2px;font-weight:600}"
+		+ ".hi-ch{background:#fff7e8;color:#92400e;padding:0 2px;border-radius:2px;font-weight:600}"
+		+ ".role-chip{font-size:10px;font-weight:400;padding:0;color:var(--muted);white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;gap:2px}"
+		+ ".role-chip.sh{border-color:var(--line);color:var(--link)}.role-chip.pin{background:var(--head);border-color:var(--line);color:var(--muted)}"
+		+ ".os{font-size:10px;font-weight:600;padding:0.5px 3px;border-radius:2.5px;letter-spacing:.02em;white-space:nowrap}"
+		+ ".mac,.lin,.win,.pg,.web,.cnt{background:var(--head);color:var(--muted)}.lim-tag{background:#fff7e8;color:#92400e;border:1px solid #fde68a}"
+		+ ".conn{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:18px;color:#9ca3af;font-size:10px;font-weight:600;line-height:1;flex-shrink:0}"
+		+ ".conn .sym{font-size:11px}.conn.lan{color:#b45309}.conn.ipc{color:var(--link);min-width:12px}"
 		+ ".shared-row{display:flex;align-items:center;gap:4px;min-width:0}"
-		+ ".shared-note{margin-left:auto;font-size:7.5px;font-weight:600;color:#0f766e;white-space:nowrap}.shared-note.a{color:#52525b}"
-		+ ".ftr{display:flex;align-items:center;justify-content:space-between;padding:2px 8px;background:#fafafa;border-top:1px solid #e4e4e7;font-size:8.5px;color:#52525b;gap:8px}"
+		+ ".shared-note{margin-left:auto;font-size:10px;font-weight:600;color:var(--link);white-space:nowrap}.shared-note.a{color:var(--muted)}"
+		+ ".ftr{display:flex;align-items:center;justify-content:space-between;padding:2px 8px;background:#fafafa;border-top:1px solid var(--rule);font-size:10px;color:var(--muted);gap:8px}"
 		+ ".ftr-pair{display:flex;align-items:center;gap:4.5px;min-width:0}"
 		+ ".ftr-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+		+ СтильДиагностикиHTML()
 		+ "</style></head><body><div class=""card"">"
 		+ "<div class=""hdr"">"
-		+ "<div class=""hdr-l""><span class=""pill pa"">A</span><span style=""color:#9ca3af;font-weight:700;font-size:9px"">vs</span><span class=""pill pb"">B</span>"
+		+ "<div class=""hdr-l""><span class=""pill pa"">A</span><span style=""color:var(--muted);font-size:10px"">и</span><span class=""pill pb"">B</span>"
 		+ "<span class=""verdict " + КлассВердикта + """>" + ЭкранироватьHTMLСтенда(ТекстВердикта) + "</span></div>"
 		+ "<div class=""hdr-r"">" + АгрегатHTML + "</div>"
 		+ "</div>"
