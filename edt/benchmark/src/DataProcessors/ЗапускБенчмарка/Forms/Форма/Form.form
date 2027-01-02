@@ -19542,6 +19542,41 @@
     </edit>
   </attributes>
   <attributes>
+    <name>СтартФильтрТолькоСовместимые</name>
+    <title>
+      <key>ru</key>
+      <value>Фильтр: только совместимые</value>
+    </title>
+    <id>23950</id>
+    <valueType>
+      <types>Boolean</types>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
+    <name>СтартРежимВыбораЭталона</name>
+    <title>
+      <key>ru</key>
+      <value>Режим подбора эталона A</value>
+    </title>
+    <id>23951</id>
+    <valueType>
+      <types>String</types>
+      <stringQualifiers/>
+    </valueType>
+    <view>
+      <common>true</common>
+    </view>
+    <edit>
+      <common>true</common>
+    </edit>
+  </attributes>
+  <attributes>
     <name>СтартШапкаHTML</name>
     <title>
       <key>ru</key>
