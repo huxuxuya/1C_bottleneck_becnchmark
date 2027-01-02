@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 TARGET="${1:-}"
 IMAGE="${NATIVE_BUILD_IMAGE:-1c-bottleneck-native-builder:bookworm}"
 SDK_INCLUDE="${NATIVEAPI_INCLUDE_DIR:-}"
