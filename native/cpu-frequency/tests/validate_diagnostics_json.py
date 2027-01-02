@@ -60,6 +60,37 @@ def main() -> int:
             raise SystemExit(f"{result['probeCode']} has inconsistent unavailable status")
         print(f"{result['probeCode']}: {result['status']} — {result['primaryMetric']}={result['primaryValue']} {result['primaryUnit']}")
     print(f"PASS: validated {len(results)} native diagnostic results")
+
+    disk_output = subprocess.run(
+        [sys.argv[1], "--diagnostic", "DISK_026_DIRECT_RANDOM_4K"],
+        check=True, capture_output=True, text=True
+    ).stdout
+    disk_result = json.loads(disk_output)
+    if disk_result.get("probeCode") != "DISK_026_DIRECT_RANDOM_4K" or disk_result.get("schemaVersion") != 1:
+        raise SystemExit("DISK_026_DIRECT_RANDOM_4K returned invalid identity or schema version")
+    if disk_result.get("available"):
+        if disk_result["primaryMetric"] not in disk_result.get("measurements", {}):
+            raise SystemExit("DISK_026_DIRECT_RANDOM_4K omitted its primary metric from measurements")
+        print(f"DISK_026_DIRECT_RANDOM_4K: {disk_result['status']} — "
+              f"{disk_result['primaryMetric']}={disk_result['primaryValue']} {disk_result['primaryUnit']}")
+    else:
+        print(f"DISK_026_DIRECT_RANDOM_4K: {disk_result['status']} — {disk_result.get('details')}")
+
+    for extra_code in ("NET_073_TCP_RETRANSMIT", "NET_075_DNS_LOOKUP", "NET_071_TCP_FLOW_AND_RTT"):
+        extra_out = subprocess.run(
+            [sys.argv[1], "--diagnostic", extra_code],
+            check=True, capture_output=True, text=True
+        ).stdout
+        extra = json.loads(extra_out)
+        if extra.get("probeCode") != extra_code or extra.get("schemaVersion") != 1:
+            raise SystemExit(f"{extra_code} returned invalid identity or schema version")
+        if extra.get("available"):
+            if extra["primaryMetric"] not in extra.get("measurements", {}):
+                raise SystemExit(f"{extra_code} omitted its primary metric from measurements")
+            print(f"{extra_code}: {extra['status']} — "
+                  f"{extra['primaryMetric']}={extra['primaryValue']} {extra['primaryUnit']}")
+        else:
+            print(f"{extra_code}: {extra['status']} — {extra.get('details')}")
     return 0
 
 

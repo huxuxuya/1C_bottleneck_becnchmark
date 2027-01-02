@@ -2,6 +2,7 @@
 #include "cpu_frequency/diagnostics.hpp"
 #include "cpu_frequency/process_info.hpp"
 #include "cpu_frequency/system_info.hpp"
+#include "cpu_frequency/workloads.hpp"
 
 #include "AddInDefBase.h"
 #include "ComponentBase.h"
@@ -41,14 +42,16 @@ struct MethodDescriptor {
 constexpr WCHAR_T kClassName[] = {'C', 'p', 'u', 'P', 'r', 'o', 'b', 'e', 0};
 constexpr std::u16string_view kExtensionName = u"CpuProbe";
 
-constexpr std::array<MethodDescriptor, 3> kMethods{{
+constexpr std::array<MethodDescriptor, 4> kMethods{{
     {u"Measure", u"Измерить", 3},
     {u"GetSystemInfo", u"ПолучитьИнформациюОСистеме", 0},
     {u"GetProcessInfo", u"ПолучитьИнформациюОПроцессе", 1},
+    {u"RunProfile", u"ВыполнитьПрофиль", 1},
 }};
 
 constexpr char16_t kErrorSource[] = u"CpuFrequencyProbe";
-constexpr char16_t kInvalidArguments[] = u"Measure expects positive blocks or a supported diagnostic selector from -1 through -25.";
+constexpr char16_t kInvalidArguments[] = u"Measure expects positive blocks or a supported diagnostic selector from -1 through -26.";
+constexpr char16_t kInvalidProfileArguments[] = u"RunProfile expects a JSON or preset string argument.";
 constexpr char16_t kInvalidSystemInfoArguments[] = u"GetSystemInfo expects no arguments.";
 constexpr char16_t kUnknownDiagnostic[] = u"Unknown native CPU diagnostic selector.";
 constexpr char16_t kInvalidDiagnosticArguments[] = u"Native CPU diagnostic arguments must be non-negative integers.";
@@ -256,6 +259,10 @@ const char* DiagnosticCodeForCommand(const std::int64_t command) noexcept {
     case -23: return "CPU_023_FALSE_SHARING";
     case -24: return "CPU_024_GUEST_RECLAIM";
     case -25: return "CPU_025_GUEST_SWAP_RETURN";
+    case -26: return "DISK_026_DIRECT_RANDOM_4K";
+    case -27: return "NET_073_TCP_RETRANSMIT";
+    case -28: return "NET_075_DNS_LOOKUP";
+    case -29: return "NET_071_TCP_FLOW_AND_RTT";
     default: return nullptr;
     }
 }
@@ -372,6 +379,29 @@ public:
                 return ReturnJson(
                     cpu_frequency::GetProcessInfoJson(ComponentVersion(), include_memory),
                     return_value);
+            } catch (...) {
+                return Fail(kRuntimeError);
+            }
+        }
+
+        if (method_number == 3) {
+            if (return_value == nullptr || parameter_count != 1 || parameters == nullptr) {
+                return Fail(kInvalidProfileArguments);
+            }
+            if (parameters[0].vt != VTYPE_PWSTR || parameters[0].pwstrVal == nullptr) {
+                return Fail(kInvalidProfileArguments);
+            }
+            try {
+                const std::u16string_view wide(
+                    reinterpret_cast<const char16_t*>(parameters[0].pwstrVal),
+                    static_cast<std::size_t>(parameters[0].wstrLen));
+                std::string utf8;
+                utf8.reserve(wide.size());
+                for (const char16_t ch : wide) {
+                    if (ch < 0x80U) utf8.push_back(static_cast<char>(ch));
+                    else utf8.push_back('?');
+                }
+                return ReturnJson(cpu_frequency::RunProfileJson(utf8), return_value);
             } catch (...) {
                 return Fail(kRuntimeError);
             }

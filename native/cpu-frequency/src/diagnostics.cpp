@@ -1,4 +1,5 @@
 #include "cpu_frequency/diagnostics.hpp"
+#include "cpu_frequency/workloads.hpp"
 #include "cpu_frequency/json_util.hpp"
 
 #include <algorithm>
@@ -963,7 +964,12 @@ std::optional<std::uint64_t> ReadCurrentThreadCpuTimeNs() {
 #endif
 }
 
-std::optional<std::uint64_t> ReadSystemStealTimeNs() {
+struct SystemCpuCountersNs {
+    std::uint64_t total_ns = 0;
+    std::uint64_t steal_ns = 0;
+};
+
+std::optional<SystemCpuCountersNs> ReadSystemCpuCountersNs() {
 #if defined(__linux__)
     std::ifstream stat_file("/proc/stat");
     std::string line;
@@ -979,10 +985,16 @@ std::optional<std::uint64_t> ReadSystemStealTimeNs() {
     if (counters.size() < 8U) return std::nullopt;
     const long ticks_per_second = sysconf(_SC_CLK_TCK);
     if (ticks_per_second <= 0) return std::nullopt;
-    const auto ticks = counters[7U];
     const auto frequency = static_cast<std::uint64_t>(ticks_per_second);
-    return (ticks / frequency) * 1'000'000'000U +
-           ((ticks % frequency) * 1'000'000'000U) / frequency;
+    std::uint64_t total_ticks = 0U;
+    for (std::size_t i = 0; i < counters.size(); ++i) total_ticks += counters[i];
+    const auto steal_ticks = counters[7U];
+    SystemCpuCountersNs result;
+    result.total_ns = (total_ticks / frequency) * 1'000'000'000U +
+                      ((total_ticks % frequency) * 1'000'000'000U) / frequency;
+    result.steal_ns = (steal_ticks / frequency) * 1'000'000'000U +
+                      ((steal_ticks % frequency) * 1'000'000'000U) / frequency;
+    return result;
 #else
     return std::nullopt;
 #endif
@@ -1105,7 +1117,7 @@ DiagnosticResult VcpuWait(const DiagnosticConfig& config) {
     }
     const auto target_cpu_chunk_ns = target_cpu_chunk_us * 1'000U;
     const auto updates_per_chunk = CalibrateShortWork(target_cpu_chunk_ns);
-    const auto steal_before = ReadSystemStealTimeNs();
+    const auto sys_cpu_before = ReadSystemCpuCountersNs();
     const auto wall_start = Clock::now();
     const auto thread_cpu_before = ReadCurrentThreadCpuTimeNs();
     if (!thread_cpu_before) {
@@ -1134,7 +1146,7 @@ DiagnosticResult VcpuWait(const DiagnosticConfig& config) {
     }
     const auto thread_cpu_after = ReadCurrentThreadCpuTimeNs();
     const auto wall_end = Clock::now();
-    const auto steal_after = ReadSystemStealTimeNs();
+    const auto sys_cpu_after = ReadSystemCpuCountersNs();
     if (!thread_cpu_after || *thread_cpu_after < *thread_cpu_before) {
         return Unavailable("CPU_011_VCPU_WAIT", "011. Ожидание vCPU", "effectiveCpuPercentOfWall",
                            "Не удалось получить итоговое CPU-время текущего потока");
@@ -1162,8 +1174,15 @@ DiagnosticResult VcpuWait(const DiagnosticConfig& config) {
     const auto work_updates = chunk_count * updates_per_chunk;
     const auto work_per_second = static_cast<double>(work_updates) * 1'000'000'000.0 /
                                  static_cast<double>(wall_elapsed_ns);
-    const bool steal_available = steal_before && steal_after && *steal_after >= *steal_before;
-    const auto steal_delta_ns = steal_available ? *steal_after - *steal_before : 0U;
+    const bool steal_available = sys_cpu_before && sys_cpu_after &&
+                                 sys_cpu_after->steal_ns >= sys_cpu_before->steal_ns &&
+                                 sys_cpu_after->total_ns >= sys_cpu_before->total_ns;
+    const auto steal_delta_ns = steal_available ? sys_cpu_after->steal_ns - sys_cpu_before->steal_ns : 0U;
+    const auto total_delta_ns = steal_available ? sys_cpu_after->total_ns - sys_cpu_before->total_ns : 0U;
+    const bool steal_pct_available = steal_available && total_delta_ns > 0U;
+    const double steal_pct = steal_pct_available
+        ? (static_cast<double>(steal_delta_ns) * 100.0 / static_cast<double>(total_delta_ns))
+        : 0.0;
 
     std::ostringstream metrics;
     metrics.imbue(std::locale::classic());
@@ -1187,6 +1206,12 @@ DiagnosticResult VcpuWait(const DiagnosticConfig& config) {
             << (steal_available ? "proc_stat_cpu_steal" : "unavailable") << '\"'
             << ",\"systemStealTimeDeltaNs\":";
     if (steal_available) metrics << steal_delta_ns;
+    else metrics << "null";
+    metrics << ",\"systemTotalCpuTimeDeltaNs\":";
+    if (steal_available) metrics << total_delta_ns;
+    else metrics << "null";
+    metrics << ",\"systemStealPercent\":";
+    if (steal_pct_available) metrics << steal_pct;
     else metrics << "null";
     metrics << '}';
 
@@ -1921,6 +1946,10 @@ DiagnosticResult RunDiagnostic(const std::string& probe_code, const DiagnosticCo
     if (probe_code == "CPU_023_FALSE_SHARING") return FalseSharing(config);
     if (probe_code == "CPU_024_GUEST_RECLAIM") return GuestReclaim(config);
     if (probe_code == "CPU_025_GUEST_SWAP_RETURN") return GuestSwapReturn(config);
+    if (probe_code == "DISK_026_DIRECT_RANDOM_4K") return RunDirectDisk4kDiagnostic(config);
+    if (probe_code == "NET_073_TCP_RETRANSMIT") return RunNetTcpRetransmitDiagnostic(config);
+    if (probe_code == "NET_075_DNS_LOOKUP") return RunNetDnsLookupDiagnostic(config);
+    if (probe_code == "NET_071_TCP_FLOW_AND_RTT") return RunNetTcpLoopDiagnostic(config);
     throw std::invalid_argument("unknown CPU native diagnostic code: " + probe_code);
 }
 

@@ -6,8 +6,9 @@
 
 `CpuFrequencyProbe` — библиотека Native API на C++ для диагностики в процессе 1С и сбора доступных сведений об ОС. Предоставляет три метода объекта `AddIn.CpuFrequencyProbe.CpuProbe`:
 
-- `Measure(BlocksPerSample, Warmups, Samples)` (`Измерить`) — оценка эквивалентной частоты CPU (при положительном первом аргументе) либо 20 CPU/память/NUMA-диагностик (`-2` … `-11`, `-14`, `-15`, `-18` … `-25`, а `-1` запускает весь комплект).
-- `GetSystemInfo()` (`ПолучитьИнформациюОСистеме`) — JSON schema v1 с ОС, ядром, платой/BIOS, CPU (ядра, сокеты, NUMA, частоты, лимиты cgroup / Job Object), памятью (объём, лимиты, SMBIOS DIMM), виртуализацией/гипервизором, схемой электропитания/`cpufreq`/`tuned`, диском рабочего каталога и статусом Windows Defender (`null`, если ОС не раскрывает поле без прав администратора).
+- `Measure(BlocksPerSample, Warmups, Samples)` (`Измерить`) — оценка эквивалентной частоты CPU (при положительном первом аргументе) либо 21 диагностика (`-2` … `-11`, `-14`, `-15`, `-18` … `-26`, а `-1` запускает 20 CPU/память/NUMA-диагностик; `-26` запускает `DISK_026_DIRECT_RANDOM_4K`).
+- `RunProfile(profileJson)` (`ВыполнитьПрофиль`) — единая точка запуска расширенных профилей (`quick`, `standard`, `full`, `soak` либо отдельный профиль: `disk_4k`, `disk_seq`, `disk_mixed`, `disk_fsync`, `disk_meta`, `cpu_workloads`, `mem_workloads`, `sync_bench`, `stress_soak`).
+- `GetSystemInfo()` (`ПолучитьИнформациюОСистеме`) — JSON schema v1 с ОС, ядром, платой/BIOS, CPU, `clocksource`, `numaNodes`, `networkInterfaces` (счётчики `rx/tx dropped/errors`), памятью, виртуализацией/гипервизором, схемой электропитания/`cpufreq`/`tuned`, диском рабочего каталога и статусом Windows Defender (`null`, если ОС не раскрывает поле без прав администратора).
 - `GetProcessInfo(includeMemory=False)` (`ПолучитьИнформациюОПроцессе`) — JSON schema v1 с PID, именем узла, временем старта/возрастом и (опционально) RSS/private/physical-footprint текущего процесса 1С.
 
 Результаты — диагностики исполнения конкретного процесса. Недоступные платформенные источники (cgroup, SMT, NUMA, Linux steal, `MADV_PAGEOUT`) возвращаются как `available=false` / `null`, а не подменяются догадкой.
@@ -25,7 +26,7 @@
 | 008 | `CPU_008_IDLE_RECOVERY` | Первый блок после паузы против прогретого | `firstAfterIdleNsPerUpdate`, нс/оп | Все ОС; частоту и C-states не читает |
 | 009 | `CPU_009_SUSTAINED_SPEED` | Throughput одинаковой нагрузки по окнам | `medianOpsPerSecond`, ops/s | Все ОС; температуру не читает |
 | 010 | `CPU_010_INTERRUPT_JITTER` | Распределение калиброванных CPU-порций ~10 мкс | `p999BlockDurationNs`, нс | Все ОС; IRQ и вытеснение не разделяет |
-| 011 | `CPU_011_VCPU_WAIT` | Доля CPU-времени потока от wall time + Linux steal | `effectiveCpuPercentOfWall`, % | Все ОС; host-ready недоступен |
+| 011 | `CPU_011_VCPU_WAIT` | Доля CPU-времени потока от wall time + Linux steal (`%st` / `systemStealPercent`) | `effectiveCpuPercentOfWall`, % | Все ОС; host-ready недоступен |
 | 014 | `CPU_014_NUMA_REMOTE_LATENCY` | Доступ к локальной и удалённой NUMA-памяти | `remoteNsPerAccess`, нс/доступ | Linux при ≥2 видимых NUMA-нодах |
 | 015 | `CPU_015_NUMA_BANDWIDTH` | Чтение локального и удалённого NUMA-буфера | `remoteReadGiBPerSecond`, ГиБ/с | Linux при ≥2 видимых NUMA-нодах |
 | 018 | `CPU_018_CACHE_LATENCY` | Зависимый случайный обход рабочих наборов | `largestWorkingSetNsPerAccess`, нс | Все ОС; без PMU cache-miss |
@@ -36,6 +37,16 @@
 | 023 | `CPU_023_FALSE_SHARING` | Атомарные счётчики рядом и на разных линиях кэша | `separatedCounterOpsPerSecond`, ops/с | Все ОС; без coherence PMU |
 | 024 | `CPU_024_GUEST_RECLAIM` | Повторное касание буфера после `MADV_DONTNEED` | `refaultNsPerPage`, нс/страницу | Linux; локальный буфер процесса |
 | 025 | `CPU_025_GUEST_SWAP_RETURN` | Повторное чтение после `MADV_PAGEOUT` | `swapInNsPerPage`, нс/страницу | Linux; только при подтверждённом major fault |
+| 026D | `DISK_026_DIRECT_RANDOM_4K` | Случайные 4K read/write в обход кэша ОС (`-26`) | `randomReadP99LatencyUs`, мкс | Linux `O_DIRECT`, Win `NO_BUFFERING`, macOS `F_NOCACHE`; без подмены кэшированным I/O |
+
+## Расширенные профили (`RunProfile`) и внешний сетевой скрипт
+
+- `cpu_workloads`: `int_branch`, `fp_simd`, `sha256`, `compress_lz`, `text_parse` + scaling ladder `1→2→4→N`.
+- `mem_workloads`: `STREAM` (`Copy`/`Scale`/`Triad` 1T/NT) + `alloc_churn`.
+- `disk_4k` / `disk_seq` / `disk_mixed` (8K 70/30) / `disk_fsync` / `disk_meta` (create/stat/rename/unlink).
+- `sync_bench`: `pipePingPongRttUs` и `singleMutex` vs `shardedMutex`.
+- `stress_soak`: комбинированный прогон CPU+RAM+Locks по окнам (`sustainedRatio`).
+- Пресеты: `quick`, `standard`, `full`, `soak`.
 
 ## Пример вызова из BSL
 

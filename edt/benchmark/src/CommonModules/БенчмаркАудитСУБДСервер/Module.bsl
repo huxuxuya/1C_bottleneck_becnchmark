@@ -654,7 +654,21 @@
 		+ ")::text FROM pg_stat_wal;" + Символы.ПС
 		+ "SELECT 'SNAP_CG:' || json_build_object(" + Символы.ПС
 		+ "  'cpu_stat', coalesce(pg_read_file('/sys/fs/cgroup/cpu.stat', 0, 512, true), '')" + Символы.ПС
-		+ ")::text;" + Символы.ПС;
+		+ ")::text;" + Символы.ПС
+		+ "SELECT 'SNAP_REPL:' || json_build_object(" + Символы.ПС
+		+ "  'replica_count', count(*)," + Символы.ПС
+		+ "  'sync_replica_count', count(*) FILTER (WHERE sync_state IN ('sync', 'quorum'))," + Символы.ПС
+		+ "  'max_replay_lag_bytes', coalesce(max(pg_wal_lsn_diff(pg_current_wal_lsn(), replay_lsn)), 0)" + Символы.ПС
+		+ ")::text FROM pg_stat_replication;" + Символы.ПС
+		+ "SELECT 'SNAP_LOCKS:' || json_build_object(" + Символы.ПС
+		+ "  'waiting_locks', count(*) FILTER (WHERE NOT granted)," + Символы.ПС
+		+ "  'row_locks', count(*) FILTER (WHERE locktype = 'tuple' OR locktype = 'transactionid')," + Символы.ПС
+		+ "  'blocked_pids', (SELECT count(*) FROM pg_stat_activity WHERE cardinality(pg_blocking_pids(pid)) > 0)" + Символы.ПС
+		+ ")::text FROM pg_locks;" + Символы.ПС
+		+ "SELECT 'SNAP_XACT:' || json_build_object(" + Символы.ПС
+		+ "  'oldest_xact_sec', coalesce(round(max(extract(epoch FROM (now() - xact_start)))), 0)," + Символы.ПС
+		+ "  'idle_in_tx_count', count(*) FILTER (WHERE state = 'idle in transaction')" + Символы.ПС
+		+ ")::text FROM pg_stat_activity WHERE xact_start IS NOT NULL AND datname = current_database();" + Символы.ПС;
 	Возврат Скрипт;
 
 КонецФункции
@@ -686,6 +700,24 @@
 			ОбъектЖурн = ПрочитатьJSONБезопасно(Сред(СтрТек, 10));
 			Если ТипЗнч(ОбъектЖурн) = Тип("Соответствие") Тогда
 				ПеренестиЧисловыеПоля(ОбъектЖурн, Счётчики, "wal_bytes,wal_fpi,wal_sync_time");
+			КонецЕсли;
+		ИначеЕсли Лев(СтрТек, 10) = "SNAP_REPL:" Тогда
+			ОбъектРепл = ПрочитатьJSONБезопасно(Сред(СтрТек, 11));
+			Если ТипЗнч(ОбъектРепл) = Тип("Соответствие") Тогда
+				ПеренестиЧисловыеПоля(ОбъектРепл, Счётчики,
+					"replica_count,sync_replica_count,max_replay_lag_bytes");
+			КонецЕсли;
+		ИначеЕсли Лев(СтрТек, 11) = "SNAP_LOCKS:" Тогда
+			ОбъектЛок = ПрочитатьJSONБезопасно(Сред(СтрТек, 12));
+			Если ТипЗнч(ОбъектЛок) = Тип("Соответствие") Тогда
+				ПеренестиЧисловыеПоля(ОбъектЛок, Счётчики,
+					"waiting_locks,row_locks,blocked_pids");
+			КонецЕсли;
+		ИначеЕсли Лев(СтрТек, 10) = "SNAP_XACT:" Тогда
+			ОбъектТр = ПрочитатьJSONБезопасно(Сред(СтрТек, 11));
+			Если ТипЗнч(ОбъектТр) = Тип("Соответствие") Тогда
+				ПеренестиЧисловыеПоля(ОбъектТр, Счётчики,
+					"oldest_xact_sec,idle_in_tx_count");
 			КонецЕсли;
 		ИначеЕсли Лев(СтрТек, 8) = "SNAP_CG:" Тогда
 			ОбъектКг = ПрочитатьJSONБезопасно(Сред(СтрТек, 9));
